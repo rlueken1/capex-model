@@ -419,3 +419,23 @@
     must-run classes, no commitment variables, switch default off, ablation + complexity-ledger row; proven on RTS-GMLC before PJM.
     Chosen over moving Gate 11 (linear UC) earlier because it is smaller; Gate 11 stays where it is and supersedes the proxy. This
     revises the "no min-gen proxy at this gate" note in DECISIONS 61(1) for later gates only. Criteria drafted in prep P14.
+
+2026-11-28 (owner, live session: "Yes to all", answering docs/gates/gate-5.md §12 questions 1–19, prep P13)
+63. **Gate 5 criteria approved** (`docs/gates/gate-5.md` revision 2, drafted on `prep` as P7/P13, copied to `gate-5`
+    unchanged apart from the status line; spec draft `docs/drafts/gate5-rep-periods-spec.md` copied with it). Yes to:
+    (1) Ward + medoid only, no seed; (2) forced-period defaults (peak load, peak net load, VRE drought, max fuel price on;
+    `min_margin` off until Gate 14; forced $w=1$, never the remainder); (3) rescale load/VRE/fuel by default;
+    (4) one full-chronology expansion reference X0 on RTS-GMLC as a test-only exception to DECISIONS 3, never on PJM;
+    (5) build `rts_gmlc_x` (candidates gas CT/CC, wind, PV, 4-h battery, 100-h LDES; load × 1.15; ATB or `assumed` costs);
+    (6) fuel feature tested on a synthetic daily-gas fixture, scored at Gate 14; (7) regression ε = max(1% rel, spread
+    over `n_periods` $n^*\pm2$) replaces "5 clustering seeds"; (8) default `n_periods` by the §2 sweep rule;
+    (9) remainder → nearest non-forced period; (10) §4 tolerances as proposed; (11) weighted rep-period PDC is the primary
+    price check (Q7 trimmed $W_1^{[0,0.95]}$ ≤ 0.05 vs R0), upper tail `baseline` until Gate 9, `onpeak_mismatch_share`
+    reported (closes architecture-spec O4, O5); (12) feature-block contract (architecture-spec §A) adopted at G5-1 with
+    F4-8 as accepted deviations; `ra.prm` waits for Gate 7, its toy renamed T7p; (13) goldens refreshed only at gate
+    boundaries from approved code (closes O6), first refresh = F4-3 `assumptions.md` at Gate 5 start (G5-2);
+    (14) `net_of_btm = true` + `solar_rtpv` in the same zone is a `DataError`; (15) S2b: constructive candidate fixture,
+    fallback hook-level test with S2b staying strict xfail; (16) F4-5 status enum in Gate 5 (G5-2); (17) full-year runs
+    and the sweep only via `workflow_dispatch` in `gate5-fullyear.yml` (60-min jobs), file copied to `main` by the owner;
+    (18) HR-S secant heat-rate sizing on R4-C, one report-only run; (19) must-run watch reported as Gate 12a's baseline.
+    Work items G5-1…G5-10 (gate-5.md §10) entered in PLAN.md; STATUS → IN_PROGRESS. architecture-spec O1–O3 stay open (Gate 7).

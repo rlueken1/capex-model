@@ -1,7 +1,7 @@
 # PLAN
 
-STATUS: AWAITING_OWNER_REVIEW
-CURRENT GATE: 5 (Rep periods + storage + renewables) — criteria not yet approved: prep P13 revises the DRAFT `docs/gates/gate-5.md`, then owner sign-off; branch `gate-5` (from `gate-4`)
+STATUS: IN_PROGRESS
+CURRENT GATE: 5 (Rep periods + storage + renewables) — criteria approved 2026-11-28 (DECISIONS 63, `docs/gates/gate-5.md`); branch `gate-5` (from `gate-4`)
 GATE 4: approved by owner 2026-11-28 (DECISIONS 61, 62); merged into `main` 2026-11-28 on owner instruction (live session)
 GATE 3: approved by owner 2026-11-27 (DECISIONS 54); merged into `main` 2026-11-27 (8ba64d2) on owner instruction (live session)
 GATE 2: approved by owner 2026-11-27 (DECISIONS 42); merged into `main` 2026-11-27 on owner instruction (live session)
@@ -207,6 +207,28 @@ One per session, in order (gate-4.md §10; builder ≠ verifier).
 - [x] G4-12 OWNER ACTION (live session, DECISIONS 61(10)): after G4-9…G4-11 and CI green, merge `gate-4` → `main`, mark Gate 4 DONE,
   create `gate-5` from `gate-4`. Scheduled runs never do this item; on reaching it they set STATUS: AWAITING_OWNER_REVIEW.
 
+## Gate 5 work items — branch `gate-5` (criteria: docs/gates/gate-5.md, approved 2026-11-28, DECISIONS 63)
+One item per session, in order; builder ≠ verifier. Details and pass rules: gate-5.md §7, §8, §10.
+- [ ] G5-1 Formulation lead [Opus], W-spec: gate5 spec draft (§7.1–§7.2, §8) + architecture-spec §A and §C into formulation.md
+  as **F-0.5** (edits E1–E5, P11 §D E1–E2; E3 only `pdc.csv`/`daily_spread.csv`); §2.4 heat-rate rule (note a); `net_of_btm` rule
+  (note c); benchmarks.md price-series text, M1.3 → info, regression ε, `lmp_components` (note d); F4-8 deviations; one DECISIONS entry.
+- [ ] G5-2 Builder [Sonnet]: F4-3 provenance cells + assumptions book, golden refresh of `assumptions.md` (T1–T4, pjm5) in the same
+  commit with `SOURCE.txt`; F4-5 solver-status enum. No judging tests.
+- [ ] G5-3 Data lead [Sonnet]: daily-gas fixture, synthetic T6 cases (365-day, forced, calendar), `rts_gmlc_x` with provenance,
+  F4-9 converter rule (heat-rate cells byte-identical), `net_of_btm` on every case's `load_meta.csv`.
+- [ ] G5-4 Verifier [Sonnet]: T5a–g/T6a–i tests, M11–M17, S2b candidate fixture (fallback hook-level test), F4-5 test, note (c)
+  loader test, Q1–Q15 harness with independent PDC/W1 code — all strict xfail before the code exists.
+- [ ] G5-5 Builder [Sonnet]: `capex.ts` (aggregation, forced periods, weights, rescale, fit report, outputs, audit hook 12).
+- [ ] G5-6 Builder [Sonnet]: `storage.inter_period` rows, duals, link checks (transport and dcpf); `capex.scoreboard` (PDC, monthly,
+  daily spreads, must-run watch).
+- [ ] G5-7 Builder [Sonnet]: `gate5-fullyear.yml` (R0, R0c, X0, FY, sweep; `workflow_dispatch` only, 60-min jobs, artifacts); CI runs
+  toys, RS, C(n*), X(n*). Owner copies the file to `main` in a live session (as DECISIONS 59(2)) → "Needs owner".
+- [ ] G5-8 Verifier [Sonnet]: run §2, evidence file `reports/gate-5-evidence.md`, ledger rows, chosen n*; HR-S report.
+- [ ] G5-9 Formulation lead [Opus]: code-vs-spec trace `reports/gate-5-spec-trace.md` incl. A1–A10 per new block.
+- [ ] G5-10 PM + markets reviewer [Opus] (consulting reviewer as second subagent if needed): `reports/gate-5-review.md`, decision
+  list gate-5.md §11; then STATUS: AWAITING_OWNER_REVIEW.
+- [ ] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-6`. Scheduled runs never do this item.
+
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
 no changes to `src/capex/`, no gate branch edits except ticking these boxes and the session log.
@@ -249,6 +271,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   Owner questions at the end. Stays DRAFT. Needs P13 done.
 
 ## Next
+Owner 2026-11-28 (live, DECISIONS 63): yes to all 19 Gate 5 criteria questions; `docs/gates/gate-5.md` approved and copied to `gate-5`. STATUS → IN_PROGRESS. Next: **G5-1** (formulation lead, Opus, W-spec F-0.5). Runs that find G5-1 claimed take prep P14 (Gate 12a draft).
 P13 done 2026-11-28 on `prep` (formulation lead, Opus main session, 4a9d008): `docs/gates/gate-5.md` DRAFT revision 2 — gate numbers per DECISIONS 43; weighted rep-period PDC as primary price check (Q7, trimmed W1 ≤ 0.05 vs R0, P11 §C); Gate 4 carry list §7 (F4-3, F4-5, S2b fixture, F4-8, F4-9, HR-S) and markets notes (a)–(e) §8 with actions; work items G5-1…G5-10; full-year runs dispatch-only; 19 owner questions (all rec yes). Spec draft got status/renumbering + E5 F-0.4 adaptation. Next: **owner approves Gate 5 criteria** (prep `docs/gates/gate-5.md` §12); scheduled runs do P14 (Gate 12a draft, Opus). STATUS stays AWAITING_OWNER_REVIEW.
 Gate 4 DONE 2026-11-28 (owner, live session): G4-12 merged `gate-4` → `main`, `gate-5` created from `gate-4`. Plan adjusted (DECISIONS 62): new Gate 12a must-run min-gen proxy before the PJM scoreboard (Gate 14); draft criteria = prep P14. Next: P13 (Gate 5 criteria draft, Opus), then owner sign-off of Gate 5 criteria; P14 after P13. STATUS stays AWAITING_OWNER_REVIEW until Gate 5 criteria are approved.
 G4-11 done 2026-11-28 on `gate-4` (builder, main session): `gate4-fullyear.yml` r4nf/r4nf-tests now `if: github.event_name == 'workflow_dispatch' && inputs.run != 'R4-F'` (skipped on push, run 46154514930); R4-F jobs unchanged. **CI green** (run 46154514956). G4-9…G4-11 done → STATUS: AWAITING_OWNER_REVIEW. Next: G4-12 (owner, live session: merge `gate-4` → `main` incl. this workflow file, mark Gate 4 DONE, create `gate-5`). Scheduled runs do prep (P13).
@@ -338,7 +361,7 @@ storage, F5 ScipyHighsSolver loses ≤ dual on two-sided rows.
 Rule (DECISIONS 26): buy nothing; simplest model first — add complexity only in its gate, after the simpler model passes.
 
 ## Needs owner
-- 2026-11-28 P13: approve the Gate 5 criteria draft — branch `prep`, `docs/gates/gate-5.md` revision 2, §12 owner questions 1–19 (all rec yes; new 11–19: weighted PDC as primary price check, block contract §A, golden refresh for F4-3, `net_of_btm` rule, S2b fixture with hook-level fallback, F4-5 now, `gate5-fullyear.yml` dispatch-only, HR-S sizing, must-run watch). On approval: copy it to `gate-5`, PM writes G5-1…G5-10 into PLAN.md.
+- (answered 2026-11-28, yes to all 19, DECISIONS 63) 2026-11-28 P13: approve the Gate 5 criteria draft — branch `prep`, `docs/gates/gate-5.md` revision 2, §12 owner questions 1–19 (all rec yes; new 11–19: weighted PDC as primary price check, block contract §A, golden refresh for F4-3, `net_of_btm` rule, S2b fixture with hook-level fallback, F4-5 now, `gate5-fullyear.yml` dispatch-only, HR-S sizing, must-run watch). On approval: copy it to `gate-5`, PM writes G5-1…G5-10 into PLAN.md.
 - (answered 2026-11-28, yes to all 11, DECISIONS 61) 2026-11-28 G4-8: Gate 4 review — 11 yes/no decisions in reports/gate-4-review.md (all rec yes; item 1 conditional on a G4-9 fixed-commitment diagnostic; merge after CI green). Supersedes the open G4-3/G4-4/G4-6a C1/G1 and S2b questions below. Prep list is exhausted, so runs will log "skipped" until you answer or add prep items (rec: P13 formulation lead [Opus] draft docs/gates/gate-5.md).
 - (answered 2026-11-28, DECISIONS 59) 2026-11-28 G4-6b: ledger keeps local rows; complexity verdicts tx.dc_links keep (controllable), tx.model dcpf option / transport default — accepted for G4-8.
 - 2026-11-28 G4-6a (verifier): (1) C1 (7.0–7.1% vs ≤5%) and G1 (coal +8.4 pp, gas CC −10.3 pp vs ≤3 pp) fail as measured on R4-Z/C/N; xfails removed, thresholds unchanged, so **CI on `gate-4` is red on these 6 test ids** until you rule at G4-8 (accept as explained UC/Pmin gap per U0 — 39% of gas-CC energy is committed-at-Pmin above price — or keep as fail). (2) S2b stays strict xfail: ~300 variants give no natural price-setter case-(c) hour; S2c/M13/M16 now pass via a forced interval path. Close Gate 4 on that evidence, or add a hand-built rank-deficient unit test? Details: reports/gate-4-evidence.md.

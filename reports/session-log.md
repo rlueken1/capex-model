@@ -397,3 +397,8 @@ Next: P12 (gate-4.md draft).
 - `docs/gates/gate-5.md` DRAFT revision 2 on `prep` (4a9d008): DECISIONS 43 gate numbers, weighted rep-period PDC as primary price check (P11 §C), Gate 4 carry list + markets notes (a)–(e) with actions, work items G5-1…G5-10, 19 owner questions (all rec yes). Spec draft: status, renumbering, E5 F-0.4 adaptation.
 - Tests: none run (docs only; no `src/capex/` change).
 - Needs owner: approve Gate 5 criteria (gate-5.md §12). Next prep item: P14 (Gate 12a draft).
+
+2026-11-28 (owner live reply, same session as P13) — Gate 5 criteria approved
+- Owner: "Yes to all" to gate-5.md §12 questions 1–19 → DECISIONS 63. gate-5.md (status line → APPROVED) and gate5-rep-periods-spec.md copied from `prep` to `gate-5`.
+- PLAN.md: STATUS IN_PROGRESS; Gate 5 work items G5-1…G5-11 added. Next: G5-1 (W-spec F-0.5, Opus).
+- Tests: none run (docs only).
