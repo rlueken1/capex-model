@@ -1,6 +1,6 @@
 # DRAFT — Gate 5 spec: representative periods and inter-period storage (replaces formulation §7.1–§7.2)
 
-Status: **DRAFT (prep item P7, 2026-11-26; gate numbers updated to DECISIONS 43 by P13, 2026-11-28) — not approved, not
+Status (2026-11-28, G5-1): **superseded — copied into `docs/formulation.md` F-0.5 §7.1–§7.2, §8.13 (DECISIONS 64); formulation.md is authoritative.** Original status: **DRAFT (prep item P7, 2026-11-26; gate numbers updated to DECISIONS 43 by P13, 2026-11-28) — not approved, not
 part of `docs/formulation.md`.** Owner approves or amends this with `docs/gates/gate-5.md` (revision 2); then the Gate 5
 W-spec step (G5-1) copies it into formulation §7.1–§7.2 (and the small edits in §9 of this file) as F-0.5, with one
 DECISIONS entry. Written against F-0.2; the F-0.4 adaptation (linked storage under `dcpf`, `audit_profile`) is listed in §9 E5.

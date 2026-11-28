@@ -11,6 +11,9 @@ G3-6-fix1 (DECISIONS 51, formulation F-0.3 amendment 2): `switches`/`tolerances`
 G4-1 (DECISIONS 56–57, formulation F-0.4): `links.link_type`, switch `tx.dc_links`, top-level `audit_profile`, the
 F-0.4 version rule, `run.json` `excluded_links`, check `price_setter.loop_interval`, heat-rate derivation note. All
 additive (absent column/key = previous behaviour), so the schema string stays `S-0.1`.
+G5-1 (DECISIONS 64, formulation F-0.5): `ts.*` and `storage.inter_period` switches (F-0.5 inputs), `rep_kind = remainder`,
+`block_map.csv` and the hook-13 outputs, `storage_link.csv`/`soc_chron.csv`, scoreboard files (`pdc.csv`, `daily_spread.csv`,
+`must_run_watch.csv`), the `net_of_btm` load rule, the heat-rate convention note, health family `ts`. All additive; `S-0.1` stays.
 
 ## 0. Global conventions
 - **Formats.** CSV (UTF-8, header row, `.` decimal, ISO-8601 dates, empty = null) for G1–G4 and any table
@@ -55,17 +58,17 @@ additive (absent column/key = previous behaviour), so the schema string stays `S
 |---|---|---|
 | `case_id`, `description` | str | label |
 | `schema_version` | str | `S-0.1`; loader refuses mismatch |
-| `formulation_version` | str | `F-0.2`, `F-0.3` or `F-0.4` (loader accepts all three; `tx.model: dcpf` requires `F-0.3` or `F-0.4`; the F-0.4 inputs `links.link_type`, `tx.dc_links` and `audit_profile` require `F-0.4`, else `DataError` naming the input; formulation §7.4a.9). This declared value is what `run.json` `formulation_version` reports; the fingerprint carries the **code's** version `capex.FORMULATION_VERSION` (`F-0.3` from Gate 3), not this field (formulation §8.10, F-0.3 amendment 2) |
+| `formulation_version` | str | `F-0.2`, `F-0.3`, `F-0.4` or `F-0.5` (loader accepts all four; the F-0.5 inputs `ts.*`, `storage.inter_period` and `rep_kind = remainder` require `F-0.5`, formulation §7.1.11; `tx.model: dcpf` requires `F-0.3` or `F-0.4`; the F-0.4 inputs `links.link_type`, `tx.dc_links` and `audit_profile` require `F-0.4`, else `DataError` naming the input; formulation §7.4a.9). This declared value is what `run.json` `formulation_version` reports; the fingerprint carries the **code's** version `capex.FORMULATION_VERSION` (`F-0.3` from Gate 3), not this field (formulation §8.10, F-0.3 amendment 2) |
 | `base_dollar_year` | int | $B$ (2024) |
 | `model_year` | int | $y$; fixes $D_y$ (365/366) |
 | `dt_h` | float | must be 1.0 (asserted, §1.1) |
 | `zones` / tables | list / map | `tables:` maps each logical table to a file with `sha256` (feeds fingerprint). Exception: the shared source registry `sources` (`data/common/sources.csv`) is listed **without** `sha256` (DECISIONS 40); its content still enters the run fingerprint as a canonical input table (formulation §8.10) |
-| `switches` | map | all ablation keys: `ts.mode`, `ts.n_periods`, `ts.features.*`, `ts.forced.*`, `storage.inter_period`, `reserves.enabled`, `reserves.ordc`, `tx.model` (`transport` default \| `dcpf`), `tx.dcpf_form` (`angle` default \| `ptdf`), `tx.ref_bus` (zone id or list, ≤ 1 per island; formulation §7.4a.1), `tx.dc_links` (`controllable` default \| `exclude`; only with `tx.model: dcpf`, formulation §7.4a.12), `tx.losses/hurdle/expansion/interfaces`, `uc.*`, `policy.*`, `build.limits`, `retire.economic`, `calib.adders`, `deflate.monthly`, `scaling` (bool, default true = formulation §6.1 scaling on); absent = default-off. **Keys (F-0.3 amendment 2, formulation §7.4a.1):** a key the code does not implement is a load error (`DataError` naming the key) whatever its value, including the keys reserved above for later gates (`tx.losses`, `reserves.enabled`, …), which become valid in their own gate. Implemented at Gate 3: `tx.model`, `tx.dcpf_form`, `tx.ref_bus`, `scaling`; added at Gate 4: `tx.dc_links` (a `DataError` unless `tx.model: dcpf`). `tx.ref_bus` must be a string or a non-empty list of strings (else `DataError`; `[]` is an error, omit the key for the default; F-0.3 amendment 3) |
+| `switches` | map | all ablation keys: `ts.mode`, `ts.n_periods`, `ts.features.*`, `ts.forced.*`, `storage.inter_period`, `reserves.enabled`, `reserves.ordc`, `tx.model` (`transport` default \| `dcpf`), `tx.dcpf_form` (`angle` default \| `ptdf`), `tx.ref_bus` (zone id or list, ≤ 1 per island; formulation §7.4a.1), `tx.dc_links` (`controllable` default \| `exclude`; only with `tx.model: dcpf`, formulation §7.4a.12), `tx.losses/hurdle/expansion/interfaces`, `uc.*`, `policy.*`, `build.limits`, `retire.economic`, `calib.adders`, `deflate.monthly`, `scaling` (bool, default true = formulation §6.1 scaling on); absent = default-off. **Keys (F-0.3 amendment 2, formulation §7.4a.1):** a key the code does not implement is a load error (`DataError` naming the key) whatever its value, including the keys reserved above for later gates (`tx.losses`, `reserves.enabled`, …), which become valid in their own gate. Implemented at Gate 3: `tx.model`, `tx.dcpf_form`, `tx.ref_bus`, `scaling`; added at Gate 4: `tx.dc_links` (a `DataError` unless `tx.model: dcpf`); added at Gate 5 (F-0.5, formulation §7.1.11): `ts.mode`, `ts.n_periods`, `ts.method`, `ts.features.{load,wind,solar,net_load,fuel}`, `ts.zone_weighting`, `ts.forced.{peak_load,peak_net_load,min_vre,max_fuel_price,min_margin,events,fuel_hub}`, `ts.rescale.{load,vre,fuel}` (all `ts.*` except `ts.mode` a `DataError` unless `ts.mode: clustered`), `storage.inter_period` (`off` \| `flagged` default \| `all`). `tx.ref_bus` must be a string or a non-empty list of strings (else `DataError`; `[]` is an error, omit the key for the default; F-0.3 amendment 3) |
 | `audit_profile` | str | F-0.4 (formulation §3 "Audit profile"): `exact` (default when absent) \| `standard`; any other value is a `DataError`. Sets the thresholds of `balance`, `storage.soc_recompute`, `kvl.recompute`, `ptdf.recompute`: `exact` pass ≤ 1e-6 MW/MWh; `standard` warn > 1e-3, fail > 1e-1. Test systems omit it; RTS-GMLC and PJM cases set `standard`. Enters the fingerprint config only when present |
 | `voll_usd_mwh` | float | VOLL ($Z^{use}$, §2.3); G7+: backstop only (DECISIONS 24) |
 | `finance_default` | str | `finance_class` used when a resource gives none |
 | `solver` | map | name, options (algorithm, tolerances, crossover=true); all in fingerprint |
-| `seed` | int | clustering seed (G5) |
+| `seed` | int | reserved; **not read by `ts`** (Ward + medoid is deterministic; the fingerprint records `seed: none`, formulation §7.1.4). Kept for compatibility (written to `run.json`, non-canonical) |
 | `tolerances` | map | `tol_q_mw`, `tol_pi_usd_mwh`, etc. (§4); under `dcpf` also `kvl_residual_mw`, `lmp_decomposition_usd_mwh`, `line_dual_usd_mwh`, `loop_alpha` (1e-6 each), `congestion_rent_rel` (1e-7) (formulation §7.4a.6). A key that is not a field of the run's tolerance set (Gate 1 keys; plus the §7.4a.6 keys only under `dcpf`) is a load error (`DataError`), never a Python `TypeError` (F-0.3 amendment 2). Under `audit_profile: standard` the keys `bal_residual_mw` and `kvl_residual_mw` are not in the tolerance set (`DataError`; F-0.4) |
 
 ### 1.2 `scenarios.csv` — G4 (single-scenario cases omit it)
@@ -94,23 +97,25 @@ Required for every `dollar_year` and the base year; missing year = load error. O
 |---|---|---|---|---|
 | `period_id` | str | | key | $p$ |
 | `weight_blocks` | float | blocks | | $w_p$ (§1.2); identity $\sum_p w_p = D_y/3$ (tol 1e-9), $w_p\ge1$; window exception: all periods `full_block` with $w_p=1$ need only $\sum_p w_p\le D_y/3$ (formulation §1.2, DECISIONS 58) |
-| `rep_kind` | enum | | | `single` (toy), `medoid`, `forced`, `full_block` |
+| `rep_kind` | enum | | | `single` (toy), `medoid`, `forced`, `full_block`, `remainder` (F-0.5; source case only: the truncated last block, $t=1..24(D_y\bmod3)$, consumed by the aggregator / §1.2 rule, never an LP period) |
 | `days_represented` | float | d | | $=3 w_p$ (cross-check) |
 | `source_start_date` | date | | | G5+: real first day of the medoid block (backcast: ties profiles to history) |
-| `forced_reason` | str | | | G5: `peak_load|peak_net_load|min_renewable|max_fuel_price|event:<name>` |
+| `forced_reason` | str | | | G5: one or more of `peak_load`, `peak_net_load`, `min_renewable`, `max_fuel_price`, `min_margin`, `event:<name>`, joined by `|` (formulation §7.1.3) |
 | `cluster_size_blocks` | int | | | G5: audit |
 No P columns (derived by code, not data); `periods_meta.json` records clustering config/seed.
 
 ### 2.2 `block_map.csv` — G5 (chronology for inter-period SOC, reconstruction)
-`block_j` (int key, 1..J), `block_start_date`, `period_id` ($\mathrm{rep}(j)$, §7.2), `weight_fraction` (1 or remainder
-fraction, §1.2/§7.1). Feeds `st_link`; also the full-year dispatch check.
+`block_j` (int key, 1..J, plus J+1 for the remainder), `block_start_date`, `period_id` ($\mathrm{rep}(j)$, formulation §7.1.5),
+`weight_fraction` ($\omega_j$: 1 or $r_y/3$), `hours` ($h_j$: 72 or $24r_y$). An **output** of every F-0.5 run (hook 13), never an
+input. Feeds `st_link`, the chronological reconstruction (scoreboard calendar metrics) and the period-selection check.
 
 ### 2.3 Demand `load.csv` — G1
 | Column | Type | Unit | Feeds |
 |---|---|---|---|
 | `zone`, `period_id`, `t` | key (3-part) | | $D_{z,p,t}$ index |
 | `demand_mw` | float >= 0 | MW | $D_{z,p,t}$ (net of BTM as supplied; `load_meta` says whether BTM removed) |
-Series meta `load_meta.csv`: `zone`, P, `net_of_btm` (bool), `year`. Backcast load = PJM metered/forecast zonal load (G11).
+Series meta `load_meta.csv`: `zone`, P, `net_of_btm` (bool, required on every case), `year`. Backcast load = PJM metered/forecast zonal load (G13).
+**Rule (F-0.5, DECISIONS 63(14)):** `net_of_btm = true` for a zone and a resource with `tech = solar_rtpv` in that zone is a `DataError` (BTM solar would be counted twice). RTS-GMLC: `false` (gross load, RTPV is a resource).
 
 ## 3. Network and resources
 
@@ -149,7 +154,7 @@ Optional `interfaces.csv` + `interface_links.csv` (G8): `iface_id, limit_mw_fwd,
 | `e0_mwh` | float >= 0 | MWh | ST | $E^0_r$ |
 | `xmax_mw` | float >= 0 or `inf` | MW | TH,VRE; ST | $X^{max}_r$; ST: $X^{P,max}_r$ |
 | `xmax_mwh` | float >= 0 or `inf` | MWh | ST | $X^{E,max}_r$ |
-| `heat_rate_mmbtu_mwh` | float > 0 | | TH w/ fuel | $HR_r$ (incremental). From a piecewise fuel curve: secant $(F_N-F_0)/(P_N-P_0)$, or full-load average $F_N/P_N$ if the curve is flat, no no-load term; cell provenance `derived`, est_level 1 (formulation §2.4, DECISIONS 57). Intercept kept in `x_noload_mmbtu_h` for the UC gate |
+| `heat_rate_mmbtu_mwh` | float > 0 | | TH w/ fuel | $HR_r$ (incremental). From a piecewise fuel curve: secant $(F_N-F_0)/(P_N-P_0)$, or full-load average $F_N/P_N$ only if $F_N\le F_0$ (tested on the curve, never by fuel type; F4-9) or only one average rate is known, no no-load term; the same convention for every case incl. PJM (formulation §2.4, F-0.5); cell provenance `derived`, est_level 1 (formulation §2.4, DECISIONS 57). Intercept kept in `x_noload_mmbtu_h` for the UC gate |
 | `vom_usd_mwh` | float >= 0 | $/MWh | TH,ST | $VOM_r$ (ST: per MWh discharged) |
 | `mc_override_usd_mwh` | float | $/MWh | TH,VRE | optional; if set replaces $HR\phi+VOM$ (toys T1–T4 use it: $MC=20$ etc.). VRE without it: $MC=0$ (zero fuel cost, no VOM; never perturbed, formulation §6.1e), whether or not `fuel` is given |
 | `fom_usd_mw_yr` | float >= 0 | $/MW-yr | all | $FOM_r$ ($FOM^P_r$ for ST) |
@@ -254,9 +259,13 @@ runs adds `run_id` from `run.json`. Raw duals use the canonical convention (§1.
 | `binding.parquet` | 1 | `family` | `n_rows`, `n_binding`, `weighted_share_binding`, plus bound list | §8.3 |
 | `storage.parquet` | 1 | `resource_id,period_id,t` | `soc_mwh`, `water_value_usd_mwh` ($v$), `simul_chdis` flag; per-period `cyclic_closure_residual` | §8.6 |
 | `curtail_unserved.parquet` | 1 | `zone|resource,...` | weighted annual MWh by zone/period | §8.8 |
-| `health.parquet` | 1 | `check_id` | `family` (`balance`,`strong_duality`,`comp_slack`,`dual_sign`,`zero_profit`,`revenue_identity`,`price_setter`,`conditioning`,`storage`,`decomposition`, `network` (G3, dcpf only)); F-0.4 adds check `price_setter.loop_interval` (dcpf only, value = count, pass 0), `status` (`pass|warn|fail`), `value`, `tolerance`, `detail` | gate evidence |
+| `health.parquet` | 1 | `check_id` | `family` (`balance`,`strong_duality`,`comp_slack`,`dual_sign`,`zero_profit`,`revenue_identity`,`price_setter`,`conditioning`,`storage`,`decomposition`, `network` (G3, dcpf only), `ts` (G5)); F-0.4 adds check `price_setter.loop_interval` (dcpf only, value = count, pass 0); F-0.5 adds `ts.weights`, `ts.assignment`, `ts.data_copy`, `ts.fit`, `storage.link_recompute`, `storage.link_bounds`, `storage.link_duals` (formulation §8.13), `status` (`pass|warn|fail`), `value`, `tolerance`, `detail` | gate evidence |
 | `conditioning.json` | 1 | – | §6.2 metrics (matrix/obj/RHS ranges, ratios, tiny-coefficient count, max infeasibilities, residual) | |
 | `assumptions.md` + `assumptions_cells.parquet` | 1 (full G16) | – | see `docs/data-sources.md` "Assumptions book" | |
+| `periods.csv`, `block_map.csv`, `ts_fit.csv`, `ts_rescale.csv`, `periods_meta.json` | 5 | `period_id` / `block_j` / `series,metric` / `series` / – | §2.1, §2.2; fit metrics and rescale factors per formulation §7.1.6, §7.1.8, §7.1.9 | hook 13; every F-0.5 run (`full_blocks`: `periods.csv`, `block_map.csv` only) |
+| `storage_link.csv` | 5 | `resource_id,block_j` | `soc_start_mwh` ($B$), `link_value_usd_mwh` ($V$), `rent_en_usd_mwh` ($\rho^E$), `link_residual_mwh` | linked storage only (formulation §7.2) |
+| `soc_chron.csv` | 5 | `resource_id,block_j,t` | `soc_mwh` ($e^{chr}$) | linked storage only; full-year chronological SOC |
+| scoreboard files (`reports/scoreboard/<run_id>/`, not run outputs) | 5 | see formulation §7.1.10 C7 | `pdc.csv` (`location,year,curve,u,price`), `daily_spread.csv` (`location,period_id,day_k,n_days,spread_usd_mwh,degenerate_midpoint`), `must_run_watch.csv` (`tech,resource_id,weighted_hours_below_pmin,share_below_pmin,energy_below_pmin_mwh`; plus a `system` row with weighted hours at $\pi\le\$0.01$) | written by `capex.scoreboard`; outside `outputs/<run_id>/`, so canonical outputs are unchanged |
 | `reserve_prices.parquet` | 7 | `product,area,p,t` | `price_usd_mwh`, `shortfall_mw` | |
 | `scoreboard.parquet` | 4+ | `metric,scope` | `value`, `benchmark`, `error`, `target`, `holdout` | `docs/benchmarks.md` |
 
@@ -270,7 +279,7 @@ Errors abort the run before the LP is built; warnings go to `health.parquet`. ID
    NTC/rating: blank or `inf` = unlimited; a finite value >= 1e6 MW is an error (sentinel).
 3. **Time:** periods cover `t = 1..72` exactly for every (zone,p) in `load`, every (VRE,p) in `availability`, every
    (hub,p) in `fuel_prices` used by a resource; weights satisfy $\sum_p 72 w_p = H_y$ (1e-9) and $w_p \ge 1$ (§1.2);
-   `days_represented = 3 w_p`; `block_map` covers 1..J and references existing periods (G5).
+   `days_represented = 3 w_p`; `block_map` covers 1..J and references existing periods (G5). `ts.mode: clustered` needs a full-year source case (J `full_block` periods, $w=1$, consecutive `source_start_date`s, plus one `remainder` period iff $D_y \bmod 3>0$; else `DataError` `ts.source_not_full_year`); `ts.n_periods` ≤ number of forced periods is `DataError` `ts.too_many_forced`; an `events` entry touching the remainder block is a `DataError`. **Load (G5):** `net_of_btm = true` with a `solar_rtpv` resource in the same zone is a `DataError`.
 4. **Referential integrity:** `zone`, `zone_from/to`, `resource_id`, `finance_class`, `fuel_hub`, `source_id`,
    `profile_id` all resolve; links join distinct zones; every zone has load.
 5. **Gate-1 data rule:** resource `status=existing` => `k0>0` and `xmax=0`; `candidate` => `k0=0` and `xmax>0`. Types

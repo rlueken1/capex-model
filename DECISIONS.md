@@ -439,3 +439,30 @@
     and the sweep only via `workflow_dispatch` in `gate5-fullyear.yml` (60-min jobs), file copied to `main` by the owner;
     (18) HR-S secant heat-rate sizing on R4-C, one report-only run; (19) must-run watch reported as Gate 12a's baseline.
     Work items G5-1…G5-10 (gate-5.md §10) entered in PLAN.md; STATUS → IN_PROGRESS. architecture-spec O1–O3 stay open (Gate 7).
+
+2026-11-28 (G5-1 W-spec, formulation lead; scheduled run; implements DECISIONS 45, 63 — owner judges it at the Gate 5 review, gate-5.md §11 item 9)
+64. **Formulation F-0.5** (`docs/formulation.md`; benchmarks.md and data-schema.md edited in the same commit). (1) New §0
+    **feature-block contract** A1–A10 (architecture-spec §A) with accepted deviations: F4-8 (`tx.dc_links` DC rows read and
+    hashed under `exclude`, DC columns inside `flow`); `storage.inter_period` default `flagged` (≡ `off` on every case
+    without a `long_duration = true` resource, i.e. all cases to date); declared row-family replacements (A4) for linked
+    storage and period data. (2) §7.1 **representative periods** = the approved draft (gate5-rep-periods-spec §7.1, edits
+    E1–E2): Ward + medoid, no seed (`seed` manifest key not read by `ts`), forced $w=1$, remainder to the nearest non-forced
+    period (§1.2 updated), rescale, fit report; `clustered` needs a full-year source case. §7.1.10 = architecture-spec §C
+    (weighted rep-period PDC with exact $W_1$ and trimmed $W_1^{[0,0.95]}$, reconstruction calendar for monthly means,
+    daily spreads with $n_{p,k}$, M1.3 info, period-selection check C6), plus the must-run watch (note e) and
+    `lmp_components = energy+congestion` (note d). Scoreboard files go to `reports/scoreboard/<run_id>/`, not into run
+    outputs, so canonical outputs are unchanged. (3) §7.2 **inter-period storage** = the draft, plus E5: rows unchanged
+    under `dcpf`, §7.4a.7 S2 rows read $v$ from the non-cyclic `st_soc`, `storage.link_recompute` follows `audit_profile`;
+    outputs `storage_link.csv`, `soc_chron.csv`. (4) §8 **hook 13** (gate-5.md calls it "hook 12"; 12 is already the
+    network hook, so the number moves, content unchanged) and the seven health checks; mutation hooks M11–M17. (5) §2.4
+    **heat-rate convention for all cases** (note a): secant incremental over the operating range whenever two points are
+    known; full-load average only when $F_N\le F_0$ or one rate is known; test on the curve, not fuel type (F4-9).
+    (6) §1.4/data-schema **`net_of_btm` rule** (note c; DECISIONS 63(14)), applied to every case version.
+    (7) benchmarks.md: §2 price series per DECISIONS 45, M1.3 → `info`, trimmed M1.4 rule, §5 "until Gate 9",
+    regression ε = max(1% rel, spread over $n^*\pm2$) (DECISIONS 63(7)), G5 ladder row = gate-5.md §4, scoreboard columns
+    `curve_basis`, `lmp_components`; all gate numbers in benchmarks.md and the formulation §7 sketches renumbered to
+    DECISIONS 43. (8) **Versioning:** every F-0.5 input (`ts.*`, `storage.inter_period`, `rep_kind = remainder`) requires
+    case `formulation_version: F-0.5`; `capex.FORMULATION_VERSION` becomes `F-0.5` in the builder commit that first accepts
+    an F-0.5 case (every fingerprint changes once; F-0.2–F-0.4 canonical outputs unchanged, A10). `ra.prm`
+    (architecture-spec §B, O1–O3) is not in F-0.5; it waits for Gate 7, its toy renamed T7p. Not done here (not in the
+    G5-1 list): architecture-spec §D E4 (a `docs/gates/README.md` pointer to §0) — left for the PM at the Gate 5 review.

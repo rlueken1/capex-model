@@ -402,3 +402,9 @@ Next: P12 (gate-4.md draft).
 - Owner: "Yes to all" to gate-5.md §12 questions 1–19 → DECISIONS 63. gate-5.md (status line → APPROVED) and gate5-rep-periods-spec.md copied from `prep` to `gate-5`.
 - PLAN.md: STATUS IN_PROGRESS; Gate 5 work items G5-1…G5-11 added. Next: G5-1 (W-spec F-0.5, Opus).
 - Tests: none run (docs only).
+
+2026-11-28 (scheduled run, formulation lead Opus main session) — G5-1 W-spec F-0.5
+- formulation.md F-0.5: §0 block contract A1–A10 (+F4-8, `flagged` default deviations), §7.1 rep periods + §7.1.10 weighted PDC/calendar/daily-spread/C6/must-run watch, §7.2 linked storage (dcpf, S2 v), §8 hook 13 + 7 health checks + M11–M17, §2.4 heat-rate convention (F4-9), `net_of_btm` rule; §7 gate numbers → DECISIONS 43.
+- benchmarks.md (price series per DECISIONS 45, M1.3 info, trimmed M1.4, ε over n*±2, G5 row, renumbering) and data-schema.md (F-0.5 keys, outputs, rules); DECISIONS 64. Drafts marked superseded.
+- Tests: pytest 841 pass / 6 skip / 7 xfail (docs only); check_markers ok.
+- Owner: note gate-5.md "audit hook 12" is formulation hook 13 (12 = network); README E4 pointer left for the Gate 5 review.

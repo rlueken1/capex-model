@@ -1,6 +1,6 @@
 # DRAFT — Architecture spec: feature-block contract, `ra.prm`, weighted rep-period price duration curve
 
-Status: **DRAFT (prep item P11, 2026-11-27) — not approved, not part of `docs/formulation.md`.** Owner approves or
+Status (2026-11-28, G5-1): **§A and §C copied into `docs/formulation.md` F-0.5 §0 and §7.1.10 (DECISIONS 64); formulation.md is authoritative for them. §B (`ra.prm`) stays DRAFT for Gate 7.** Original status: **DRAFT (prep item P11, 2026-11-27) — not approved, not part of `docs/formulation.md`.** Owner approves or
 amends at a gate boundary; the formulation lead then copies §A into formulation §0 (new), §B into §7 (Gate 7 sketch →
 full spec at the Gate 7 W-spec step) and §C into formulation §7.1.7 / benchmarks.md §2, under the next version string
 with one DECISIONS entry each (proposed texts in §D).
