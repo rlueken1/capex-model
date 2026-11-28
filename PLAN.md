@@ -214,7 +214,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   (note c); benchmarks.md price-series text, M1.3 → info, regression ε, `lmp_components` (note d); F4-8 deviations; one DECISIONS entry.
 - [x] G5-2 Builder [Sonnet]: F4-3 provenance cells + assumptions book, golden refresh of `assumptions.md` (T1–T4, pjm5) in the same
   commit with `SOURCE.txt`; F4-5 solver-status enum. No judging tests.
-- [ ] G5-3 Data lead [Sonnet]: daily-gas fixture, synthetic T6 cases (365-day, forced, calendar), `rts_gmlc_x` with provenance,
+- [~] G5-3 Data lead [Sonnet]: daily-gas fixture, synthetic T6 cases (365-day, forced, calendar), `rts_gmlc_x` with provenance, (claimed 2026-11-28T18:24:55Z)
   F4-9 converter rule (heat-rate cells byte-identical), `net_of_btm` on every case's `load_meta.csv`.
 - [ ] G5-4 Verifier [Sonnet]: T5a–g/T6a–i tests, M11–M17, S2b candidate fixture (fallback hook-level test), F4-5 test, note (c)
   loader test, Q1–Q15 harness with independent PDC/W1 code — all strict xfail before the code exists.
