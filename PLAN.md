@@ -200,7 +200,7 @@ One per session, in order (gate-4.md §10; builder ≠ verifier).
 - [x] G4-10 Verifier [Sonnet], branch `gate-4` (DECISIONS 61(1)): only after G4-9 confirms — the 6 C1/G1 ids → `xfail(strict=True,
   reason="DECISIONS 61: explained UC gap")`, thresholds unchanged; add a non-judging regression pin (C1 7.1 ± 0.5 pp; coal, gas CC
   ± 0.5 pp); check_markers ok; CI green on `gate-4`.
-- [ ] G4-11 Builder [Sonnet], branch `gate-4` (DECISIONS 61(6)): `gate4-fullyear.yml` — r4nf and r4nf-tests jobs run on
+- [~] G4-11 Builder [Sonnet], branch `gate-4` (DECISIONS 61(6)): `gate4-fullyear.yml` — r4nf and r4nf-tests jobs run on (claimed 2026-11-28T14:24Z)
   `workflow_dispatch` only (not on push); R4-F jobs unchanged. Also copy the file to `main` only in the live merge. Proof: CI green.
 - [ ] G4-12 OWNER ACTION (live session, DECISIONS 61(10)): after G4-9…G4-11 and CI green, merge `gate-4` → `main`, mark Gate 4 DONE,
   create `gate-5` from `gate-4`. Scheduled runs never do this item; on reaching it they set STATUS: AWAITING_OWNER_REVIEW.
