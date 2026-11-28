@@ -240,15 +240,16 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   the PLEXOS reference (compare cost and mix, label LMP gaps as expected); also carried F3-3, F3-12 (DECISIONS 52).
 
 
-- [~] P13 Formulation lead [Opus], branch `prep`: revise the P7 DRAFT `docs/gates/gate-5.md` on `prep` (with
+- [x] P13 Formulation lead [Opus], branch `prep`: revise the P7 DRAFT `docs/gates/gate-5.md` on `prep` (with
   `docs/drafts/gate5-rep-periods-spec.md`), folding in the Gate 5 carry list and markets forward notes (a)–(e) from
-  `reports/gate-4-review.md` §4–§5 (DECISIONS 61(11)), and the work items to close them; owner questions at the end. Stays DRAFT. Needs P12 done. (claimed 2026-11-28T15:24:39Z)
+  `reports/gate-4-review.md` §4–§5 (DECISIONS 61(11)), and the work items to close them; owner questions at the end. Stays DRAFT. Needs P12 done.
 - [ ] P14 Formulation lead [Opus], branch `prep`: draft `docs/gates/gate-12a.md` (must-run min-gen proxy, DECISIONS 62): the linear rule
   (per-unit floor g ≥ f·Pmax·avail for must-run classes, f from observed/estimated Pmin per data-sources.md), switch `uc.mingen_proxy` default off,
   labelled rows + price-setter class, RTS-GMLC R4-C targets vs the G4-9 fixed-commitment result, ablation identity, how Gate 11 UC replaces it.
   Owner questions at the end. Stays DRAFT. Needs P13 done.
 
 ## Next
+P13 done 2026-11-28 on `prep` (formulation lead, Opus main session, 4a9d008): `docs/gates/gate-5.md` DRAFT revision 2 — gate numbers per DECISIONS 43; weighted rep-period PDC as primary price check (Q7, trimmed W1 ≤ 0.05 vs R0, P11 §C); Gate 4 carry list §7 (F4-3, F4-5, S2b fixture, F4-8, F4-9, HR-S) and markets notes (a)–(e) §8 with actions; work items G5-1…G5-10; full-year runs dispatch-only; 19 owner questions (all rec yes). Spec draft got status/renumbering + E5 F-0.4 adaptation. Next: **owner approves Gate 5 criteria** (prep `docs/gates/gate-5.md` §12); scheduled runs do P14 (Gate 12a draft, Opus). STATUS stays AWAITING_OWNER_REVIEW.
 Gate 4 DONE 2026-11-28 (owner, live session): G4-12 merged `gate-4` → `main`, `gate-5` created from `gate-4`. Plan adjusted (DECISIONS 62): new Gate 12a must-run min-gen proxy before the PJM scoreboard (Gate 14); draft criteria = prep P14. Next: P13 (Gate 5 criteria draft, Opus), then owner sign-off of Gate 5 criteria; P14 after P13. STATUS stays AWAITING_OWNER_REVIEW until Gate 5 criteria are approved.
 G4-11 done 2026-11-28 on `gate-4` (builder, main session): `gate4-fullyear.yml` r4nf/r4nf-tests now `if: github.event_name == 'workflow_dispatch' && inputs.run != 'R4-F'` (skipped on push, run 46154514930); R4-F jobs unchanged. **CI green** (run 46154514956). G4-9…G4-11 done → STATUS: AWAITING_OWNER_REVIEW. Next: G4-12 (owner, live session: merge `gate-4` → `main` incl. this workflow file, mark Gate 4 DONE, create `gate-5`). Scheduled runs do prep (P13).
 G4-10 done 2026-11-28 on `gate-4` (verifier, main session): the 6 C1/G1 ids (`test_c1_*`, `test_g1_*` × R4-Z/C/N) → `xfail(strict=True, reason="DECISIONS 61: explained UC gap")`, thresholds unchanged; new non-judging `test_c1_g1_regression_pin` (C1 7.1 ± 0.5 pp, signed coal +8.4 ± 0.5 pp, gas CC −10.3 ± 0.5 pp; 3 pass). pytest 841 pass / 0 fail / 7 xfail / 6 skip; check_markers ok. **CI green** (run 46149823966, 4/4 jobs). Next: G4-11 (builder), then G4-12 (owner, live).
@@ -337,6 +338,7 @@ storage, F5 ScipyHighsSolver loses ≤ dual on two-sided rows.
 Rule (DECISIONS 26): buy nothing; simplest model first — add complexity only in its gate, after the simpler model passes.
 
 ## Needs owner
+- 2026-11-28 P13: approve the Gate 5 criteria draft — branch `prep`, `docs/gates/gate-5.md` revision 2, §12 owner questions 1–19 (all rec yes; new 11–19: weighted PDC as primary price check, block contract §A, golden refresh for F4-3, `net_of_btm` rule, S2b fixture with hook-level fallback, F4-5 now, `gate5-fullyear.yml` dispatch-only, HR-S sizing, must-run watch). On approval: copy it to `gate-5`, PM writes G5-1…G5-10 into PLAN.md.
 - (answered 2026-11-28, yes to all 11, DECISIONS 61) 2026-11-28 G4-8: Gate 4 review — 11 yes/no decisions in reports/gate-4-review.md (all rec yes; item 1 conditional on a G4-9 fixed-commitment diagnostic; merge after CI green). Supersedes the open G4-3/G4-4/G4-6a C1/G1 and S2b questions below. Prep list is exhausted, so runs will log "skipped" until you answer or add prep items (rec: P13 formulation lead [Opus] draft docs/gates/gate-5.md).
 - (answered 2026-11-28, DECISIONS 59) 2026-11-28 G4-6b: ledger keeps local rows; complexity verdicts tx.dc_links keep (controllable), tx.model dcpf option / transport default — accepted for G4-8.
 - 2026-11-28 G4-6a (verifier): (1) C1 (7.0–7.1% vs ≤5%) and G1 (coal +8.4 pp, gas CC −10.3 pp vs ≤3 pp) fail as measured on R4-Z/C/N; xfails removed, thresholds unchanged, so **CI on `gate-4` is red on these 6 test ids** until you rule at G4-8 (accept as explained UC/Pmin gap per U0 — 39% of gas-CC energy is committed-at-Pmin above price — or keep as fail). (2) S2b stays strict xfail: ~300 variants give no natural price-setter case-(c) hour; S2c/M13/M16 now pass via a forced interval path. Close Gate 4 on that evidence, or add a hand-built rank-deficient unit test? Details: reports/gate-4-evidence.md.

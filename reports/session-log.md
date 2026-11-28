@@ -392,3 +392,8 @@ Next: P12 (gate-4.md draft).
 - Owner: "adjust plan as recommended and proceed". Gate 4 DONE; `gate-4` merged into `main`; `gate-5` created from `gate-4`.
 - DECISIONS 62: new Gate 12a (must-run min-gen proxy) before Gate 14; prep P14 drafts its criteria after P13.
 - STATUS stays AWAITING_OWNER_REVIEW: Gate 5 criteria (P13 draft) need owner sign-off before gate work.
+
+2026-11-28 (scheduled run) — P13 (prep, formulation lead [Opus], main session, no subagents)
+- `docs/gates/gate-5.md` DRAFT revision 2 on `prep` (4a9d008): DECISIONS 43 gate numbers, weighted rep-period PDC as primary price check (P11 §C), Gate 4 carry list + markets notes (a)–(e) with actions, work items G5-1…G5-10, 19 owner questions (all rec yes). Spec draft: status, renumbering, E5 F-0.4 adaptation.
+- Tests: none run (docs only; no `src/capex/` change).
+- Needs owner: approve Gate 5 criteria (gate-5.md §12). Next prep item: P14 (Gate 12a draft).
