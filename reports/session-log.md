@@ -388,3 +388,7 @@ Next: P12 (gate-4.md draft).
 - `.github/workflows/gate4-fullyear.yml`: r4nf + r4nf-tests `if:` → workflow_dispatch only (DECISIONS 61(6)); R4-F jobs unchanged; header comment updated.
 - Proof: push run 46154514930 shows r4nf/r4nf-tests skipped, r4f/r4f-tests running; ci run 46154514956 green. No `src/capex/` change, no tests changed.
 - G4-9…G4-11 done → STATUS: AWAITING_OWNER_REVIEW. Needs owner: G4-12 (live merge to main, Gate 4 DONE, create gate-5).
+2026-11-28T14:45Z G4-12 + plan change (owner live session, main session as PM)
+- Owner: "adjust plan as recommended and proceed". Gate 4 DONE; `gate-4` merged into `main`; `gate-5` created from `gate-4`.
+- DECISIONS 62: new Gate 12a (must-run min-gen proxy) before Gate 14; prep P14 drafts its criteria after P13.
+- STATUS stays AWAITING_OWNER_REVIEW: Gate 5 criteria (P13 draft) need owner sign-off before gate work.

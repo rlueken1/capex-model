@@ -1,7 +1,8 @@
 # PLAN
 
 STATUS: AWAITING_OWNER_REVIEW
-CURRENT GATE: 4 (RTS-GMLC fixed-fleet dispatch vs PLEXOS) — criteria approved 2026-11-27 (DECISIONS 55), branch `gate-4`; review answered 2026-11-28 (owner yes to all 11, DECISIONS 61) — closing items G4-9…G4-11, then merge in a live owner session
+CURRENT GATE: 5 (Rep periods + storage + renewables) — criteria not yet approved: prep P13 revises the DRAFT `docs/gates/gate-5.md`, then owner sign-off; branch `gate-5` (from `gate-4`)
+GATE 4: approved by owner 2026-11-28 (DECISIONS 61, 62); merged into `main` 2026-11-28 on owner instruction (live session)
 GATE 3: approved by owner 2026-11-27 (DECISIONS 54); merged into `main` 2026-11-27 (8ba64d2) on owner instruction (live session)
 GATE 2: approved by owner 2026-11-27 (DECISIONS 42); merged into `main` 2026-11-27 on owner instruction (live session)
 GATE 1: approved by owner 2026-11-26 (DECISIONS 33, 37); merged into `main` 2026-11-26 on owner instruction
@@ -29,6 +30,7 @@ PJM single node → PJM zonal. Features are proven on test systems before touchi
 | 10 | Zonal transmission + expansion | interfaces, congestion price-setters; on RTS-GMLC; ledger |
 | 11 | Clustered linear UC | linearized only (continuous commitment, no binaries; DECISIONS 46): min gen, starts, ramps; switch `uc.enabled` **default off**; ledger reports its effect on builds and PDC fit; default-on considered no earlier than Gate 19 (calibration); on RTS-GMLC |
 | 12 | Policy + build/retirement realism | state RPS/CES (NJ, MD, IL, VA), RGGI by state, federal credits under current law; annual build limits by tech/zone (queue reality); going-forward-cost retirements (allowed with `ra.prm` on); announced retirements/RMR fixed |
+| 12a | Must-run min-gen proxy | simplest linear stand-in for must-run (nuclear, coal, CC Pmin floors / must-run share; no commitment variables); switch default off; on RTS-GMLC R4-C it must close most of the Gate 4 C1/G1 gap (targets set in the P14 draft; reference: 0.70% / 1.25 pp with PLEXOS commitment fixed); ablation + complexity-ledger row; must pass before Gate 14 (DECISIONS 62). Superseded by Gate 11 UC when that lands |
 | **C. PJM** |||
 | 13 | PJM one-zone data slice | e.g. Dominion, 2023; daily hub gas (Tetco M3, Transco Z6, Dominion South); fleet with provenance + estimation hierarchy |
 | 14 | Scoreboard v0 (one zone) | fixed-fleet backcast; outages (seasonal maintenance, forced), imports/exports, nuclear/hydro/pumped storage, DR; extreme events (e.g. Winter Storm Elliott) as forced periods; baseline errors |
@@ -202,7 +204,7 @@ One per session, in order (gate-4.md §10; builder ≠ verifier).
   ± 0.5 pp); check_markers ok; CI green on `gate-4`.
 - [x] G4-11 Builder [Sonnet], branch `gate-4` (DECISIONS 61(6)): `gate4-fullyear.yml` — r4nf and r4nf-tests jobs run on
   `workflow_dispatch` only (not on push); R4-F jobs unchanged. Also copy the file to `main` only in the live merge. Proof: CI green.
-- [ ] G4-12 OWNER ACTION (live session, DECISIONS 61(10)): after G4-9…G4-11 and CI green, merge `gate-4` → `main`, mark Gate 4 DONE,
+- [x] G4-12 OWNER ACTION (live session, DECISIONS 61(10)): after G4-9…G4-11 and CI green, merge `gate-4` → `main`, mark Gate 4 DONE,
   create `gate-5` from `gate-4`. Scheduled runs never do this item; on reaching it they set STATUS: AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
@@ -241,8 +243,13 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [ ] P13 Formulation lead [Opus], branch `prep`: revise the P7 DRAFT `docs/gates/gate-5.md` on `prep` (with
   `docs/drafts/gate5-rep-periods-spec.md`), folding in the Gate 5 carry list and markets forward notes (a)–(e) from
   `reports/gate-4-review.md` §4–§5 (DECISIONS 61(11)), and the work items to close them; owner questions at the end. Stays DRAFT. Needs P12 done.
+- [ ] P14 Formulation lead [Opus], branch `prep`: draft `docs/gates/gate-12a.md` (must-run min-gen proxy, DECISIONS 62): the linear rule
+  (per-unit floor g ≥ f·Pmax·avail for must-run classes, f from observed/estimated Pmin per data-sources.md), switch `uc.mingen_proxy` default off,
+  labelled rows + price-setter class, RTS-GMLC R4-C targets vs the G4-9 fixed-commitment result, ablation identity, how Gate 11 UC replaces it.
+  Owner questions at the end. Stays DRAFT. Needs P13 done.
 
 ## Next
+Gate 4 DONE 2026-11-28 (owner, live session): G4-12 merged `gate-4` → `main`, `gate-5` created from `gate-4`. Plan adjusted (DECISIONS 62): new Gate 12a must-run min-gen proxy before the PJM scoreboard (Gate 14); draft criteria = prep P14. Next: P13 (Gate 5 criteria draft, Opus), then owner sign-off of Gate 5 criteria; P14 after P13. STATUS stays AWAITING_OWNER_REVIEW until Gate 5 criteria are approved.
 G4-11 done 2026-11-28 on `gate-4` (builder, main session): `gate4-fullyear.yml` r4nf/r4nf-tests now `if: github.event_name == 'workflow_dispatch' && inputs.run != 'R4-F'` (skipped on push, run 46154514930); R4-F jobs unchanged. **CI green** (run 46154514956). G4-9…G4-11 done → STATUS: AWAITING_OWNER_REVIEW. Next: G4-12 (owner, live session: merge `gate-4` → `main` incl. this workflow file, mark Gate 4 DONE, create `gate-5`). Scheduled runs do prep (P13).
 G4-10 done 2026-11-28 on `gate-4` (verifier, main session): the 6 C1/G1 ids (`test_c1_*`, `test_g1_*` × R4-Z/C/N) → `xfail(strict=True, reason="DECISIONS 61: explained UC gap")`, thresholds unchanged; new non-judging `test_c1_g1_regression_pin` (C1 7.1 ± 0.5 pp, signed coal +8.4 ± 0.5 pp, gas CC −10.3 ± 0.5 pp; 3 pass). pytest 841 pass / 0 fail / 7 xfail / 6 skip; check_markers ok. **CI green** (run 46149823966, 4/4 jobs). Next: G4-11 (builder), then G4-12 (owner, live).
 G4-9 done 2026-11-28 on `gate-4` (verifier, main session): fixed-commitment diagnostic **confirms** the UC explanation — R4-C with PLEXOS commitment fixed (independent scipy route, `rts_compare.fixed_commitment_lp`): C1 7.14% → 0.70%, coal +8.37 → +1.25 pp, gas CC −10.29 → −1.24 pp, mean price 21.90 = PLEXOS; evidence §15; `tests/test_g4_fixed_commitment.py` 5 pass. pytest 838 pass / 6 fail (known C1/G1) / 1 xfail / 6 skip; check_markers ok. Next: G4-10 (verifier), G4-11 (builder).

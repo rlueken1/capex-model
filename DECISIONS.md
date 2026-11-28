@@ -412,3 +412,10 @@
     **after** G4-9 confirms and the xfail conversion turns CI green on `gate-4` (merge in a live owner session; scheduled
     runs never merge). (11) Gate 5 carry list (review §5: F4-3, F4-5, S2b fixture, F4-8/F4-9 notes, optional secant
     heat-rate sizing) and markets forward notes (a)–(e) are inputs to the Gate 5 criteria draft (prep P13).
+62. (owner, live session 2026-11-28) (1) **Gate 4 DONE**: G4-9…G4-11 complete, CI green on `gate-4` (run 46154900942); `gate-4` merged into
+    `main` (incl. `gate4-fullyear.yml`); `gate-5` created from `gate-4`. (2) **New Gate 12a — must-run min-gen proxy**, its own gated feature
+    before the PJM scoreboard (Gate 14), because the Gate 4 UC gap (coal +8.4 / gas CC −10.3 pp on RTS-GMLC, 92% of it from Pmin
+    commitment) would otherwise dominate the first PJM backcast. Simplest form first (DECISIONS 26): linear per-unit output floors for
+    must-run classes, no commitment variables, switch default off, ablation + complexity-ledger row; proven on RTS-GMLC before PJM.
+    Chosen over moving Gate 11 (linear UC) earlier because it is smaller; Gate 11 stays where it is and supersedes the proxy. This
+    revises the "no min-gen proxy at this gate" note in DECISIONS 61(1) for later gates only. Criteria drafted in prep P14.
