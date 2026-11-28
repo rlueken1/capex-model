@@ -193,7 +193,7 @@ One per session, in order (gate-4.md §10; builder ≠ verifier).
   G4-7: F4-10 S2b route (candidate fixture / hook-level test / accept strict xfail); F4-3 (provenance_cells.csv → assumptions book)
   and F4-5 (solver-status enum) as Gate 5 items; optional R4-C sizing of the secant heat rate (DECISIONS 57) for G1.
 
-- [~] G4-9 Verifier [Sonnet], branch `gate-4` (DECISIONS 61(1)) (claimed 2026-11-28T12:24:27Z): fixed-commitment diagnostic — rerun R4-C in the independent
+- [x] G4-9 Verifier [Sonnet], branch `gate-4` (DECISIONS 61(1)): fixed-commitment diagnostic — rerun R4-C in the independent
   scipy harness (`tests/g4lib.py`/`tests/rts_compare.py`, no capex import) with PLEXOS commitment fixed (g ∈ [Pmin·u^PX, Pmax·u^PX],
   u^PX from the reference dispatch); report C1 and G1 (coal, gas CC) in `reports/gate-4-evidence.md` §15. No `src/capex/` change.
   If C1 ≲ 2% and coal/gas CC ≤ 3 pp: confirmed. If not: write it under "Needs owner", Gate 4 stays open, skip G4-10.
@@ -243,6 +243,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   `reports/gate-4-review.md` §4–§5 (DECISIONS 61(11)), and the work items to close them; owner questions at the end. Stays DRAFT. Needs P12 done.
 
 ## Next
+G4-9 done 2026-11-28 on `gate-4` (verifier, main session): fixed-commitment diagnostic **confirms** the UC explanation — R4-C with PLEXOS commitment fixed (independent scipy route, `rts_compare.fixed_commitment_lp`): C1 7.14% → 0.70%, coal +8.37 → +1.25 pp, gas CC −10.29 → −1.24 pp, mean price 21.90 = PLEXOS; evidence §15; `tests/test_g4_fixed_commitment.py` 5 pass. pytest 838 pass / 6 fail (known C1/G1) / 1 xfail / 6 skip; check_markers ok. Next: G4-10 (verifier), G4-11 (builder).
 Owner 2026-11-28 (live, DECISIONS 61): yes to all 11 Gate 4 review items. Gate 4 closes after G4-9 (fixed-commitment diagnostic must confirm the UC explanation), G4-10 (strict xfail + regression pin, CI green), G4-11 (R4-NF dispatch-only); then G4-12 merge in a live session. STATUS → IN_PROGRESS. Prep P13 (gate-5.md draft, Opus) added for runs that find the gate item claimed. Next: G4-9.
 G4-8 done 2026-11-28 on `gate-4` (PM main session + markets reviewer Opus): `reports/gate-4-review.md` — 11 yes/no decisions. C1/G1 fail as measured, explained by UC (no-load = 95% of basis gap; gas-CC Pmin must-run = 92% of the gas-CC shift); rec accept **conditional on G4-9** (verifier: fixed-commitment diagnostic in the scipy harness), then 6 ids → strict xfail citing a DECISIONS entry + regression pin. R4-NF did not finish in 120 min (run 46107908584). S2b → Gate 5 fixture. STATUS → AWAITING_OWNER_REVIEW; prep lane only.
 G4-7-fix3 done 2026-11-28 on `gate-4` (verifier, main session): `reports/performance-ledger.md` gains T1, T2a–c, T3a–b, T4 (size = golden `conditioning.json`, previous gate n/a) and pjm5 transport/dcpf(angle)/ptdf (sizes = gate-3-evidence §8, ratios 1.15/1.00/0.90 ≤ 2×), median of 7, own process each; `tests/test_g4_ledger_rows.py` 21 pass (ledger vs golden/§8 sizes, ratio ≤ 2, rebuilt LP size = ledger). F4-4 closed. pytest 833 pass / 6 fail (known C1/G1) / 1 xfail / 6 skip; check_markers ok. Next: G4-8 (PM + markets reviewer Opus).

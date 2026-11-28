@@ -398,3 +398,47 @@ DCPF_CHECKS = ["kvl.recompute", "ptdf.recompute", "lmp.decomposition", "congesti
 def unexplained_count(tables: dict) -> int:
     ps = tables["price_setter"]
     return int((ps["primary_class"] == "UNEXPLAINED").sum() + ps["flags"].fillna("").astype(str).str.contains("UNEXPLAINED").sum())
+
+
+# ------------------------------------------------------------------------------------------ G4-9 fixed-commitment diagnostic
+@lru_cache(maxsize=None)
+def fixed_commitment_lp(case: str = "rts_gmlc_px_cp", variant: str = "notx") -> dict:
+    """G4-9 (DECISIONS 61(1)): the independent zonal LP of `zonal_lp` with the PLEXOS commitment fixed. Thermal unit r in
+    hour h: Pmin_r u^PX_rh <= g_rh <= cap_rh u^PX_rh (cap = availability x k0, Pmin = x_pmin_mw); non-thermal bounds
+    unchanged. Diagnostic only (not a model feature, DECISIONS 26): it tells whether UC commitment explains C1/G1.
+    The PLEXOS dispatch stays feasible (F0), so the LP is feasible and Z_fix <= C^PX_our."""
+    cd = case_data(case)
+    units = cd.res["resource_id"].tolist()
+    com = ref_wide(variant, "commitment")
+    is_th = (cd.res.set_index("resource_id")["type"].reindex(units) == "TH").to_numpy()
+    pmin = cd.res.set_index("resource_id")["x_pmin_mw"].reindex(units).fillna(0.0).to_numpy(float)
+    zi = {z: i for i, z in enumerate(cd.zones)}
+    R, Z, Lk = len(units), len(cd.zones), len(cd.links)
+    zr = np.array([zi[cd.zone_of[u]] for u in units])
+    n = R + Z + Lk
+    Aeq = np.zeros((Z, n))
+    for r in range(R):
+        Aeq[zr[r], r] = 1.0
+    for z in range(Z):
+        Aeq[z, R + z] = 1.0
+    for k, (_, l) in enumerate(cd.links.iterrows()):
+        Aeq[zi[l["zone_to"]], R + Z + k] += 1.0
+        Aeq[zi[l["zone_from"]], R + Z + k] -= 1.0
+    H = len(cd.load)
+    gen, price = np.zeros((H, R)), np.zeros((H, Z))
+    tot, unserved = 0.0, 0.0
+    for h in range(H):
+        D = cd.load.iloc[h].to_numpy(float)
+        cap = cd.cap.iloc[h][units].to_numpy(float)
+        u = np.where(is_th, com.iloc[h].reindex(units).fillna(0.0).to_numpy(float) > 0.5, True)
+        lo = np.where(is_th & u, np.minimum(pmin, cap), 0.0)
+        hi = np.where(u, cap, 0.0)
+        c = np.r_[cd.mc.iloc[h][units].to_numpy(float), np.full(Z, VOLL), np.zeros(Lk)]
+        bounds = list(zip(lo, hi)) + [(0, d) for d in D] + [(-l["ntc_rev_mw"], l["ntc_fwd_mw"]) for _, l in cd.links.iterrows()]
+        r = linprog(c, A_eq=Aeq, b_eq=D, bounds=bounds, method="highs")
+        assert r.status == 0, (h, r.message)
+        tot += r.fun - VOLL * r.x[R:R + Z].sum()
+        unserved += r.x[R:R + Z].sum()
+        gen[h], price[h] = r.x[:R], r.eqlin.marginals
+    return dict(Z=tot, unserved_mwh=unserved, gen=pd.DataFrame(gen, index=cd.load.index, columns=units),
+                price=pd.DataFrame(price, index=cd.load.index, columns=cd.zones))

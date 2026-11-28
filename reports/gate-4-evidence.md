@@ -215,3 +215,24 @@ rts_gmlc (full fleet, local run; the rts_gmlc_px artifact is on Actions only), 3
 ## 14. Addendum from the duplicate G4-6b run (takeover at 04:24Z; the original run finished first)
 - **Finding on the R4-NX ablation (for G4-7):** `tx.dc_links: exclude`, window p063-p067, local 2-cpu run: health 30 pass / **1 fail, `price_setter.loop_alpha` 2.4e-3 vs tolerance 1e-6** (`max(|Σα − 1|, |π − Σα c|)` over CONGESTION_LOOP rows). R4-N (controllable DC1) passes all 31. gate-4.md §5 does not judge R4-NX, so no gate criterion fails, but it is a health fail on a supported switch value. No threshold changed. Single run, not yet reproduced by a second verifier.
 - **`rts_gmlc_px` full-year price-setter shares** (local re-run, 245 s wall, 2.3 GB, 23/23 health pass, UNEXPLAINED 0 of 26,352 zone-hours): all MARGINAL_UNIT; by fuel coal 52.3%, gas 39.8%, nuclear 3.5%, none 4.4%. Complements §10 (full-fleet `rts_gmlc`).
+
+## 15. G4-9 fixed-commitment diagnostic (DECISIONS 61(1)) — **confirms the UC explanation**
+Route: independent scipy harness, `tests/rts_compare.py::fixed_commitment_lp` (no capex import), R4-C case `rts_gmlc_px_cp`
+vs PLEXOS noTX, 336-h window. Same LP as `zonal_lp` except each thermal unit-hour is bounded by the PLEXOS commitment:
+Pmin·u^PX ≤ g ≤ cap·u^PX (Pmin = `x_pmin_mw`, cap = availability × k0, u^PX ∈ {0,1} from `commitment`); VRE/hydro unchanged.
+No `src/capex/` change. Tests `tests/test_g4_fixed_commitment.py` (5 pass, 3 s).
+
+| Metric | free LP (R4-C, evidence §3) | PLEXOS commitment fixed | confirm rule | result |
+|---|---|---|---|---|
+| Z ($, 336 h) | 23,879,506 | 25,535,383 | ≤ C^PX_our 25,714,970 | pass (lower bound holds) |
+| C1 gap | 7.14% | **0.70%** | ≲ 2% | **confirmed** |
+| coal share (PLEXOS 31.86%) | 40.23% (+8.37 pp) | 33.10% (**+1.25 pp**) | ≤ 3 pp | **confirmed** |
+| gas CC share (PLEXOS 24.61%) | 14.32% (−10.29 pp) | 23.37% (**−1.24 pp**) | ≤ 3 pp | **confirmed** |
+| gas CT / oil / nuclear | 1.33 / 0.00 / 7.49% | 0.14 / 0.02 / 7.48% (all ≤ 0.01 pp) | — | — |
+| hydro / wind / PV / RTPV | 12.21 / 10.04 / 8.71 / 5.66% | 11.89 / 9.79 / 8.54 / 5.65% (≤ 0.32 pp) | — | — |
+| unserved MWh | 0 | 0 | — | — |
+| mean price ($/MWh; PLEXOS 21.90) | 25.59 | 21.90 (MAE 1.34, corr 0.989 hourly) | reported | — |
+
+Fixing commitment alone removes 90% of the cost gap (residual 0.70% ≈ no-load cost/heat-rate curvature and reserves,
+which the LP still omits) and brings coal and gas CC within 1.3 pp. The price level also matches (mean 21.90 vs 21.90).
+Verdict for G4-10: **confirmed** — the 6 C1/G1 ids become strict xfails citing DECISIONS 61 with the regression pin.

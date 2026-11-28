@@ -376,3 +376,7 @@ Next: P12 (gate-4.md draft).
 - Owner "Yes to all" on the 11 items in reports/gate-4-review.md → DECISIONS 61. STATUS → IN_PROGRESS.
 - Added closing items G4-9 (verifier: fixed-commitment diagnostic), G4-10 (strict xfail + regression pin), G4-11 (R4-NF dispatch-only), G4-12 (owner merge, live session); prep P13 (Opus: revise gate-5.md draft with the carry list).
 - No tests run (planning only). Owner: merge waits for G4-9 to confirm the UC explanation and CI green.
+2026-11-28T12:24Z G4-9 (verifier, main session, scheduled run) — fixed-commitment diagnostic
+- R4-C in the independent scipy harness with PLEXOS commitment fixed: C1 7.14% → 0.70%, coal +8.37 → +1.25 pp, gas CC −10.29 → −1.24 pp → UC explanation **confirmed** (evidence §15).
+- New `rts_compare.fixed_commitment_lp` + `tests/test_g4_fixed_commitment.py` (5 pass). No `src/capex/` change.
+- pytest 838 pass / 6 fail (known C1/G1, to strict xfail in G4-10) / 1 xfail / 6 skip; check_markers ok. Nothing for the owner.
