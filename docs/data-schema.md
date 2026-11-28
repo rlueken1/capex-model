@@ -44,8 +44,11 @@ G5-1 (DECISIONS 64, formulation F-0.5): `ts.*` and `storage.inter_period` switch
   (`table,row_key,column,source_id,vintage,retrieved,method,basis,confidence,est_level`), which overrides the row default.
   Rationale: one row per unit stays readable and diffable; per-cell provenance everywhere (wide `*_src` columns or tidy
   long-format values) triples width or breaks joins, yet the estimation hierarchy genuinely needs cell resolution for
-  PJM fleet data (G11+). The loader writes `resolved_provenance.parquet`, one row per (table,row_key,column),
-  which the assumptions book and the "share observed/estimated/assumed" statistics read.
+  PJM fleet data (G11+). The loader builds `Case.resolved_provenance` (one row per non-null value cell
+  (table,row_key,column), P fields resolved, flag `override`; `provenance_cells.csv` is optional, not in the manifest,
+  not hashed, `row_key` `*` = every row, `column` may be a comma list; `link_type` is a format flag, not a cell; overrides
+  of rows dropped by `tx.dc_links: exclude` are dropped; an unknown row or column is a load error). The assumptions book
+  and the "share observed/estimated/assumed" statistics read it. The parquet file is not written yet.
 - **Time-series tables** (load, profiles, fuel, outages): too large for per-row P. Provenance is **per series** in a
   companion `<table>_meta.csv` keyed by the series key (zone / resource / hub), with P (+ `dollar_year` if a cost).
 - **Rejected:** a value-bearing table or series without P, `method=assumed` with `confidence=high`,

@@ -6,10 +6,42 @@ import pandas as pd
 from ..data import PROVENANCE_TABLES, Case
 
 
+FAMILY_COLUMNS = {"capacity": ("k0_mw", "e0_mwh", "xmax_mw", "xmax_mwh"), "heat rate": ("heat_rate_mmbtu_mwh",),
+                  "VOM": ("vom_usd_mwh", "mc_override_usd_mwh"), "FOM": ("fom_usd_mw_yr", "fom_usd_mwh_yr"),
+                  "capex": ("capex_usd_mw", "capex_usd_mwh", "cfix_override_usd_mw_yr", "cfix_e_override_usd_mwh_yr")}
+FAMILY_TABLES = {"fuel_prices_meta": "fuel price", "load_meta": "load", "availability_meta": "profiles"}
+METHOD_ORDER = ["observed", "derived", "estimated", "assumed"]
+
+
+def _family(cell: pd.Series) -> str:
+    """Parameter family of a resolved cell (data-sources.md section 2); everything else is `other`."""
+    by_column = {c: f for f, cols in FAMILY_COLUMNS.items() for c in cols}
+    return FAMILY_TABLES.get(cell["table"]) or (by_column.get(cell["column"], "other") if cell["table"] == "resources"
+                                                else "other")
+
+
 def provenance_mix(case: Case) -> pd.DataFrame:
-    rows = [(name, m, c, n) for name in PROVENANCE_TABLES if name in case.tables
-            for (m, c), n in case.tables[name].groupby(["method", "confidence"]).size().items()]
-    return pd.DataFrame(rows, columns=["table", "method", "confidence", "rows"])
+    """Per parameter family, the share of cells and (resource families) of existing capacity k0_mw by method."""
+    cells = case.resolved_provenance.assign(family=lambda d: d.apply(_family, axis=1))
+    out = []
+    for weight, label in (("count", "cells"), ("weight_mw", "MW")):
+        w = pd.Series(1.0, index=cells.index) if weight == "count" else cells["weight_mw"]
+        share = (cells.assign(w=w).dropna(subset=["w"]).pivot_table(index="family", columns="method", values="w",
+                                                                    aggfunc="sum", fill_value=0.0)
+                 .reindex(columns=METHOD_ORDER, fill_value=0.0))
+        share = share[share.sum(axis=1) > 0]
+        out.append((share.div(share.sum(axis=1), axis=0)).round(3).reset_index().assign(share_of=label))
+    mix = pd.concat(out, ignore_index=True)
+    return mix[["family", "share_of", *METHOD_ORDER]]
+
+
+def override_lines(case: Case) -> list[str]:
+    """One line per cell-level override of `provenance_cells.csv` (data-sources.md section 7), sorted by cell."""
+    cells = case.resolved_provenance
+    over = cells[cells["override"]].sort_values(["table", "row_key", "column"])
+    return [f"- {r.table}.{r.row_key}.{r.column}: {r.method}, {r.confidence}"
+            f"{'' if pd.isna(r.est_level) else f', est_level {int(r.est_level)}'}, {r.source_id}: {r.basis}"
+            for r in over.itertuples()]
 
 
 def counts(case: Case) -> pd.DataFrame:
@@ -49,10 +81,11 @@ def run_header(case: Case, run_id: str, fingerprint: str) -> list[str]:
 
 def assumptions_book(case: Case, run_id: str, fingerprint: str) -> str:
     """Markdown assumptions book for one run."""
-    sections = [("Provenance mix", provenance_mix(case)), ("Dollar-year conversions to base "
+    sections = [("Provenance mix by parameter family", provenance_mix(case)), ("Dollar-year conversions to base "
                 f"{case.base_dollar_year}$", case.conversions), ("Annualization table (formulation 5.2)",
                 case.annualization), ("Counts", counts(case))]
     parts = [f"# Assumptions book: {case.case_id}", "\n".join(run_header(case, run_id, fingerprint))]
     for title, table in sections:
         parts += [f"## {title}", table.to_string(index=False) if len(table) else "(none)"]
+    parts += ["## Overrides and adjustments (cell-level provenance)", "\n".join(override_lines(case)) or "(none)"]
     return "\n\n".join(parts) + "\n"

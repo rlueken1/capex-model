@@ -408,3 +408,9 @@ Next: P12 (gate-4.md draft).
 - benchmarks.md (price series per DECISIONS 45, M1.3 info, trimmed M1.4, ε over n*±2, G5 row, renumbering) and data-schema.md (F-0.5 keys, outputs, rules); DECISIONS 64. Drafts marked superseded.
 - Tests: pytest 841 pass / 6 skip / 7 xfail (docs only); check_markers ok.
 - Owner: note gate-5.md "audit hook 12" is formulation hook 13 (12 = network); README E4 pointer left for the Gate 5 review.
+
+2026-11-28 (scheduled run, builder Sonnet) — G5-2 F4-3 provenance cells + assumptions book, F4-5 status enum
+- `data.py` `resolved_provenance` (row defaults + `provenance_cells.csv` overrides); assumptions book: mix by parameter family + cell-level overrides list; DECISIONS 65.
+- One-time golden refresh of `assumptions.md` (T1–T4, pjm5 angle/ptdf) with SOURCE.txt notes; other golden bytes unchanged.
+- `SolveStatus` enum in `solver.py` (HiGHS + scipy; scipy no longer raises); `audit/loop.py` free of HiGHS strings.
+- Tests: pytest 841 pass / 6 skip / 7 xfail. No judging tests (G5-4). Owner: nothing blocking.

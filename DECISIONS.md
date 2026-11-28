@@ -466,3 +466,13 @@
     an F-0.5 case (every fingerprint changes once; F-0.2–F-0.4 canonical outputs unchanged, A10). `ra.prm`
     (architecture-spec §B, O1–O3) is not in F-0.5; it waits for Gate 7, its toy renamed T7p. Not done here (not in the
     G5-1 list): architecture-spec §D E4 (a `docs/gates/README.md` pointer to §0) — left for the PM at the Gate 5 review.
+
+65. **G5-2 builder choices** (F4-3, F4-5; no formulation change). (1) `resolved_provenance` is an in-memory `Case` field, one row
+    per non-null value cell of the provenance tables; `link_type` is excluded (a format flag; the book must not depend on it,
+    7.4a.12). The parquet file of data-sources.md is not written yet. (2) Book section 2 replaces the per-table mix by the
+    per-family mix (observed/derived/estimated/assumed shares of cells, and of `k0_mw` for resource families; families
+    capacity, heat rate, VOM, FOM, capex, fuel price, load, profiles, `other`; no outage cells exist yet); the est_level split
+    is not shown. Section 7 lists every cell-level override as its own line. T1-T4/pjm5 `assumptions.md` goldens refreshed once
+    (DECISIONS 63(13)); other golden bytes unchanged. (3) `SolveStatus` (OPTIMAL, INFEASIBLE, UNBOUNDED,
+    UNBOUNDED_OR_INFEASIBLE, OTHER; str values equal the old HiGHS strings so `run.json` is unchanged); the scipy adapter returns
+    its status instead of raising (`run.solve_case` still raises `SolverError` when not optimal).

@@ -4,7 +4,7 @@ from __future__ import annotations
 import calendar
 import hashlib
 import warnings
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from datetime import date
 from pathlib import Path
 
@@ -60,6 +60,10 @@ LINK_TYPES = ("ac", "dc")
 AUDIT_PROFILES = ("exact", "standard")
 MW_TOLERANCE_KEYS = ("bal_residual_mw", "kvl_residual_mw")    # not fields of the tolerance set under `standard`
 PROVENANCE_TABLES = ["load_meta", "links", "resources", "finance", "availability_meta", "fuel_prices_meta", "deflator"]
+CELLS_FILE = "provenance_cells.csv"
+CELL_KEYS = ["table", "row_key", "column"]
+CELL_FIELDS = PROV + ["est_level"]
+NOT_CELLS = ("link_type",)      # format flag, not an input value: the book must not depend on its presence (7.4a.12)
 
 
 class DataError(ValueError):
@@ -142,6 +146,7 @@ class Case:
     n_avail_zeroed: int
     audit_profile: str | None = None         # top-level `audit_profile`; None = key absent = exact (formulation 3)
     excluded_links: tuple[str, ...] = ()     # dc rows dropped by tx.dc_links = exclude
+    resolved_provenance: pd.DataFrame = field(default_factory=pd.DataFrame)    # one row per value cell (data-schema 0)
 
     @property
     def dcpf(self) -> bool:
@@ -263,6 +268,15 @@ def check_schema(tables: dict[str, pd.DataFrame]) -> None:
             raise DataError(f"{name}: duplicate keys {keys}")
 
 
+def invalid_provenance(df: pd.DataFrame, sources: set[str]) -> pd.Series:
+    """Rows of `df` (P columns, optional est_level) that break the provenance rules of data-schema section 6.7."""
+    bad = ~df["method"].isin(METHODS) | ~df["confidence"].isin(CONFIDENCE)
+    bad |= (df["method"] == "assumed") & (df["confidence"] == "high")
+    bad |= ~df["source_id"].isin(sources)
+    level = df["est_level"] if "est_level" in df.columns else pd.Series(np.nan, index=df.index)
+    return bad | (df["method"].isin(["estimated", "derived"]) & (~level.isin([1, 2, 3, 4]) | df["basis"].isna()))
+
+
 def check_provenance(tables: dict[str, pd.DataFrame]) -> None:
     """Provenance fields P on every row of value-bearing tables (data-schema section 6.7)."""
     sources = set(tables["sources"]["source_id"])
@@ -271,13 +285,65 @@ def check_provenance(tables: dict[str, pd.DataFrame]) -> None:
         if name not in tables:
             continue
         df = tables[name]
-        bad = ~df["method"].isin(METHODS) | ~df["confidence"].isin(CONFIDENCE)
-        bad |= (df["method"] == "assumed") & (df["confidence"] == "high")
-        bad |= ~df["source_id"].isin(sources)
-        level = df["est_level"] if "est_level" in df.columns else pd.Series(np.nan, index=df.index)
-        bad |= df["method"].isin(["estimated", "derived"]) & (~level.isin([1, 2, 3, 4]) | df["basis"].isna())
+        bad = invalid_provenance(df, sources)
         if bad.any() or pd.to_datetime(df["retrieved"]).dt.date.gt(today).any():
             raise DataError(f"{name}: invalid provenance on rows {list(df.index[bad])}")
+
+
+def _row_defaults(name: str, df: pd.DataFrame) -> pd.DataFrame:
+    """One row per non-null value cell of a provenance table, carrying the row's default P fields."""
+    key = SCHEMA[name][2][0]
+    df = df if "est_level" in df.columns else df.assign(est_level=np.nan)
+    fields_ = CELL_FIELDS
+    value_cols = [c for c in df.columns if c != key and c not in CELL_FIELDS + list(NOT_CELLS)
+                  and not c.startswith("x_")]
+    long = df.melt(id_vars=[key] + fields_, value_vars=value_cols, var_name="column",
+                   value_name="value").dropna(subset=["value"]).rename(columns={key: "row_key"})
+    weight = (df.set_index(key)["k0_mw"].reindex(long["row_key"]).to_numpy() if name == "resources" and "k0_mw" in df
+              else np.nan)
+    return long.drop(columns="value").assign(table=name, weight_mw=weight, override=False)
+
+
+def _expand_cells(cells: pd.DataFrame, tables: dict[str, pd.DataFrame], excluded: tuple[str, ...]) -> pd.DataFrame:
+    """Validate the `provenance_cells.csv` rows and expand `*` row keys and comma-separated column lists."""
+    absent = [c for c in CELL_KEYS + PROV if c not in cells.columns]
+    if absent:
+        raise DataError(f"{CELLS_FILE}: missing columns {absent}")
+    cells = cells if "est_level" in cells.columns else cells.assign(est_level=np.nan)
+    if cells[CELL_KEYS + PROV].isna().any().any() or not cells["table"].isin(PROVENANCE_TABLES).all():
+        raise DataError(f"{CELLS_FILE}: null in {CELL_KEYS + PROV} or table not in {PROVENANCE_TABLES}")
+    bad = invalid_provenance(cells, set(tables["sources"]["source_id"]))
+    if bad.any():
+        raise DataError(f"{CELLS_FILE}: invalid provenance on rows {list(cells.index[bad])}")
+    rows = []
+    for rec in cells.assign(column=cells["column"].str.split(",")).explode("column").to_dict("records"):
+        df, column = tables[rec["table"]], rec["column"].strip()
+        keys = list(df[SCHEMA[rec["table"]][2][0]])
+        if rec["row_key"] != "*" and rec["row_key"] not in keys:
+            if rec["row_key"] in excluded:
+                continue
+            raise DataError(f"{CELLS_FILE}: unknown row_key {rec['table']}.{rec['row_key']}")
+        if column not in df.columns:
+            raise DataError(f"{CELLS_FILE}: unknown column {rec['table']}.{column}")
+        rows += [{**rec, "row_key": k, "column": column} for k in (keys if rec["row_key"] == "*" else [rec["row_key"]])]
+    out = pd.DataFrame(rows, columns=cells.columns)
+    if out.duplicated(CELL_KEYS).any():
+        raise DataError(f"{CELLS_FILE}: a cell is overridden more than once")
+    return out
+
+
+def resolve_provenance(tables: dict[str, pd.DataFrame], case_dir: Path, excluded: tuple[str, ...] = ()) -> pd.DataFrame:
+    """`resolved_provenance`: one row per value cell (table, row_key, column) with its P fields, the row default unless
+    the optional per-case `provenance_cells.csv` overrides that cell (data-schema section 0). Overrides on rows dropped
+    by `tx.dc_links: exclude` are dropped with them; an override of a blank cell has no effect."""
+    base = pd.concat([_row_defaults(n, tables[n]) for n in PROVENANCE_TABLES if n in tables],
+                     ignore_index=True).set_index(CELL_KEYS)
+    path = case_dir / CELLS_FILE
+    if path.exists():
+        over = _expand_cells(pd.read_csv(path), tables, excluded).assign(override=True).set_index(CELL_KEYS)
+        hit = over.index.intersection(base.index)
+        base.loc[hit, CELL_FIELDS + ["override"]] = over.loc[hit, CELL_FIELDS + ["override"]]
+    return base.reset_index()[CELL_KEYS + CELL_FIELDS + ["weight_mw", "override"]]
 
 
 def read_deflator(tables: dict[str, pd.DataFrame], base_year: int) -> econ.Deflator:
@@ -650,7 +716,7 @@ def load_case(case_dir: str | Path) -> Case:
         switches=manifest.get("switches", {}),
         solver_config=manifest.get("solver", {}), seed=int(manifest.get("seed", 0)), config=manifest, tables=tables,
         annualization=ann, conversions=conv, n_avail_zeroed=n_zeroed, audit_profile=manifest.get("audit_profile"),
-        excluded_links=excluded)
+        excluded_links=excluded, resolved_provenance=resolve_provenance(tables, case_dir, excluded))
     if case.dcpf:
         check_network(case)
     return case
