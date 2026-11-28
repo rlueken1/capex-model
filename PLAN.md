@@ -212,7 +212,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-1 Formulation lead [Opus], W-spec: gate5 spec draft (§7.1–§7.2, §8) + architecture-spec §A and §C into formulation.md
   as **F-0.5** (edits E1–E5, P11 §D E1–E2; E3 only `pdc.csv`/`daily_spread.csv`); §2.4 heat-rate rule (note a); `net_of_btm` rule
   (note c); benchmarks.md price-series text, M1.3 → info, regression ε, `lmp_components` (note d); F4-8 deviations; one DECISIONS entry.
-- [ ] G5-2 Builder [Sonnet]: F4-3 provenance cells + assumptions book, golden refresh of `assumptions.md` (T1–T4, pjm5) in the same
+- [~] G5-2 Builder [Sonnet] (claimed 2026-11-28T17:24:15Z): F4-3 provenance cells + assumptions book, golden refresh of `assumptions.md` (T1–T4, pjm5) in the same
   commit with `SOURCE.txt`; F4-5 solver-status enum. No judging tests.
 - [ ] G5-3 Data lead [Sonnet]: daily-gas fixture, synthetic T6 cases (365-day, forced, calendar), `rts_gmlc_x` with provenance,
   F4-9 converter rule (heat-rate cells byte-identical), `net_of_btm` on every case's `load_meta.csv`.
