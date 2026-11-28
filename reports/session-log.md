@@ -383,4 +383,4 @@ Next: P12 (gate-4.md draft).
 2026-11-28T13:24Z G4-10 (verifier, main session, scheduled run) — C1/G1 strict xfail + regression pin
 - 6 C1/G1 ids → `xfail(strict=True, reason="DECISIONS 61: explained UC gap")` in `tests/test_gate4_comparison.py`; thresholds unchanged.
 - New non-judging `test_c1_g1_regression_pin[R4-Z/C/N]` (C1 7.1 ± 0.5 pp; signed coal +8.4, gas CC −10.3 ± 0.5 pp): 3 pass.
-- pytest 841 pass / 0 fail / 7 xfail / 6 skip; check_markers ok. CI on push confirms green. Next: G4-11 (builder). Nothing for the owner.
+- pytest 841 pass / 0 fail / 7 xfail / 6 skip; check_markers ok. CI green (run 46149823966, 4/4 jobs). Next: G4-11 (builder). Nothing for the owner.
