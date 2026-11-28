@@ -421,3 +421,8 @@ Next: P12 (gate-4.md draft).
 - Tests: 841 pass / 6 skip / 7 xfail (no regression, no golden change). `T6_365day` needs F-0.5 loader (G5-5).
 - Needs owner: NREL ATB download to replace stylised `rts_gmlc_x` costs.
 2026-11-28 (owner live reply, same session as G5-3) — stylised `rts_gmlc_x` costs accepted for now (DECISIONS 67); ATB download removed from "Needs owner".
+
+- 2026-11-28 G5-4 (verifier, Sonnet ×2): Gate 5 verifier tests written from spec — T5a–g/T6a–i, M11–M17, Q1–Q15 harness, S2b, F4-5, note (c); independent refs tests/g5lib.py, tests/g5pdc.py.
+  Independent 8784-h LP reproduces all T5 table values; S2b reaches a natural case-(c) hour (pjm5 candidate fixture).
+  pytest 953 pass / 6 skip / 69 xfail (62 new strict xfail awaiting G5-5/G5-6/G5-7); check_markers clean.
+  Needs owner: net_of_btm loader rule missing (strict xfail; rec fix in G5-5) and non-bool net_of_btm ruling. Next: G5-5.
