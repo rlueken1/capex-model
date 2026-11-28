@@ -492,3 +492,7 @@
 67. **Owner, 2026-11-28 (live reply after G5-3): stylised `rts_gmlc_x` costs are OK for now.** The `assumed`/`low` candidate
     costs of DECISIONS 66(1) stand for Gate 5 work and evidence runs; the NREL ATB download is not a Gate 5 blocker and is no
     longer an open owner item. ATB level-4 costs replace them when the data is fetched for a later gate (latest by Gate 14, PJM).
+68. **Owner, 2026-11-28 (live reply after G5-4): `net_of_btm` loader rule — yes to both.** (1) The builder adds the spec's rule in
+    G5-5: `net_of_btm = true` with a `solar_rtpv` resource in the same zone is a `DataError` (gate-5 §8(c), data-schema 2.3,
+    formulation 1.4, DECISIONS 63(14), 64(6)), for every formulation version; this supersedes "no loader change" in DECISIONS 66(4).
+    (2) A non-boolean `net_of_btm` value is a `DataError`. The strict-xfail tests in `tests/test_gate5_carry.py` become passes.
