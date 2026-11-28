@@ -286,3 +286,109 @@ T1–T4 golden + pjm5 unchanged. Next: G3-7 (gate-3 review). Nothing needs the o
 `reports/gate-3-review.md`: all Gate 3 criteria pass (P5f reported); CI #166 green on last code commit; 671 pass; history clean.
 Markets reviewer yes; 6 forward notes (Gate 4: storage under dcpf, HVDC link outside §7.4a, UC/reserve gaps vs RTS-GMLC reference).
 No tests run this item (review only). STATUS → AWAITING_OWNER_REVIEW. Owner: 10 yes/no items (incl. merge gate-3, delete g2-7b-broken-hash).
+
+2026-11-27 18:2x UTC — owner live reply "Approve proceed" to the Gate 3 review.
+Recorded DECISIONS 54 (yes to all 10 items); merged `gate-3` into `main` (8ba64d2); Gate 3 DONE. Gate 4 notes added to P12.
+Branch `g2-7b-broken-hash` delete refused from this workspace — owner deletes at GitHub. Next: prep P11, then P12 (gate-4.md).
+
+2026-11-27 18:4x UTC — P11 (formulation lead, Opus, no subagents), branch prep (5ae07e1).
+`docs/drafts/architecture-spec.md`: feature-block contract A1–A10, `ra.prm` Gate 7 row (κ, annual setter report, T5 toys), weighted rep-period PDC + M1.1/M1.4/M1.5 mapping.
+Spec draft only; no code, no tests run. Owner: 6 yes/no questions (O1 FPR-based requirement, O2 storage class round-down, O3 fixed-duration candidates, O4 trimmed PDC tail until Gate 9, O5, O6).
+Next: P12 (gate-4.md draft).
+
+## 2026-11-27 — P12 (prep, formulation lead Opus)
+- Item: DRAFT `docs/gates/gate-4.md` on `prep` (012008b). RTS-GMLC fixed-fleet dispatch vs PLEXOS 336-h DA window (only results vendored); HVDC 113–316 as controllable link block in dcpf; storage under dcpf; F3-3, F3-12 closed by spec proposals S1–S5 (F-0.4).
+- Tests: docs only, none run. src/capex/ untouched.
+- Needs owner: approve/amend gate-4.md, answer O1–O7 (336-h window, 73-bus nodal dcpf variant, HVDC default, prices reported not judged, PLEXOS-aligned fleet w/o CSP+storage, storage interval, [P] tolerances). Prep list now empty.
+- 2026-11-27 (live owner reply): owner "Approve all" → Gate 4 criteria approved, O1–O7 yes (DECISIONS 55). Created `gate-4` from `gate-3` with gate-4.md + architecture-spec draft; PLAN STATUS IN_PROGRESS, items G4-1..G4-8 added. Next: G4-1.
+
+## 2026-11-27 — G4-1 (gate-4, formulation lead Opus)
+- Item: W-spec S1–S5 → formulation F-0.4 (DC link block, storage in interval LP, audit_profile, unscaling rule, heat-rate §2.4), data-schema, benchmarks §6 G4 row; DECISIONS 56–57.
+- Tests: spec only, none run; src/capex/ and tests/ untouched.
+- Needs owner (at G4-8): pjm5/Gate 3 golden identity now drops the one new `price_setter.loop_interval` health row — small change to gate-4.md §6 wording.
+
+## 2026-11-27 — G4-2 (gate-4, data lead Sonnet + verifier Sonnet)
+- Item: K4 (common registry row, case-local sources retired), K5 (A4/DC1 derived, back-test ±100 MW), K6 (PLEXOS allTX/noTX reference tables, hashes = MANIFEST, p063 t1 aligned), 4 converter variants incl. 73-bus nodal.
+- Load-share method confirmed by KCL against PLEXOS (9e-12 MW); participation factors themselves not vendored.
+- Tests: 671 pass / 0 fail locally; verifier masked the registry hash in the pjm5 golden fingerprint compare (DECISIONS 40), 14 failures fixed.
+- RTS cases need G4-4 loader support for F-0.4 before they load. Nothing new for the owner.
+
+## 2026-11-27 — G4-3 (gate-4, verifier Sonnet)
+- Item: Gate 4 verifier tests from spec — H1a–H1e, S2a–S2c, A1, U1, B1, N1, M13–M16, §5 harness (F0…U0) with independent scipy route; no capex code touched.
+- Tests: 732 pass / 69 strict xfail (need G4-4) / 5 skip (full-window, CAPEX_GATE4_FULL=1) / 0 fail; check_markers ok.
+- F0 passes (4.1e-4 MW); C0/C2 live. Independent LP predicts C1 7.1% (>5%) and G1 coal/gas-CC ~±9 pp (>3 pp): UC gap, owner call at G4-8.
+- 8 SPEC-GAPs listed in tests/test_gate4_known_answers.py docstring for G4-4/G4-7.
+
+## 2026-11-27 — PM scrum (gate-4, PM Opus main session, no subagents)
+- Item: scrum; `reports/scrum-2026-11-27.md`. Gate 4 ~40%: G4-1..G4-3 done, G4-4 claimed (live).
+- Re-plan: G4-6 split into G4-6a (window metrics) / G4-6b (full year, ledgers, evidence); G4-4v (verifier clears XPASSing xfails) added.
+- Tests: none run (planning only).
+- Owner: nothing blocking; C1/G1 predicted miss is a G4-8 decision (early steer welcome).
+- 2026-11-27 G4-4 (builder, Sonnet; gate-4): S1–S4 in `src/capex/` + performance-ledger writer (`src/capex/ledger.py`). RTS-GMLC window cases load and solve (R4-N 25.8 s ≤ 60 s).
+  Tests 790 pass / 11 xfail / 5 skip / 0 fail (was 732/69/5); 58 strict xfails removed (markers only); goldens unchanged.
+  Remaining xfail: C1/G1 (expected UC gap, owner at G4-8); H1e, S2b/S2c, M13, M16, N1 are verifier fixture issues for G4-6.
+  Needs owner: confirm DECISIONS 58 (window cases may have Σw ≤ D_y/3).
+- 2026-11-28 G4-4v (verifier, Sonnet; gate-4): builder's xfail removals markers-only (ok). H1e test fixed (transport flow non-unique) → pass; N1 vacuity guard 1000→300 (373 measured; gate text sets no count) → pass under FULL.
+  Tests 791 pass / 10 xfail / 5 skip / 0 fail / 0 XPASS; check_markers ok.
+  S2b/S2c/M13/M16 still strict xfail: no fixture reaches price-setter case (c); purpose-built fixture carried to G4-6a. No spec gap, no code finding.
+  Owner: may want to glance at the N1 guard change.
+- 2026-11-28 G4-5 (builder, Sonnet; gate-4): new `.github/workflows/gate4-fullyear.yml` + `scripts/gate4_fullyear.py`; separate from CI (dispatch + push on own path). ci.yml unchanged (already runs window cases).
+  Actions run 46095301368: r4f green (R4-F full year, 2 cases in 5.7 min, ledger rows + artifact); local 245–272 s, 2.3–2.7 GB vs 300 s/4 GB [P].
+  r4f-tests: B1 pass; R4-F health tests XPASS(strict) → verifier removes 2 markers (G4-6b). Local pytest 791 pass / 10 xfail / 5 skip; check_workflows, check_markers ok.
+  r4nf: nodal full-year solve cancelled at the 30-min limit. Needs owner: raise R4-NF timeout to 120 min? copy workflow to `main` so it can be dispatched?
+- 2026-11-28 G4-6a (verifier, Sonnet; gate-4): window runs R4-Z/C/N/NS. F0, C0, C2, G2, nuclear share, health (0 fail/warn/UNEXPLAINED), ≤60 s all pass.
+  C1 7.0–7.1% (≤5%) and G1 coal +8.4 / gas CC −10.3 pp (≤3 pp) FAIL as measured; xfails removed, thresholds kept → CI red on 6 ids until G4-8 ruling.
+  S2c/M13/M16 pass via forced interval path; S2b strict xfail (no natural case-(c) hour). Evidence file started (G4-6b placeholders).
+  Tests 800 pass / 6 fail / 1 xfail / 5 skip; check_markers ok. Owner: C1/G1 accept-as-UC-gap vs fail; S2b closure route.
+- 2026-11-28 G4-6b (verifier, Sonnet; gate-4): R4-F full year from Actions run 46095301368 (169/174 s, 2.7/2.3 GB ≤ 5 min/4 GB); health 23/0/0; XPASS marker removed, R4-F/B1 pass under CAPEX_GATE4_FULL=1.
+  Performance ledger written (windows ≤ 60 s); complexity ledger tx.dc_links keep, tx.model dcpf keep as non-default option. Evidence file filled except A1–A10 (G4-7).
+  Tests 800 pass / 6 fail (known C1/G1) / 1 xfail / 5 skip; check_markers ok. R4-NF still unfinished (30-min limit). Claim went stale mid-work and was taken over at 04:24Z; this run pushed first.
+  Owner: R4-NF timeout 120 min?; workflow to `main`; C1/G1 ruling at G4-8.
+- 2026-11-28 owner (live): accepted G4-5/G4-6b recs (DECISIONS 59): r4nf/r4nf-tests timeout 120 min; gate4-fullyear.yml copied to main. C1/G1, S2b still open for G4-8.
+- 2026-11-28 G4-6b duplicate run (stale-claim takeover at 04:24Z; original run committed f651f5a at 04:26Z, so the item was already done): verifier work discarded except two additions in gate-4-evidence.md §14.
+  New finding for G4-7: R4-NX (`tx.dc_links: exclude`) health `price_setter.loop_alpha` FAIL 2.4e-3 vs 1e-6; R4-N passes 31/31. Also rts_gmlc_px full-year setter shares (coal 52.3%, gas 39.8%).
+  Tests (local, before reset): 800 pass / 6 fail (known C1/G1) / 1 xfail / 5 skip; check_markers ok. Lesson: 60-min stale rule is too short for full-year items.
+- 2026-11-28 G4-7 (formulation lead, Opus subagent): `reports/gate-4-spec-trace.md`, 10 findings (F4-1 blocker: R4-NX loop_alpha FAIL is a spec error — TIE_AT_BOUND non-exact ties in 𝓜_i; spec fixed, DECISIONS 60, F-0.4 amendment 1).
+  8 G4-3 SPEC-GAPs ruled (formulation §7.4a.13); A1–A10 table; nothing in code drives C1/G1. Fix items G4-7-fix1/1b/2/3 added before G4-8.
+  Tests: 800 pass / 6 fail (known C1/G1) / 1 xfail (S2b) / 5 skip. Owner at G4-8: S2b route (F4-10).
+- 2026-11-28 G4-7-fix1 (builder, main session, no subagents): `capex/audit/loopsetter.py::_members` drops TIE_AT_BOUND setters with |π − mc| > `loop.TIE_EPS` = 1e-7 (DECISIONS 60(a)); constant in `capex/audit/loop.py`.
+  R4-N / R4-NX / R4-NS window health all 31/31 pass (loop_alpha 2.0e-11 / 9.6e-12 / 2.3e-12) — R4-NX blocker F4-1 closed.
+  Tests: 800 pass / 6 fail (known C1/G1) / 1 xfail (S2b) / 5 skip — unchanged incl. pjm5 identity; check_markers ok. Next: G4-7-fix1b (verifier).
+- 2026-11-28 G4-7-fix1b (verifier, Sonnet, gate-4): added `tests/test_g4_fix1b.py` from formulation §7.4a.7 / amendment 1 — pjm5 dcpf near-tie (0.005) unit at bound excluded from CONGESTION_LOOP, loop_alpha passes; exact-tie control eligible; TIE_EPS sensitivity; R4-NX gated all-health test.
+  Result: 7 pass + 1 gated (pass under CAPEX_GATE4_FULL=1, 31.9 s). Full suite 807 pass / 6 fail (known C1/G1) / 1 xfail / 6 skip; check_markers ok. No findings. Owner: nothing new.
+
+2026-11-28 08:30Z — G4-7-fix2 (verifier Sonnet, gate-4, F4-2)
+- Stored pjm5 Gate-3 golden (angle + PTDF) from main f3acf4d under tests/golden/gate3/pjm5bus/ with SOURCE.txt.
+- New tests/test_g4_pjm5_golden.py: §7.4a.9 identity, 5 pass; full suite 812 pass / 6 fail (known C1/G1) / 1 xfail / 6 skip; check_markers ok.
+- No findings; nothing new for the owner. Next: G4-7-fix3.
+
+2026-11-28 09:50Z — G4-7-fix3 (verifier, main session, no subagents, gate-4, F4-4)
+- Performance ledger: added T1–T4 (7 toy cases; size identical to golden conditioning.json, previous gate n/a) and pjm5 transport/angle/PTDF rows (Gate 3 §8 sizes identical; time ratios 1.15/1.00/0.90 ≤ 2×).
+- New tests/test_g4_ledger_rows.py, 21 pass; full suite 833 pass / 6 fail (known C1/G1) / 1 xfail / 6 skip; check_markers ok.
+- F4-4 closed. Nothing new for the owner. Next: G4-8 (gate review → AWAITING_OWNER_REVIEW).
+
+2026-11-28 10:55Z — G4-8 (PM main session + markets reviewer Opus subagent, gate-4)
+- Wrote reports/gate-4-review.md: pass/fail table, UC gap narrative (no-load = 95% of $1.31 M basis gap; gas-CC Pmin must-run = 92% of the −10.4 pp shift), markets verdict yes-conditional, 11 owner decisions.
+- No tests run (review only); CI on gate-4 red on the 6 known C1/G1 ids; full-year run 46107908584: R4-F green, R4-NF cancelled at 120 min.
+- STATUS → AWAITING_OWNER_REVIEW. Owner: decide C1/G1 (rec accept after a G4-9 fixed-commitment diagnostic), S2b → Gate 5, merge after CI green. Prep list exhausted.
+- 2026-11-28T11:24Z skipped: nothing claimable (STATUS AWAITING_OWNER_REVIEW for Gate 4; prep list P1–P12 exhausted).
+2026-11-28 (live owner session, PM main session) — owner answered Gate 4 review
+- Owner "Yes to all" on the 11 items in reports/gate-4-review.md → DECISIONS 61. STATUS → IN_PROGRESS.
+- Added closing items G4-9 (verifier: fixed-commitment diagnostic), G4-10 (strict xfail + regression pin), G4-11 (R4-NF dispatch-only), G4-12 (owner merge, live session); prep P13 (Opus: revise gate-5.md draft with the carry list).
+- No tests run (planning only). Owner: merge waits for G4-9 to confirm the UC explanation and CI green.
+2026-11-28T12:24Z G4-9 (verifier, main session, scheduled run) — fixed-commitment diagnostic
+- R4-C in the independent scipy harness with PLEXOS commitment fixed: C1 7.14% → 0.70%, coal +8.37 → +1.25 pp, gas CC −10.29 → −1.24 pp → UC explanation **confirmed** (evidence §15).
+- New `rts_compare.fixed_commitment_lp` + `tests/test_g4_fixed_commitment.py` (5 pass). No `src/capex/` change.
+- pytest 838 pass / 6 fail (known C1/G1, to strict xfail in G4-10) / 1 xfail / 6 skip; check_markers ok. Nothing for the owner.
+2026-11-28T13:24Z G4-10 (verifier, main session, scheduled run) — C1/G1 strict xfail + regression pin
+- 6 C1/G1 ids → `xfail(strict=True, reason="DECISIONS 61: explained UC gap")` in `tests/test_gate4_comparison.py`; thresholds unchanged.
+- New non-judging `test_c1_g1_regression_pin[R4-Z/C/N]` (C1 7.1 ± 0.5 pp; signed coal +8.4, gas CC −10.3 ± 0.5 pp): 3 pass.
+- pytest 841 pass / 0 fail / 7 xfail / 6 skip; check_markers ok. CI green (run 46149823966, 4/4 jobs). Next: G4-11 (builder). Nothing for the owner.
+2026-11-28T14:23Z G4-11 (builder, main session, scheduled run) — gate4-fullyear R4-NF jobs dispatch-only
+- `.github/workflows/gate4-fullyear.yml`: r4nf + r4nf-tests `if:` → workflow_dispatch only (DECISIONS 61(6)); R4-F jobs unchanged; header comment updated.
+- Proof: push run 46154514930 shows r4nf/r4nf-tests skipped, r4f/r4f-tests running; ci run 46154514956 green. No `src/capex/` change, no tests changed.
+- G4-9…G4-11 done → STATUS: AWAITING_OWNER_REVIEW. Needs owner: G4-12 (live merge to main, Gate 4 DONE, create gate-5).
+2026-11-28T14:45Z G4-12 + plan change (owner live session, main session as PM)
+- Owner: "adjust plan as recommended and proceed". Gate 4 DONE; `gate-4` merged into `main`; `gate-5` created from `gate-4`.
+- DECISIONS 62: new Gate 12a (must-run min-gen proxy) before Gate 14; prep P14 drafts its criteria after P13.
+- STATUS stays AWAITING_OWNER_REVIEW: Gate 5 criteria (P13 draft) need owner sign-off before gate work.

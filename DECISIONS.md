@@ -308,3 +308,114 @@
     accepted, licence `verify` = internal test use only, never shipped to clients; (7) `dcpf` kept as an option for Gate 4
     RTS-GMLC, `transport` stays default; (8) merge `gate-3` → `main`, Gate 3 DONE; (9) delete branch `g2-7b-broken-hash`;
     (10) markets notes (a)–(c) go into the Gate 4 criteria draft (P12), (d)–(f) are later-gate notes (PJM zonal gates).
+
+2026-11-27 (owner, live reply "Approve all" to the P12 draft `docs/gates/gate-4.md`)
+55. Owner **approved the Gate 4 criteria** (`docs/gates/gate-4.md`, drafted on `prep` as P12, copied to `gate-4` unchanged
+    except its status line) and answered **yes to O1–O7**: (1) the 336-h PLEXOS DA window (p063–p067) is the Gate 4
+    reference, full year for health/performance only; (2) a 73-bus nodal variant is the `dcpf` case; (3) S1 HVDC 113–316 as a
+    controllable link, key absent = `controllable` (an A1 deviation), `exclude` = ablation; (4) LMPs reported, not judged,
+    replacing benchmarks §6 "zonal price MAE ≤10%" for G4; (5) judge on the PLEXOS-aligned fleet (CSP, storage removed), storage
+    checked by R4-NS and fixtures; (6) S2 storage interval conditional on the solved water value; (7) [P] tolerances C1 5%,
+    G1 3 pp, budgets window ≤60 s, full year ≤5 min / 4 GB, R4-NF outside CI. Branch `gate-4` created from `gate-3`; the
+    P11 architecture draft travels with it as an input (its own O1–O6 stay open). Spec changes S1–S5 land in G4-1 (F-0.4).
+
+2026-11-27 (formulation lead, G4-1 W-spec, gate-4.md §3 S1–S5)
+56. Formulation **F-0.4** (code `capex.FORMULATION_VERSION` F-0.3 → F-0.4; every fingerprint changes once, canonical outputs
+    of T1–T4 and `pjm5` unchanged except one new `dcpf` health row, removed before the golden compare, §7.4a.9). Loader
+    accepts F-0.2/F-0.3/F-0.4; the F-0.4 inputs (`links.link_type`, `tx.dc_links`, `audit_profile`) require `F-0.4`.
+    (S1, §7.4a.12) Controllable DC link: `link_type` ∈ {`ac`, `dc`} (blank = `ac`); a `dc` row is a zero-cost `flow`
+    column with bounds $-F^-\le f\le F^+$ (asymmetric allowed, 0 in either direction = `DataError`), injection pair in `bal`
+    / `bal_sys` / `ptdf_flow` (hook H1), no `kvl` row; islands from AC lines only; $\mu_k=\pi_e-\pi_o$; rent identity per
+    rent component (islands + all DC links); price-setter per price component (islands + DC links strictly inside limits)
+    with free-DC rows in $\hat\Phi$; `link_inconsistent` evaluated on DC links. Switch `tx.dc_links` absent = `controllable`
+    (owner's A1 deviation, DECISIONS 55(3)), `exclude` drops `dc` rows after validation (ids in `run.json`
+    `excluded_links`); a `DataError` outside `dcpf`. Replaces §7.4a "no HVDC/transport links mixed with lines".
+    (S2, §7.4a.7; closes F3-9/F3-13) Storage not in $\mathcal M_i$ adds idle / discharge-at-limit / charge-at-limit rows to
+    the case-(c) interval LP at the solved $v$, relaxed by $tol_\pi$; solver status mapped to an enum (UNBOUNDED and
+    UNBOUNDED_OR_INFEASIBLE → ±∞ after a feasibility pre-check of the solved point; anything else, or NaN, = failed solve);
+    new check `price_setter.loop_interval` (count, pass 0). (S3, §3; closes F3-3) top-level `audit_profile` ∈ {`exact`
+    (default), `standard`} for `balance`, `storage.soc_recompute`, `kvl.recompute`, `ptdf.recompute`; under `standard`
+    the keys `bal_residual_mw`/`kvl_residual_mw` are `DataError`. (S4, §6.1; closes F3-12) general column/row unscaling
+    rule; θ reduced cost and `ref_angle` use $k=1$. (S5) benchmarks §6 G4 row: 336-h window, LMPs reported.
+    Details decided here (gate-4.md left them open): F-0.4 version gate on the new inputs (same pattern as dcpf ⇒ F-0.3);
+    DC rating 0 in either direction is an error (no one-way links yet, avoids a link stuck at a bound at f = 0);
+    `tx.dc_links` under `transport` is an error while `tx.dcpf_form`/`tx.ref_bus` stay "ignored" (F-0.3 behaviour kept,
+    changing it would move fingerprints; harmonise if A1 is adopted); S2 rows relaxed by $tol_\pi$ so the solved point
+    always passes; storage with $P\le tol_q$ and simultaneous charge/discharge add no row (interval only wider there);
+    new health row kept even when vacuous (value 0) rather than emitted only when case (c) occurs.
+    Rejected: S1 exclusion as default (drops a tie at its limit 96% of reference hours), a fixed 100 MW injection
+    (reference reverses in 20 h), a DC link as an AC line with tiny reactance (wrong physics, conditioning); S2 full-dual
+    interval with $v$ free (needs the whole storage dual system in the tiny LP; owner chose conditional, 55(6)); S3 a
+    test-system flag inferred from provenance (`is_toy`) — implicit, and `pjm5` is observed data yet a test system.
+
+2026-11-27 (formulation lead, G4-1 heat-rate choice; DECISIONS 38 P5 note)
+57. Heat rate from a piecewise fuel curve (formulation §2.4): $HR_r$ = secant incremental rate $(F_N-F_0)/(P_N-P_0)$ over
+    the operating range, or the full-load average $F_N/P_N$ when the curve is flat ($F_N\le F_0$, RTS nuclear); **no
+    no-load term** before the UC gate (Gate 11); intercept kept as `x_noload_mmbtu_h`. Ratifies the RTS-GMLC converter
+    (`cases/rts_gmlc/README.md`, cell provenance derived L1). Reasons: (a) the LP has one linear cost per unit and no
+    commitment, so the price it can form is an incremental cost; the secant is the MW-width-weighted mean of the
+    `HR_incr` segments, i.e. the best single incremental rate over the range; (b) zero new columns or rows; (c) the
+    missing no-load cost is a separate, measured line (gate-4.md C2 basis gap, 4.9% in the window), not mixed into
+    dispatch error. Rejected: full-load average heat rate (folds no-load fuel into MC, overstates marginal cost and
+    prices, distorts merit order between units with different no-load shares); piecewise segments as separate columns
+    (3× thermal columns; without Pmin/commitment the lowest segment is dispatchable from 0 MW, so the extra accuracy is
+    spurious until UC); `HR_incr` of the last segment (overstates the price at partial load). Accuracy cost flagged in
+    §2.4/§9: flatter intra-unit price steps; cost understated by no-load fuel.
+
+2026-11-27 (builder, G4-4)
+58. Window runs load (formulation §1.2 weight identity): when every period is `rep_kind = full_block` with $w_p=1$, the load
+    check is $\sum_p w_p\le D_y/3$ instead of equality. Reason: the Gate 4 judged runs (R4-Z/C/N/NS, gate-4.md §2) and the
+    B1 test restrict `rts_gmlc*` to p063–p067, which sums to 5 blocks, not 122; F-0.4 text required the identity with no
+    exception, so those cases could not load. Every other case keeps the equality. Also (S4 implementation reading):
+    `duals_raw` lists θ reduced-cost rows only where nonzero, so the pjm5 `duals_raw.csv` stays byte-identical; the
+    `price_setter` cells `price_lo`/`price_hi` are `None` (empty in CSV) instead of NaN where no interval applies.
+
+2026-11-28 (owner, live session: "Accept your recommendations on all questions", answering G4-5/G4-6b)
+59. (1) R4-NF full-year jobs: `r4nf` and `r4nf-tests` timeouts raised 30 → 120 min in `gate4-fullyear.yml` (R4-F jobs
+    stay at 30); R4-NF remains report-only (gate-4.md §8). (2) `gate4-fullyear.yml` copied to `main` (dispatch-only use,
+    `contents: read`, inert unless dispatched or its own path changes; same scope as DECISIONS 39/41) so later items can
+    `workflow_dispatch` it with `--ref gate-4`. (3) Performance ledger keeps the local rows, with the Actions R4-F numbers in
+    its footnote and the evidence file. (4) G4-6b complexity verdicts accepted as proposals for the G4-8 review:
+    `tx.dc_links` keep (default `controllable`); `tx.model=dcpf` keep as option, default `transport`. Still open (no
+    recommendation was given): C1/G1 accept-as-UC-gap vs fail, and the S2b closure route — owner rules at G4-8.
+
+2026-11-28 (formulation lead, G4-7 spec trace, reports/gate-4-spec-trace.md)
+60. **F-0.4 amendment 1** (audit rules only; LP, fingerprint inputs and every canonical output of T1–T4 and `pjm5`
+    unchanged; `capex.FORMULATION_VERSION` stays F-0.4). (a) §7.4a.7: a `TIE_AT_BOUND` unit joins $\mathcal M_i$ only at
+    an exact tie $\lvert\pi_m-c_m\rvert\le\varepsilon_{tie}=10^{-7}$ \$/MWh (fixed constant). Cause of the R4-NX
+    `price_setter.loop_alpha` fail (2.4e-3, evidence §14): `321_cc_1` at 0 MW with $c_m-\pi_m=3.6\times10^{-3}$ passed the
+    $tol_\pi$ = 0.01 label check, entered $\Phi z=c_{\mathcal B}$ as a third row for two unknowns, and the min-norm
+    weights could not satisfy an inconsistent system. A scratch run with the rule gives R4-NX 31/31 pass (loop_alpha
+    9.6e-12) and leaves R4-N (2.0e-11) and R4-NS (2.3e-12) passing. (b) Resource-bound rows of the interval LP are exact;
+    only S2 rows are relaxed. (c) A failed interval side gives `primary_class` `UNEXPLAINED` (§4 Step 2 wins over the
+    F-0.4 wording "keeps class CONGESTION_LOOP"); `loop_interval` counts failed sides. (d) M13/M16 hooks named
+    (`capex.audit.loopsetter._storage_bounds`, `capex.audit.loop.side_value`). (e) §7.4a.13 resolves the 8 G4-3 SPEC-GAPs,
+    incl. the reachability condition for case (c) and a constructive S2b fixture (interior candidate build); whether
+    Gate 4 needs S2b closed stays an owner ruling at G4-8 (DECISIONS 59).
+    Rejected: loosening `loop_alpha` to $tol_\pi$ (would hide real α errors of the size M7–M10 produce on non-toy cases);
+    using the solved bus price as $c_b$ (makes the check true by construction); dropping case (b) least squares for an
+    LP fit (more code, same inconsistency). Accuracy cost: none; the dropped unit is not marginal (nonzero reduced cost).
+
+2026-11-28 (owner, live session: "Yes to all", answering reports/gate-4-review.md decision list 1–11)
+61. (1) C1/G1 fails on R4-Z/C/N are accepted as an **explained UC gap**, **conditional on G4-9**: the verifier reruns R4-C
+    in the independent scipy harness with PLEXOS commitment fixed (g ∈ [Pmin·u^PX, Pmax·u^PX]); no `src/capex/` change.
+    If C1 ≲ 2% and coal/gas-CC ≤ 3 pp, the 6 red test ids become `xfail(strict=True)` citing this entry (thresholds
+    unchanged) plus a non-judging regression pin (C1 7.1 ± 0.5 pp; coal/gas CC ± 0.5 pp); targets carry to Gate 11 at
+    2% / 2 pp. If the diagnostic does not confirm UC, Gate 4 stays open and the cause is sought in the data. No min-gen
+    proxy in the model at this gate (DECISIONS 26). (2) L1/L2/P1/U0 reported with gap labels: accepted. (3) Health,
+    UNEXPLAINED = 0, storage under dcpf (R4-NS, S2a/S2c): accepted. (4) H1a–e, A1, U1, B1, N1 and M13–M16: accepted.
+    (5) Golden identity T1–T4 + pjm5 and F-0.4 with amendment 1 (DECISIONS 60): accepted. (6) Performance ledger
+    accepted; R4-NF recorded as "did not finish in 120 min", report-only; the r4nf/r4nf-tests jobs leave the push trigger
+    (dispatch only). (7) `tx.dc_links` keep, default `controllable`; `tx.model` dcpf as option, `transport` default.
+    (8) K4–K6 and provenance accepted; cell-level assumptions book deferred to Gate 5 (F4-3). (9) S2b: strict xfail
+    accepted; constructive candidate-build fixture carried to Gate 5. (10) Merge `gate-4` → `main` and mark Gate 4 DONE
+    **after** G4-9 confirms and the xfail conversion turns CI green on `gate-4` (merge in a live owner session; scheduled
+    runs never merge). (11) Gate 5 carry list (review §5: F4-3, F4-5, S2b fixture, F4-8/F4-9 notes, optional secant
+    heat-rate sizing) and markets forward notes (a)–(e) are inputs to the Gate 5 criteria draft (prep P13).
+62. (owner, live session 2026-11-28) (1) **Gate 4 DONE**: G4-9…G4-11 complete, CI green on `gate-4` (run 46154900942); `gate-4` merged into
+    `main` (incl. `gate4-fullyear.yml`); `gate-5` created from `gate-4`. (2) **New Gate 12a — must-run min-gen proxy**, its own gated feature
+    before the PJM scoreboard (Gate 14), because the Gate 4 UC gap (coal +8.4 / gas CC −10.3 pp on RTS-GMLC, 92% of it from Pmin
+    commitment) would otherwise dominate the first PJM backcast. Simplest form first (DECISIONS 26): linear per-unit output floors for
+    must-run classes, no commitment variables, switch default off, ablation + complexity-ledger row; proven on RTS-GMLC before PJM.
+    Chosen over moving Gate 11 (linear UC) earlier because it is smaller; Gate 11 stays where it is and supersedes the proxy. This
+    revises the "no min-gen proxy at this gate" note in DECISIONS 61(1) for later gates only. Criteria drafted in prep P14.

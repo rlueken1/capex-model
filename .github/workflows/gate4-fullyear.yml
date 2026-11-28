@@ -1,9 +1,10 @@
 # Gate 4, G4-5 — docs/gates/gate-4.md sections 2 and 8. Full-year runs, separate from CI.
 #   R4-F : rts_gmlc and rts_gmlc_px, transport, 122 blocks; budget 5 min / 4 GB [P] (warning, not failure).
 #   R4-NF: rts_gmlc_nodal, dcpf, 122 blocks; performance ledger only (own job, never blocks R4-F).
+#          r4nf / r4nf-tests run on workflow_dispatch only, never on push (DECISIONS 61(6): did not finish in 120 min).
 # Triggers: GitHub dispatches workflow_dispatch only for workflow files on the default branch (main), and gate
 # branches may not be pushed to main. The narrow push trigger on this file's own path runs it once from the gate
-# branch when this file changes. Ordinary pushes do not match the path filter and do not trigger it.
+# branch when this file changes (R4-F jobs only). Ordinary pushes do not match the path filter and do not trigger it.
 name: gate4-fullyear
 
 on:
@@ -79,7 +80,7 @@ jobs:
           retention-days: 30
 
   r4nf:
-    if: github.event_name == 'push' || inputs.run != 'R4-F'
+    if: github.event_name == 'workflow_dispatch' && inputs.run != 'R4-F'  # dispatch only (DECISIONS 61(6))
     runs-on: ubuntu-24.04
     timeout-minutes: 120  # owner 2026-11-28, DECISIONS 59
     concurrency:
@@ -153,7 +154,7 @@ jobs:
 
   r4nf-tests:
     # Own job so the 3 test solves run in parallel with the CLI/ledger solves and each job stays under 30 min.
-    if: github.event_name == 'push' || inputs.run != 'R4-F'
+    if: github.event_name == 'workflow_dispatch' && inputs.run != 'R4-F'  # dispatch only (DECISIONS 61(6))
     runs-on: ubuntu-24.04
     timeout-minutes: 120  # owner 2026-11-28, DECISIONS 59
     steps:
