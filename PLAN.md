@@ -216,7 +216,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   commit with `SOURCE.txt`; F4-5 solver-status enum. No judging tests.
 - [x] G5-3 Data lead [Sonnet]: daily-gas fixture, synthetic T6 cases (365-day, forced, calendar), `rts_gmlc_x` with provenance,
   F4-9 converter rule (heat-rate cells byte-identical), `net_of_btm` on every case's `load_meta.csv`.
-- [ ] G5-4 Verifier [Sonnet]: T5a–g/T6a–i tests, M11–M17, S2b candidate fixture (fallback hook-level test), F4-5 test, note (c)
+- [~] G5-4 Verifier [Sonnet]: T5a–g/T6a–i tests, M11–M17, S2b candidate fixture (fallback hook-level test), F4-5 test, note (c) (claimed 2026-11-28T19:24:41Z)
   loader test, Q1–Q15 harness with independent PDC/W1 code — all strict xfail before the code exists.
 - [ ] G5-5 Builder [Sonnet]: `capex.ts` (aggregation, forced periods, weights, rescale, fit report, outputs, audit hook 12).
 - [ ] G5-6 Builder [Sonnet]: `storage.inter_period` rows, duals, link checks (transport and dcpf); `capex.scoreboard` (PDC, monthly,
