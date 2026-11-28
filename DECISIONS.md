@@ -476,3 +476,16 @@
     (DECISIONS 63(13)); other golden bytes unchanged. (3) `SolveStatus` (OPTIMAL, INFEASIBLE, UNBOUNDED,
     UNBOUNDED_OR_INFEASIBLE, OTHER; str values equal the old HiGHS strings so `run.json` is unchanged); the scipy adapter returns
     its status instead of raising (`run.solve_case` still raises `SolverError` when not optimal).
+
+66. **G5-3 data-lead choices** (no formulation change). (1) `rts_gmlc_x` is built by `scripts/convert_rts_gmlc.py` (reproducible): full
+    `rts_gmlc` fleet + 17 candidates `x_<zone>_<tech>` (gas CT/CC, 4-h battery, 100-h LDES with `long_duration` in r1–r3; wind in r1, r3;
+    PV in r1–r3; r2 has no existing wind), wind/PV on the capacity-weighted existing zone profile, `xmax = inf`, load × 1.15
+    (peak 9,421 MW). **Costs are not NREL ATB:** the ATB file is not in the repo and the workspace has no network, so candidate
+    costs are stylised 2024$ values of ATB-2024 / AEO2025 / Sepulveda-2021 order of magnitude, `method=assumed`, `confidence=low`,
+    source_id `rts_gmlc_x_assumed`, one basis string per cost cell; real WACC 7 % simple CRF; ATB level-4 values replace them when the
+    file is available (Needs owner). (2) F4-9 done: the converter tests `F_N > F_0` on the curve (≥ 2 points), not fuel type;
+    every `rts_gmlc*` byte is identical after regeneration. (3) Synthetic T6 cases `T6_365day`, `T6_forced`, `T6_fuelconst`,
+    `T6_calendar` (+ daily-gas fixture `fuel_prices_daily.csv`) from `scripts/make_t6_cases.py`, source_id `synthetic_t6`. `T6_forced`,
+    `T6_fuelconst`, `T6_calendar` declare `formulation_version: F-0.4` so the current loader reads them (a test copy sets F-0.5 and
+    `ts.*`); `T6_365day` declares F-0.5 (the `remainder` period is an F-0.5 input) and is rejected by the current loader until G5-5.
+    (4) `net_of_btm` was already present (false) on every case's `load_meta.csv`; the loader reads it; no loader change.
