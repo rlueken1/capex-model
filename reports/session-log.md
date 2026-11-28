@@ -384,3 +384,7 @@ Next: P12 (gate-4.md draft).
 - 6 C1/G1 ids → `xfail(strict=True, reason="DECISIONS 61: explained UC gap")` in `tests/test_gate4_comparison.py`; thresholds unchanged.
 - New non-judging `test_c1_g1_regression_pin[R4-Z/C/N]` (C1 7.1 ± 0.5 pp; signed coal +8.4, gas CC −10.3 ± 0.5 pp): 3 pass.
 - pytest 841 pass / 0 fail / 7 xfail / 6 skip; check_markers ok. CI green (run 46149823966, 4/4 jobs). Next: G4-11 (builder). Nothing for the owner.
+2026-11-28T14:23Z G4-11 (builder, main session, scheduled run) — gate4-fullyear R4-NF jobs dispatch-only
+- `.github/workflows/gate4-fullyear.yml`: r4nf + r4nf-tests `if:` → workflow_dispatch only (DECISIONS 61(6)); R4-F jobs unchanged; header comment updated.
+- Proof: push run 46154514930 shows r4nf/r4nf-tests skipped, r4f/r4f-tests running; ci run 46154514956 green. No `src/capex/` change, no tests changed.
+- G4-9…G4-11 done → STATUS: AWAITING_OWNER_REVIEW. Needs owner: G4-12 (live merge to main, Gate 4 DONE, create gate-5).
