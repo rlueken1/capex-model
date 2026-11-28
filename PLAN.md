@@ -219,7 +219,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-4 Verifier [Sonnet]: T5a–g/T6a–i tests, M11–M17, S2b candidate fixture (fallback hook-level test), F4-5 test, note (c)
   loader test, Q1–Q15 harness with independent PDC/W1 code — all strict xfail before the code exists.
 - [x] G5-5 Builder [Sonnet]: `capex.ts` (aggregation, forced periods, weights, rescale, fit report, outputs, audit hook 12); `net_of_btm` loader rule + non-bool → `DataError` (DECISIONS 68).
-- [ ] G5-6 Builder [Sonnet]: `storage.inter_period` rows, duals, link checks (transport and dcpf); `capex.scoreboard` (PDC, monthly,
+- [~] G5-6 Builder [Sonnet]: `storage.inter_period` rows, duals, link checks (transport and dcpf); `capex.scoreboard` (PDC, monthly, (claimed 2026-11-28T21:24Z)
   daily spreads, must-run watch).
 - [ ] G5-7 Builder [Sonnet]: `gate5-fullyear.yml` (R0, R0c, X0, FY, sweep; `workflow_dispatch` only, 60-min jobs, artifacts); CI runs
   toys, RS, C(n*), X(n*). Owner copies the file to `main` in a live session (as DECISIONS 59(2)) → "Needs owner".
