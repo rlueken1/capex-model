@@ -380,3 +380,7 @@ Next: P12 (gate-4.md draft).
 - R4-C in the independent scipy harness with PLEXOS commitment fixed: C1 7.14% → 0.70%, coal +8.37 → +1.25 pp, gas CC −10.29 → −1.24 pp → UC explanation **confirmed** (evidence §15).
 - New `rts_compare.fixed_commitment_lp` + `tests/test_g4_fixed_commitment.py` (5 pass). No `src/capex/` change.
 - pytest 838 pass / 6 fail (known C1/G1, to strict xfail in G4-10) / 1 xfail / 6 skip; check_markers ok. Nothing for the owner.
+2026-11-28T13:24Z G4-10 (verifier, main session, scheduled run) — C1/G1 strict xfail + regression pin
+- 6 C1/G1 ids → `xfail(strict=True, reason="DECISIONS 61: explained UC gap")` in `tests/test_gate4_comparison.py`; thresholds unchanged.
+- New non-judging `test_c1_g1_regression_pin[R4-Z/C/N]` (C1 7.1 ± 0.5 pp; signed coal +8.4, gas CC −10.3 ± 0.5 pp): 3 pass.
+- pytest 841 pass / 0 fail / 7 xfail / 6 skip; check_markers ok. CI on push confirms green. Next: G4-11 (builder). Nothing for the owner.

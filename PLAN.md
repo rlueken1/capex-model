@@ -197,7 +197,7 @@ One per session, in order (gate-4.md §10; builder ≠ verifier).
   scipy harness (`tests/g4lib.py`/`tests/rts_compare.py`, no capex import) with PLEXOS commitment fixed (g ∈ [Pmin·u^PX, Pmax·u^PX],
   u^PX from the reference dispatch); report C1 and G1 (coal, gas CC) in `reports/gate-4-evidence.md` §15. No `src/capex/` change.
   If C1 ≲ 2% and coal/gas CC ≤ 3 pp: confirmed. If not: write it under "Needs owner", Gate 4 stays open, skip G4-10.
-- [~] G4-10 Verifier [Sonnet], branch `gate-4` (DECISIONS 61(1)): only after G4-9 confirms — the 6 C1/G1 ids → `xfail(strict=True, (claimed 2026-11-28T13:24:17Z)
+- [x] G4-10 Verifier [Sonnet], branch `gate-4` (DECISIONS 61(1)): only after G4-9 confirms — the 6 C1/G1 ids → `xfail(strict=True,
   reason="DECISIONS 61: explained UC gap")`, thresholds unchanged; add a non-judging regression pin (C1 7.1 ± 0.5 pp; coal, gas CC
   ± 0.5 pp); check_markers ok; CI green on `gate-4`.
 - [ ] G4-11 Builder [Sonnet], branch `gate-4` (DECISIONS 61(6)): `gate4-fullyear.yml` — r4nf and r4nf-tests jobs run on
@@ -243,6 +243,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   `reports/gate-4-review.md` §4–§5 (DECISIONS 61(11)), and the work items to close them; owner questions at the end. Stays DRAFT. Needs P12 done.
 
 ## Next
+G4-10 done 2026-11-28 on `gate-4` (verifier, main session): the 6 C1/G1 ids (`test_c1_*`, `test_g1_*` × R4-Z/C/N) → `xfail(strict=True, reason="DECISIONS 61: explained UC gap")`, thresholds unchanged; new non-judging `test_c1_g1_regression_pin` (C1 7.1 ± 0.5 pp, signed coal +8.4 ± 0.5 pp, gas CC −10.3 ± 0.5 pp; 3 pass). pytest 841 pass / 0 fail / 7 xfail / 6 skip; check_markers ok. CI on this push is the green proof. Next: G4-11 (builder), then G4-12 (owner, live).
 G4-9 done 2026-11-28 on `gate-4` (verifier, main session): fixed-commitment diagnostic **confirms** the UC explanation — R4-C with PLEXOS commitment fixed (independent scipy route, `rts_compare.fixed_commitment_lp`): C1 7.14% → 0.70%, coal +8.37 → +1.25 pp, gas CC −10.29 → −1.24 pp, mean price 21.90 = PLEXOS; evidence §15; `tests/test_g4_fixed_commitment.py` 5 pass. pytest 838 pass / 6 fail (known C1/G1) / 1 xfail / 6 skip; check_markers ok. Next: G4-10 (verifier), G4-11 (builder).
 Owner 2026-11-28 (live, DECISIONS 61): yes to all 11 Gate 4 review items. Gate 4 closes after G4-9 (fixed-commitment diagnostic must confirm the UC explanation), G4-10 (strict xfail + regression pin, CI green), G4-11 (R4-NF dispatch-only); then G4-12 merge in a live session. STATUS → IN_PROGRESS. Prep P13 (gate-5.md draft, Opus) added for runs that find the gate item claimed. Next: G4-9.
 G4-8 done 2026-11-28 on `gate-4` (PM main session + markets reviewer Opus): `reports/gate-4-review.md` — 11 yes/no decisions. C1/G1 fail as measured, explained by UC (no-load = 95% of basis gap; gas-CC Pmin must-run = 92% of the gas-CC shift); rec accept **conditional on G4-9** (verifier: fixed-commitment diagnostic in the scipy harness), then 6 ids → strict xfail citing a DECISIONS entry + regression pin. R4-NF did not finish in 120 min (run 46107908584). S2b → Gate 5 fixture. STATUS → AWAITING_OWNER_REVIEW; prep lane only.

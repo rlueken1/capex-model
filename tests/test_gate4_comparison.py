@@ -292,6 +292,13 @@ def test_c0_c2_judged_on_run_outputs(rts_run, name, record_property):
     assert cm["basis_gap"] + cm["dispatch_gap"] == pytest.approx(cm["px_cost_file"] - cm["Z_our"], rel=1e-12)
 
 
+# G4-10 (DECISIONS 61(1), confirmed by G4-9 / evidence section 15: PLEXOS commitment fixed gives C1 0.70%, coal +1.25 pp, gas CC
+# -1.24 pp): the 6 C1/G1 ids are strict xfails citing the owner ruling. Thresholds (5%, 3 pp, nuclear 0.5 pp) are UNCHANGED; the
+# targets carry to Gate 11 at 2% / 2 pp. test_c1_g1_regression_pin below keeps the measured gap from drifting unnoticed.
+UC_GAP = pytest.mark.xfail(strict=True, reason="DECISIONS 61: explained UC gap")
+
+
+@UC_GAP
 @pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
 def test_c1_like_for_like_cost_gap_within_5pct(rts_run, name, record_property):
     """C1 [P] (gate-4.md section 5): (C^PX_our - Z^our) / C^PX_our <= 5%. Judged as measured; fails when UC/Pmin cost is large."""
@@ -301,6 +308,7 @@ def test_c1_like_for_like_cost_gap_within_5pct(rts_run, name, record_property):
     assert cm["c1_gap"] <= 0.05, f"C1 {name}: like-for-like gap {cm['c1_gap']:.4f} > 5% [P]"
 
 
+@UC_GAP
 @pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
 def test_g1_generation_share_by_tech(rts_run, name, record_property):
     """G1 [P] (gate-4.md section 5): abs share error <= 3 pp per tech, nuclear <= 0.5 pp. Judged as measured."""
@@ -311,6 +319,28 @@ def test_g1_generation_share_by_tech(rts_run, name, record_property):
     for t_, row in chk.iterrows():
         record_property(f"{name}.G1.{t_}", float(row["abs_pp"]))
     assert chk["ok"].all(), f"G1 {name}:\n{chk}"
+
+
+# Non-judging regression pin (DECISIONS 61(1)): not a gate criterion. It fails only if the explained UC gap moves, i.e. if a change
+# to code or data shifts C1 outside 7.1 +- 0.5 pp or the signed coal / gas CC share errors (ours - PLEXOS) outside +8.4 +- 0.5 pp /
+# -10.3 +- 0.5 pp (measured G4-6a: C1 7.10/7.14/6.97%, coal +8.44/+8.37/+8.34, gas CC -10.36/-10.29/-10.25 pp). A move toward the
+# target is good news but must be looked at and the pin re-centred by the verifier, so it fails both ways. Nuclear stays judged in G1.
+PIN = {"c1_pp": (7.1, 0.5), "coal": (8.4, 0.5), "gas_cc": (-10.3, 0.5)}
+
+
+@pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
+def test_c1_g1_regression_pin(rts_run, name, record_property):
+    r = rts_run(name)
+    cm = rc.c_metrics(rc.z_our(r.t, r.case), VARIANT[name], r.case)
+    ours = rc.tech_shares(rc.run_dispatch(r.t, r.case), r.case)
+    px = rc.tech_shares(rc.ref_wide(VARIANT[name], "generation"), r.case)
+    got = {"c1_pp": float(cm["c1_gap"]) * 100.0,
+           "coal": float(ours["coal"] - px["coal"]) * 100.0,
+           "gas_cc": float(ours["gas_cc"] - px["gas_cc"]) * 100.0}
+    for k, v in got.items():
+        record_property(f"{name}.pin.{k}", v)
+    bad = {k: (v, PIN[k]) for k, v in got.items() if abs(v - PIN[k][0]) > PIN[k][1]}
+    assert not bad, f"regression pin {name} moved (value, (centre, band)): {bad}"
 
 
 @pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
