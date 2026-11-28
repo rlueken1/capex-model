@@ -426,3 +426,7 @@ Next: P12 (gate-4.md draft).
   Independent 8784-h LP reproduces all T5 table values; S2b reaches a natural case-(c) hour (pjm5 candidate fixture).
   pytest 953 pass / 6 skip / 69 xfail (62 new strict xfail awaiting G5-5/G5-6/G5-7); check_markers clean.
   Needs owner: net_of_btm loader rule missing (strict xfail; rec fix in G5-5) and non-bool net_of_btm ruling. Next: G5-5.
+- 2026-11-28 G5-5 (builder, Sonnet ×1): `capex.ts` (aggregation, forced periods, Ward medoid, weights/remainder, rescale, fit report,
+  outputs, audit hook 13), F-0.5 loader, `net_of_btm` rule (DECISIONS 68); builder choices DECISIONS 69. All goldens unchanged.
+  pytest 984 pass / 6 skip / 46 xfail (23 strict xfails now pass; rest await G5-6).
+  Needs owner: bump `capex.FORMULATION_VERSION` to F-0.5 (tests pin F-0.4) — rec yes, in G5-6. Next: G5-6.

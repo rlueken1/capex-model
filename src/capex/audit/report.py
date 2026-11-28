@@ -13,6 +13,7 @@ from .loopsetter import alpha_residual, dcpf_price_setter
 from .network import NetworkReport, network_report
 from .pricesetter import PriceSetter, price_setter
 from .solved import Solved
+from .ts import ts_checks
 
 
 @dataclass(frozen=True)
@@ -163,7 +164,8 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
                        "st_soc residual recomputed from case eta_c, eta_d, sigma, MWh"),
         _info("storage.simul_chdis", "storage", n_simul, "hours with simultaneous charge and discharge (not an error)"),
         _check("basis_valid", "price_setter", float(not sv.sol.basis_valid), 0, "basic solution required (section 4)"),
-        *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else [])]
+        *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else []),
+        *(ts_checks(sv) if sv.case.ts is not None else [])]
     return pd.DataFrame(checks)
 
 

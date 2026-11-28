@@ -1074,9 +1074,9 @@ from `assumptions.md` the lines starting `- run_id: ` and `- fingerprint: `; fin
 environment differs, and — only when the key is written explicitly — `config.switches["tx.model"]`. Golden files:
 `tests/golden/gate2/<case>/` (canonical outputs + `components.json`), generated once by the verifier from `main` at the
 Gate-2 merge commit, recorded in `tests/golden/gate2/SOURCE.txt`. The loader accepts case `formulation_version` ∈
-{`F-0.2`, `F-0.3`, `F-0.4`} (each a superset of the previous); `tx.model = dcpf` requires `F-0.3` or `F-0.4`. **F-0.4
+{`F-0.2`, `F-0.3`, `F-0.4`, `F-0.5`} (each a superset of the previous); `tx.model = dcpf` requires `F-0.3`, `F-0.4` or `F-0.5`. **F-0.4
 inputs** — a `link_type` column in `links.csv`, the switch `tx.dc_links`, the top-level key `audit_profile` — require
-`F-0.4` (`DataError` otherwise, naming the input). T1–T4 `case.yaml` stay `F-0.2`, `pjm5` stays `F-0.3`; the code's
+`F-0.4` or `F-0.5` (`DataError` below that, naming the input). T1–T4 `case.yaml` stay `F-0.2`, `pjm5` stays `F-0.3`; the code's
 `capex.FORMULATION_VERSION` becomes `F-0.4`, so every fingerprint changes once (as DECISIONS 52(2)) while canonical
 outputs stay identical. Gate 4 golden identity for `pjm5` (P5a–P5f, and H1d) compares against the Gate 3 outputs by the
 §8.10a rule after removing the one health row new in F-0.4 (`price_setter.loop_interval`, §7.4a.6).

@@ -26,7 +26,7 @@ import pytest
 import g5lib as g
 from test_gate5_known_answers import _t6h_failures, run
 
-CODE = pytest.mark.xfail(strict=True, reason="Gate 5 G5-5/G5-6: needs Gate 5 code (F-0.5 loader, capex.ts, storage.inter_period, ts.* checks)")
+CODE = pytest.mark.xfail(strict=True, reason="Gate 5 G5-6: needs storage.inter_period LP rows and the storage.link_* checks")
 GATE5_CHECKS = ("ts.weights", "ts.assignment", "ts.data_copy", "storage.link_recompute", "storage.link_bounds", "storage.link_duals")
 
 
@@ -103,7 +103,6 @@ def test_m12_block_map_rows_swapped_after_the_solve(tmp_path, monkeypatch):
 
 
 # ------------------------------------------------------------------------------------------------ M13'
-@CODE
 def test_m13_prime_forced_period_with_weight_two(tmp_path, monkeypatch):
     sw = {"ts.mode": "clustered", "ts.n_periods": 16}
     cd = g.stage_t6(tmp_path / "a", "T6_forced", "m13", sw)
@@ -151,7 +150,6 @@ def test_m14_one_st_link_hi_row_dropped(tmp_path, monkeypatch):
 
 
 # ------------------------------------------------------------------------------------------------ M15
-@CODE
 def test_m15_period_data_taken_from_the_wrong_block(tmp_path, monkeypatch):
     sw = {"ts.mode": "clustered", "ts.n_periods": 16}
     cd = g.stage_t6(tmp_path / "a", "T6_forced", "m15", sw)

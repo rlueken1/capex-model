@@ -496,3 +496,13 @@
     G5-5: `net_of_btm = true` with a `solar_rtpv` resource in the same zone is a `DataError` (gate-5 §8(c), data-schema 2.3,
     formulation 1.4, DECISIONS 63(14), 64(6)), for every formulation version; this supersedes "no loader change" in DECISIONS 66(4).
     (2) A non-boolean `net_of_btm` value is a `DataError`. The strict-xfail tests in `tests/test_gate5_carry.py` become passes.
+69. **G5-5 builder choices** (spec-silent; data-schema §1/§5 and formulation §7.4a.9 lines updated, no LP change). (1) `capex.ts` package;
+    `ward_medoid(X, k)` returns `(labels, {label: medoid row})`, deterministic, no seed. (2) Zone weights renormalised over the series
+    left after dropping; an event that overlaps no block or lies outside the year, and `ts.n_periods` larger than the pool, are
+    `DataError`. (3) `ts_fit.csv` series names `load:Z`, `wind:Z`, `solar:Z`, `net_load:Z`, `system_load`, `system_net_load`,
+    `fuel:hub`, `corr`; `ts_rescale.csv` columns `series,s_q,residual,residual_rel`; `ts.feature_dropped`/`ts.forced_skipped` infos
+    only in `periods_meta.json`. (4) `periods.csv`/`block_map.csv` written for every F-0.5 run; under `full_blocks` without remainder
+    `block_map.weight_fraction` = $w_p$ (= 1). (5) `Case` gains `ts`, `block_map`, `phi`; `case.tables` stays the source tables, so
+    the fingerprint `tables` component is equal for `full_blocks` and `clustered` (T6a); new fingerprint component `ts`.
+    (6) Loader checks resources before periods (only multi-fault error order changes). (7) `capex.FORMULATION_VERSION` stays `F-0.4`
+    pending the owner question in PLAN.md (tests pin it). (8) `storage.inter_period` accepted as a switch key only until G5-6.

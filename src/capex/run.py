@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import SCHEMA_VERSION
+from . import SCHEMA_VERSION, ts
 from .audit import assumptions, duals, network
 from .audit.fingerprint import Fingerprint, run_fingerprint
 from .audit.report import HealthReport, health_report
@@ -92,6 +92,8 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
     if a.price_setter is not None:
         tables |= {"price_setter": a.price_setter.table, "price_setter_summary": a.price_setter.summary,
                    "link_issues": a.price_setter.link_issues}
+    if sv.case.ts is not None:
+        tables |= ts.output_tables(sv.case)
     if a.network is not None:
         tables["zone_hourly"] = tables["zone_hourly"].assign(**network.zone_hourly_columns(sv, a.network))
         tables |= {"angles": network.angles_table(sv, a.network), "islands": network.islands_table(sv.case, a.network)}
@@ -108,6 +110,8 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport) -> Fingerprin
     fp = fingerprint_of(sv, health)
     run = run_json(sv, health, fp)
     (out_dir / "run.json").write_text(json.dumps(run, indent=2, default=str))
+    if sv.case.ts is not None:
+        (out_dir / "periods_meta.json").write_text(ts.meta_json(sv.case))
     (out_dir / "conditioning.json").write_text(json.dumps(
         {"metrics": health.audit.conditioning.metrics, "status": health.audit.conditioning.status}, indent=2, default=str))
     (out_dir / "assumptions.md").write_text(assumptions.assumptions_book(sv.case, run["run_id"], run["fingerprint"]))

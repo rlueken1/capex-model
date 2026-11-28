@@ -27,8 +27,8 @@ from scipy.cluster.hierarchy import fcluster, linkage
 
 import g5lib as g
 
-G56 = "G5-5/G5-6"
-CODE = pytest.mark.xfail(strict=True, reason=f"Gate 5 {G56}: needs Gate 5 code (F-0.5 loader, capex.ts, storage.inter_period)")
+G56 = "G5-6"
+CODE = pytest.mark.xfail(strict=True, reason=f"Gate 5 {G56}: needs storage.inter_period LP rows, link checks or capex.scoreboard")
 
 
 def run(cd, out):
@@ -139,7 +139,6 @@ def test_t5abc_linked_full_blocks(tmp_path, name):
     assert abs(rents.loc["sto", "revenue_identity_residual"]) <= 1e-6 * max(1.0, net)
 
 
-@CODE
 def test_t5a_prices_zero_in_A_fifty_in_B_with_gas(tmp_path):
     sv, h, _ = run(g.toy(tmp_path / "c", "T5a"), tmp_path / "o")
     gas, _, d, zh, w = t5_numbers(sv, tmp_path / "o")
@@ -151,7 +150,6 @@ def test_t5a_prices_zero_in_A_fifty_in_B_with_gas(tmp_path):
     assert len(b) > 0 and np.allclose(b["lmp_usd_mwh"], 50.0, atol=1e-6)
 
 
-@CODE
 @pytest.mark.parametrize("name", ["T5a", "T5b", "T5c"])
 def test_t5d_inter_period_off(tmp_path, name):
     sv, h, _ = run(g.toy(tmp_path / "c", name, inter="off"), tmp_path / "o")
@@ -226,7 +224,6 @@ def _t6a_pair(tmp_path, which):
     return full, clu
 
 
-@CODE
 @pytest.mark.parametrize("which", ["forced", "toy_c"])
 def test_t6a_identity_clustered_J_periods_equals_full_blocks(tmp_path, which):
     full, clu = _t6a_pair(tmp_path, which)
@@ -388,7 +385,6 @@ def _as_rows(med, labels):
     return [x - base for x in v]
 
 
-@CODE
 def test_t6c_capex_ward_medoid_hand_example():
     from capex.ts import ward_medoid
     lab, med = ward_medoid(HAND_X.copy(), 3)
@@ -401,7 +397,6 @@ def test_t6c_capex_ward_medoid_hand_example():
     assert _partition(list(lab)) == {frozenset({0, 1}), frozenset({2}), frozenset({3}), frozenset({4})}
 
 
-@CODE
 def test_t6c_capex_ward_partitions_equal_scipy_on_20_random_matrices():
     from capex.ts import ward_medoid
     rng = np.random.default_rng(20261128)
@@ -433,7 +428,6 @@ def test_t6d_reference_coinciding_peaks_join_reasons(tmp_path):
     assert got == {12: "max_fuel_price", 77: "peak_load|peak_net_load", 95: "min_renewable"}
 
 
-@CODE
 def test_t6d_forced_periods_weights_and_reasons(tmp_path):
     cd = g.stage_t6(tmp_path / "a", "T6_forced", "t6d", {"ts.mode": "clustered", "ts.n_periods": 12})
     sv, h, _ = run(cd, tmp_path / "o")
@@ -454,7 +448,6 @@ def test_t6d_forced_periods_weights_and_reasons(tmp_path):
         assert g.status_of(h, c) == "pass"
 
 
-@CODE
 def test_t6d_coinciding_peaks_one_forced_period(tmp_path):
     cd = g.stage_t6(tmp_path / "a", "T6_forced", "t6d_co", {"ts.mode": "clustered", "ts.n_periods": 12}, edit=_coincide)
     run(cd, tmp_path / "o")
@@ -463,7 +456,6 @@ def test_t6d_coinciding_peaks_one_forced_period(tmp_path):
     assert sorted(f["forced_reason"]) == ["max_fuel_price", "min_renewable", "peak_load|peak_net_load"]
 
 
-@CODE
 @pytest.mark.parametrize("n", [4, 3, 1])
 def test_t6d_n_periods_not_above_forced_count_is_an_error(tmp_path, n):
     from capex.data import DataError, load_case
@@ -500,7 +492,6 @@ def _hand_factor(series_blk: np.ndarray, T: float, per) -> float:
     return 1.0 if abs(s - 1) <= 1e-12 else s
 
 
-@CODE
 def test_t6e_rescale_on_matches_hand_formula_and_conserves_annual_totals(tmp_path):
     cd = g.stage_t6(tmp_path / "a", "T6_365day", "t6e", {"ts.mode": "clustered", "ts.n_periods": 12})
     sv, h, _ = run(cd, tmp_path / "o")
@@ -548,7 +539,6 @@ def test_t6e_rescale_on_matches_hand_formula_and_conserves_annual_totals(tmp_pat
     assert g.status_of(h, "ts.data_copy") == "pass"
 
 
-@CODE
 def test_t6e_rescale_off_keeps_medoid_data_and_annual_load_differs(tmp_path):
     sw = {"ts.mode": "clustered", "ts.n_periods": 12, "ts.rescale.load": False, "ts.rescale.vre": False, "ts.rescale.fuel": False}
     cd = g.stage_t6(tmp_path / "a", "T6_365day", "t6e_off", sw)
@@ -584,7 +574,6 @@ def _gas_phi(sv):
     return (sv.case.gen.mc[gi] - 2.0) / 7.0
 
 
-@CODE
 def test_t6f_fuel_mapping_daily_price_of_representative_block(tmp_path):
     sw = {"ts.mode": "clustered", "ts.n_periods": 12}
     cd = g.stage_t6(tmp_path / "a", "T6_forced", "t6f", {**sw, "ts.rescale.fuel": False})
@@ -607,7 +596,6 @@ def test_t6f_fuel_mapping_daily_price_of_representative_block(tmp_path):
         assert np.allclose(phi2[sv2.case.periods.index(r.period_id)], want, rtol=1e-12, atol=0)
 
 
-@CODE
 def test_t6f_constant_fuel_series_dropped_and_max_fuel_price_skipped(tmp_path):
     cd = g.stage_t6(tmp_path / "a", "T6_fuelconst", "t6f_const", {"ts.mode": "clustered", "ts.n_periods": 12})
     sv, h, _ = run(cd, tmp_path / "o")
@@ -632,7 +620,6 @@ def _shuffle_rows(cd):
         df.sample(frac=1.0, random_state=11).to_csv(cd / f, index=False)
 
 
-@CODE
 def test_t6g_determinism_run_twice_and_shuffled_source_rows(tmp_path):
     sw = {"ts.mode": "clustered", "ts.n_periods": 16}
     outs, zs = [], []

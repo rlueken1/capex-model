@@ -499,9 +499,6 @@ def btm_case(tmp: Path, *, btm_zone_a: bool, rtpv_zone: str = "A", rtpv_id: str 
     return cd
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5: finding: capex.data.load_case reads load_meta.net_of_btm but never applies the rule 'net_of_btm = true and a "
-                                       "solar_rtpv resource in the same zone is a DataError' (gate-5.md section 8 note c, data-schema 2.3, formulation 1.4, "
-                                       "DECISIONS 63(14), 64(6)); DECISIONS 66(4) recorded 'no loader change'. Needs a G5-5/G5-6 builder change")
 @pytest.mark.parametrize("version", ["F-0.2", "F-0.4"])
 def test_loader_rejects_net_of_btm_true_with_rtpv_in_the_same_zone(tmp_path, version):
     """Applies to every case version (formulation 1.4: 'no existing case violates it')."""
@@ -533,9 +530,6 @@ def test_net_of_btm_column_is_required_on_every_case(tmp_path):
         load_case(cd)
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5: finding: load_meta.net_of_btm is documented as `bool` (data-schema 2.3) but the loader accepts any "
-                                       "string without error; the error type is not stated in the spec (DataError assumed, as for every other "
-                                       "load validation); needs a G5 builder change or a spec ruling")
 def test_net_of_btm_must_be_boolean(tmp_path):
     from capex.data import DataError, load_case
     cd = btm_case(tmp_path, btm_zone_a=False)

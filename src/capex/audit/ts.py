@@ -1,0 +1,116 @@
+"""Hook 13 health checks for the time-series aggregation (formulation 8.13): `ts.weights`, `ts.assignment`, `ts.data_copy`, `ts.fit`."""
+from __future__ import annotations
+
+import numpy as np
+
+from .. import econ
+from ..data import AVAIL_ZERO_BELOW, Case, days_in_year, read_deflator
+from ..ts.features import DAILY
+from ..ts.profiles import copy_blocks
+from ..ts.source import DAY_H, Fleet, Source, read_fleet, read_source
+from .solved import Solved
+
+TOL_WEIGHT = 1e-9
+TOL_COPY = 1e-12
+FIT_LIMITS = {"dc_w1_rel": 0.03, "energy_err_pre": 0.05, "corr_max_abs": 0.10}
+FIT_RESIDUAL = 0.005
+FIT_SCALE = 0.05
+
+
+def _row(check_id: str, status: str, value: float, tolerance: float, detail: str) -> dict:
+    return {"check_id": check_id, "family": "ts", "status": status, "value": float(value), "tolerance": float(tolerance),
+            "detail": detail}
+
+
+def _hard(check_id: str, value: float, tolerance: float, detail: str) -> dict:
+    return _row(check_id, "pass" if value <= tolerance else "fail", value, tolerance, detail)
+
+
+def _is_window(case: Case) -> bool:
+    """Real blocks each representing only themselves (the 1.2 window exception): the identity relaxes to <= D_y/3."""
+    per = case.ts.periods
+    return bool((per["rep_kind"] == "full_block").all() and (case.w == 1.0).all())
+
+
+def weights_check(case: Case) -> dict:
+    """sum w = D_y/3; w >= 1; forced w = 1 exactly; w_p = sum of omega_j over block_map rows of p."""
+    w, target = np.asarray(case.w, float), days_in_year(case.model_year) / 3
+    total = max(w.sum() - target, 0.0) if _is_window(case) else abs(w.sum() - target)
+    floor = max(1.0 - w.min(), 0.0)
+    forced = np.asarray(case.ts.periods["rep_kind"] == "forced")
+    forced_dev = float(np.abs(w[forced] - 1.0).max(initial=0.0))
+    fraction = case.block_map.groupby("period_id")["weight_fraction"].sum().reindex(list(case.periods)).fillna(0.0).to_numpy()
+    recomputed = float(np.abs(w - fraction).max())
+    worst = max(total, floor, forced_dev, recomputed)
+    return _hard("ts.weights", worst, TOL_WEIGHT, f"identity {total:.3g}, floor {floor:.3g}, forced w != 1: {forced_dev:.3g}, "
+                 f"w vs block_map {recomputed:.3g}")
+
+
+def assignment_check(case: Case) -> dict:
+    """Every block mapped once to an existing period; each representative block (so each forced block) maps to its own
+    period; the remainder block is not on a forced period. Value = number of violations."""
+    bm, pids = case.block_map, list(case.periods)
+    n = len(bm)
+    bad = int(bm["block_j"].duplicated().sum()) + int((np.sort(bm["block_j"].to_numpy()) != np.arange(1, n + 1)).any())
+    bad += int((~bm["period_id"].isin(pids)).sum())
+    by_block = bm.drop_duplicates("block_j").set_index("block_j")["period_id"]
+    reps = case.ts.rep_block + 1
+    bad += sum(1 for p, j in zip(pids, reps) if by_block.get(int(j)) != p)
+    forced = set(case.ts.periods.loc[case.ts.periods["rep_kind"] == "forced", "period_id"])
+    bad += int((bm["period_id"].isin(forced) & (bm["hours"] < 72)).sum())
+    return _hard("ts.assignment", bad, 0, f"{bad} violations over {n} blocks")
+
+
+def _expected(case: Case, src: Source, fleet: Fleet) -> dict[str, np.ndarray]:
+    """Period data recomputed from the source tables: pre-rescale copy of each representative block times s_q (then clipped)."""
+    pre = copy_blocks(src, case.ts.rep_block)
+    s = case.ts.rescale.set_index("series")["s_q"] if case.ts.rescale is not None else {}
+    free = ~(case.ts.periods["rep_kind"] == "forced").to_numpy()
+    scale = lambda kind, ids: np.array([s.get(f"{kind}:{i}", 1.0) for i in ids])            # noqa: E731
+    demand = pre.demand.copy()
+    demand[:, free] = pre.demand[:, free] * scale("load", src.zones)[:, None, None]
+    avail = pre.avail.copy()
+    vre = [src.avail_ids.index(r) for r in fleet.vre_ids]
+    avail[np.ix_(vre, free)] = np.minimum(1.0, pre.avail[np.ix_(vre, free)] * scale("vre", fleet.vre_ids)[:, None, None])
+    avail[avail < AVAIL_ZERO_BELOW] = 0.0
+    phi = pre.phi.copy()
+    phi[:, free] = pre.phi[:, free] * scale("fuel", src.hubs)[:, None, None]
+    return {"demand": demand, "avail": avail, "phi": phi[:, :, ::DAY_H]}
+
+
+def _worst(got: np.ndarray, want: np.ndarray) -> float:
+    return float((np.abs(got - want) / np.maximum(1.0, np.abs(want))).max(initial=0.0))
+
+
+def data_copy_check(case: Case) -> dict:
+    """Every period's D, A, phi equal the source representative block (times s_q on non-forced periods, then clipped)."""
+    src, fleet = read_source(case.tables, days_in_year(case.model_year), list(case.zones)), read_fleet(case.tables)
+    want = _expected(case, src, fleet)
+    gen_rows = [list(case.gen.ids).index(r) for r in src.avail_ids]
+    deflator = read_deflator(case.tables, case.base_dollar_year)
+    years = case.tables["fuel_prices_meta"].set_index("fuel_hub")["dollar_year"] if src.hubs else {}
+    factor = np.array([econ.deflator_factor(int(years[h]), deflator) for h in src.hubs])
+    got_phi = np.array([case.phi[h][:, ::DAY_H] for h in src.hubs]).reshape(len(src.hubs), len(case.periods), DAILY)
+    worst = {"demand": _worst(case.demand, want["demand"]),
+             "availability": _worst(case.gen.avail[gen_rows], want["avail"]),
+             "phi": _worst(got_phi, want["phi"] * factor[:, None, None])}
+    return _hard("ts.data_copy", max(worst.values()), TOL_COPY, ", ".join(f"{k} {v:.3g}" for k, v in worst.items()))
+
+
+def fit_check(case: Case) -> dict:
+    """Warn-only fit thresholds (formulation 8.13)."""
+    fit, rescale = case.ts.fit, case.ts.rescale
+    system = fit[fit["series"] == "system_net_load"].set_index("metric")["value"]
+    worst = {"dc_w1_rel": system.get("dc_w1_rel", 0.0), "energy_err_pre": fit.loc[fit["metric"] == "energy_err_pre", "value"].abs().max(),
+             "corr_max_abs": fit.loc[fit["metric"] == "corr_max_abs", "value"].abs().max()}
+    over = [f"{k} {v:.3g} > {FIT_LIMITS[k]}" for k, v in worst.items() if v > FIT_LIMITS[k]]
+    over += [f"|s_q - 1| {abs(r.s_q - 1):.3g} for {r.series}" for r in rescale.itertuples() if abs(r.s_q - 1) > FIT_SCALE]
+    over += [f"clipping residual {r.residual_rel:.3g} of {r.series}" for r in rescale.itertuples() if r.residual_rel > FIT_RESIDUAL]
+    return _row("ts.fit", "warn" if over else "pass", len(over), 0, "; ".join(over) or "within warn thresholds")
+
+
+def ts_checks(sv: Solved) -> list[dict]:
+    """The F-0.5 `ts` health family for a case carrying an aggregation record."""
+    case = sv.case
+    checks = [weights_check(case), assignment_check(case), data_copy_check(case)]
+    return checks + [fit_check(case)] if case.ts.fit is not None else checks
