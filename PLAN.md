@@ -209,7 +209,7 @@ One per session, in order (gate-4.md §10; builder ≠ verifier).
 
 ## Gate 5 work items — branch `gate-5` (criteria: docs/gates/gate-5.md, approved 2026-11-28, DECISIONS 63)
 One item per session, in order; builder ≠ verifier. Details and pass rules: gate-5.md §7, §8, §10.
-- [ ] G5-1 Formulation lead [Opus], W-spec: gate5 spec draft (§7.1–§7.2, §8) + architecture-spec §A and §C into formulation.md
+- [~] G5-1 Formulation lead [Opus], W-spec: gate5 spec draft (§7.1–§7.2, §8) + architecture-spec §A and §C into formulation.md (claimed 2026-11-28T16:24:19Z)
   as **F-0.5** (edits E1–E5, P11 §D E1–E2; E3 only `pdc.csv`/`daily_spread.csv`); §2.4 heat-rate rule (note a); `net_of_btm` rule
   (note c); benchmarks.md price-series text, M1.3 → info, regression ε, `lmp_components` (note d); F4-8 deviations; one DECISIONS entry.
 - [ ] G5-2 Builder [Sonnet]: F4-3 provenance cells + assumptions book, golden refresh of `assumptions.md` (T1–T4, pjm5) in the same
