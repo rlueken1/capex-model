@@ -105,6 +105,7 @@ class Storage:
     cp: np.ndarray
     ce: np.ndarray
     fom0: np.ndarray       # $/yr: FOM^P P0 + FOM^E E0
+    long_duration: np.ndarray    # bool: `resources.long_duration` (linked under storage.inter_period = flagged, formulation 7.2)
 
 
 @dataclass(frozen=True)
@@ -608,7 +609,17 @@ def build_storage(res: pd.DataFrame, factors: np.ndarray, ann: pd.DataFrame, zon
         xe_max=_num0(sub, "xmax_mwh"), eta_c=_num(sub, "eta_c_frac"), eta_d=_num(sub, "eta_d_frac"),
         sigma=np.nan_to_num(_num(sub, "selfdis_frac_h")), dur_lo=_num(sub, "dur_min_h"), dur_hi=_num(sub, "dur_max_h"),
         vom=np.nan_to_num(_num(sub, "vom_usd_mwh")) * f, cp=_ann_cfix(ann, ids, "P"), ce=_ann_cfix(ann, ids, "E"),
-        fom0=fom_p * p0 + fom_e * e0)
+        fom0=fom_p * p0 + fom_e * e0, long_duration=_flag_column(sub, "long_duration"))
+
+
+def _flag_column(df: pd.DataFrame, col: str) -> np.ndarray:
+    """Optional boolean column (blank or absent = false); anything but true/false is a load error."""
+    if col not in df.columns:
+        return np.zeros(len(df), dtype=bool)
+    text = df[col].astype(str).str.strip().str.lower().where(df[col].notna(), "false")
+    if not text.isin(("true", "false")).all():
+        raise DataError(f"resources: {col} must be true or false")
+    return (text == "true").to_numpy()
 
 
 def _float_column(df: pd.DataFrame, col: str) -> np.ndarray:

@@ -94,6 +94,8 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
                    "link_issues": a.price_setter.link_issues}
     if sv.case.ts is not None:
         tables |= ts.output_tables(sv.case)
+    if a.link is not None:
+        tables |= {"storage_link": a.link.storage_link, "soc_chron": a.link.soc_chron}
     if a.network is not None:
         tables["zone_hourly"] = tables["zone_hourly"].assign(**network.zone_hourly_columns(sv, a.network))
         tables |= {"angles": network.angles_table(sv, a.network), "islands": network.islands_table(sv.case, a.network)}

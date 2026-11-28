@@ -115,7 +115,6 @@ def t5_numbers(sv, out):
     return gas, dis_b, d, zh, w
 
 
-@CODE
 @pytest.mark.parametrize("name", ["T5a", "T5b", "T5c"])
 def test_t5abc_linked_full_blocks(tmp_path, name):
     s = g.TABLE[name]
@@ -158,7 +157,6 @@ def test_t5d_inter_period_off(tmp_path, name):
     assert gas == pytest.approx(g.T5D_GAS, abs=1e-3)
 
 
-@CODE
 @pytest.mark.parametrize("name", ["T5a", "T5b", "T5c"])
 def test_t5e_clustered_two_periods_equals_full_blocks(tmp_path, name):
     s = g.TABLE[name]
@@ -180,7 +178,6 @@ def test_t5e_clustered_two_periods_equals_full_blocks(tmp_path, name):
     t5_checks_pass(h)
 
 
-@CODE
 def test_t5f_self_discharge_superposition_is_conservative(tmp_path):
     ref = g.TABLE["T5f"]["z"]
     assert g.chrono_layout("blocked", 109_800.0, 1e-4)["z"] == pytest.approx(ref, abs=0.01)
@@ -190,7 +187,6 @@ def test_t5f_self_discharge_superposition_is_conservative(tmp_path):
     t5_checks_pass(h)
 
 
-@CODE
 def test_t5g_dcpf_two_bus_linking_adds_no_network_term(tmp_path):
     sv0, _, _ = run(g.toy(tmp_path / "c0", "T5a"), tmp_path / "o0")
     sv, h, _ = run(g.toy(tmp_path / "c1", "T5a", dcpf=True), tmp_path / "o1")
@@ -257,7 +253,6 @@ def _t6b_case(tmp_path, name="t6b"):
                       edit=edit)
 
 
-@CODE
 def test_t6b_remainder_weight_assignment_and_link(tmp_path):
     cd = _t6b_case(tmp_path)
     sv, h, _ = run(cd, tmp_path / "o")
@@ -687,7 +682,6 @@ def test_t6h_comparison_accepts_the_reference_and_rejects_an_unweighted_one():
     assert "w1" in _t6h_failures(unw) and "w1_trim" in _t6h_failures(unw)
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5 G5-6: capex.scoreboard (PDC / exact W1) not written; adapter g5lib.capex_pdc")
 def test_t6h_capex_pdc_function_matches_hand_values():
     cap = lambda x: g.capex_pdc(x["mid"], x["w"], x["ref"], x["wref"], model_lo=x["lo"], model_hi=x["hi"],        # noqa: E731
                                 degenerate=x["deg"], trim=0.95)

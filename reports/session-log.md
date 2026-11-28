@@ -430,3 +430,7 @@ Next: P12 (gate-4.md draft).
   outputs, audit hook 13), F-0.5 loader, `net_of_btm` rule (DECISIONS 68); builder choices DECISIONS 69. All goldens unchanged.
   pytest 984 pass / 6 skip / 46 xfail (23 strict xfails now pass; rest await G5-6).
   Needs owner: bump `capex.FORMULATION_VERSION` to F-0.5 (tests pin F-0.4) — rec yes, in G5-6. Next: G5-6.
+- 2026-11-28 G5-6 (builder, Sonnet ×1): `storage.inter_period` rows/duals/link checks (transport + dcpf), `storage_link.csv`/`soc_chron.csv`;
+  new `capex.scoreboard` (PDC, monthly, daily spreads, must-run watch). Builder choices DECISIONS 70. Goldens unchanged.
+  pytest 1004 pass / 6 skip / 32 xfail (14 strict xfails now pass); check_markers clean.
+  Needs owner: T6i fixture vacuity guard (share = 0.0 on T6_calendar n=2) — rec verifier fixes fixture. Next: G5-7.

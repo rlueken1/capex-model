@@ -26,7 +26,6 @@ import pytest
 import g5lib as g
 from test_gate5_known_answers import _t6h_failures, run
 
-CODE = pytest.mark.xfail(strict=True, reason="Gate 5 G5-6: needs storage.inter_period LP rows and the storage.link_* checks")
 GATE5_CHECKS = ("ts.weights", "ts.assignment", "ts.data_copy", "storage.link_recompute", "storage.link_bounds", "storage.link_duals")
 
 
@@ -58,7 +57,6 @@ def _wrap_load_case(monkeypatch, mutate):
 
 
 # ------------------------------------------------------------------------------------------------ M11
-@CODE
 def test_m11_st_link_uses_one_minus_sigma_instead_of_the_72nd_power(tmp_path, monkeypatch):
     cd = g.toy(tmp_path / "c", "T5f")
     _control(cd, tmp_path / "ctl")
@@ -81,7 +79,6 @@ def test_m11_st_link_uses_one_minus_sigma_instead_of_the_72nd_power(tmp_path, mo
 
 
 # ------------------------------------------------------------------------------------------------ M12
-@CODE
 def test_m12_block_map_rows_swapped_after_the_solve(tmp_path, monkeypatch):
     cd = g.toy(tmp_path / "c", "T5c", mode="clustered", n=2)
     _control(cd, tmp_path / "ctl")
@@ -128,7 +125,6 @@ def test_m13_prime_forced_period_with_weight_two(tmp_path, monkeypatch):
 
 
 # ------------------------------------------------------------------------------------------------ M14
-@CODE
 def test_m14_one_st_link_hi_row_dropped(tmp_path, monkeypatch):
     cd = g.write_toy(tmp_path / "c", g.shape_avail(), 1_800.0, 0.0, g.t5_switches("full_blocks", "all"), k_wind=300.0, case_id="shape")
     sv0 = _control(cd, tmp_path / "ctl")
@@ -181,7 +177,6 @@ def test_m17_reference_unweighted_pdc_fails_t6h():
     assert {"w1", "w1_trim"} <= set(bad), bad
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5 G5-6: capex.scoreboard not written (M17 mutates its PDC weights)")
 def test_m17_capex_pdc_with_unweighted_hours_fails_t6h(monkeypatch):
     from capex import scoreboard
     orig = scoreboard.pdc_metrics

@@ -506,3 +506,12 @@
     the fingerprint `tables` component is equal for `full_blocks` and `clustered` (T6a); new fingerprint component `ts`.
     (6) Loader checks resources before periods (only multi-fault error order changes). (7) `capex.FORMULATION_VERSION` stays `F-0.4`
     pending the owner question in PLAN.md (tests pin it). (8) `storage.inter_period` accepted as a switch key only until G5-6.
+70. **G5-6 builder choices** (spec-silent; no LP change with `inter_period=off`). (1) A linked set $R^{LD}$ exists only when `case.ts`
+    is set (F-0.5); `off` → none, `flagged` → `long_duration`, `all` → every storage resource; `soc`, `st_soc`, `st_emax` keep their
+    families, `st_emax` restricted to unlinked ids; rows identical under `transport` and `dcpf`. (2) `soc_b` dims (resource, block_j)
+    over linked resources only. (3) `storage.link_duals`: an envelope is interior when > `tol_q_abs_mw`; at its bound only the residual
+    sign is checked, relative to max(1, |Σy|). (4) `storage_link.csv` adds `equiv_cycles_yr` = Σ w·d / E_r; `soc_chron.csv` holds e^chr.
+    (5) Scoreboard locations = zones, plus a load-weighted `system` row only when >1 zone; degenerate hours (DEGENERATE,
+    INVESTMENT_MARGIN, BLACKOUT) enter every metric at the interval midpoint. (6) `scoreboard.run(run_dir, dest, reference_dir=None,
+    case_dir=None)`; all rows `status=baseline`; M1.3 not computed (no actuals). (7) Must-run tol_q = `Tolerances().tol_q_abs_mw`.
+    (8) `capex.FORMULATION_VERSION` stays `F-0.4` pending the owner question.
