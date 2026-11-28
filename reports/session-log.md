@@ -420,3 +420,4 @@ Next: P12 (gate-4.md draft).
 - F4-9: converter uses F_N > F_0 curve test; all `rts_gmlc*` heat-rate cells byte-identical. `net_of_btm=false` already present on all cases.
 - Tests: 841 pass / 6 skip / 7 xfail (no regression, no golden change). `T6_365day` needs F-0.5 loader (G5-5).
 - Needs owner: NREL ATB download to replace stylised `rts_gmlc_x` costs.
+2026-11-28 (owner live reply, same session as G5-3) — stylised `rts_gmlc_x` costs accepted for now (DECISIONS 67); ATB download removed from "Needs owner".

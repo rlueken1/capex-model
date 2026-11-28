@@ -489,3 +489,6 @@
     `T6_fuelconst`, `T6_calendar` declare `formulation_version: F-0.4` so the current loader reads them (a test copy sets F-0.5 and
     `ts.*`); `T6_365day` declares F-0.5 (the `remainder` period is an F-0.5 input) and is rejected by the current loader until G5-5.
     (4) `net_of_btm` was already present (false) on every case's `load_meta.csv`; the loader reads it; no loader change.
+67. **Owner, 2026-11-28 (live reply after G5-3): stylised `rts_gmlc_x` costs are OK for now.** The `assumed`/`low` candidate
+    costs of DECISIONS 66(1) stand for Gate 5 work and evidence runs; the NREL ATB download is not a Gate 5 blocker and is no
+    longer an open owner item. ATB level-4 costs replace them when the data is fetched for a later gate (latest by Gate 14, PJM).
