@@ -414,3 +414,9 @@ Next: P12 (gate-4.md draft).
 - One-time golden refresh of `assumptions.md` (T1–T4, pjm5 angle/ptdf) with SOURCE.txt notes; other golden bytes unchanged.
 - `SolveStatus` enum in `solver.py` (HiGHS + scipy; scipy no longer raises); `audit/loop.py` free of HiGHS strings.
 - Tests: pytest 841 pass / 6 skip / 7 xfail. No judging tests (G5-4). Owner: nothing blocking.
+
+2026-11-28T18:50Z G5-3 (data lead [Sonnet] subagent, scheduled run)
+- T6 synthetic cases (365-day, forced, fuel-const, calendar) + daily-gas fixture via deterministic `scripts/make_t6_cases.py`; `cases/rts_gmlc_x` (17 candidates, load ×1.15, stylised assumed costs, DECISIONS 66).
+- F4-9: converter uses F_N > F_0 curve test; all `rts_gmlc*` heat-rate cells byte-identical. `net_of_btm=false` already present on all cases.
+- Tests: 841 pass / 6 skip / 7 xfail (no regression, no golden change). `T6_365day` needs F-0.5 loader (G5-5).
+- Needs owner: NREL ATB download to replace stylised `rts_gmlc_x` costs.
