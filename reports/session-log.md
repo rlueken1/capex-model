@@ -444,3 +444,4 @@ Next: P12 (gate-4.md draft).
   price-setter classes, toys T12a-a…h, targets |C1| ≤ 2%, coal/gas-CC ≤ 2 pp, work items G12a-1…7. No code, no tests run.
   Needs owner: 13 questions in §12 (5 spec conflicts in §8). Prep list exhausted; G5-8 still blocked on workflow copy + dispatch.
 - 2026-11-29T09:23Z skipped: nothing claimable (G5-8 blocked — gate5-fullyear.yml not on main yet; prep list exhausted).
+- 2026-11-29T13:25Z skipped: nothing claimable (G5-8 blocked — gate5-fullyear.yml still not on main; prep list exhausted).
