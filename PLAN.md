@@ -221,7 +221,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-5 Builder [Sonnet]: `capex.ts` (aggregation, forced periods, weights, rescale, fit report, outputs, audit hook 12); `net_of_btm` loader rule + non-bool → `DataError` (DECISIONS 68).
 - [x] G5-6 Builder [Sonnet]: `storage.inter_period` rows, duals, link checks (transport and dcpf); `capex.scoreboard` (PDC, monthly,
   daily spreads, must-run watch).
-- [ ] G5-7 Builder [Sonnet]: `gate5-fullyear.yml` (R0, R0c, X0, FY, sweep; `workflow_dispatch` only, 60-min jobs, artifacts); CI runs
+- [~] G5-7 Builder [Sonnet]: `gate5-fullyear.yml` (R0, R0c, X0, FY, sweep; `workflow_dispatch` only, 60-min jobs, artifacts); CI runs (claimed 2026-11-29T01:24:25Z)
   toys, RS, C(n*), X(n*). Owner copies the file to `main` in a live session (as DECISIONS 59(2)) → "Needs owner".
 - [ ] G5-8 Verifier [Sonnet]: run §2, evidence file `reports/gate-5-evidence.md`, ledger rows, chosen n*; HR-S report.
 - [ ] G5-9 Formulation lead [Opus]: code-vs-spec trace `reports/gate-5-spec-trace.md` incl. A1–A10 per new block.
