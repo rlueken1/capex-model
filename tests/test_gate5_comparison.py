@@ -38,8 +38,10 @@ LIM = dict(q1=0.02, q2=0.02, q3_rel=0.10, q3_abs=0.02, q4=0.03, q5=0.01, q6_pp=2
 
 
 def xf5(what: str):
-    """strict xfail for a test that needs Gate 5 code or full-year artifacts (marker checker: reason cites `Gate 5`)."""
-    return pytest.mark.xfail(strict=True, reason=f"Gate 5: needs {what}")
+    """strict xfail for a test that needs Gate 5 code or full-year artifacts (marker checker: reason cites `Gate 5`).
+    G5-8: the Part 2 tests are strict xfail only while `CAPEX_GATE5_RUNS` is unset (the run folders of gate5-fullyear.yml are not in
+    the repo); with the folders present the marker is off and the number is judged as measured (the module docstring's rule)."""
+    return pytest.mark.xfail(condition=not RUNS_DIR, strict=True, reason=f"Gate 5: needs {what}")
 
 
 NEEDS_TS = "G5-5 capex.ts (clustered mode, periods/block_map/ts_fit outputs) and G5-7/G5-8 full-year run artifacts R0/C(n*)"

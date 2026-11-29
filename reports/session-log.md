@@ -445,3 +445,7 @@ Next: P12 (gate-4.md draft).
   Needs owner: 13 questions in §12 (5 spec conflicts in §8). Prep list exhausted; G5-8 still blocked on workflow copy + dispatch.
 - 2026-11-29T09:23Z skipped: nothing claimable (G5-8 blocked — gate5-fullyear.yml not on main yet; prep list exhausted).
 - 2026-11-29T13:25Z skipped: nothing claimable (G5-8 blocked — gate5-fullyear.yml still not on main; prep list exhausted).
+- 2026-11-29 G5-8 (verifier, Sonnet ×1): Actions run 46284648516 green (13 jobs; X0 20.3 min). Artifacts not downloadable here, so all 20 runs re-solved locally; objectives match CI ≤1.2e-9.
+  `reports/gate-5-evidence.md` (+HR-S §15), 17 complexity-ledger rows; 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 floor) / A1–A10 deferred to G5-9. Chosen n* = 12 (16 fails Q14 on X16).
+  Tests: 1004 pass / 6 skip / 32 xfail; gate-5 comparison 43 pass with runs + NSTAR=12. Findings: `rts_gmlc_x` builds nothing (FY16 = X0); `_wcorr` guard bug (spurious 2.0).
+  Needs owner: 6 yes/no (n*=12, rts_gmlc_x redesign, Q11/Q12 floor, _wcorr fix, T6i fixture, HR-S close). Next: G5-9.

@@ -1,0 +1,13 @@
+period_id,weight_blocks,rep_kind,days_represented,source_start_date,forced_reason,cluster_size_blocks
+p001,5.0,medoid,15.0,2020-01-22,,5
+p002,10.0,medoid,30.0,2020-01-28,,10
+p003,9.0,medoid,27.0,2020-02-06,,9
+p004,18.0,medoid,54.0,2020-05-12,,18
+p005,6.0,medoid,18.0,2020-05-27,,6
+p006,1.0,forced,3.0,2020-07-26,peak_net_load,1
+p007,1.0,forced,3.0,2020-08-25,peak_load,1
+p008,27.0,medoid,81.0,2020-09-03,,27
+p009,1.0,forced,3.0,2020-10-15,min_renewable,1
+p010,13.0,medoid,39.0,2020-10-21,,13
+p011,17.0,medoid,51.0,2020-11-02,,17
+p012,14.0,medoid,42.0,2020-11-11,,14
