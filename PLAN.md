@@ -224,7 +224,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-7 Builder [Sonnet]: `gate5-fullyear.yml` (R0, R0c, X0, FY, sweep; `workflow_dispatch` only, 60-min jobs, artifacts); CI runs
   toys, RS, C(n*), X(n*). Owner copies the file to `main` in a live session (as DECISIONS 59(2)) → "Needs owner".
 - [x] G5-8 Verifier [Sonnet] (UNBLOCKED 2026-11-29 11:35 ET: workflow on `main`, dispatched as Actions run 46284648516 — wait until it completes, then download its gate5-* artifacts; was blocked per DECISIONS 72; until then runs take prep P14): run §2, evidence file `reports/gate-5-evidence.md`, ledger rows, chosen n*; HR-S report.
-- [ ] G5-8a Builder [Sonnet] (DECISIONS 73(1),(4)): fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (relative variance
+- [~] G5-8a Builder [Sonnet] (DECISIONS 73(1),(4)) (claimed 2026-11-29T21:24:18Z): fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (relative variance
   tolerance, not `va > 0`); `ts.n_periods` code default 12 with `clustered`; re-run C48 locally and record its corrected corr_max_abs in
   `reports/gate-5-evidence.md`. No judging tests.
 - [ ] G5-8b Verifier [Sonnet] (DECISIONS 73(5)): T6i — change the `T6_calendar` fixture or n so the vacuity guard 0 < share < 1 holds,
