@@ -85,10 +85,10 @@ jobs:
           retention-days: 30
   gate5-light:
     # Gate 5 light runs (gate-5.md sections 2 and 10): RS, C(n*), X(n*). Toys T5/T6 are covered by the pytest job above.
-    # n* is chosen in G5-8; until then GATE5_NSTAR is the provisional value 16 (mid-sweep). ~1-2 min total.
+    # n* = 12, chosen in G5-8 (DECISIONS 73). ~1-2 min total.
     runs-on: ubuntu-24.04
     env:
-      GATE5_NSTAR: "16"
+      GATE5_NSTAR: "12"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

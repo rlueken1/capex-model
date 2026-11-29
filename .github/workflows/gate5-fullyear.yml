@@ -26,10 +26,10 @@ on:
         type: string
         default: "4,8,12,16,24,32,48,61"
       n_star:
-        description: "n* for FY (provisional 16 until G5-8 chooses it)"
+        description: "n* for FY (12, chosen in G5-8, DECISIONS 73)"
         required: true
         type: string
-        default: "16"
+        default: "12"
 
 permissions:
   contents: read

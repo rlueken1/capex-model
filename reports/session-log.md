@@ -449,3 +449,6 @@ Next: P12 (gate-4.md draft).
   `reports/gate-5-evidence.md` (+HR-S §15), 17 complexity-ledger rows; 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 floor) / A1–A10 deferred to G5-9. Chosen n* = 12 (16 fails Q14 on X16).
   Tests: 1004 pass / 6 skip / 32 xfail; gate-5 comparison 43 pass with runs + NSTAR=12. Findings: `rts_gmlc_x` builds nothing (FY16 = X0); `_wcorr` guard bug (spurious 2.0).
   Needs owner: 6 yes/no (n*=12, rts_gmlc_x redesign, Q11/Q12 floor, _wcorr fix, T6i fixture, HR-S close). Next: G5-9.
+- 2026-11-29 (owner live reply, same session as G5-8): yes to all six G5-8 questions → DECISIONS 73. n* = 12: `GATE5_NSTAR` (ci.yml) and `n_star` default
+  (gate5-fullyear.yml) 16 → 12 on `gate-5`; formulation `ts.n_periods` default text updated. New items G5-8a (builder: `_wcorr` fix + code default 12),
+  G5-8b (verifier: T6i fixture + `_wcorr` test) before G5-9; prep P15 (data lead: redesign `rts_gmlc_x` so it builds). The `main` copy of gate5-fullyear.yml still defaults to 16 (dispatch input; set n_star=12 when dispatching).

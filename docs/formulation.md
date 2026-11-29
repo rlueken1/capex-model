@@ -757,7 +757,7 @@ period selection (C6 below). One function, `capex.scoreboard`, computes every me
 | Key | Values (default) | Off state |
 |---|---|---|
 | `ts.mode` | `full_blocks` \| `clustered` | `full_blocks` |
-| `ts.n_periods` | int ≥ 1 incl. forced (default: the Gate 5 sweep result, DECISIONS 63(8); until fixed, required with `clustered`) | – |
+| `ts.n_periods` | int ≥ 1 incl. forced (default 12 with `clustered`: the Gate 5 sweep result, DECISIONS 63(8), 73(1)) | – |
 | `ts.method` | `ward_medoid` | – |
 | `ts.features.{load,wind,solar,net_load,fuel}` | float ≥ 0 (1 each) | 0 |
 | `ts.zone_weighting` | `energy` \| `equal` (`energy`) | `equal` |

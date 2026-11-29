@@ -527,3 +527,13 @@
     Actions, aggregate thermal units by (zone, tech, MC rounded to $1/MWh) in both X0 and X(n), per gate-5 §2, and the evidence
     says so. (2) The owner copies `gate5-fullyear.yml` to `main` and dispatches it on the morning of 2026-11-29; G5-8 is blocked
     until then, and scheduled runs before that take prep item P14 instead (gate items stay in order; nothing later than G5-8 starts).
+73. **Owner, 2026-11-29 (live reply after G5-8): yes to all six G5-8 questions** (`reports/gate-5-evidence.md` "Needs owner").
+    (1) Default `ts.n_periods` = 12 (n* by the gate-5 rule; 16 fails Q14 on X16, 0.120 > 0.10; runner-up 24). `GATE5_NSTAR` in
+    `ci.yml` and the `n_star` default in `gate5-fullyear.yml` on `gate-5` change 16 → 12 now; the code default lands with the builder
+    item G5-8a (formulation §7.4a table updated). (2) Gate 5 is judged with Q3 and Q15 recorded as vacuous (`rts_gmlc_x` builds
+    nothing: Z_inv = 0 in X0 and every X(n), so FY16 = X0); a follow-up item redesigns `rts_gmlc_x` so candidates get built, then the
+    X runs are re-dispatched (~1 h of Actions). (3) n* = 12 stands although Q11/Q12 would fail it without the 0.1%-of-Z^var
+    storage-revenue floor. (4) Builder item: fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (float-noise variance
+    ~1e-31 passes `va > 0`, giving a spurious corr_max_abs 2.0 on C48) and re-run C48. (5) Verifier item: replace the T6i fixture or
+    period count so its vacuity guard 0 < share < 1 can hold; strict xfail stays until then (supersedes the G5-6 question).
+    (6) HR-S closes as a report only; the secant heat-rate rule (DECISIONS 57) is unchanged.
