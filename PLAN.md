@@ -265,7 +265,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P13 Formulation lead [Opus], branch `prep`: revise the P7 DRAFT `docs/gates/gate-5.md` on `prep` (with
   `docs/drafts/gate5-rep-periods-spec.md`), folding in the Gate 5 carry list and markets forward notes (a)–(e) from
   `reports/gate-4-review.md` §4–§5 (DECISIONS 61(11)), and the work items to close them; owner questions at the end. Stays DRAFT. Needs P12 done.
-- [ ] P14 Formulation lead [Opus], branch `prep`: draft `docs/gates/gate-12a.md` (must-run min-gen proxy, DECISIONS 62): the linear rule
+- [~] P14 Formulation lead [Opus], branch `prep`: draft `docs/gates/gate-12a.md` (must-run min-gen proxy, DECISIONS 62): the linear rule (claimed 2026-11-29T05:23:53Z)
   (per-unit floor g ≥ f·Pmax·avail for must-run classes, f from observed/estimated Pmin per data-sources.md), switch `uc.mingen_proxy` default off,
   labelled rows + price-setter class, RTS-GMLC R4-C targets vs the G4-9 fixed-commitment result, ablation identity, how Gate 11 UC replaces it.
   Owner questions at the end. Stays DRAFT. Needs P13 done.
