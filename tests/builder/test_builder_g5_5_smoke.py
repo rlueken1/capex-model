@@ -44,7 +44,7 @@ def test_earlier_version_case_writes_no_ts_files(tmp_path):
     assert not (tmp_path / "o" / "periods.csv").exists()
 
 
-@pytest.mark.parametrize("switches", [{"ts.mode": "clustered"}, {"ts.n_periods": 12}, {"ts.bogus": 1},
+@pytest.mark.parametrize("switches", [{"ts.mode": "clustered", "ts.n_periods": 0}, {"ts.n_periods": 12}, {"ts.bogus": 1},
                                       {"ts.mode": "clustered", "ts.n_periods": 12, "ts.zone_weighting": "x"}])
 def test_bad_ts_switches_are_data_errors(tmp_path, switches):
     with pytest.raises(DataError):

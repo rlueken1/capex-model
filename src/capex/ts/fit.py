@@ -71,12 +71,25 @@ def _ramp_w1(src: Source, actual: np.ndarray, model: np.ndarray, w: np.ndarray) 
     return _rel(w1(weighted_cdf(ramps, np.ones(ramps.size)), cdf), float(np.abs(ramps).mean()))
 
 
+CONSTANT_REL_VAR = 1e-18
+
+
+def _is_constant(x: np.ndarray, var: float) -> bool:
+    """Weighted variance at float-noise level relative to the series' scale max|x| (exactly 0 included)."""
+    return var <= CONSTANT_REL_VAR * float(np.abs(x).max()) ** 2
+
+
 def _wcorr(a: np.ndarray, b: np.ndarray, w: np.ndarray) -> float:
-    """Weighted Pearson correlation (NaN if either series is constant)."""
+    """Weighted Pearson correlation; NaN if either series is constant.
+
+    A series is constant when its weighted variance <= 1e-18 * max|x|**2 (relative std <= 1e-9), a scale-invariant
+    test that also catches float-noise variance left by subtracting the mean of a constant series (e.g. 3.88722)."""
     p = w / w.sum()
     da, db = a - (p * a).sum(), b - (p * b).sum()
     va, vb = (p * da * da).sum(), (p * db * db).sum()
-    return float((p * da * db).sum() / math.sqrt(va * vb)) if va > 0 and vb > 0 else math.nan
+    if _is_constant(a, va) or _is_constant(b, vb):
+        return math.nan
+    return float((p * da * db).sum() / math.sqrt(va * vb))
 
 
 def _daily_means(x: np.ndarray, per_block: int) -> np.ndarray:

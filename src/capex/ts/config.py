@@ -15,6 +15,7 @@ MODES = ("full_blocks", "clustered")
 ZONE_WEIGHTINGS = ("energy", "equal")
 INTER_PERIOD = "storage.inter_period"
 INTER_PERIOD_VALUES = ("off", "flagged", "all")
+DEFAULT_N_PERIODS = 12
 FORCED_DEFAULTS = {"peak_load": True, "peak_net_load": True, "min_vre": True, "max_fuel_price": True, "min_margin": False}
 TS_KEYS = (("ts.mode", "ts.n_periods", "ts.method", "ts.zone_weighting", "ts.forced.events", "ts.forced.fuel_hub")
            + tuple(f"ts.features.{g}" for g in GROUPS) + tuple(f"ts.forced.{r}" for r in FORCED_RULES)
@@ -98,7 +99,7 @@ def _events(switches: dict) -> tuple[Event, ...]:
 
 
 def _n_periods(switches: dict) -> int:
-    value = switches.get("ts.n_periods")
+    value = switches.get("ts.n_periods", DEFAULT_N_PERIODS)
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
         raise DataError(f"switch ts.n_periods must be an integer >= 1 with ts.mode = clustered, got {value!r}")
     return value

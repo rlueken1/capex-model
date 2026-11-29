@@ -224,7 +224,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-7 Builder [Sonnet]: `gate5-fullyear.yml` (R0, R0c, X0, FY, sweep; `workflow_dispatch` only, 60-min jobs, artifacts); CI runs
   toys, RS, C(n*), X(n*). Owner copies the file to `main` in a live session (as DECISIONS 59(2)) → "Needs owner".
 - [x] G5-8 Verifier [Sonnet] (UNBLOCKED 2026-11-29 11:35 ET: workflow on `main`, dispatched as Actions run 46284648516 — wait until it completes, then download its gate5-* artifacts; was blocked per DECISIONS 72; until then runs take prep P14): run §2, evidence file `reports/gate-5-evidence.md`, ledger rows, chosen n*; HR-S report.
-- [~] G5-8a Builder [Sonnet] (DECISIONS 73(1),(4)) (claimed 2026-11-29T21:24:18Z): fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (relative variance
+- [x] G5-8a Builder [Sonnet] (DECISIONS 73(1),(4)): fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (relative variance
   tolerance, not `va > 0`); `ts.n_periods` code default 12 with `clustered`; re-run C48 locally and record its corrected corr_max_abs in
   `reports/gate-5-evidence.md`. No judging tests.
 - [ ] G5-8b Verifier [Sonnet] (DECISIONS 73(5)): T6i — change the `T6_calendar` fixture or n so the vacuity guard 0 < share < 1 holds,
@@ -279,6 +279,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   X(12) check that Z_inv > 0 and new MW > 0; record the Actions re-dispatch of X0/X(n)/FY as "Needs owner". Needs G5-8 done.
 
 ## Next
+
+G5-8a done 2026-11-29 on `gate-5` (builder, Sonnet, 1 subagent): `_wcorr` constant guard is now relative (weighted var <= 1e-18·max|x|², `CONSTANT_REL_VAR`); `ts.n_periods` defaults to 12 under `clustered` (`DEFAULT_N_PERIODS`). C48 re-run: corr_max_abs 0.04017 (was spurious 2.0; verifier independent 0.0402), Q14 passes, ts.fit `corr` warn cleared; C12 unchanged 0.0662. Builder smoke case `{ts.mode: clustered}` (old 'n_periods required' rule) changed to `ts.n_periods: 0`. pytest 1004 pass / 6 skip / 32 xfail. Next: **G5-8b** (verifier, Sonnet), then G5-9.
 
 G5-8 done 2026-11-29 on `gate-5` (verifier, Sonnet, 1 subagent): Actions run 46284648516 all 13 jobs green (X0 20.3 min < 60); artifacts not downloadable from the cloud workspace, so all 20 runs were re-solved locally — objectives match CI to ≤1.2e-9. `reports/gate-5-evidence.md` (HR-S §15, perf §16), 17 ledger rows, `reports/gate-5-data/`, `reports/gate-5-figs/`. Tally 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 below 0.1% floor) / 1 deferred (A1–A10 → G5-9). **Chosen n* = 12** (16 fails Q14 on X16). pytest 1004 pass / 6 skip / 32 xfail; comparison file 43 pass with runs + NSTAR=12. Owner said yes to all six G5-8 questions (DECISIONS 73). Next: **G5-8a** (builder, Sonnet), then G5-8b, G5-9.
 

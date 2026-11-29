@@ -452,3 +452,7 @@ Next: P12 (gate-4.md draft).
 - 2026-11-29 (owner live reply, same session as G5-8): yes to all six G5-8 questions → DECISIONS 73. n* = 12: `GATE5_NSTAR` (ci.yml) and `n_star` default
   (gate5-fullyear.yml) 16 → 12 on `gate-5`; formulation `ts.n_periods` default text updated. New items G5-8a (builder: `_wcorr` fix + code default 12),
   G5-8b (verifier: T6i fixture + `_wcorr` test) before G5-9; prep P15 (data lead: redesign `rts_gmlc_x` so it builds). The `main` copy of gate5-fullyear.yml still defaults to 16 (dispatch input; set n_star=12 when dispatching).
+- 2026-11-29 G5-8a (builder, Sonnet, 1 subagent, scheduled run): `_wcorr` constant-series guard → relative tolerance (var <= 1e-18·max|x|²);
+  `ts.n_periods` code default 12 with `clustered`. C48 corr_max_abs 0.04017 (was 2.0; matches verifier 0.0402) → Q14 pass, corr warn gone; C12 unchanged 0.0662.
+  Builder's own G5-5 smoke case expecting a missing n_periods to error swapped for `n_periods: 0` (spec line 760). pytest 1004 pass / 6 skip / 32 xfail.
+  Needs owner: nothing new. Next: G5-8b.
