@@ -434,3 +434,7 @@ Next: P12 (gate-4.md draft).
   new `capex.scoreboard` (PDC, monthly, daily spreads, must-run watch). Builder choices DECISIONS 70. Goldens unchanged.
   pytest 1004 pass / 6 skip / 32 xfail (14 strict xfails now pass); check_markers clean.
   Needs owner: T6i fixture vacuity guard (share = 0.0 on T6_calendar n=2) — rec verifier fixes fixture. Next: G5-7.
+- 2026-11-29 G5-7 (builder, Sonnet ×1): `gate5-fullyear.yml` (dispatch-only: r0, r0c, x0, fy, sweep matrix, score; 60-min jobs, artifacts),
+  `scripts/gate5_fullyear.py`, push-CI job `gate5-light` (RS, C16, X16 — green on Actions, 81 s). Builder choices DECISIONS 71 (provisional n* = 16).
+  pytest 1004 pass / 6 skip / 32 xfail (unchanged). Local FY16 268 s; R0/R0c/X0/sweep need dispatch.
+  Needs owner: copy the workflow to `main` and dispatch it on `gate-5` so G5-8 has artifacts. Next: G5-8.
