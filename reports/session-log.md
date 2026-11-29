@@ -456,3 +456,6 @@ Next: P12 (gate-4.md draft).
   `ts.n_periods` code default 12 with `clustered`. C48 corr_max_abs 0.04017 (was 2.0; matches verifier 0.0402) → Q14 pass, corr warn gone; C12 unchanged 0.0662.
   Builder's own G5-5 smoke case expecting a missing n_periods to error swapped for `n_periods: 0` (spec line 760). pytest 1004 pass / 6 skip / 32 xfail.
   Needs owner: nothing new. Next: G5-8b.
+- 2026-11-29 scrum (PM, Opus, no subagents, scheduled): Gate 5 ≈ 80% (G5-1…G5-8a done; 0 FAIL at n*=12, Q3/Q15 vacuous, Q11/Q12 not judged).
+  Added G5-8c (FORMULATION_VERSION F-0.4 → F-0.5 + verifier pin edits, DECISIONS 64(8)) before G5-9; tightened G5-8b/G5-9/G5-10. reports/scrum-2026-11-29.md.
+  No tests run (no build work). Needs owner: nothing blocking; P14 Gate 12a criteria still open; decide whether Gate 5 sign-off waits for P15. Next: G5-8b.

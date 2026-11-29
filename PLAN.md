@@ -227,11 +227,20 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-8a Builder [Sonnet] (DECISIONS 73(1),(4)): fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (relative variance
   tolerance, not `va > 0`); `ts.n_periods` code default 12 with `clustered`; re-run C48 locally and record its corrected corr_max_abs in
   `reports/gate-5-evidence.md`. No judging tests.
-- [ ] G5-8b Verifier [Sonnet] (DECISIONS 73(5)): T6i — change the `T6_calendar` fixture or n so the vacuity guard 0 < share < 1 holds,
-  then remove the strict xfail if it passes; add a test for the `_wcorr` fix from the spec (near-constant series → corr not reported as 2.0).
-- [ ] G5-9 Formulation lead [Opus]: code-vs-spec trace `reports/gate-5-spec-trace.md` incl. A1–A10 per new block.
-- [ ] G5-10 PM + markets reviewer [Opus] (consulting reviewer as second subagent if needed): `reports/gate-5-review.md`, decision
-  list gate-5.md §11; then STATUS: AWAITING_OWNER_REVIEW.
+- [ ] G5-8b Verifier [Sonnet], branch `gate-5` (DECISIONS 73(5)): T6i — change the `T6_calendar` fixture or n so the vacuity guard
+  0 < on-peak mismatch share < 1 holds, then remove the strict xfail if it passes; add one test from the spec for the `_wcorr` fix
+  (near-constant series → corr not reported as 2.0). Tests only, no `src/capex/` edits. Done when pytest + CI green.
+- [ ] G5-8c Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5` (DECISIONS 64(8); open G5-5 note):
+  `capex.FORMULATION_VERSION` F-0.4 → F-0.5; verifier updates the F-0.4 pins in `tests/test_g3_fix3.py` (3 asserts) and
+  `tests/test_health_fingerprint.py:217` in the same commit. Every fingerprint changes once; canonical outputs of T1–T4, pjm5 and
+  the Gate 4 runs must stay byte-identical apart from fingerprints (A10). Refresh the dashboard Model results tab. CI green.
+- [ ] G5-9 Formulation lead [Opus], branch `gate-5`, no subagents: code-vs-spec trace `reports/gate-5-spec-trace.md` of `capex.ts`,
+  `storage.inter_period`, `capex.scoreboard` and the F-0.5 loader rules, incl. A1–A10 per new block (closes the evidence row
+  deferred by G5-8). Findings become fix items G5-9-fixN; blockers stop G5-10.
+- [ ] G5-10 PM [Sonnet] + markets reviewer [Opus] (1 subagent), branch `gate-5`: `reports/gate-5-review.md` — pass/fail table
+  vs gate-5.md §2–§9, price shape and storage plausibility, the vacuous Q3/Q15 and not-judged Q11/Q12 stated plainly, decision list
+  gate-5.md §11 (plus P14 Gate 12a approval and P15 status); then STATUS: AWAITING_OWNER_REVIEW. Consulting reviewer not needed
+  (storage revenue is below the 0.1% floor, so there is no storage value to judge).
 - [ ] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-6`. Scheduled runs never do this item.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
@@ -280,6 +289,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 ## Next
 
+Scrum 2026-11-29 (PM): Gate 5 ≈ 80%. Order: **G5-8b** (verifier) → **G5-8c** (builder + verifier pins, F-0.5 version bump) → G5-9 (Opus trace) → G5-10 (review, then AWAITING_OWNER_REVIEW). Prep P15 (`rts_gmlc_x` redesign) is claimable now in parallel on `prep`. See reports/scrum-2026-11-29.md.
+
 G5-8a done 2026-11-29 on `gate-5` (builder, Sonnet, 1 subagent): `_wcorr` constant guard is now relative (weighted var <= 1e-18·max|x|², `CONSTANT_REL_VAR`); `ts.n_periods` defaults to 12 under `clustered` (`DEFAULT_N_PERIODS`). C48 re-run: corr_max_abs 0.04017 (was spurious 2.0; verifier independent 0.0402), Q14 passes, ts.fit `corr` warn cleared; C12 unchanged 0.0662. Builder smoke case `{ts.mode: clustered}` (old 'n_periods required' rule) changed to `ts.n_periods: 0`. pytest 1004 pass / 6 skip / 32 xfail. Next: **G5-8b** (verifier, Sonnet), then G5-9.
 
 G5-8 done 2026-11-29 on `gate-5` (verifier, Sonnet, 1 subagent): Actions run 46284648516 all 13 jobs green (X0 20.3 min < 60); artifacts not downloadable from the cloud workspace, so all 20 runs were re-solved locally — objectives match CI to ≤1.2e-9. `reports/gate-5-evidence.md` (HR-S §15, perf §16), 17 ledger rows, `reports/gate-5-data/`, `reports/gate-5-figs/`. Tally 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 below 0.1% floor) / 1 deferred (A1–A10 → G5-9). **Chosen n* = 12** (16 fails Q14 on X16). pytest 1004 pass / 6 skip / 32 xfail; comparison file 43 pass with runs + NSTAR=12. Owner said yes to all six G5-8 questions (DECISIONS 73). Next: **G5-8a** (builder, Sonnet), then G5-8b, G5-9.
@@ -289,7 +300,7 @@ G5-8 done 2026-11-29 on `gate-5` (verifier, Sonnet, 1 subagent): Actions run 462
 - 2026-11-29 P14: approve the Gate 12a criteria draft — branch `prep`, `docs/gates/gate-12a.md` §12, 13 yes/no questions (rec yes on 1–12, no on 13): two-parameter floor g ≥ m·f·A·K (plain Pmin floor overshoots: C1 −9.4%); must-run = nuclear/coal/gas CC; m from PLEXOS commitment share (cross-fit) on RTS, CEMS on PJM; R4-C targets |C1| ≤ 2.0%, coal/gas-CC share gaps ≤ 2.0 pp, mean-price guard, drop C0; spill at 0.01 $/MWh; `mingen.csv` table; proxy on for Gate 14 if it passes. No rush (needed before Gate 14). Prep list is now exhausted.
 - (answered 2026-11-29, DONE 11:35 ET in a live session on owner instruction: `gate5-fullyear.yml` copied to `main` (ac05be0) and dispatched with ref `gate-5`, run=all, n_values=4,8,12,16,24,32,48,61, n_star=16 — Actions run 46284648516; G5-8 may start once that run completes and its artifacts exist) 2026-11-29 G5-7 (builder): copy `.github/workflows/gate5-fullyear.yml` from `gate-5` to `main` (inert unless dispatched, `contents: read`; as DECISIONS 59(2)), then dispatch it with ref `gate-5` (run=all). G5-8 needs its R0/R0c/X0/FY/sweep artifacts. X0 wall time is unmeasured; if it exceeds 60 min, gate-5 §2 thermal aggregation applies — yes/no?
 - (answered 2026-11-29, yes, DECISIONS 73(5): item G5-8b) 2026-11-28 G5-6 (builder): `test_t6i_calendar_mapping_monthly_means_and_onpeak_mismatch` stays strict xfail — its own vacuity guard needs 0 < on-peak mismatch share < 1, but on `T6_calendar` with n_periods=2 the clusters split exactly weekday vs weekend blocks, so the share is 0.0 (the test's independent reconstruction agrees; scoreboard monthly means match the hand values to 3e-16). Rec: verifier changes the fixture or n (e.g. in G5-8) — yes/no?
-- 2026-11-28 G5-5 (builder): `capex.FORMULATION_VERSION` still `F-0.4` although formulation §7.4a.9 says it becomes `F-0.5` with Gate 5 code; `tests/test_g3_fix3.py` (3 asserts) and `tests/test_health_fingerprint.py:217` pin `F-0.4` and the builder may not edit assertions. Rec: verifier updates those pins and the bump lands in G5-6 (fingerprints of all runs change once) — yes/no?
+- (scheduled as G5-8c by scrum 2026-11-29, per DECISIONS 64(8)) 2026-11-28 G5-5 (builder): `capex.FORMULATION_VERSION` still `F-0.4` although formulation §7.4a.9 says it becomes `F-0.5` with Gate 5 code; `tests/test_g3_fix3.py` (3 asserts) and `tests/test_health_fingerprint.py:217` pin `F-0.4` and the builder may not edit assertions. Rec: verifier updates those pins and the bump lands in G5-6 (fingerprints of all runs change once) — yes/no?
 - (answered 2026-11-28, yes to both, DECISIONS 68) 2026-11-28 G5-4 (verifier): (1) **`net_of_btm` rule not implemented** — `net_of_btm=true` with a `solar_rtpv` resource in the same zone loads without `DataError` (spec: gate-5 §8(c), data-schema 2.3, formulation 1.4, DECISIONS 63(14), 64(6)); tests are strict xfail. Rec: builder adds the check in G5-5 (small loader change) — yes/no? (2) a non-boolean `net_of_btm` (e.g. "maybe") is accepted; rule it a `DataError`? rec yes.
 - (answered 2026-11-28, yes to all 19, DECISIONS 63) 2026-11-28 P13: approve the Gate 5 criteria draft — branch `prep`, `docs/gates/gate-5.md` revision 2, §12 owner questions 1–19 (all rec yes; new 11–19: weighted PDC as primary price check, block contract §A, golden refresh for F4-3, `net_of_btm` rule, S2b fixture with hook-level fallback, F4-5 now, `gate5-fullyear.yml` dispatch-only, HR-S sizing, must-run watch). On approval: copy it to `gate-5`, PM writes G5-1…G5-10 into PLAN.md.
 - (answered 2026-11-28, yes to all 11, DECISIONS 61) 2026-11-28 G4-8: Gate 4 review — 11 yes/no decisions in reports/gate-4-review.md (all rec yes; item 1 conditional on a G4-9 fixed-commitment diagnostic; merge after CI green). Supersedes the open G4-3/G4-4/G4-6a C1/G1 and S2b questions below. Prep list is exhausted, so runs will log "skipped" until you answer or add prep items (rec: P13 formulation lead [Opus] draft docs/gates/gate-5.md).
