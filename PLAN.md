@@ -223,7 +223,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   daily spreads, must-run watch).
 - [x] G5-7 Builder [Sonnet]: `gate5-fullyear.yml` (R0, R0c, X0, FY, sweep; `workflow_dispatch` only, 60-min jobs, artifacts); CI runs
   toys, RS, C(n*), X(n*). Owner copies the file to `main` in a live session (as DECISIONS 59(2)) → "Needs owner".
-- [ ] G5-8 Verifier [Sonnet] (UNBLOCKED 2026-11-29 11:35 ET: workflow on `main`, dispatched as Actions run 46284648516 — wait until it completes, then download its gate5-* artifacts; was blocked per DECISIONS 72; until then runs take prep P14): run §2, evidence file `reports/gate-5-evidence.md`, ledger rows, chosen n*; HR-S report.
+- [~] G5-8 Verifier [Sonnet] (UNBLOCKED 2026-11-29 11:35 ET: workflow on `main`, dispatched as Actions run 46284648516 — wait until it completes, then download its gate5-* artifacts; was blocked per DECISIONS 72; until then runs take prep P14): run §2, evidence file `reports/gate-5-evidence.md`, ledger rows, chosen n*; HR-S report. (claimed 2026-11-29T17:24:16Z)
 - [ ] G5-9 Formulation lead [Opus]: code-vs-spec trace `reports/gate-5-spec-trace.md` incl. A1–A10 per new block.
 - [ ] G5-10 PM + markets reviewer [Opus] (consulting reviewer as second subagent if needed): `reports/gate-5-review.md`, decision
   list gate-5.md §11; then STATUS: AWAITING_OWNER_REVIEW.
