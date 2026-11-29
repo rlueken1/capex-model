@@ -439,3 +439,7 @@ Next: P12 (gate-4.md draft).
   pytest 1004 pass / 6 skip / 32 xfail (unchanged). Local FY16 268 s; R0/R0c/X0/sweep need dispatch.
   Needs owner: copy the workflow to `main` and dispatch it on `gate-5` so G5-8 has artifacts. Next: G5-8.
 - 2026-11-29 live owner reply: thermal aggregation yes if X0 > 60 min (DECISIONS 72); workflow copy/dispatch Sun morning; G5-8 marked blocked, runs take P14 until then.
+- 2026-11-29 P14 (formulation lead, Opus ×1, branch `prep`): DRAFT `docs/gates/gate-12a.md` — must-run min-gen proxy, rule g ≥ m·f·A·K
+  (plain Pmin floor overshoots on R4-C: C1 −9.4%; floors on nuclear+coal alone change nothing), switch `uc.mingen_proxy`, spill column,
+  price-setter classes, toys T12a-a…h, targets |C1| ≤ 2%, coal/gas-CC ≤ 2 pp, work items G12a-1…7. No code, no tests run.
+  Needs owner: 13 questions in §12 (5 spec conflicts in §8). Prep list exhausted; G5-8 still blocked on workflow copy + dispatch.
