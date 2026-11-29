@@ -83,6 +83,35 @@ jobs:
           name: health-seed-${{ matrix.seed }}
           path: ${{ runner.temp }}/health-out
           retention-days: 30
+  gate5-light:
+    # Gate 5 light runs (gate-5.md sections 2 and 10): RS, C(n*), X(n*). Toys T5/T6 are covered by the pytest job above.
+    # n* is chosen in G5-8; until then GATE5_NSTAR is the provisional value 16 (mid-sweep). ~1-2 min total.
+    runs-on: ubuntu-24.04
+    env:
+      GATE5_NSTAR: "16"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: RS, C(n*), X(n*)
+        run: |
+          python scripts/gate5_fullyear.py solve RS --out "$RUNNER_TEMP/gate5-light"
+          python scripts/gate5_fullyear.py solve C --n "$GATE5_NSTAR" --out "$RUNNER_TEMP/gate5-light"
+          python scripts/gate5_fullyear.py solve X --n "$GATE5_NSTAR" --out "$RUNNER_TEMP/gate5-light"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5_fullyear.py summary "$RUNNER_TEMP/gate5-light" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload case outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5-light
+          path: ${{ runner.temp }}/gate5-light
+          retention-days: 30
   compare:
     needs: health-run
     runs-on: ubuntu-24.04

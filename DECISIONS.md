@@ -515,3 +515,11 @@
     INVESTMENT_MARGIN, BLACKOUT) enter every metric at the interval midpoint. (6) `scoreboard.run(run_dir, dest, reference_dir=None,
     case_dir=None)`; all rows `status=baseline`; M1.3 not computed (no actuals). (7) Must-run tol_q = `Tolerances().tol_q_abs_mw`.
     (8) `capex.FORMULATION_VERSION` stays `F-0.4` pending the owner question.
+71. **G5-7 builder choices** (spec-silent; no `src/capex/` change). (1) Provisional n* = 16 (`GATE5_NSTAR` in `ci.yml`, `n_star`
+    default in `gate5-fullyear.yml`); G5-8 replaces both with the chosen n*. (2) C(n)/X(n) leave `storage.inter_period` at the code
+    default (`flagged`, gate-5 §2 "defaults"); R0, X0, RS, FY use `all`; R0c `off`. (3) `scripts/gate5_fullyear.py` stages each run
+    as a temp F-0.5 variant (`case_id = <case>_<label>`); repo `case.yaml` files stay F-0.4. (4) RS reuses the Gate 4 window
+    p063–p067 (as `tests/rts_compare.make_window_case`). (5) FY re-solves X(n*) in its own job (no artifact download), then fixes its
+    builds as existing units (k0 = new_mw, e0 = new_mwh, xmax = 0; unbuilt candidates dropped). (6) Scoreboard references: C<n> vs R0,
+    X<n> vs X0; R0c, RS, FY unreferenced. (7) Jobs fail only on health `fail`; `warn` passes. (8) §2 thermal aggregation for X0 > 60 min
+    not implemented; applied only if Actions shows the overrun.
