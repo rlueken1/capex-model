@@ -438,3 +438,4 @@ Next: P12 (gate-4.md draft).
   `scripts/gate5_fullyear.py`, push-CI job `gate5-light` (RS, C16, X16 — green on Actions, 81 s). Builder choices DECISIONS 71 (provisional n* = 16).
   pytest 1004 pass / 6 skip / 32 xfail (unchanged). Local FY16 268 s; R0/R0c/X0/sweep need dispatch.
   Needs owner: copy the workflow to `main` and dispatch it on `gate-5` so G5-8 has artifacts. Next: G5-8.
+- 2026-11-29 live owner reply: thermal aggregation yes if X0 > 60 min (DECISIONS 72); workflow copy/dispatch Sun morning; G5-8 marked blocked, runs take P14 until then.

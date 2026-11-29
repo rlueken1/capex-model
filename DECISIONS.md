@@ -523,3 +523,7 @@
     builds as existing units (k0 = new_mw, e0 = new_mwh, xmax = 0; unbuilt candidates dropped). (6) Scoreboard references: C<n> vs R0,
     X<n> vs X0; R0c, RS, FY unreferenced. (7) Jobs fail only on health `fail`; `warn` passes. (8) §2 thermal aggregation for X0 > 60 min
     not implemented; applied only if Actions shows the overrun.
+72. **Owner, 2026-11-29 (live reply after G5-7): thermal aggregation yes; workflow copy deferred.** (1) If X0 exceeds 60 min on
+    Actions, aggregate thermal units by (zone, tech, MC rounded to $1/MWh) in both X0 and X(n), per gate-5 §2, and the evidence
+    says so. (2) The owner copies `gate5-fullyear.yml` to `main` and dispatches it on the morning of 2026-11-29; G5-8 is blocked
+    until then, and scheduled runs before that take prep item P14 instead (gate items stay in order; nothing later than G5-8 starts).
