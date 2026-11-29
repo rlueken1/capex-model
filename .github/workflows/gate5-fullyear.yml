@@ -1,0 +1,210 @@
+# Gate 5, G5-7 — docs/gates/gate-5.md section 2 (reference runs) and section 10. Full-year runs, never on push (DECISIONS 61(6)).
+#   R0   : rts_gmlc fixed fleet, full_blocks, storage.inter_period=all (exact chronological year)
+#   R0c  : rts_gmlc, full_blocks, inter_period=off (= Gate 4 R4-F, regression)
+#   X0   : rts_gmlc_x expansion, full_blocks, inter_period=all (one-off full-chronology capex reference)
+#   FY   : rts_gmlc_x with the X(n*) builds fixed, full_blocks, inter_period=all (solves X(n*) first, then the fixed fleet)
+#   sweep: C(n) on rts_gmlc and X(n) on rts_gmlc_x, clustered, one job per n
+#   score: scoreboard of every run against its reference (C(n) vs R0, X(n) vs X0), after the jobs above
+# Light runs on push (RS, C(n*), X(n*)) are the `gate5-light` job of ci.yml. Toys T5/T6 are pytest cases.
+# Owner copies this file to `main` in a live session so it can be dispatched with `--ref gate-5` (DECISIONS 59(2)); it is inert
+# until dispatched. Every job runs `scripts/gate5_fullyear.py`, which only calls `python -m capex run` and `capex.scoreboard.run`.
+# Artifact layout for CAPEX_GATE5_RUNS: merge the gate5-* artifacts into one folder (R0/ C<n>/ X0/ X<n>/ FY<n>/ scoreboard/).
+name: gate5-fullyear
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Which run"
+        required: true
+        type: choice
+        options: [all, R0, R0c, X0, FY, sweep]
+        default: all
+      n_values:
+        description: "Sweep n_periods values, comma separated (gate-5.md section 2)"
+        required: true
+        type: string
+        default: "4,8,12,16,24,32,48,61"
+      n_star:
+        description: "n* for FY (provisional 16 until G5-8 chooses it)"
+        required: true
+        type: string
+        default: "16"
+
+permissions:
+  contents: read
+
+jobs:
+  r0:
+    if: inputs.run == 'all' || inputs.run == 'R0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Solve R0 (rts_gmlc, full_blocks, inter_period=all)
+        run: python scripts/gate5_fullyear.py solve R0 --out "$RUNNER_TEMP/out"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5_fullyear.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5-R0
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  r0c:
+    if: inputs.run == 'all' || inputs.run == 'R0c'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Solve R0c (rts_gmlc, full_blocks, inter_period=off)
+        run: python scripts/gate5_fullyear.py solve R0c --out "$RUNNER_TEMP/out"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5_fullyear.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5-R0c
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  x0:
+    if: inputs.run == 'all' || inputs.run == 'X0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Solve X0 (rts_gmlc_x, full_blocks, inter_period=all)
+        run: python scripts/gate5_fullyear.py solve X0 --out "$RUNNER_TEMP/out"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5_fullyear.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5-X0
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  fy:
+    if: inputs.run == 'all' || inputs.run == 'FY'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Solve X(n*) then FY(n*) (X(n*) builds fixed, full_blocks, inter_period=all)
+        run: python scripts/gate5_fullyear.py solve FY --n "${{ inputs.n_star }}" --out "$RUNNER_TEMP/out"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5_fullyear.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5-FY${{ inputs.n_star }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  sweep:
+    if: inputs.run == 'all' || inputs.run == 'sweep'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        n: ${{ fromJSON(format('[{0}]', inputs.n_values)) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Solve C(n) (rts_gmlc, clustered)
+        run: python scripts/gate5_fullyear.py solve C --n ${{ matrix.n }} --out "$RUNNER_TEMP/out"
+      - name: Solve X(n) (rts_gmlc_x, clustered)
+        run: python scripts/gate5_fullyear.py solve X --n ${{ matrix.n }} --out "$RUNNER_TEMP/out"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5_fullyear.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5-sweep-${{ matrix.n }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  score:
+    needs: [r0, r0c, x0, fy, sweep]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: gate5-*
+          path: ${{ runner.temp }}/runs
+          merge-multiple: true
+      - name: Scoreboard against references (C(n) vs R0, X(n) vs X0)
+        run: python scripts/gate5_fullyear.py score "$RUNNER_TEMP/runs"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5_fullyear.py summary "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload scoreboards
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5-scoreboard
+          path: ${{ runner.temp }}/runs/scoreboard
+          retention-days: 30
