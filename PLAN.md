@@ -232,17 +232,26 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   0 < on-peak mismatch share < 1 holds, then remove the strict xfail if it passes; add one test from the spec for the `_wcorr` fix
   (near-constant series → corr not reported as 2.0). Tests only, no `src/capex/` edits. Done when pytest + CI green.
 - [ ] G5-8c Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5` (DECISIONS 64(8); open G5-5 note):
-  `capex.FORMULATION_VERSION` F-0.4 → F-0.5; verifier updates the F-0.4 pins in `tests/test_g3_fix3.py` (3 asserts) and
+  `capex.FORMULATION_VERSION` F-0.4 → F-0.5; the verifier subagent updates the F-0.4 pins in `tests/test_g3_fix3.py` (3 asserts) and
   `tests/test_health_fingerprint.py:217` in the same commit. Every fingerprint changes once; canonical outputs of T1–T4, pjm5 and
-  the Gate 4 runs must stay byte-identical apart from fingerprints (A10). Refresh the dashboard Model results tab. CI green.
+  the Gate 4 runs stay byte-identical apart from fingerprints (A10). No new feature, so no new case. `src/capex/` changes, so every
+  case goes code-stale: run `scripts/export_dashboard.py` (cheap cases first within its 1500 s budget; heavy RTS cases left stale
+  catch up next session), commit `reports/dashboard/`, repoint the datasets. pytest + CI green.
 - [ ] G5-9 Formulation lead [Opus], branch `gate-5`, no subagents: code-vs-spec trace `reports/gate-5-spec-trace.md` of `capex.ts`,
   `storage.inter_period`, `capex.scoreboard` and the F-0.5 loader rules, incl. A1–A10 per new block (closes the evidence row
-  deferred by G5-8). Findings become fix items G5-9-fixN; blockers stop G5-10.
+  deferred by G5-8). Findings become fix items G5-9-fixN (builder [Sonnet], then verifier [Sonnet] tests), each naming the case
+  under `cases/` that shows the fix on the Model results tab; blockers stop G5-10. Spec-only output, no code.
 - [ ] G5-10 PM [Sonnet] + markets reviewer [Opus] (1 subagent), branch `gate-5`: `reports/gate-5-review.md` — pass/fail table
-  vs gate-5.md §2–§9, price shape and storage plausibility, the vacuous Q3/Q15 and not-judged Q11/Q12 stated plainly, decision list
-  gate-5.md §11 (plus P14 Gate 12a approval and P15 status); then STATUS: AWAITING_OWNER_REVIEW. Consulting reviewer not needed
-  (storage revenue is below the 0.1% floor, so there is no storage value to judge).
-- [ ] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-6`. Scheduled runs never do this item.
+  vs gate-5.md §2–§9, price shape and storage plausibility, the vacuous Q3/Q15 (sign-off without P15, DECISIONS 74(1)) and
+  not-judged Q11/Q12 stated plainly; decision list per gate-5.md §11, plus: P15 status, and approval of the Gate 5b criteria if
+  P16 is done (DECISIONS 76); then STATUS: AWAITING_OWNER_REVIEW. Consulting reviewer not needed (storage revenue < 0.1% floor).
+  Needs G5-9 and all G5-9-fixN done.
+- [ ] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-5b` from `gate-5` (Gate 5b comes before Gate 6, DECISIONS 76), approve the P16 criteria. Scheduled runs never do this item.
+
+## Gate 5b work items — branch `gate-5b` (from `gate-5` after G5-11), criteria: `docs/gates/gate-5b.md` (P16, needs owner approval)
+Written by the PM scrum after the owner approves the P16 criteria. Each item that adds a feature or test names its case under
+`cases/` (e.g. new expansion toys `cases/T5b_*`, the redesigned `rts_gmlc_x`) so the Model results tab shows it. Builds stay linear
+(continuous MW/MWh, no integer or binary variables; DECISIONS 77). No build items before approval.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -284,17 +293,23 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   (per-unit floor g ≥ f·Pmax·avail for must-run classes, f from observed/estimated Pmin per data-sources.md), switch `uc.mingen_proxy` default off,
   labelled rows + price-setter class, RTS-GMLC R4-C targets vs the G4-9 fixed-commitment result, ablation identity, how Gate 11 UC replaces it.
   Owner questions at the end. Stays DRAFT. Needs P13 done.
+- [ ] P15 Data lead [Sonnet], branch `prep` (DECISIONS 73(2), 76): redesign `cases/rts_gmlc_x` (case data only, on `prep`) so the expansion
+  case builds candidates (e.g. retire part of the fleet or raise load growth, from cited public sources, with provenance), with a local
+  X(12) check that Z_inv > 0 and new MW > 0 in at least two techs; record built MW by tech/zone as the session's top finding. Dashboard:
+  the tab tracks the gate branch, so P15 does not repoint datasets; the case reaches the tab when it lands on `gate-5b`. Record the
+  Actions re-dispatch of X0/X(n)/FY as "Needs owner". Needs G5-8 done (ticked). Scrum 2026-11-30: moved ahead of P16 so P16 can use it.
 - [ ] P16 Formulation lead [Opus], branch `prep` (DECISIONS 76): draft `docs/gates/gate-5b.md` — capacity expansion validation +
   performance criteria for the new Gate 5b (scope in the gate table row 5b): cases with expected builds, known-answer expansion toys with
   hand-derived builds, optimality certificates, invariance/perturbation tests, independent build cross-check, X(n)-vs-X0 build error,
   runtime/efficiency study design (what is measured, on which machine, targets), and a §12 owner yes/no list. Builds are
   linear (continuous, no integers; DECISIONS 77): criteria test LP builds only. Draft only; owner approves
-  at the Gate 5 → 5b boundary. Takes P15's case design as input if P15 is done, otherwise specifies what P15 must deliver.
-- [ ] P15 Data lead [Sonnet], branch `prep` (DECISIONS 73(2)): redesign `rts_gmlc_x` (case data only, on `prep`) so the expansion
-  case builds candidates (e.g. retire part of the fleet or raise load growth, from cited public sources, with provenance), with a local
-  X(12) check that Z_inv > 0 and new MW > 0; record the Actions re-dispatch of X0/X(n)/FY as "Needs owner". Needs G5-8 done.
+  at the Gate 5 → 5b boundary. Takes P15's case design as input if P15 is done, otherwise specifies what P15 must deliver. Names every 5b case under `cases/`.
 
 ## Next
+
+Scrum 2026-11-30 (PM): Gate 5 ≈ 82%; no gate work since G5-8b (the Nov 26–29 burst schedule ended; normal cadence resumed). Order:
+**G5-8c** (Tue) → **G5-9** (Opus trace) → G5-9-fixN if any → **G5-10** (review, then AWAITING_OWNER_REVIEW). Prep **P15** then **P16**
+take later runs. Gate 5b items get written after the owner approves P16. Model results tab fresh (18 cases, 0 stale). See reports/scrum-2026-11-30.md.
 
 G5-8b done 2026-11-30 on `gate-5` (verifier, Sonnet, 1 subagent): T6i passes, strict xfail removed (T6_calendar trend dropped so the n=2 weekend medoid is a Sat-start block; hand share 17/262 = 0.0649); new `tests/test_gate5_wcorr.py` (11 tests, near-constant → corr NaN, never 2.0). pytest 1016 pass / 6 skip / 31 xfail. Next: **G5-8c** (builder + verifier pins, F-0.5 bump), then G5-9.
 
