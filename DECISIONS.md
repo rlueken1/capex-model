@@ -542,3 +542,12 @@
     re-dispatch follow on `prep` and report against Gate 5 afterwards. (2) Gate 12a criteria (`docs/gates/gate-12a.md` on
     `prep`, P14): yes on questions 1–12, no on 13; criteria approved and frozen as drafted with those answers. (3) The G4-3,
     G4-4 and G4-6a "Needs owner" entries were settled by the Gate 4 sign-off (DECISIONS 61–62) and are closed.
+75. **Owner, 2026-11-30 (live reply): yes to all open recommendations.** (1) P11 architecture spec (`prep`) O1–O6 all yes:
+    PJM reserve requirement stated as forecast peak × FPR; existing storage duration rounded down for its ELCC class;
+    candidate storage has fixed duration (one candidate per 4/6/8/10 h class) when the reserve margin is on; PDC upper
+    tail (p95+, hours > $100) reported only until ORDC, trimmed distance enforced before then; weekday/weekend mismatch
+    of representative periods tracked; golden outputs for switch-off identity tests refreshed only at gate boundaries,
+    from the approved branch. (2) DECISIONS 58 confirmed as built (loader accepts Σw ≤ D_y/3 when every period is a
+    `full_block` with w = 1); no `case.yaml` window key. (3) Multi-year design (`docs/drafts/multi-year-design.md` §6)
+    O3–O12 all yes as recommended. (4) Branch `g2-7b-broken-hash` deletion and branch protection on `main` stay owner
+    actions on GitHub (the cloud workspace is refused both, 2026-11-30).
