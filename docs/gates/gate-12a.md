@@ -1,6 +1,6 @@
 # Gate 12a — Must-run min-gen proxy (linear output floors): exit criteria
 
-Status: **DRAFT — not approved.** Drafted on `prep` as P14 (formulation lead, 2026-11-29, scheduled run) per DECISIONS 62(2).
+Status: **APPROVED by owner 2026-11-30 (DECISIONS 74(2)): yes on §12 questions 1–12, no on 13.** Previously DRAFT; Drafted on `prep` as P14 (formulation lead, 2026-11-29, scheduled run) per DECISIONS 62(2).
 Criteria are proposed ([P]) until the owner answers §12; they freeze at approval (docs/gates/README.md). Spec text in §2–§3
 is the input to the G12a-1 W-spec item, which copies it into formulation.md under the formulation version current at that
 time (written F-0.x below; verify at G12a-1). All numbers carry a repo source; "P14 sizing" = a scratch run of the
