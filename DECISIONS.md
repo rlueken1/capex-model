@@ -551,3 +551,11 @@
     `full_block` with w = 1); no `case.yaml` window key. (3) Multi-year design (`docs/drafts/multi-year-design.md` §6)
     O3–O12 all yes as recommended. (4) Branch `g2-7b-broken-hash` deletion and branch protection on `main` stay owner
     actions on GitHub (the cloud workspace is refused both, 2026-11-30).
+76. **Owner, 2026-11-30 (live): capacity expansion must be tested thoroughly soon — new Gate 5b, right after Gate 5 and
+    before the GenX cross-check (Gate 6).** Reason recorded: `rts_gmlc_x` builds nothing (X0 peak 9,421 MW vs 14,550 MW
+    installed, max LMP $33.83/MWh, no reserves or capacity requirement until Gates 9/16, so an energy-only LP earns no rent
+    to cover any candidate's fixed cost; gate-5-evidence §8), which left Q3/Q15 vacuous. Gate 5b scope: correctness and
+    optimality of builds (expected-build cases incl. P15, analytic expansion toys, zero-profit/rent ≤ cost certificates,
+    invariance and perturbation tests, an independent LP cross-check of builds, X(n) vs X0 build error) and efficiency
+    (runtime/size/memory scaling and solver-option study, feeding the performance ledger). Criteria drafted in prep P16,
+    approved by the owner at the Gate 5 → 5b boundary. Existing gate numbers stay (same pattern as Gate 12a, DECISIONS 62).
