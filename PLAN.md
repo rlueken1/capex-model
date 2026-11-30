@@ -227,7 +227,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-8a Builder [Sonnet] (DECISIONS 73(1),(4)): fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (relative variance
   tolerance, not `va > 0`); `ts.n_periods` code default 12 with `clustered`; re-run C48 locally and record its corrected corr_max_abs in
   `reports/gate-5-evidence.md`. No judging tests.
-- [~] G5-8b Verifier [Sonnet], branch `gate-5` (DECISIONS 73(5)) (claimed 2026-11-30T01:24:27Z): T6i — change the `T6_calendar` fixture or n so the vacuity guard
+- [x] G5-8b Verifier [Sonnet], branch `gate-5` (DECISIONS 73(5)): T6i — change the `T6_calendar` fixture or n so the vacuity guard
   0 < on-peak mismatch share < 1 holds, then remove the strict xfail if it passes; add one test from the spec for the `_wcorr` fix
   (near-constant series → corr not reported as 2.0). Tests only, no `src/capex/` edits. Done when pytest + CI green.
 - [ ] G5-8c Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5` (DECISIONS 64(8); open G5-5 note):
@@ -288,6 +288,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   X(12) check that Z_inv > 0 and new MW > 0; record the Actions re-dispatch of X0/X(n)/FY as "Needs owner". Needs G5-8 done.
 
 ## Next
+
+G5-8b done 2026-11-30 on `gate-5` (verifier, Sonnet, 1 subagent): T6i passes, strict xfail removed (T6_calendar trend dropped so the n=2 weekend medoid is a Sat-start block; hand share 17/262 = 0.0649); new `tests/test_gate5_wcorr.py` (11 tests, near-constant → corr NaN, never 2.0). pytest 1016 pass / 6 skip / 31 xfail. Next: **G5-8c** (builder + verifier pins, F-0.5 bump), then G5-9.
 
 Scrum 2026-11-29 (PM): Gate 5 ≈ 80%. Order: **G5-8b** (verifier) → **G5-8c** (builder + verifier pins, F-0.5 version bump) → G5-9 (Opus trace) → G5-10 (review, then AWAITING_OWNER_REVIEW). Prep P15 (`rts_gmlc_x` redesign) is claimable now in parallel on `prep`. See reports/scrum-2026-11-29.md.
 

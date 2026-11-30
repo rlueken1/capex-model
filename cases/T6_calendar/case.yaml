@@ -21,7 +21,7 @@ tables:
     sha256: 017a1e7415cbace44457721eaae407ea198d2d722d38eec2fc50d3a8ff5f130d
   load:
     file: load.csv
-    sha256: 53091817d8276e81f60f31503e7057a47ac3984ff89fe6afa27ffb9d573be61a
+    sha256: fec0072f3838ce3fccc32a091b3a69f18b093d219a6259b5871d72f9743bbab8
   load_meta:
     file: load_meta.csv
     sha256: 1cedc4f348d074ae8e62eddc7cd2cc9d9df383ff5b4c5ddbe80b7e318b067dee

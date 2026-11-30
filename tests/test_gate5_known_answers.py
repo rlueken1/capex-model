@@ -734,8 +734,12 @@ def test_t6i_reference_fixture_blocks_differ_by_weekend_days():
     assert ld[wk].max() < 800 < ld[~wk].max() and ld[wk].min() == pytest.approx(ld[wk].min())
 
 
-@CODE
 def test_t6i_calendar_mapping_monthly_means_and_onpeak_mismatch(tmp_path):
+    """Hand count (G5-8b fixture: no trend, so same-start-weekday blocks are identical and the medoid tie rule 'earliest block'
+    (formulation 7.1.4(3)) applies). n = 2 splits the 122 blocks (start 2020-01-01 + 3k, weekday (2 + 3k) mod 7, Mon = 0) into starts
+    Mon-Fri (rep Wed 2020-01-01) and Sat/Sun (rep Sat 2020-01-04). Sun-start blocks (3k = 4 mod 7: k = 6, 13, ..., 118 -> 17 blocks) are
+    Sun, Mon, Tue; their real Monday (day 2) on-peak hours (16 each) sit on the rep's Sunday -> 17 x 16 = 272 mismatches out of
+    262 weekdays x 16 = 4192 real on-peak hours: share 17/262. Every other block has its real weekdays on rep weekdays."""
     cd = g.stage_t6(tmp_path / "a", "T6_calendar", "t6i", {"ts.mode": "clustered", "ts.n_periods": 2, **g.forced_off()})
     sv, h, _ = run(cd, tmp_path / "o")
     o = tmp_path / "o"
@@ -744,6 +748,8 @@ def test_t6i_calendar_mapping_monthly_means_and_onpeak_mismatch(tmp_path):
     price = {p: zh[zh["period"] == p].sort_values("t")["lmp_usd_mwh"].to_numpy() for p in per["period_id"]}
     mon, share = g.reconstruct(bm, per, price)                               # the hand value, from block_map + the run's prices
     assert 0.0 < share < 1.0                                                 # vacuity guard: weekday medoid represents weekend blocks
+    assert list(per["source_start_date"]) == ["2020-01-01", "2020-01-04"]       # hand: earliest block of each start-weekday cluster
+    assert share == pytest.approx(17 / 262, abs=1e-12)                       # hand count, independent of the model's prices
     rows = g.capex_scoreboard(o, tmp_path / "sb")
     assert rows["onpeak_mismatch_share"] == pytest.approx(share, abs=1e-12)
     got = pd.DataFrame(rows["monthly"]).set_index(["month", "block"])["value"]

@@ -459,3 +459,6 @@ Next: P12 (gate-4.md draft).
 - 2026-11-29 scrum (PM, Opus, no subagents, scheduled): Gate 5 ≈ 80% (G5-1…G5-8a done; 0 FAIL at n*=12, Q3/Q15 vacuous, Q11/Q12 not judged).
   Added G5-8c (FORMULATION_VERSION F-0.4 → F-0.5 + verifier pin edits, DECISIONS 64(8)) before G5-9; tightened G5-8b/G5-9/G5-10. reports/scrum-2026-11-29.md.
   No tests run (no build work). Needs owner: nothing blocking; P14 Gate 12a criteria still open; decide whether Gate 5 sign-off waits for P15. Next: G5-8b.
+- 2026-11-30 G5-8b (verifier, Sonnet subagent, scheduled): T6i vacuity fixed by removing the T6_calendar load trend (weekend medoid now Sat-start; hand share 17/262);
+  strict xfail removed. Added tests/test_gate5_wcorr.py (11 tests for the G5-8a `_wcorr` guard). No src/capex/ edits.
+  pytest 1016 pass / 6 skip / 31 xfail (was 1004/6/32). Needs owner: nothing. Next: G5-8c.
