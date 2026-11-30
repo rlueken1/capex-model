@@ -537,3 +537,8 @@
     ~1e-31 passes `va > 0`, giving a spurious corr_max_abs 2.0 on C48) and re-run C48. (5) Verifier item: replace the T6i fixture or
     period count so its vacuity guard 0 < share < 1 can hold; strict xfail stays until then (supersedes the G5-6 question).
     (6) HR-S closes as a report only; the secant heat-rate rule (DECISIONS 57) is unchanged.
+74. **Owner, 2026-11-30 (live reply): takes the recommendations.** (1) Gate 5 is signed off without waiting for P15: G5-10's
+    review states plainly that Q3/Q15 pass only because `rts_gmlc_x` builds nothing; the P15 redesign and its Actions
+    re-dispatch follow on `prep` and report against Gate 5 afterwards. (2) Gate 12a criteria (`docs/gates/gate-12a.md` on
+    `prep`, P14): yes on questions 1–12, no on 13; criteria approved and frozen as drafted with those answers. (3) The G4-3,
+    G4-4 and G4-6a "Needs owner" entries were settled by the Gate 4 sign-off (DECISIONS 61–62) and are closed.
