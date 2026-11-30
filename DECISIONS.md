@@ -559,3 +559,16 @@
     invariance and perturbation tests, an independent LP cross-check of builds, X(n) vs X0 build error) and efficiency
     (runtime/size/memory scaling and solver-option study, feeding the performance ledger). Criteria drafted in prep P16,
     approved by the owner at the Gate 5 → 5b boundary. Existing gate numbers stay (same pattern as Gate 12a, DECISIONS 62).
+77. **Owner, 2026-11-30 (live): build decisions are linear; the dashboard's Model results tab refreshes itself.**
+    (1) Capacity expansion is an LP: every build variable (MW, MWh, transmission if ever added) is continuous with
+    0 ≤ x ≤ X^max. No integer or binary variables anywhere (unit size, lumpy builds, commitment stay linearized per
+    DECISIONS 46), to keep solve times low. A feature that would need integers is redesigned as a linear relaxation or
+    goes to the owner first. Gate 5b tests the LP builds (zero-profit for interior builds is exact only because they are
+    linear). (2) After any work item that adds or changes a case under `cases/`, or changes `src/capex/` (a new feature
+    with its test cases), the session runs `scripts/export_dashboard.py` and publishes its datasets, per
+    `docs/status-dashboard.md`. The export finds cases itself (every `cases/*/case.yaml`), re-solves only what changed
+    (input and code hashes cached in `reports/dashboard/`), runs lighter variants for heavy cases listed in
+    `scripts/dashboard_cases.yaml` (12 representative periods for `rts_gmlc_x` and the nodal cases), and writes ranked
+    key findings per case (health, builds and cost recovery, binding constraint families, congestion, price extremes,
+    price-setters, change since last export, LP size and solve time). Prep-only sessions (no `src/capex/` or `cases/`
+    change) skip it.

@@ -1,0 +1,20 @@
+# Which cases the dashboard's Model results tab shows, and how. Read by scripts/export_dashboard.py.
+#
+# Every directory under cases/ with a case.yaml is shown automatically; a new test case needs no entry here.
+# Add an entry only to skip a case or to run a lighter variant of a heavy one (state why; the tab shows it).
+# Build decisions are always linear (continuous MW/MWh, no integer variables; DECISIONS 77).
+
+default_timeout_s: 900        # one case's solve; on timeout the tab keeps the last good result and marks it stale
+budget_s: 1500                # per refresh; new/changed cases always run, code-stale cases run cheapest first until spent
+skip: [raw]                   # raw source data, not a case
+
+overrides:
+  rts_gmlc_x:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: full-year 122x72h build run takes ~20 min; the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_nodal:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: nodal full year takes >30 min; the tab shows 12 representative 3-day periods
+  rts_gmlc_nodal_px:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: nodal full year takes >30 min; the tab shows 12 representative 3-day periods
