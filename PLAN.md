@@ -227,7 +227,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-8a Builder [Sonnet] (DECISIONS 73(1),(4)): fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (relative variance
   tolerance, not `va > 0`); `ts.n_periods` code default 12 with `clustered`; re-run C48 locally and record its corrected corr_max_abs in
   `reports/gate-5-evidence.md`. No judging tests.
-- [ ] G5-8b Verifier [Sonnet], branch `gate-5` (DECISIONS 73(5)): T6i — change the `T6_calendar` fixture or n so the vacuity guard
+- [~] G5-8b Verifier [Sonnet], branch `gate-5` (DECISIONS 73(5)) (claimed 2026-11-30T01:24:27Z): T6i — change the `T6_calendar` fixture or n so the vacuity guard
   0 < on-peak mismatch share < 1 holds, then remove the strict xfail if it passes; add one test from the spec for the `_wcorr` fix
   (near-constant series → corr not reported as 2.0). Tests only, no `src/capex/` edits. Done when pytest + CI green.
 - [ ] G5-8c Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5` (DECISIONS 64(8); open G5-5 note):
