@@ -505,3 +505,7 @@ Next: P12 (gate-4.md draft).
   certificates C1–C9 (`build_cert.csv`, health family `build`), `audit.build_range`, L1; §4 solver-option rule (presolve-off S2 is the baseline;
   gate-5b §8 "S1 default" label read accordingly); §8 hooks 14–15 + M18–M22; §10 T5b toys + rule S; benchmarks G5b row; data-schema rows.
   DECISIONS 81. LP unchanged; toys spot-checked by hand (Z of screen/arb/vres/2zone match). No tests run (spec only). Next: G5b-2a.
+- 2026-12-01 G5b-2a (data lead subagent Sonnet; main session Opus, scheduled): 7 T5b toy case dirs (F-0.5) match gate-5b §3 (54/54,
+  scripts/check_t5b_toys.py); P15 rts_gmlc_x + converter + sources row taken from prep (X(12) Z_inv 398.07 M$/yr, CC 975 + CT 1,873 MW;
+  rts_gmlc* byte-identical). pytest 1029 pass / 2 known pjm5 Py3.13 fails / 6 skip / 31 xfail. Needs owner: T5b_vres has 30 UNEXPLAINED
+  price-setter hours (storage at build bounds; classifier gap) — add a class? rec yes. Next: G5b-2b.

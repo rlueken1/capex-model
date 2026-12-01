@@ -261,7 +261,7 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
 (DECISIONS 77(2)). Items are written from the spec on `gate-5b` (prep twins P17–P28, P32 were dropped when `gate-5b` opened).
 - [x] G5b-1 Formulation lead [Opus], branch `gate-5b`: apply F-0.6 (gate-5b §10: formulation §3 C1–C9, `build_cert.csv`,
   `audit.build_range`; §10 T5b toys + rule S; benchmarks Q16–Q19; L1) directly from gate-5b.md (P17 dropped); one DECISIONS entry (81). Spec only, no case.
-- [~] G5b-2a Data lead [Sonnet], branch `gate-5b`: write (formulation §10 T5b; declared `F-0.5` until G5b-4a) the toys `cases/T5b_screen`, `T5b_arb(_b)`, `T5b_vres(_b)`, `T5b_2zone(_b)` (claimed 2026-12-01T19:11Z)
+- [x] G5b-2a Data lead [Sonnet], branch `gate-5b`: write (formulation §10 T5b; declared `F-0.5` until G5b-4a) the toys `cases/T5b_screen`, `T5b_arb(_b)`, `T5b_vres(_b)`, `T5b_2zone(_b)`
   and the P15 `cases/rts_gmlc_x`; local solve matches gate-5b §3; `rts_gmlc` byte-identical; dashboard export.
 - [ ] G5b-2b Data lead [Sonnet], branch `gate-5b`: the X-family (`rts_gmlc_x_hgas/_lcstor/_ret/_green/_green_cp/_nodal`,
   generated `_rep{2,4,7}`/`_tr{2,4,8}`) with frozen [A] knob values in `assumptions.csv`; dashboard export.
@@ -393,6 +393,14 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
+G5b-2a done 2026-12-01 on `gate-5b` (data lead subagent, Sonnet): 7 toy dirs `cases/T5b_screen`, `T5b_arb(_b)`, `T5b_vres(_b)`,
+`T5b_2zone(_b)` (declared F-0.5; generator `scripts/make_t5b_cases.py`, smoke check `scripts/check_t5b_toys.py` 54/54 vs gate-5b §3).
+P15 `cases/rts_gmlc_x` + converter + sources row brought from `prep`: X(12) Z_inv 398.07 M$/yr, CC 975 + CT 1,873 MW (= P15);
+converter reproduces it; `rts_gmlc*` byte-identical. pytest 1029 pass / 2 known pjm5 Py3.13 fails / 6 skip / 31 xfail.
+**Finding:** `T5b_vres` (a) has 30 UNEXPLAINED price-setter zone-hours (storage at power+energy bounds, water-value + ρ^P hours;
+no hourly class) → `capex run` exits non-zero; numbers all match. gate-5b §9 needs UNEXPLAINED = 0 on toys → "Needs owner".
+Next: **G5b-2b** (data lead: X-family cases).
+
 G5b-1 done 2026-12-01 on `gate-5b` (formulation lead, Opus main session, no subagents; owner live session): **F-0.6** — formulation
 §3.1 build certificates C1–C9 (`build_cert.csv`, health family `build`), `audit.build_range`, L1 linearity; §4 solver-option
 rule (S2 presolve-off is the real default, gate-5b §8 S1 label read accordingly); §8 hooks 14–15, M18–M22; §10 T5b toys + rule S;
@@ -434,6 +442,7 @@ G5-8a done 2026-11-29 on `gate-5` (builder, Sonnet, 1 subagent): `_wcorr` consta
 G5-8 done 2026-11-29 on `gate-5` (verifier, Sonnet, 1 subagent): Actions run 46284648516 all 13 jobs green (X0 20.3 min < 60); artifacts not downloadable from the cloud workspace, so all 20 runs were re-solved locally — objectives match CI to ≤1.2e-9. `reports/gate-5-evidence.md` (HR-S §15, perf §16), 17 ledger rows, `reports/gate-5-data/`, `reports/gate-5-figs/`. Tally 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 below 0.1% floor) / 1 deferred (A1–A10 → G5-9). **Chosen n* = 12** (16 fails Q14 on X16). pytest 1004 pass / 6 skip / 32 xfail; comparison file 43 pass with runs + NSTAR=12. Owner said yes to all six G5-8 questions (DECISIONS 73). Next: **G5-8a** (builder, Sonnet), then G5-8b, G5-9.
 
 ## Needs owner
+- 2026-12-01 G5b-2a (data lead): `T5b_vres` (storage built at both power and energy bounds) gives 30 UNEXPLAINED price-setter zone-hours (prices 13.70/22.60/32.19 = storage water value + ρ^P), so its run fails health although every gate-5b §3 number matches; gate-5b §9 requires UNEXPLAINED = 0 on toys. Add a price-setter class for storage-water-value hours on build-bound storage (formulation §4/A8 spec change by the formulation lead, code in G5b-4a or a fix item)? rec yes. Non-blocking for G5b-2b/G5b-3.
 - (withdrawn 2026-12-01: `gate-5b` opened before any draft existed; gate items are written from the spec) 2026-12-01 scrum (PM): (1) when `gate-5b` exists, may G5b-1…G5b-3 start from the `prep` drafts P17–P32 (copied file by file and
   re-checked inside the gate item) instead of rewriting them? rec yes. Non-blocking: prep work continues either way.
 - (answered 2026-12-01, yes to all 19, DECISIONS 79) 2026-12-01 P16: approve `docs/gates/gate-5b.md` criteria (§12).
