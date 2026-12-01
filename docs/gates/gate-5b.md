@@ -1,6 +1,6 @@
 # Gate 5b — Capacity expansion validation + performance: exit criteria
 
-Status: **DRAFT (prep P16, formulation lead, 2026-12-01). The owner approves it at the Gate 5 → 5b boundary (G5-11).**
+Status: **APPROVED by owner 2026-12-01 (DECISIONS 79, all 19 §12 questions yes). Frozen; moves to `gate-5b` at G5-11.**
 Not frozen until approved; once approved, criteria do not move (docs/gates/README.md). Branch `gate-5b` (from `gate-5`,
 DECISIONS 76). Spec base: formulation F-0.5 + amendment 1 (DECISIONS 64, 78); §2 (investment columns `x`, `xP`, `xE`),
 §2.3 (objective $Z=Z^{inv}+Z^{var}+Z^{use}$), §3 (duals, checks 1–8), §5.2 (`capex.econ.annualize`), §7.1–§7.2.
