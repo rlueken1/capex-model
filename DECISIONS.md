@@ -582,3 +582,13 @@
     (3) One fix item G5-9-fix1 (F5-1 remainder rows of `soc_chron.csv`/`link_bounds`, F5-2 unknown fuel hub, F5-3 case
     `tol_q` in the must-run watch; case `cases/T6_365day_ld`); G5-10 waits for it per PLAN. (4) Carries: BLACKOUT sample
     value at VOLL → Gate 9; NERC holiday calendar for PJM on-peak → Gate 13. No Gate 5 evidence number changes.
+
+79. **Owner, 2026-12-01 (live reply after P16): approves the Gate 5b criteria — yes to all 19 questions** in
+    `docs/gates/gate-5b.md` §12 (X-family cases incl. `_hgas` 7.00 $/MMBtu stepping, `_lcstor` −30% stepping, `_ret`
+    [0.8, 1.1]× replacement; X0 full-chronology exception extended to the X-family only; toys + rule S; certificates C1–C9
+    with C2 1e-6/1e-5; build ranges for non-unique builds; I1–I7/P1–P5; verifier's independent `highspy` LP; Q16 regret ≤ 1%
+    and Q17 USE no worse than X0; Q18/Q19 on the X-family; n = 8/12/16/24 re-sweep; Actions-only judged timings; §8
+    performance targets and solver-default rule; `rep{k}`/`tr{m}` scaling-only; no complexity-ledger feature rows; scoreboard
+    note (A) filled in Gate 5b). The criteria are frozen as approved. Still open: the 11 Gate 5 decisions
+    (`reports/gate-5-review.md`) and the rest of G5-11 (merge `gate-5` → `main`, Gate 5 DONE, create `gate-5b`, which carries
+    `gate-5b.md` from `prep`).
