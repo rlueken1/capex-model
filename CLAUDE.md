@@ -51,6 +51,9 @@ Dashboard writes: on a version conflict, re-read and retry once.
 - **No 8760 capacity expansion.** Time structure is weighted representative 3-day periods
   (see DECISIONS.md). A one-off full-year *fixed-fleet dispatch* check is allowed.
 - **Solver:** HiGHS via `highspy`; keep the model solver-agnostic.
+- **Linear builds only** (owner, DECISIONS 77): capacity expansion is an LP. Build variables are continuous
+  (0 ≤ x ≤ X^max); no integer or binary variables anywhere. If a feature seems to need integers, linearize it or
+  ask the owner first.
 - **Network:** this cloud workspace usually cannot reach data websites (EIA, PJM, NREL).
   Downloads run in GitHub Actions workflows (`.github/workflows/`), which cache data as
   artifacts. If that isn't possible, record it in PLAN.md under "Needs owner" and move on.
@@ -74,9 +77,11 @@ Dashboard writes: on a version conflict, re-read and retry once.
 2. Tick the item in PLAN.md, update "Next".
 3. Append 3–5 lines to `reports/session-log.md`: date, item, result, tests passed/failed,
    anything needing the owner.
-4. Update the owner's status dashboard per `docs/status-dashboard.md` (summary, gates,
-   items, decisions, one session row).
-5. Send the owner a ≤5-line summary (SendUserMessage / PushNotification if available).
+4. If this session added or changed anything under `cases/` or `src/capex/`: refresh the Model results tab —
+   `python scripts/export_dashboard.py /tmp/dash_out`, commit `reports/dashboard/`, upload the files and repoint the
+   datasets per `docs/status-dashboard.md` ("Model results tab"). Then update the owner's status dashboard per
+   `docs/status-dashboard.md` (summary, gates, items, decisions, one session row).
+5. Send the owner a ≤5-line summary (name the top key finding if results were refreshed) (SendUserMessage / PushNotification if available).
 
 ## Layout
 - `docs/formulation.md` — math spec (sets, params, vars, constraints, objective)

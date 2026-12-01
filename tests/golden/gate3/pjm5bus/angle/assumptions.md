@@ -5,14 +5,16 @@
 - case: pjm5bus
 - base dollar year: 2024
 
-## Provenance mix
+## Provenance mix by parameter family
 
-    table   method confidence  rows
-load_meta observed       high     5
-    links observed       high     6
-resources observed       high     5
-  finance  assumed        low     1
- deflator  assumed        low     1
+  family share_of  observed  derived  estimated  assumed
+     VOM    cells     1.000      0.0        0.0    0.000
+capacity    cells     1.000      0.0        0.0    0.000
+    load    cells     1.000      0.0        0.0    0.000
+   other    cells     0.842      0.0        0.0    0.158
+     VOM       MW     1.000      0.0        0.0    0.000
+capacity       MW     1.000      0.0        0.0    0.000
+   other       MW     0.800      0.0        0.0    0.200
 
 ## Dollar-year conversions to base 2024$
 
@@ -35,3 +37,27 @@ resources observed       high     5
             cfix_overrides   0.000000
 availability_values_zeroed   0.000000
          weight_sum_blocks 121.666667
+
+## Overrides and adjustments (cell-level provenance)
+
+- links.ab.base_mva: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.ab.ntc_fwd_mw: observed, high, pjm5: case5.m rateA; a rating of 0 means unlimited in MATPOWER and is written as a blank cell (unlimited, data-schema 3.2)
+- links.ab.ntc_rev_mw: observed, high, pjm5: case5.m rateA; a rating of 0 means unlimited in MATPOWER and is written as a blank cell (unlimited, data-schema 3.2)
+- links.ab.reactance_pu: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.ad.base_mva: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.ad.reactance_pu: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.ae.base_mva: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.ae.reactance_pu: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.bc.base_mva: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.bc.reactance_pu: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.cd.base_mva: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.cd.reactance_pu: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.de.base_mva: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- links.de.ntc_fwd_mw: observed, high, pjm5: case5.m rateA; a rating of 0 means unlimited in MATPOWER and is written as a blank cell (unlimited, data-schema 3.2)
+- links.de.ntc_rev_mw: observed, high, pjm5: case5.m rateA; a rating of 0 means unlimited in MATPOWER and is written as a blank cell (unlimited, data-schema 3.2)
+- links.de.reactance_pu: observed, high, pjm5: case5.m branch x and mpc.baseMVA = 100; resistance, charging and angle limits are not used by the lossless DC model
+- resources.alta.dollar_year: assumed, low, pjm5: case5.m costs are unitless $/MWh; read as base-year 2024 $ so the deflator factor is 1 (gate-3.md section 2)
+- resources.brighton.dollar_year: assumed, low, pjm5: case5.m costs are unitless $/MWh; read as base-year 2024 $ so the deflator factor is 1 (gate-3.md section 2)
+- resources.park_city.dollar_year: assumed, low, pjm5: case5.m costs are unitless $/MWh; read as base-year 2024 $ so the deflator factor is 1 (gate-3.md section 2)
+- resources.solitude.dollar_year: assumed, low, pjm5: case5.m costs are unitless $/MWh; read as base-year 2024 $ so the deflator factor is 1 (gate-3.md section 2)
+- resources.sundance.dollar_year: assumed, low, pjm5: case5.m costs are unitless $/MWh; read as base-year 2024 $ so the deflator factor is 1 (gate-3.md section 2)

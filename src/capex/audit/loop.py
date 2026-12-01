@@ -10,7 +10,7 @@ import scipy.sparse as sp
 
 from ..config import Scaling
 from ..model import LP
-from ..solver import Solver
+from ..solver import Solver, SolveStatus
 
 SV_TOL = 1e-9          # singular values <= SV_TOL sigma_max count as zero
 TIE_EPS = 1e-7         # $/MWh: a TIE_AT_BOUND unit joins M_i only at |pi_m - c_m| <= TIE_EPS (7.4a.7, DECISIONS 60(a))
@@ -67,12 +67,12 @@ def _point_feasible(marginal_phi: np.ndarray, cost_b: np.ndarray, bounds: list[B
     return all((b.phi @ point >= b.cost - tol) if b.sense > 0 else (b.phi @ point <= b.cost + tol) for b in bounds)
 
 
-def side_value(status: str, objective: float, sense: float) -> float:
+def side_value(status: SolveStatus, objective: float, sense: float) -> float:
     """Adapter status map (formulation 7.4a.7): OPTIMAL gives the objective; UNBOUNDED and UNBOUNDED_OR_INFEASIBLE give
     -inf (min) / +inf (max), the LP being feasible; anything else is a failed solve (NaN)."""
-    if status == "Optimal":
+    if status is SolveStatus.OPTIMAL:
         return sense * objective
-    if status in ("Unbounded", "Primal infeasible or unbounded"):
+    if status in (SolveStatus.UNBOUNDED, SolveStatus.UNBOUNDED_OR_INFEASIBLE):
         return -sense * np.inf
     return np.nan
 

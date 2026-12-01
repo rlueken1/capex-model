@@ -392,3 +392,109 @@ Next: P12 (gate-4.md draft).
 - Owner: "adjust plan as recommended and proceed". Gate 4 DONE; `gate-4` merged into `main`; `gate-5` created from `gate-4`.
 - DECISIONS 62: new Gate 12a (must-run min-gen proxy) before Gate 14; prep P14 drafts its criteria after P13.
 - STATUS stays AWAITING_OWNER_REVIEW: Gate 5 criteria (P13 draft) need owner sign-off before gate work.
+
+2026-11-28 (scheduled run) — P13 (prep, formulation lead [Opus], main session, no subagents)
+- `docs/gates/gate-5.md` DRAFT revision 2 on `prep` (4a9d008): DECISIONS 43 gate numbers, weighted rep-period PDC as primary price check (P11 §C), Gate 4 carry list + markets notes (a)–(e) with actions, work items G5-1…G5-10, 19 owner questions (all rec yes). Spec draft: status, renumbering, E5 F-0.4 adaptation.
+- Tests: none run (docs only; no `src/capex/` change).
+- Needs owner: approve Gate 5 criteria (gate-5.md §12). Next prep item: P14 (Gate 12a draft).
+
+2026-11-28 (owner live reply, same session as P13) — Gate 5 criteria approved
+- Owner: "Yes to all" to gate-5.md §12 questions 1–19 → DECISIONS 63. gate-5.md (status line → APPROVED) and gate5-rep-periods-spec.md copied from `prep` to `gate-5`.
+- PLAN.md: STATUS IN_PROGRESS; Gate 5 work items G5-1…G5-11 added. Next: G5-1 (W-spec F-0.5, Opus).
+- Tests: none run (docs only).
+
+2026-11-28 (scheduled run, formulation lead Opus main session) — G5-1 W-spec F-0.5
+- formulation.md F-0.5: §0 block contract A1–A10 (+F4-8, `flagged` default deviations), §7.1 rep periods + §7.1.10 weighted PDC/calendar/daily-spread/C6/must-run watch, §7.2 linked storage (dcpf, S2 v), §8 hook 13 + 7 health checks + M11–M17, §2.4 heat-rate convention (F4-9), `net_of_btm` rule; §7 gate numbers → DECISIONS 43.
+- benchmarks.md (price series per DECISIONS 45, M1.3 info, trimmed M1.4, ε over n*±2, G5 row, renumbering) and data-schema.md (F-0.5 keys, outputs, rules); DECISIONS 64. Drafts marked superseded.
+- Tests: pytest 841 pass / 6 skip / 7 xfail (docs only); check_markers ok.
+- Owner: note gate-5.md "audit hook 12" is formulation hook 13 (12 = network); README E4 pointer left for the Gate 5 review.
+
+2026-11-28 (scheduled run, builder Sonnet) — G5-2 F4-3 provenance cells + assumptions book, F4-5 status enum
+- `data.py` `resolved_provenance` (row defaults + `provenance_cells.csv` overrides); assumptions book: mix by parameter family + cell-level overrides list; DECISIONS 65.
+- One-time golden refresh of `assumptions.md` (T1–T4, pjm5 angle/ptdf) with SOURCE.txt notes; other golden bytes unchanged.
+- `SolveStatus` enum in `solver.py` (HiGHS + scipy; scipy no longer raises); `audit/loop.py` free of HiGHS strings.
+- Tests: pytest 841 pass / 6 skip / 7 xfail. No judging tests (G5-4). Owner: nothing blocking.
+
+2026-11-28T18:50Z G5-3 (data lead [Sonnet] subagent, scheduled run)
+- T6 synthetic cases (365-day, forced, fuel-const, calendar) + daily-gas fixture via deterministic `scripts/make_t6_cases.py`; `cases/rts_gmlc_x` (17 candidates, load ×1.15, stylised assumed costs, DECISIONS 66).
+- F4-9: converter uses F_N > F_0 curve test; all `rts_gmlc*` heat-rate cells byte-identical. `net_of_btm=false` already present on all cases.
+- Tests: 841 pass / 6 skip / 7 xfail (no regression, no golden change). `T6_365day` needs F-0.5 loader (G5-5).
+- Needs owner: NREL ATB download to replace stylised `rts_gmlc_x` costs.
+2026-11-28 (owner live reply, same session as G5-3) — stylised `rts_gmlc_x` costs accepted for now (DECISIONS 67); ATB download removed from "Needs owner".
+
+- 2026-11-28 G5-4 (verifier, Sonnet ×2): Gate 5 verifier tests written from spec — T5a–g/T6a–i, M11–M17, Q1–Q15 harness, S2b, F4-5, note (c); independent refs tests/g5lib.py, tests/g5pdc.py.
+  Independent 8784-h LP reproduces all T5 table values; S2b reaches a natural case-(c) hour (pjm5 candidate fixture).
+  pytest 953 pass / 6 skip / 69 xfail (62 new strict xfail awaiting G5-5/G5-6/G5-7); check_markers clean.
+  Needs owner: net_of_btm loader rule missing (strict xfail; rec fix in G5-5) and non-bool net_of_btm ruling. Next: G5-5.
+- 2026-11-28 G5-5 (builder, Sonnet ×1): `capex.ts` (aggregation, forced periods, Ward medoid, weights/remainder, rescale, fit report,
+  outputs, audit hook 13), F-0.5 loader, `net_of_btm` rule (DECISIONS 68); builder choices DECISIONS 69. All goldens unchanged.
+  pytest 984 pass / 6 skip / 46 xfail (23 strict xfails now pass; rest await G5-6).
+  Needs owner: bump `capex.FORMULATION_VERSION` to F-0.5 (tests pin F-0.4) — rec yes, in G5-6. Next: G5-6.
+- 2026-11-28 G5-6 (builder, Sonnet ×1): `storage.inter_period` rows/duals/link checks (transport + dcpf), `storage_link.csv`/`soc_chron.csv`;
+  new `capex.scoreboard` (PDC, monthly, daily spreads, must-run watch). Builder choices DECISIONS 70. Goldens unchanged.
+  pytest 1004 pass / 6 skip / 32 xfail (14 strict xfails now pass); check_markers clean.
+  Needs owner: T6i fixture vacuity guard (share = 0.0 on T6_calendar n=2) — rec verifier fixes fixture. Next: G5-7.
+- 2026-11-29 G5-7 (builder, Sonnet ×1): `gate5-fullyear.yml` (dispatch-only: r0, r0c, x0, fy, sweep matrix, score; 60-min jobs, artifacts),
+  `scripts/gate5_fullyear.py`, push-CI job `gate5-light` (RS, C16, X16 — green on Actions, 81 s). Builder choices DECISIONS 71 (provisional n* = 16).
+  pytest 1004 pass / 6 skip / 32 xfail (unchanged). Local FY16 268 s; R0/R0c/X0/sweep need dispatch.
+  Needs owner: copy the workflow to `main` and dispatch it on `gate-5` so G5-8 has artifacts. Next: G5-8.
+- 2026-11-29 live owner reply: thermal aggregation yes if X0 > 60 min (DECISIONS 72); workflow copy/dispatch Sun morning; G5-8 marked blocked, runs take P14 until then.
+- 2026-11-29 P14 (formulation lead, Opus ×1, branch `prep`): DRAFT `docs/gates/gate-12a.md` — must-run min-gen proxy, rule g ≥ m·f·A·K
+  (plain Pmin floor overshoots on R4-C: C1 −9.4%; floors on nuclear+coal alone change nothing), switch `uc.mingen_proxy`, spill column,
+  price-setter classes, toys T12a-a…h, targets |C1| ≤ 2%, coal/gas-CC ≤ 2 pp, work items G12a-1…7. No code, no tests run.
+  Needs owner: 13 questions in §12 (5 spec conflicts in §8). Prep list exhausted; G5-8 still blocked on workflow copy + dispatch.
+- 2026-11-29T09:23Z skipped: nothing claimable (G5-8 blocked — gate5-fullyear.yml not on main yet; prep list exhausted).
+- 2026-11-29T13:25Z skipped: nothing claimable (G5-8 blocked — gate5-fullyear.yml still not on main; prep list exhausted).
+- 2026-11-29 G5-8 (verifier, Sonnet ×1): Actions run 46284648516 green (13 jobs; X0 20.3 min). Artifacts not downloadable here, so all 20 runs re-solved locally; objectives match CI ≤1.2e-9.
+  `reports/gate-5-evidence.md` (+HR-S §15), 17 complexity-ledger rows; 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 floor) / A1–A10 deferred to G5-9. Chosen n* = 12 (16 fails Q14 on X16).
+  Tests: 1004 pass / 6 skip / 32 xfail; gate-5 comparison 43 pass with runs + NSTAR=12. Findings: `rts_gmlc_x` builds nothing (FY16 = X0); `_wcorr` guard bug (spurious 2.0).
+  Needs owner: 6 yes/no (n*=12, rts_gmlc_x redesign, Q11/Q12 floor, _wcorr fix, T6i fixture, HR-S close). Next: G5-9.
+- 2026-11-29 (owner live reply, same session as G5-8): yes to all six G5-8 questions → DECISIONS 73. n* = 12: `GATE5_NSTAR` (ci.yml) and `n_star` default
+  (gate5-fullyear.yml) 16 → 12 on `gate-5`; formulation `ts.n_periods` default text updated. New items G5-8a (builder: `_wcorr` fix + code default 12),
+  G5-8b (verifier: T6i fixture + `_wcorr` test) before G5-9; prep P15 (data lead: redesign `rts_gmlc_x` so it builds). The `main` copy of gate5-fullyear.yml still defaults to 16 (dispatch input; set n_star=12 when dispatching).
+- 2026-11-29 G5-8a (builder, Sonnet, 1 subagent, scheduled run): `_wcorr` constant-series guard → relative tolerance (var <= 1e-18·max|x|²);
+  `ts.n_periods` code default 12 with `clustered`. C48 corr_max_abs 0.04017 (was 2.0; matches verifier 0.0402) → Q14 pass, corr warn gone; C12 unchanged 0.0662.
+  Builder's own G5-5 smoke case expecting a missing n_periods to error swapped for `n_periods: 0` (spec line 760). pytest 1004 pass / 6 skip / 32 xfail.
+  Needs owner: nothing new. Next: G5-8b.
+- 2026-11-29 scrum (PM, Opus, no subagents, scheduled): Gate 5 ≈ 80% (G5-1…G5-8a done; 0 FAIL at n*=12, Q3/Q15 vacuous, Q11/Q12 not judged).
+  Added G5-8c (FORMULATION_VERSION F-0.4 → F-0.5 + verifier pin edits, DECISIONS 64(8)) before G5-9; tightened G5-8b/G5-9/G5-10. reports/scrum-2026-11-29.md.
+  No tests run (no build work). Needs owner: nothing blocking; P14 Gate 12a criteria still open; decide whether Gate 5 sign-off waits for P15. Next: G5-8b.
+- 2026-11-30 G5-8b (verifier, Sonnet subagent, scheduled): T6i vacuity fixed by removing the T6_calendar load trend (weekend medoid now Sat-start; hand share 17/262);
+  strict xfail removed. Added tests/test_gate5_wcorr.py (11 tests for the G5-8a `_wcorr` guard). No src/capex/ edits.
+  pytest 1016 pass / 6 skip / 31 xfail (was 1004/6/32). Needs owner: nothing. Next: G5-8c.
+- 2026-11-30 scrum (PM, Opus, no subagents, scheduled): Gate 5 ≈ 82% (T6i fixed; left: G5-8c version bump, G5-9 trace, G5-10 review).
+  Re-planned per DECISIONS 76–77: G5-11 creates `gate-5b`; Gate 5b items wait for P16 approval; P15 before P16; fix items name their case.
+  Dashboard dry-run: 18 cases fresh, no export; only "bad" finding is T3a unserved energy (by design, VOLL toy). No tests run (no build work).
+  Needs owner: nothing blocking. reports/scrum-2026-11-30.md. Next: G5-8c (Tue Dec 1).
+- 2026-12-01 G5-8c (builder, Opus main session + verifier Sonnet subagent, scheduled): `capex.FORMULATION_VERSION` F-0.4 → F-0.5 (DECISIONS 64(8));
+  verifier updated pins in tests/test_g3_fix3.py (3, test renamed _is_f05) and tests/test_health_fingerprint.py:217. Local pytest 1010 pass / 6 skip / 31 xfail /
+  2 fail = test_g4_pjm5_golden[angle,ptdf], pre-existing locally (fail before the bump too; Python 3.13 vs CI 3.12 float last digits). check_markers ok.
+  Dashboard export: 18/18 cases re-solved, cost/price ±0.00%, 0 stale. Needs owner: nothing. Next: G5-9 (Opus spec trace).
+- 2026-12-01 G5-9 (formulation lead, Opus main session, no subagents, scheduled): code-vs-spec trace `reports/gate-5-spec-trace.md` of `capex.ts`,
+  `storage.inter_period`, `capex.scoreboard`, F-0.5 loader rules. No blocker; both blocks pass A1–A10 (closes the deferred evidence row).
+  F-0.5 amendment 1 = 7 spec clarifications (DECISIONS 78). Fix item G5-9-fix1 added (soc_chron remainder rows, unknown fuel_hub DataError,
+  must-run tol_q; case cases/T6_365day_ld). Gate 5 test files 142 pass locally. No src/capex or cases change → no dashboard export.
+  Needs owner: nothing. Next: G5-9-fix1, then G5-10.
+- 2026-12-01 G5-9-fix1 (builder + verifier subagents, Sonnet; main session lead, scheduled): F5-1 soc_chron/link_bounds t <= h_j (8,760 rows),
+  F5-2 unknown/unmapped ts.forced.fuel_hub → DataError, F5-3 must-run watch uses case tol_q. New cases/T6_365day_ld (200 MW/2,400 MWh LDES,
+  inter_period all; 36.4 cycles/yr, link checks pass). tests/test_gate5_fix1.py 7/7 pass (5 fail on unfixed code). Full pytest 1029 pass /
+  6 skip / 31 xfail / 2 known pjm5 Py3.13 float fails. Dashboard export 19 cases, existing results unchanged, 0 stale. Needs owner: nothing.
+  Next: G5-10 (PM + markets reviewer, Opus).
+- 2026-12-01 G5-10 (PM main session Opus + markets reviewer subagent Opus, scheduled): `reports/gate-5-review.md` — pass/fail vs gate-5 §11 items 1–9,
+  0 FAIL at n*=12; Q3/Q15 stated plainly as vacuous (no builds), Q11/Q12 not judged. Markets: yes, conditional, nothing blocking (Gate 5b re-sweep
+  8/12/16/24; per-resource storage judging; low-tail q05 +$8/MWh; forward notes A–E). Added Gate 5 performance-ledger rows and README §0 pointer.
+  CI green at e741a42; ledger test 21/21. No src/capex or cases change → no dashboard export. STATUS → AWAITING_OWNER_REVIEW.
+  Needs owner: 11-item Gate 5 decision list; G5-11 live session. Next: prep P15, then P16.
+- 2026-12-01 P15 (data lead subagent Sonnet, scheduled; branch `prep`, gate-5 merged into prep first): `cases/rts_gmlc_x` redesigned so it builds —
+  +2.5 GW flat load block (peak 11.9 GW) and 1,701 MW oil-steam/small-coal retired (X7–X9 assumed/low). Local X(12): Z_inv $398.1M/yr,
+  gas CC 975 MW + gas CT 1,873 MW built; no wind/PV/storage at $3.89 gas. pytest 1022 pass / 2 known pjm5 Py3.13 fails / 6 skip / 31 xfail.
+  No dashboard repoint (P15 rule). Needs owner: gate5-fullyear.yml re-dispatch (~1 h) once on gate-5b; recalled PJM/EIA magnitudes to cite. Next prep: P16.
+- 2026-12-01 P16 (formulation lead subagent Opus, scheduled; branch `prep`, 563b335): DRAFT `docs/gates/gate-5b.md` (264 lines) — expansion
+  cases (rts_gmlc_x + 8 variants), 4 T5b toys with hand-derived builds (independently re-solved, all match), certificates C1–C9, invariance/
+  perturbation I1–I7/P1–P5, verifier cross-check LP, Q3 non-vacuity + Q16/Q17, runtime study + targets, work items G5b-1…8. Docs only, no tests run.
+  Needs owner: approve gate-5b.md (19 yes/no questions, all rec yes) at G5-11. All prep items now done → next runs skip.
+- 2026-12-01T17:12Z skipped: nothing claimable (AWAITING_OWNER_REVIEW; G5-11 is owner-only; all prep items P1–P16 done; gate-5b not created yet).
+- 2026-12-01 scrum (PM, Opus, no subagents, scheduled extra for the 2-hourly burst): Gate 5 work complete, awaiting owner (11 decisions + G5-11).
+  Wrote Gate 5b items G5b-1…G5b-8 (split to 13 one-session items; claimable once `gate-5b` exists) and 16 prep items P17–P32 on `prep`
+  (toys, X-family cases, verifier drafts, xcheck LP, perf baseline, provenance clean-up, workflow draft); 8 claimable now. Dashboard dry-run:
+  19 cases fresh, no export. No tests run (no build work). Needs owner: may Gate 5b start from prep drafts? rec yes. reports/scrum-2026-12-01.md.

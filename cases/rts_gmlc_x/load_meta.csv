@@ -1,0 +1,4 @@
+zone,net_of_btm,year,source_id,vintage,retrieved,method,confidence,basis
+r1,False,2020,rts_gmlc_x_assumed,G5-3 stylised,2026-11-26,assumed,low,"assumed: rts_gmlc load x 1.15 (DECISIONS 63(5)) so that new firm capacity is needed; gross load, RTPV remains supply (net_of_btm false)"
+r2,False,2020,rts_gmlc_x_assumed,G5-3 stylised,2026-11-26,assumed,low,"assumed: rts_gmlc load x 1.15 (DECISIONS 63(5)) so that new firm capacity is needed; gross load, RTPV remains supply (net_of_btm false)"
+r3,False,2020,rts_gmlc_x_assumed,G5-3 stylised,2026-11-26,assumed,low,"assumed: rts_gmlc load x 1.15 (DECISIONS 63(5)) so that new firm capacity is needed; gross load, RTPV remains supply (net_of_btm false)"

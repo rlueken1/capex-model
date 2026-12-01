@@ -1,0 +1,2 @@
+zone_id,name,rto,source_id,vintage,retrieved,method,confidence,basis
+A,Synthetic single zone,synthetic,synthetic_t6,G5-3,2026-11-28,assumed,low,synthetic fixture: single zone

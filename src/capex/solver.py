@@ -3,6 +3,7 @@ y_i = dZ*/db_i for rows, s_j = c_j - sum_i a_ij y_i for columns (all in scaled u
 from __future__ import annotations
 
 import time
+from enum import StrEnum
 from dataclasses import dataclass, field
 from importlib.metadata import version
 from typing import Protocol
@@ -23,6 +24,15 @@ class SolverError(RuntimeError):
     """Raised when a solve does not end optimal."""
 
 
+class SolveStatus(StrEnum):
+    """Adapter-independent solve status (formulation 7.4a.7 status map). Values are the strings written to run.json."""
+    OPTIMAL = "Optimal"
+    INFEASIBLE = "Infeasible"
+    UNBOUNDED = "Unbounded"
+    UNBOUNDED_OR_INFEASIBLE = "Primal infeasible or unbounded"
+    OTHER = "Other"
+
+
 @dataclass(frozen=True)
 class Solution:
     x: np.ndarray
@@ -30,7 +40,7 @@ class Solution:
     col_dual: np.ndarray
     row_activity: np.ndarray
     objective: float
-    status: str
+    status: SolveStatus
     iterations: int
     basis_valid: bool
     crossover_ran: bool
@@ -41,7 +51,7 @@ class Solution:
 
     @property
     def optimal(self) -> bool:
-        return self.status == "Optimal"
+        return self.status is SolveStatus.OPTIMAL
 
 
 class Solver(Protocol):
@@ -49,6 +59,25 @@ class Solver(Protocol):
 
     def solve(self, lp: LP) -> Solution:
         ...
+
+
+def _highs_status_map() -> dict:
+    import highspy
+    model_status = highspy.HighsModelStatus
+    return {model_status.kOptimal: SolveStatus.OPTIMAL, model_status.kInfeasible: SolveStatus.INFEASIBLE,
+            model_status.kUnbounded: SolveStatus.UNBOUNDED,
+            model_status.kUnboundedOrInfeasible: SolveStatus.UNBOUNDED_OR_INFEASIBLE}
+
+
+HIGHS_STATUS = _highs_status_map()
+SCIPY_STATUS = {0: SolveStatus.OPTIMAL, 2: SolveStatus.INFEASIBLE, 3: SolveStatus.UNBOUNDED}    # linprog `status`
+
+
+def scipy_status(res: spo.OptimizeResult) -> SolveStatus:
+    """linprog folds HiGHS 'unbounded or infeasible' into status 4 (with numerical trouble); its message tells them apart."""
+    if res.status == 4 and "unbounded or infeasible" in res.message:
+        return SolveStatus.UNBOUNDED_OR_INFEASIBLE
+    return SCIPY_STATUS.get(res.status, SolveStatus.OTHER)
 
 
 class HighsSolver:
@@ -77,7 +106,7 @@ class HighsSolver:
         h.run()
         elapsed = time.perf_counter() - t0
         info, sol = h.getInfo(), h.getSolution()
-        status = h.modelStatusToString(h.getModelStatus())
+        status = HIGHS_STATUS.get(h.getModelStatus(), SolveStatus.OTHER)
         return Solution(
             x=np.array(sol.col_value), row_dual=np.array(sol.row_dual), col_dual=np.array(sol.col_dual),
             row_activity=np.array(sol.row_value), objective=float(info.objective_function_value), status=status,
@@ -102,15 +131,21 @@ class ScipyHighsSolver:
         res = spo.linprog(lp.c, A_ub=a_ub, b_ub=b_ub, A_eq=a[eq], b_eq=lp.row_lo[eq],
                           bounds=np.column_stack([lp.col_lo, lp.col_hi]), method="highs-ds")
         elapsed = time.perf_counter() - t0
-        if res.status != 0:
-            raise SolverError(res.message)
+        status = scipy_status(res)
+        if status is not SolveStatus.OPTIMAL:
+            nan_rows, nan_cols = np.full(lp.n_rows, np.nan), np.full(lp.n_cols, np.nan)
+            return Solution(
+                x=nan_cols, row_dual=nan_rows, col_dual=nan_cols, row_activity=nan_rows, objective=np.nan,
+                status=status, iterations=int(res.nit), basis_valid=False, crossover_ran=False,
+                solver_name=self.name, solver_version=version("scipy"), options={"method": "highs-ds"},
+                solve_time_s=elapsed)
         row_dual = np.zeros(lp.n_rows)
         row_dual[eq] = res.eqlin.marginals
         row_dual[le] = res.ineqlin.marginals[:le.sum()]
         row_dual[ge] += -res.ineqlin.marginals[le.sum():]
         return Solution(
             x=res.x, row_dual=row_dual, col_dual=res.lower.marginals + res.upper.marginals,
-            row_activity=a @ res.x, objective=float(res.fun), status="Optimal", iterations=int(res.nit),
+            row_activity=a @ res.x, objective=float(res.fun), status=status, iterations=int(res.nit),
             basis_valid=True, crossover_ran=False, solver_name=self.name, solver_version=version("scipy"),
             options={"method": "highs-ds"}, solve_time_s=elapsed)
 

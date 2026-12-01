@@ -6,14 +6,16 @@
 - base dollar year: 2024
 Toy case: all inputs assumed; numbers are illustrative, not PJM estimates.
 
-## Provenance mix
+## Provenance mix by parameter family
 
-    table  method confidence  rows
-load_meta assumed        low     2
-    links assumed        low     1
-resources assumed        low     2
-  finance assumed        low     1
- deflator assumed        low     1
+  family share_of  observed  derived  estimated  assumed
+     VOM    cells       0.0      0.0        0.0      1.0
+capacity    cells       0.0      0.0        0.0      1.0
+    load    cells       0.0      0.0        0.0      1.0
+   other    cells       0.0      0.0        0.0      1.0
+     VOM       MW       0.0      0.0        0.0      1.0
+capacity       MW       0.0      0.0        0.0      1.0
+   other       MW       0.0      0.0        0.0      1.0
 
 ## Dollar-year conversions to base 2024$
 
@@ -36,3 +38,7 @@ resources assumed        low     2
             cfix_overrides   0.000000
 availability_values_zeroed   0.000000
          weight_sum_blocks 121.666667
+
+## Overrides and adjustments (cell-level provenance)
+
+(none)

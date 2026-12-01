@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ..model import Block
+from ..storage_link import linking, unlinked
 from .solved import Solved
 
 # bound family label -> (column block, side)
@@ -20,7 +21,8 @@ class Economics:
     pi: np.ndarray        # (Z,P,T) energy price, $/MWh
     rho: np.ndarray       # (G,P,T) capacity scarcity rent per available MW-hour
     rho_p: np.ndarray     # (S,P,T) storage power rent
-    rho_e: np.ndarray     # (S,P,T) storage energy rent
+    rho_e: np.ndarray     # (S,P,T) storage energy rent (0 for linked storage)
+    rho_e_block: np.ndarray  # (S,J) linked storage energy rent per real block, rho^E_{r,j} = -y (formulation 7.2; J = 0 if none)
     v: np.ndarray         # (S,P,T) water value, $/MWh stored
     mu_link: np.ndarray   # (L,P,T) signed congestion rent pi_e - pi_o
     mu_use: np.ndarray    # (Z,P,T) blackout rent (use_ub), <= 0 side only
@@ -34,11 +36,23 @@ def nodal_price(sv: Solved) -> np.ndarray:
     return (touching.T @ sv.y).reshape(use.shape) / sv.case.w[None, :, None]
 
 
+def energy_rents(sv: Solved, w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(rho^E per hour (S,P,T), rho^E per real block (S,J)): `st_emax` for unlinked storage, `st_link_hi` for linked (7.2)."""
+    link = linking(sv.case)
+    hourly = np.zeros(sv.var("soc").shape)
+    hourly[unlinked(len(sv.case.storage.ids), link)] = -sv.row_dual("st_emax") / w
+    block = np.zeros((hourly.shape[0], link.n_blocks if link else 0))
+    if link:
+        block[link.res] = -sv.row_dual("st_link_hi")
+    return hourly, block
+
+
 def economic_duals(sv: Solved) -> Economics:
     w = sv.case.w[None, :, None]
+    rho_e, rho_e_block = energy_rents(sv, w)
     return Economics(
         pi=nodal_price(sv), rho=-sv.row_dual("gen_max") / w, rho_p=-sv.row_dual("st_pwr") / w,
-        rho_e=-sv.row_dual("st_emax") / w, v=-sv.row_dual("st_soc") / w, mu_link=-sv.col_dual("flow") / w,
+        rho_e=rho_e, rho_e_block=rho_e_block, v=-sv.row_dual("st_soc") / w, mu_link=-sv.col_dual("flow") / w,
         mu_use=-np.minimum(sv.col_dual("use"), 0.0) / w)
 
 

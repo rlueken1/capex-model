@@ -18,8 +18,8 @@ dispatch check against the PLEXOS DA reference (`allTX` / `noTX`). **Licence:** 
   (DECISIONS 38/40/41); the case-local copy is retired. The registry is listed without sha256 (DECISIONS 40); T* need no re-hash.
 - **Availability is `availability.csv.gz`.** 81 VRE series x 8784 h = 711,504 rows (20 MB as text); gzip (2.6 MB) is read
   natively by the loader's `pd.read_csv`. Not Parquet (loader reads CSV only).
-- **Sidecar files the loader ignores (not in manifest, not hashed):** `provenance_cells.csv` (387 per-cell overrides, the
-  schema section 0 design), `assumptions.csv` (assumption/gap register).
+- **Sidecar files (not in manifest, not hashed):** `provenance_cells.csv` (387 per-cell overrides, the schema section 0
+  design; read by the loader since G5-2, F4-3), `assumptions.csv` (assumption/gap register; the loader ignores it).
 
 ## Mapping raw -> schema
 | Schema table.column | Raw source | Method |

@@ -4,7 +4,7 @@ from __future__ import annotations
 import calendar
 import hashlib
 import warnings
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from datetime import date
 from pathlib import Path
 
@@ -12,8 +12,10 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATION, SCHEMA_VERSION, econ, network
+from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, SCHEMA_VERSION, econ, network
+from . import ts as tsmod
 from .config import NetworkTolerances, Tolerances
+from .errors import DataError
 
 T = 72
 AVAIL_ZERO_BELOW = 1e-3
@@ -54,16 +56,16 @@ REQUIRED_TABLES = ["periods", "load", "load_meta", "zones", "resources", "financ
 NULLABLE = {"links": ["ntc_fwd_mw", "ntc_rev_mw"]}      # blank rating = unlimited (data-schema 3.2)
 TX_MODELS = ("transport", "dcpf")
 DCPF_FORMS = ("angle", "ptdf")
-SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling")    # implemented switches (7.4a.1)
+SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling") + tsmod.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
 DC_LINK_MODES = ("controllable", "exclude")
 LINK_TYPES = ("ac", "dc")
 AUDIT_PROFILES = ("exact", "standard")
 MW_TOLERANCE_KEYS = ("bal_residual_mw", "kvl_residual_mw")    # not fields of the tolerance set under `standard`
 PROVENANCE_TABLES = ["load_meta", "links", "resources", "finance", "availability_meta", "fuel_prices_meta", "deflator"]
-
-
-class DataError(ValueError):
-    """Raised by the loader for any validation failure (no LP is built)."""
+CELLS_FILE = "provenance_cells.csv"
+CELL_KEYS = ["table", "row_key", "column"]
+CELL_FIELDS = PROV + ["est_level"]
+NOT_CELLS = ("link_type",)      # format flag, not an input value: the book must not depend on its presence (7.4a.12)
 
 
 @dataclass(frozen=True)
@@ -103,6 +105,7 @@ class Storage:
     cp: np.ndarray
     ce: np.ndarray
     fom0: np.ndarray       # $/yr: FOM^P P0 + FOM^E E0
+    long_duration: np.ndarray    # bool: `resources.long_duration` (linked under storage.inter_period = flagged, formulation 7.2)
 
 
 @dataclass(frozen=True)
@@ -142,6 +145,10 @@ class Case:
     n_avail_zeroed: int
     audit_profile: str | None = None         # top-level `audit_profile`; None = key absent = exact (formulation 3)
     excluded_links: tuple[str, ...] = ()     # dc rows dropped by tx.dc_links = exclude
+    resolved_provenance: pd.DataFrame = field(default_factory=pd.DataFrame)    # one row per value cell (data-schema 0)
+    ts: tsmod.TsRecord | None = None            # F-0.5 cases: the aggregation record (formulation 7.1); None below F-0.5
+    block_map: pd.DataFrame | None = None    # F-0.5 cases: block_map.csv (data-schema 2.2)
+    phi: dict[str, np.ndarray] = field(default_factory=dict)    # phi_{f,p,t} by hub, base-year $/MMBtu (data copy audit)
 
     @property
     def dcpf(self) -> bool:
@@ -176,17 +183,18 @@ def read_manifest(case_dir: Path) -> dict:
         raise DataError("dt_h must be 1.0 (formulation 1.1)")
     check_network_switches(manifest)
     check_audit_profile(manifest)
+    tsmod.read_config(manifest)
     return manifest
 
 
 def check_audit_profile(manifest: dict) -> None:
-    """Top-level `audit_profile` (formulation 3): exact | standard, F-0.4 only."""
+    """Top-level `audit_profile` (formulation 3): exact | standard, F-0.4 and later."""
     if "audit_profile" not in manifest:
         return
     if manifest["audit_profile"] not in AUDIT_PROFILES:
         raise DataError(f"audit_profile must be one of {AUDIT_PROFILES}, got {manifest['audit_profile']!r}")
-    if manifest["formulation_version"] != F04_FORMULATION:
-        raise DataError(f"audit_profile requires formulation_version {F04_FORMULATION}")
+    if manifest["formulation_version"] not in F04_FORMULATIONS:
+        raise DataError(f"audit_profile requires formulation_version in {F04_FORMULATIONS}")
 
 
 def check_network_switches(manifest: dict) -> None:
@@ -215,8 +223,8 @@ def check_network_switches(manifest: dict) -> None:
             raise DataError(f"switch tx.dc_links must be one of {DC_LINK_MODES}, got {switches['tx.dc_links']!r}")
         if model != "dcpf":
             raise DataError("switch tx.dc_links is a sub-switch of tx.model = dcpf")
-        if manifest["formulation_version"] != F04_FORMULATION:
-            raise DataError(f"switch tx.dc_links requires formulation_version {F04_FORMULATION}")
+        if manifest["formulation_version"] not in F04_FORMULATIONS:
+            raise DataError(f"switch tx.dc_links requires formulation_version in {F04_FORMULATIONS}")
 
 
 def read_tolerances(manifest: dict, dcpf: bool) -> Tolerances:
@@ -263,6 +271,29 @@ def check_schema(tables: dict[str, pd.DataFrame]) -> None:
             raise DataError(f"{name}: duplicate keys {keys}")
 
 
+def invalid_provenance(df: pd.DataFrame, sources: set[str]) -> pd.Series:
+    """Rows of `df` (P columns, optional est_level) that break the provenance rules of data-schema section 6.7."""
+    bad = ~df["method"].isin(METHODS) | ~df["confidence"].isin(CONFIDENCE)
+    bad |= (df["method"] == "assumed") & (df["confidence"] == "high")
+    bad |= ~df["source_id"].isin(sources)
+    level = df["est_level"] if "est_level" in df.columns else pd.Series(np.nan, index=df.index)
+    return bad | (df["method"].isin(["estimated", "derived"]) & (~level.isin([1, 2, 3, 4]) | df["basis"].isna()))
+
+
+def check_load_meta(tables: dict[str, pd.DataFrame]) -> None:
+    """`net_of_btm` is boolean, and a zone with `net_of_btm = true` has no `solar_rtpv` resource (BTM solar would be
+    counted twice; formulation 1.4, DECISIONS 63(14), 68). Applies to every formulation version."""
+    meta = tables["load_meta"]
+    flag = meta["net_of_btm"]
+    if not all(isinstance(v, (bool, np.bool_)) for v in flag):
+        raise DataError(f"load_meta: net_of_btm must be true or false, got {sorted(set(map(str, flag)))}")
+    res = tables["resources"]
+    clash = res[(res["tech"] == "solar_rtpv") & res["zone"].isin(meta.loc[flag.astype(bool), "zone"])]
+    if len(clash):
+        raise DataError(f"load_meta: net_of_btm = true with solar_rtpv resources {list(clash['resource_id'])} in the same zone "
+                        "(behind-the-meter solar would be counted twice)")
+
+
 def check_provenance(tables: dict[str, pd.DataFrame]) -> None:
     """Provenance fields P on every row of value-bearing tables (data-schema section 6.7)."""
     sources = set(tables["sources"]["source_id"])
@@ -271,13 +302,65 @@ def check_provenance(tables: dict[str, pd.DataFrame]) -> None:
         if name not in tables:
             continue
         df = tables[name]
-        bad = ~df["method"].isin(METHODS) | ~df["confidence"].isin(CONFIDENCE)
-        bad |= (df["method"] == "assumed") & (df["confidence"] == "high")
-        bad |= ~df["source_id"].isin(sources)
-        level = df["est_level"] if "est_level" in df.columns else pd.Series(np.nan, index=df.index)
-        bad |= df["method"].isin(["estimated", "derived"]) & (~level.isin([1, 2, 3, 4]) | df["basis"].isna())
+        bad = invalid_provenance(df, sources)
         if bad.any() or pd.to_datetime(df["retrieved"]).dt.date.gt(today).any():
             raise DataError(f"{name}: invalid provenance on rows {list(df.index[bad])}")
+
+
+def _row_defaults(name: str, df: pd.DataFrame) -> pd.DataFrame:
+    """One row per non-null value cell of a provenance table, carrying the row's default P fields."""
+    key = SCHEMA[name][2][0]
+    df = df if "est_level" in df.columns else df.assign(est_level=np.nan)
+    fields_ = CELL_FIELDS
+    value_cols = [c for c in df.columns if c != key and c not in CELL_FIELDS + list(NOT_CELLS)
+                  and not c.startswith("x_")]
+    long = df.melt(id_vars=[key] + fields_, value_vars=value_cols, var_name="column",
+                   value_name="value").dropna(subset=["value"]).rename(columns={key: "row_key"})
+    weight = (df.set_index(key)["k0_mw"].reindex(long["row_key"]).to_numpy() if name == "resources" and "k0_mw" in df
+              else np.nan)
+    return long.drop(columns="value").assign(table=name, weight_mw=weight, override=False)
+
+
+def _expand_cells(cells: pd.DataFrame, tables: dict[str, pd.DataFrame], excluded: tuple[str, ...]) -> pd.DataFrame:
+    """Validate the `provenance_cells.csv` rows and expand `*` row keys and comma-separated column lists."""
+    absent = [c for c in CELL_KEYS + PROV if c not in cells.columns]
+    if absent:
+        raise DataError(f"{CELLS_FILE}: missing columns {absent}")
+    cells = cells if "est_level" in cells.columns else cells.assign(est_level=np.nan)
+    if cells[CELL_KEYS + PROV].isna().any().any() or not cells["table"].isin(PROVENANCE_TABLES).all():
+        raise DataError(f"{CELLS_FILE}: null in {CELL_KEYS + PROV} or table not in {PROVENANCE_TABLES}")
+    bad = invalid_provenance(cells, set(tables["sources"]["source_id"]))
+    if bad.any():
+        raise DataError(f"{CELLS_FILE}: invalid provenance on rows {list(cells.index[bad])}")
+    rows = []
+    for rec in cells.assign(column=cells["column"].str.split(",")).explode("column").to_dict("records"):
+        df, column = tables[rec["table"]], rec["column"].strip()
+        keys = list(df[SCHEMA[rec["table"]][2][0]])
+        if rec["row_key"] != "*" and rec["row_key"] not in keys:
+            if rec["row_key"] in excluded:
+                continue
+            raise DataError(f"{CELLS_FILE}: unknown row_key {rec['table']}.{rec['row_key']}")
+        if column not in df.columns:
+            raise DataError(f"{CELLS_FILE}: unknown column {rec['table']}.{column}")
+        rows += [{**rec, "row_key": k, "column": column} for k in (keys if rec["row_key"] == "*" else [rec["row_key"]])]
+    out = pd.DataFrame(rows, columns=cells.columns)
+    if out.duplicated(CELL_KEYS).any():
+        raise DataError(f"{CELLS_FILE}: a cell is overridden more than once")
+    return out
+
+
+def resolve_provenance(tables: dict[str, pd.DataFrame], case_dir: Path, excluded: tuple[str, ...] = ()) -> pd.DataFrame:
+    """`resolved_provenance`: one row per value cell (table, row_key, column) with its P fields, the row default unless
+    the optional per-case `provenance_cells.csv` overrides that cell (data-schema section 0). Overrides on rows dropped
+    by `tx.dc_links: exclude` are dropped with them; an override of a blank cell has no effect."""
+    base = pd.concat([_row_defaults(n, tables[n]) for n in PROVENANCE_TABLES if n in tables],
+                     ignore_index=True).set_index(CELL_KEYS)
+    path = case_dir / CELLS_FILE
+    if path.exists():
+        over = _expand_cells(pd.read_csv(path), tables, excluded).assign(override=True).set_index(CELL_KEYS)
+        hit = over.index.intersection(base.index)
+        base.loc[hit, CELL_FIELDS + ["override"]] = over.loc[hit, CELL_FIELDS + ["override"]]
+    return base.reset_index()[CELL_KEYS + CELL_FIELDS + ["weight_mw", "override"]]
 
 
 def read_deflator(tables: dict[str, pd.DataFrame], base_year: int) -> econ.Deflator:
@@ -488,11 +571,10 @@ def build_availability(res: pd.DataFrame, tables: dict[str, pd.DataFrame], perio
 
 
 def build_gen(res: pd.DataFrame, factors: np.ndarray, ann: pd.DataFrame, tables: dict[str, pd.DataFrame],
-              zone_ix: dict[str, int], periods: list[str], deflator: econ.Deflator) -> tuple[Gen, int]:
+              zone_ix: dict[str, int], periods: list[str], phi: dict[str, np.ndarray]) -> tuple[Gen, int]:
     mask = (res["type"] != "ST").to_numpy()
     sub, f = res[mask].reset_index(drop=True), factors[mask]
     avail, n_zeroed = build_availability(sub, tables, periods)
-    phi = fuel_price_grid(tables, periods, deflator)
     fuel_map = dict(zip(tables["fuel_map"]["fuel"], tables["fuel_map"]["fuel_hub"])) if "fuel_map" in tables else {}
     vom = np.nan_to_num(_num(sub, "vom_usd_mwh")) * f
     hr = np.nan_to_num(_num(sub, "heat_rate_mmbtu_mwh"))
@@ -527,7 +609,17 @@ def build_storage(res: pd.DataFrame, factors: np.ndarray, ann: pd.DataFrame, zon
         xe_max=_num0(sub, "xmax_mwh"), eta_c=_num(sub, "eta_c_frac"), eta_d=_num(sub, "eta_d_frac"),
         sigma=np.nan_to_num(_num(sub, "selfdis_frac_h")), dur_lo=_num(sub, "dur_min_h"), dur_hi=_num(sub, "dur_max_h"),
         vom=np.nan_to_num(_num(sub, "vom_usd_mwh")) * f, cp=_ann_cfix(ann, ids, "P"), ce=_ann_cfix(ann, ids, "E"),
-        fom0=fom_p * p0 + fom_e * e0)
+        fom0=fom_p * p0 + fom_e * e0, long_duration=_flag_column(sub, "long_duration"))
+
+
+def _flag_column(df: pd.DataFrame, col: str) -> np.ndarray:
+    """Optional boolean column (blank or absent = false); anything but true/false is a load error."""
+    if col not in df.columns:
+        return np.zeros(len(df), dtype=bool)
+    text = df[col].astype(str).str.strip().str.lower().where(df[col].notna(), "false")
+    if not text.isin(("true", "false")).all():
+        raise DataError(f"resources: {col} must be true or false")
+    return (text == "true").to_numpy()
 
 
 def _float_column(df: pd.DataFrame, col: str) -> np.ndarray:
@@ -564,8 +656,8 @@ def check_link_inputs(manifest: dict, tables: dict[str, pd.DataFrame]) -> None:
     df = tables.get("links")
     if df is None or "link_type" not in df.columns:
         return
-    if manifest["formulation_version"] != F04_FORMULATION:
-        raise DataError(f"links.link_type requires formulation_version {F04_FORMULATION}")
+    if manifest["formulation_version"] not in F04_FORMULATIONS:
+        raise DataError(f"links.link_type requires formulation_version in {F04_FORMULATIONS}")
     check_dc_rows(df, link_types(df) == "dc")
 
 
@@ -616,26 +708,31 @@ def load_case(case_dir: str | Path) -> Case:
     tables = read_tables(case_dir, manifest)
     check_schema(tables)
     check_provenance(tables)
+    check_load_meta(tables)
     check_link_inputs(manifest, tables)
     tables, excluded = drop_excluded_links(manifest, tables)
-    base = int(manifest["base_dollar_year"])
+    base, year = int(manifest["base_dollar_year"]), int(manifest["model_year"])
     deflator = read_deflator(tables, base)
-    w = check_periods(tables, int(manifest["model_year"]))
-    periods = list(tables["periods"]["period_id"])
     zones = list(tables["zones"]["zone_id"])
     zone_ix = {z: i for i, z in enumerate(zones)}
     load = tables["load"]
     if not load["zone"].isin(zones).all() or set(load["zone"]) != set(zones):
         raise DataError("load: every zone needs load and no unknown zones")
-    _full_grid(load, "zone", periods, "load")
-    if (load["demand_mw"] < 0).any():
-        raise DataError("load: demand_mw must be >= 0")
     res = tables["resources"]
     fuel_map = set(tables["fuel_map"]["fuel"]) if "fuel_map" in tables else set()
     check_resources(res, set(zones), set(tables["finance"]["finance_class"]), fuel_map)
+    applied = tsmod.apply(tables, manifest, year, days_in_year(year), zones)
+    used = applied.tables if applied else tables           # the tables the LP is built from (source tables: fingerprint input)
+    w = check_periods(used, year)
+    periods = list(used["periods"]["period_id"])
+    load = used["load"]
+    _full_grid(load, "zone", periods, "load")
+    if (load["demand_mw"] < 0).any():
+        raise DataError("load: demand_mw must be >= 0")
     factors = _factors(res, deflator, RESOURCE_COSTS, "resources")
     ann = build_annualization(res, factors, tables)
-    gen, n_zeroed = build_gen(res, factors, ann, tables, zone_ix, periods, deflator)
+    phi = fuel_price_grid(used, periods, deflator)
+    gen, n_zeroed = build_gen(res, factors, ann, used, zone_ix, periods, phi)
     dcpf = (manifest.get("switches") or {}).get("tx.model", "transport") == "dcpf"
     voll_factor = econ.deflator_factor(int(manifest["voll_dollar_year"]), deflator)
     years = res["dollar_year"].dropna().astype(int) if "dollar_year" in res.columns else pd.Series(dtype=int)
@@ -643,14 +740,15 @@ def load_case(case_dir: str | Path) -> Case:
     conv["factor"] = econ.deflator_factor(conv["dollar_year"].to_numpy(), deflator)
     case = Case(
         case_id=str(manifest["case_id"]), formulation_version=manifest["formulation_version"], base_dollar_year=base,
-        model_year=int(manifest["model_year"]), zones=tuple(zones), periods=tuple(periods), w=w,
+        model_year=year, zones=tuple(zones), periods=tuple(periods), w=w,
         demand=_grid(load, "zone", zones, periods, "demand_mw"), voll=float(manifest["voll_usd_mwh"]) * voll_factor,
         gen=gen, storage=build_storage(res, factors, ann, zone_ix), links=build_links(tables, zone_ix, dcpf),
         tolerances=read_tolerances(manifest, dcpf),
         switches=manifest.get("switches", {}),
         solver_config=manifest.get("solver", {}), seed=int(manifest.get("seed", 0)), config=manifest, tables=tables,
         annualization=ann, conversions=conv, n_avail_zeroed=n_zeroed, audit_profile=manifest.get("audit_profile"),
-        excluded_links=excluded)
+        excluded_links=excluded, resolved_provenance=resolve_provenance(tables, case_dir, excluded),
+        ts=applied.record if applied else None, block_map=applied.block_map if applied else None, phi=phi)
     if case.dcpf:
         check_network(case)
     return case

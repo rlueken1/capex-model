@@ -1,8 +1,9 @@
 # DRAFT — Gate 5 spec: representative periods and inter-period storage (replaces formulation §7.1–§7.2)
 
-Status: **DRAFT (prep item P7, 2026-11-26) — not approved, not part of `docs/formulation.md`.** Owner approves or
-amends this at the Gate 4 → Gate 5 boundary; then the Gate 5 W-spec step copies it into formulation §7.1–§7.2 (and
-the small edits in §9 of this file) under the next version string, with one DECISIONS entry.
+Status (2026-11-28, G5-1): **superseded — copied into `docs/formulation.md` F-0.5 §7.1–§7.2, §8.13 (DECISIONS 64); formulation.md is authoritative.** Original status: **DRAFT (prep item P7, 2026-11-26; gate numbers updated to DECISIONS 43 by P13, 2026-11-28) — not approved, not
+part of `docs/formulation.md`.** Owner approves or amends this with `docs/gates/gate-5.md` (revision 2); then the Gate 5
+W-spec step (G5-1) copies it into formulation §7.1–§7.2 (and the small edits in §9 of this file) as F-0.5, with one
+DECISIONS entry. Written against F-0.2; the F-0.4 adaptation (linked storage under `dcpf`, `audit_profile`) is listed in §9 E5.
 Notation, units, sign and dual conventions are those of formulation §1 and §3 (F-0.2). Nothing here changes the
 Gate 1 LP when `ts.mode = full_blocks` and `storage.inter_period = off`.
 Settled inputs: DECISIONS 3 (weighted 3-day periods, forced peak/scarcity periods, inter-period linking, no 8760
@@ -61,7 +62,7 @@ Selected on the full year **before** clustering, from system (sum over zones, co
 | `peak_net_load` (on) | $\arg\max_j \max_h \sum_z NL_{z,j,h}$ | `peak_net_load` |
 | `min_vre` (on) | $\arg\min_j \sum_h\sum_z\sum_{g\in\{wind,solar\}} \mathrm{CF}^g_{z,j,h}\sum_{r}\kappa_r$ (72-h VRE energy drought) | `min_renewable` |
 | `max_fuel_price` (on) | $\arg\max_j \frac13\sum_d \phi_{f^*,j,d}$, $f^*$ = `ts.forced.fuel_hub` (default: hub with the largest mapped thermal $K^0$); skipped if that series was dropped | `max_fuel_price` |
-| `min_margin` (off) | $\arg\min_j \min_h\big[\sum_{r\in\mathcal R^{TH}\cup\mathcal R^{VRE}}A_{r,j,h}K^0_r + \sum_{r\in\mathcal R^{ST}}P^0_r - \sum_z D_{z,j,h}\big]$; equals peak net load while $A^{TH}\equiv1$, so on only once outages exist (G12) | `min_margin` |
+| `min_margin` (off) | $\arg\min_j \min_h\big[\sum_{r\in\mathcal R^{TH}\cup\mathcal R^{VRE}}A_{r,j,h}K^0_r + \sum_{r\in\mathcal R^{ST}}P^0_r - \sum_z D_{z,j,h}\big]$; equals peak net load while $A^{TH}\equiv1$, so on only once outages exist (Gate 14) | `min_margin` |
 | `events` ([]) | list of `{name, start, end}` dates: **every** full block overlapping [start, end]; an event touching the remainder block is a config error | `event:<name>` |
 Ties: earliest block. A block picked by several rules is forced once, reasons joined with `|`.
 $\mathcal F$ = forced set, $n_F=|\mathcal F|$. Error `ts.too_many_forced` unless $k_c = $ `ts.n_periods` $- n_F \ge 1$.
@@ -241,7 +242,11 @@ check 6) hold with $R^E$ from `st_link_hi` (the `st_link_lo` RHS is 0, so it add
 - **E2** data-schema §2.1: `rep_kind` gains `remainder` (source-case only); §2.2 unchanged.
 - **E3** formulation §3 check 8: "§7.2 form when linked" now points to `st_soc` non-cyclic and `storage.link_recompute`.
 - **E4** benchmarks.md regression rule: "5 clustering seeds" has no meaning without seeds → proposed ε = max(1% rel,
-  spread of the metric over `n_periods` ∈ {n−2, …, n+2}) (owner decision, gate-5.md §7).
+  spread of the metric over `n_periods` ∈ {n−2, …, n+2}) (owner question 7, gate-5.md §12).
+- **E5** F-0.4 adaptation (P13): (a) `st_link*`, `st_imax/imin` have no network coefficients, so under `tx.model=dcpf`
+  they are written unchanged (T5g); (b) the F-0.4 S2 storage rows of the case-(c) interval LP take $v=-y/w_p$ of the
+  linked `st_soc` row; (c) `storage.link_recompute` follows `audit_profile` like `storage.soc_recompute` (S3);
+  (d) price outputs per architecture-spec §C (`pdc.csv`, `daily_spread.csv`, `capex.scoreboard`).
 
 ## Accuracy risks / open questions (owner)
 - **R1** Net-load features and forced rules use the existing fleet. In expansion runs with large new VRE the critical
@@ -253,15 +258,15 @@ check 6) hold with $R^E$ from `st_link_hi` (the `st_link_lo` RHS is 0, so it add
 - **R4** Fixed calendar grid splits events across blocks (Elliott → 2 forced periods), consuming the period budget.
 - **R5** Daily fuel price: the medoid carries its own historical gas days, preserving weather–fuel co-movement for
   backcasts, but rescaling breaks exact history. **RTS-GMLC fuel prices are constant**, so the fuel feature and
-  `max_fuel_price` cannot be scored on RTS; tested on a synthetic fixture, scored at Gate 12 (PJM daily gas).
+  `max_fuel_price` cannot be scored on RTS; tested on a synthetic fixture, scored at Gate 14 (PJM daily gas from the Gate 13 slice).
 - **R6** Forced periods count against `n_periods`; at small $n$ they dominate and few clusters remain.
 - **R7** Remainder block under linking: objective weight covers 72 h, chronology uses $h_r$ h (non-leap years only).
 - **R8** $\sigma>0$ linking is conservative (slightly under-uses storage).
 - **R9** 3-day blocks blur weekday/weekend and miss weekly pumped-hydro cycles.
-- **R10** Prices at capacity are non-unique before G7 (DECISIONS 23): price-duration comparisons use the fixed-fleet run
-  or block averages.
+- **R10** Prices at capacity are non-unique before Gate 9 (DECISIONS 23, 45): the weighted rep-period PDC uses the
+  midpoint with lo/hi envelopes and the upper tail is `baseline` until Gate 9 (architecture-spec §C2).
 - **R11** One weather year; inter-annual variability not represented (Pfenninger 2017).
-- **R12** No thermal outages in features until G12 (RTS $A^{TH}=1$).
+- **R12** No thermal outages in features until Gate 14 (RTS $A^{TH}=1$).
 
 ## References
 - Ward, J. H. (1963). Hierarchical grouping to optimize an objective function. *J. Am. Stat. Assoc.* 58(301).

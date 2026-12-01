@@ -6,13 +6,16 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from .. import storage_link
 from . import conditioning as cond
 from . import duals, economics
 from .duality import DualityReport, duality_report
+from .link import TOL_DUAL_REL, LinkReport, link_report
 from .loopsetter import alpha_residual, dcpf_price_setter
 from .network import NetworkReport, network_report
 from .pricesetter import PriceSetter, price_setter
 from .solved import Solved
+from .ts import ts_checks
 
 
 @dataclass(frozen=True)
@@ -34,6 +37,7 @@ class Audit:
     curtail_unserved: dict[str, pd.DataFrame]
     price_setter: PriceSetter | None      # None when the solution has no valid basis
     network: NetworkReport | None = None  # dcpf only
+    link: LinkReport | None = None        # linked storage only (storage.inter_period, formulation 7.2)
 
 
 def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> PriceSetter | None:
@@ -45,6 +49,7 @@ def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> Pric
 def run_audit(sv: Solved) -> Audit:
     eco = duals.economic_duals(sv)
     net = network_report(sv, eco) if sv.case.dcpf else None
+    link = storage_link.linking(sv.case)
     return Audit(
         economics=eco, balance_residual=duals.balance_residuals(sv), duality=duality_report(sv),
         conditioning=cond.conditioning_report(sv), raw_duals=duals.raw_duals(sv), reduced_costs=duals.reduced_costs(sv),
@@ -53,7 +58,8 @@ def run_audit(sv: Solved) -> Audit:
         storage=economics.storage_report(sv, eco), storage_rc_residual=economics.storage_reduced_cost_residual(sv, eco),
         soc_residual=economics.soc_recompute_residual(sv),
         curtail_unserved=economics.curtailment_unserved(sv),
-        price_setter=_setter(sv, eco, net), network=net)
+        price_setter=_setter(sv, eco, net), network=net,
+        link=link_report(sv, eco, link) if link else None)
 
 
 def _check(check_id: str, family: str, value: float, tolerance: float, detail: str = "") -> dict:
@@ -135,6 +141,16 @@ def _rent_checks(sv: Solved, audit: Audit) -> list[dict]:
                    "recomputed vs solver reduced costs of xP, xE (scaled units)")]
 
 
+def _link_checks(sv: Solved, audit: Audit) -> list[dict]:
+    """Formulation 8.13 `storage` family for linked storage; recompute and bounds follow `audit_profile` (MWh)."""
+    rep = audit.link
+    return [_profile_check(sv, "storage.link_recompute", "storage", rep.recompute, 1e-6,
+                           "st_soc (non-cyclic), B_j incl. year closure and e^chr vs the chronological recursion from case data, MWh"),
+            _profile_check(sv, "storage.link_bounds", "storage", rep.bounds, 1e-6, "max violation of 0 <= e^chr <= E_r, MWh"),
+            _check("storage.link_duals", "storage", rep.duals, TOL_DUAL_REL,
+                   "soc_hi / soc_lo stationarity: sum_t y^imax = sum_{rep(j)=p} y^hi (likewise imin, lo), relative")]
+
+
 def _conditioning_checks(audit: Audit) -> list[dict]:
     c = audit.conditioning
     return [{"check_id": f"conditioning.{k}", "family": "conditioning", "status": status, "value": c.metrics[k],
@@ -145,7 +161,7 @@ def _conditioning_checks(audit: Audit) -> list[dict]:
 def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
     """All checks as a table with status pass | warn | fail."""
     tol, d = sv.case.tolerances, audit.duality
-    closure = float(np.abs(audit.storage.closure["closure_residual_mwh"].to_numpy()).max(initial=0.0))
+    closure = float(np.nanmax(np.abs(audit.storage.closure["closure_residual_mwh"].to_numpy()), initial=0.0))
     n_simul = int(audit.storage.hourly["simul_chdis"].sum())
     checks = [
         _check("solver.optimal", "solver", float(not sv.sol.optimal), 0, sv.sol.status),
@@ -163,7 +179,8 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
                        "st_soc residual recomputed from case eta_c, eta_d, sigma, MWh"),
         _info("storage.simul_chdis", "storage", n_simul, "hours with simultaneous charge and discharge (not an error)"),
         _check("basis_valid", "price_setter", float(not sv.sol.basis_valid), 0, "basic solution required (section 4)"),
-        *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else [])]
+        *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else []),
+        *(ts_checks(sv) if sv.case.ts is not None else []), *(_link_checks(sv, audit) if audit.link else [])]
     return pd.DataFrame(checks)
 
 

@@ -73,6 +73,7 @@ def heat_rate_curve(row: pd.Series) -> dict:
         "noload_mmbtu_h": f0 - (fn - f0) / (pn - p0) * p0 if pn > p0 else float("nan"),  # intercept of the secant
         "hr_pmin_avg": f0 / p0,
         "n_points": len(pts),
+        "f_0": f0, "f_n": fn,
     }
 
 
@@ -187,7 +188,8 @@ TABLE_ORDER = ["periods", "zones", "links", "load", "load_meta", "resources", "f
                "fuel_prices", "fuel_prices_meta"]
 
 
-def write_case(out: Path, case_id: str, description: str, owned: dict, shared: dict, switches: dict, cells: list, assumptions: pd.DataFrame) -> None:
+def write_case(out: Path, case_id: str, description: str, owned: dict, shared: dict, switches: dict, cells: list, assumptions: pd.DataFrame,
+               finance_default: str = "rts_unused") -> None:
     """Write one case directory. owned = {table: (filename, df)} written here; shared = {table: relative path of an already generated file in
     another case dir} (listed in the manifest with its sha256, like the shared deflator). `sources` always points at data/common/sources.csv
     (no sha256, DECISIONS 40); there is no case-local registry (K4)."""
@@ -207,9 +209,158 @@ def write_case(out: Path, case_id: str, description: str, owned: dict, shared: d
     tables["deflator"] = {"file": "../../data/common/deflator.csv", "sha256": sha256(REPO / "data/common/deflator.csv")}
     manifest = {"case_id": case_id, "description": description, "schema_version": "S-0.1", "formulation_version": "F-0.4",
                 "base_dollar_year": BASE_YEAR, "model_year": MODEL_YEAR, "dt_h": 1.0, "voll_usd_mwh": 10000, "voll_dollar_year": 2024,
-                "finance_default": "rts_unused", "seed": 0, "solver": {"name": "highs"}, "switches": dict(switches),
+                "finance_default": finance_default, "seed": 0, "solver": {"name": "highs"}, "switches": dict(switches),
                 "audit_profile": "standard", "tables": tables}
     (out / "case.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False))
+
+
+# ---------------------------------------------------------------------------------------------- rts_gmlc_x (expansion variant)
+XSRC = "rts_gmlc_x_assumed"
+X_VINTAGE = "G5-3 stylised"
+X_LOAD_FACTOR = 1.15           # DECISIONS 63(5): new firm capacity must be needed (peak 8192 -> 9421 MW vs ~8.1 GW firm incl. oil)
+X_WACC = 0.07                  # real; same placeholder as the RTS finance row (assumed)
+X_LIFE = {"gas_ct": 30, "gas_cc": 30, "wind": 30, "solar_pv": 30, "battery_4h": 15, "ldes_100h": 20}
+# Stylised 2024$ candidate parameters: (capex $/MW, FOM $/MW-yr, VOM $/MWh, HR MMBtu/MWh); storage: (capex P $/MW, capex E $/MWh,
+# FOM P $/MW-yr, FOM E $/MWh-yr, round-trip, duration h). All method=assumed, confidence=low: order of magnitude only.
+X_COST = {
+    "gas_ct": dict(capex=1_300_000, fom=25_000, vom=6.0, hr=9.6,
+                   src="NREL ATB 2024 NG combustion turbine (Moderate) overnight capex ~1,100-1,500 $/kW, FOM ~25 $/kW-yr, HR ~9.6-9.7; "
+                       "EIA AEO2025 Assumptions Table 'industrial frame CT' same order"),
+    "gas_cc": dict(capex=1_600_000, fom=30_000, vom=3.0, hr=6.4,
+                   src="NREL ATB 2024 NG combined cycle (Moderate) ~1,300-1,800 $/kW, FOM ~30 $/kW-yr, HR ~6.4; recent project costs run above ATB, "
+                       "so the upper-middle of the range is used"),
+    "wind": dict(capex=1_700_000, fom=30_000, vom=0.0, hr=None,
+                 src="NREL ATB 2024 land-based wind (Moderate) ~1,500-1,900 $/kW, FOM ~28-43 $/kW-yr"),
+    "solar_pv": dict(capex=1_300_000, fom=22_000, vom=0.0, hr=None,
+                     src="NREL ATB 2024 utility PV (Moderate) ~1,200-1,500 $/kW-AC, FOM ~20-23 $/kW-yr"),
+    "battery_4h": dict(capex_p=250_000, capex_e=350_000, fom_p=6_000, fom_e=8_000, rte=0.85, dur=4.0,
+                       src="NREL ATB 2024 / NREL storage cost projections (Cole & Karmakar 2023): 4-h Li-ion ~1,600-1,900 $/kW all-in, split here as "
+                           "250 $/kW power + 350 $/kWh energy = 1,650 $/kW; FOM ~2.3% of capex; RTE 85%"),
+    "ldes_100h": dict(capex_p=1_000_000, capex_e=20_000, fom_p=15_000, fom_e=300, rte=0.45, dur=100.0,
+                      src="iron-air / LDES class (Sepulveda et al. 2021 Joule 5(8) 2021 energy-capacity cost targets ~10-30 $/kWh; DOE LDES "
+                          "Liftoff 2023): 1,000 $/kW power + 20 $/kWh energy (= 3,000 $/kW at 100 h); RTE 45%; FOM ~1.5% of capex"),
+}
+X_NOTE = ("stylised assumed value (order of magnitude, from memory of the cited public sources; not looked up in this workspace); "
+          "NREL ATB level-4 values replace it when the ATB data file is available (Needs owner / Actions download)")
+
+
+def write_x_case(out_x: Path, out_base: Path, resources: pd.DataFrame, availability: pd.DataFrame, availability_meta: pd.DataFrame,
+                 load: pd.DataFrame, load_meta: pd.DataFrame, cells: list, assumptions: pd.DataFrame) -> None:
+    """rts_gmlc_x = rts_gmlc fleet + candidates (per zone: gas CT, gas CC, battery 4 h, LDES 100 h; wind where the zone has existing wind,
+    PV where it has existing utility PV, on the capacity-weighted existing zone profile), load x 1.15. Shares periods, zones, links, fuel tables
+    with rts_gmlc (same relative-path manifest rule as the _px variants)."""
+    zones = sorted(resources["zone"].unique())
+    pcell = lambda basis, conf="low", method="assumed", **kw: prov(basis, method=method, confidence=conf, source_id=XSRC, vintage=X_VINTAGE, **kw)  # noqa: E731
+    xcells: list[dict] = []
+    new_res, new_av, new_avm = [], [], []
+    ex = resources[resources["status"] == "existing"]
+    for z in zones:
+        for tech in ("gas_ct", "gas_cc", "wind", "solar_pv", "battery_4h", "ldes_100h"):
+            c = X_COST[tech]
+            rid_ = f"x_{z}_{tech}"
+            r = dict(resource_id=rid_, zone=z, tech=tech, status="candidate", k0_mw=0.0, xmax_mw=np.inf, dollar_year=ASSUMED_DOLLAR_YEAR,
+                     life_yr=X_LIFE[tech], finance_class="x_simple_crf", **{k: v for k, v in RTS_DEFAULT.items() if k == "retrieved"})
+            r.update(source_id=XSRC, vintage=X_VINTAGE, method="assumed", confidence="low",
+                     basis=f"stylised candidate {tech} in {z}: cell overrides name the literature basis per column; " + X_NOTE)
+            if tech in ("gas_ct", "gas_cc"):
+                r.update(type="TH", fuel="gas", heat_rate_mmbtu_mwh=c["hr"], vom_usd_mwh=c["vom"], capex_usd_mw=float(c["capex"]),
+                         fom_usd_mw_yr=float(c["fom"]))
+                cols = ["heat_rate_mmbtu_mwh", "vom_usd_mwh", "capex_usd_mw", "fom_usd_mw_yr", "life_yr"]
+            elif tech in ("wind", "solar_pv"):
+                sel = ex[(ex["zone"] == z) & (ex["tech"] == tech)]
+                if sel.empty:
+                    continue                       # no existing profile in this zone: no candidate (A-X3)
+                w = sel.set_index("resource_id")["k0_mw"]
+                av = availability[availability["resource_id"].isin(w.index)].copy()
+                av["wk"] = av["availability_frac"] * av["resource_id"].map(w)
+                g = av.groupby(["period_id", "t"], sort=False).agg(wk=("wk", "sum")).reset_index()
+                g["availability_frac"] = np.clip(np.round(g["wk"] / float(w.sum()), 6), 0, 1)
+                new_av.append(pd.DataFrame({"resource_id": rid_, "period_id": g["period_id"], "t": g["t"], "availability_frac": g["availability_frac"]}))
+                new_avm.append(dict(resource_id=rid_, profile_year=MODEL_YEAR, weather_year=np.nan,
+                                    **prov(f"derived: capacity-weighted mean availability of the {len(w)} existing {tech} unit(s) in {z} "
+                                           f"({float(w.sum()):.1f} MW), hour by hour (candidate sited on the existing zone profile)", method="derived",
+                                           est_level=1, confidence="medium")))
+                r.update(type="VRE", capex_usd_mw=float(c["capex"]), fom_usd_mw_yr=float(c["fom"]))
+                cols = ["capex_usd_mw", "fom_usd_mw_yr", "life_yr"]
+            else:
+                eta = round(math.sqrt(c["rte"]), 6)
+                r.update(type="ST", e0_mwh=0.0, xmax_mwh=np.inf, eta_c_frac=eta, eta_d_frac=eta, selfdis_frac_h=0.0,
+                         long_duration=(tech == "ldes_100h"), vom_usd_mwh=0.0, dur_min_h=c["dur"], dur_max_h=c["dur"],
+                         capex_usd_mw=float(c["capex_p"]), capex_usd_mwh=float(c["capex_e"]), fom_usd_mw_yr=float(c["fom_p"]),
+                         fom_usd_mwh_yr=float(c["fom_e"]))
+                cols = ["capex_usd_mw", "capex_usd_mwh", "fom_usd_mw_yr", "fom_usd_mwh_yr", "eta_c_frac", "eta_d_frac", "dur_min_h", "dur_max_h",
+                        "selfdis_frac_h", "life_yr"]
+            for col in cols:
+                xcells.append(dict(table="resources", row_key=rid_, column=col, **pcell(f"{c['src']}; {X_NOTE}")))
+            xcells.append(dict(table="resources", row_key=rid_, column="dollar_year",
+                               **pcell("assumed: stylised costs are expressed directly in 2024$ (deflator factor 1)")))
+            xcells.append(dict(table="resources", row_key=rid_, column="zone",
+                               **pcell("assumed: one candidate of each type per zone, unlimited (xmax = inf); build limits are Gate 10", conf="low")))
+            new_res.append(r)
+    xres = pd.concat([resources, pd.DataFrame(new_res)], ignore_index=True)
+    xres["long_duration"] = xres["long_duration"].where(xres["long_duration"].notna(), np.nan)
+    xres = xres.sort_values("resource_id").reset_index(drop=True)
+    for col in ("long_duration",):                          # keep the boolean column free of float noise
+        xres[col] = xres[col].map(lambda v: v if pd.isna(v) else bool(v))
+    xav = pd.concat([availability] + new_av, ignore_index=True)
+    xavm = pd.concat([availability_meta, pd.DataFrame(new_avm)], ignore_index=True)
+    xload = load.copy()
+    xload["demand_mw"] = np.round(xload["demand_mw"] * X_LOAD_FACTOR, 4)
+    xlm = load_meta.copy()
+    for k, v in pcell(f"assumed: rts_gmlc load x {X_LOAD_FACTOR} (DECISIONS 63(5)) so that new firm capacity is needed; gross load, RTPV remains supply "
+                      "(net_of_btm false)").items():
+        xlm[k] = v
+    xfin = pd.DataFrame([dict(finance_class="x_simple_crf", mode="simple_crf", wacc_real_frac=X_WACC,
+                              **pcell(f"assumed: real WACC {X_WACC:.0%} for every candidate (simple CRF, no tech-specific PFF); ATB-style WACC/PFF "
+                                      "replaces it with ATB level 4", method="assumed"))])
+    cells_x = list(cells) + xcells
+    X_NOTES = [
+        dict(id="X1", parameter="load_factor", applies_to="load", value=X_LOAD_FACTOR, method="assumed", est_level="", confidence="low",
+             source_id=XSRC, status="used", basis="DECISIONS 63(5): peak 8,192 MW x 1.15 = 9,421 MW exceeds the ~8.1 GW thermal fleet incl. oil, so firm builds are needed"),
+        dict(id="X2", parameter="candidate_costs", applies_to="17 candidates", value="stylised 2024$", method="assumed", est_level="", confidence="low",
+             source_id=XSRC, status="used", basis="NREL ATB data could not be fetched (no network; not cached in repo): order-of-magnitude values from ATB 2024 / "
+                  "AEO2025 / Sepulveda 2021 as named per cell in provenance_cells.csv. ATB level-4 values replace them later (needs the ATB file)"),
+        dict(id="X3", parameter="candidate_profiles", applies_to="wind, PV candidates", value="existing zone profile", method="derived", est_level=1,
+             confidence="medium", source_id=SRC, status="used",
+             basis="capacity-weighted hourly mean of the existing wind / utility-PV units in the zone; r2 has no wind, so no r2 wind candidate"),
+        dict(id="X4", parameter="candidate_build_limit", applies_to="candidates", value="xmax = inf", method="assumed", est_level="", confidence="low",
+             source_id=XSRC, status="used", basis="no land/interconnection limits before Gate 10; one candidate per tech per zone"),
+        dict(id="X5", parameter="storage_durations", applies_to="battery_4h, ldes_100h", value="dur_min = dur_max = 4 h / 100 h", method="assumed",
+             est_level="", confidence="low", source_id=XSRC, status="used", basis="fixed energy/power ratio; ldes_100h has long_duration = true (storage.inter_period)"),
+        dict(id="X6", parameter="candidate_fuel_and_vom", applies_to="gas CT/CC", value="fuel gas (rts_gas hub), VOM 6 / 3 $/MWh", method="assumed",
+             est_level="", confidence="low", source_id=XSRC, status="used",
+             basis="existing RTS units have VOM 0 (upstream); candidates carry ATB-order VOM, so new gas is slightly penalised against the old fleet"),
+    ]
+    xnotes = pd.concat([assumptions.assign(status=lambda d: d["status"].where(d["id"] != "G2", "superseded in rts_gmlc_x (X2)")),
+                        pd.DataFrame(X_NOTES)], ignore_index=True)[list(assumptions.columns)]
+    owned = {"load": (FILES["load"], xload), "load_meta": (FILES["load_meta"], xlm), "resources": (FILES["resources"], xres),
+             "finance": (FILES["finance"], xfin), "availability": (FILES["availability"], xav), "availability_meta": (FILES["availability_meta"], xavm)}
+    rel = "../rts_gmlc/"
+    shared = {k: rel + FILES[k] for k in ("periods", "zones", "links", "fuel_map", "fuel_prices", "fuel_prices_meta")}
+    write_case(out_x, "rts_gmlc_x", "RTS-GMLC expansion variant: full fleet (3 zones, incl. CSP and storage) + stylised candidates (gas CT/CC, wind, PV, "
+               "4-h battery, 100-h LDES) per zone, load x 1.15, full year 2020 as 122 blocks of 72 h; Gate 5 X0/X(n)",
+               owned, shared, {}, cells_x, xnotes, finance_default="x_simple_crf")
+    (out_x / "README.md").write_text(X_README.format(n=len(new_res), factor=X_LOAD_FACTOR))
+
+
+X_README = """# cases/rts_gmlc_x -- RTS-GMLC expansion variant (Gate 5, G5-3)
+
+Generated by `python scripts/convert_rts_gmlc.py` (deterministic; same raw data as `cases/rts_gmlc`). Purpose: the expansion
+reference X0 (full chronology, Actions only) and the clustered runs X(n) of `docs/gates/gate-5.md` section 1. Test system:
+internal use only (DECISIONS 34).
+
+- **Fleet:** every `rts_gmlc` unit (same rows, same provenance, same heat-rate cells) plus {n} candidates `x_<zone>_<tech>`:
+  gas CT, gas CC, 4-h battery, 100-h LDES (`long_duration = true`) in each zone r1-r3; wind in r1 and r3 and utility PV in r1-r3
+  (r2 has no existing wind: no r2 wind candidate). Wind/PV candidates use the capacity-weighted hourly profile of the
+  existing units of that tech in the zone ("existing zone profiles"). All `xmax = inf` (build limits are Gate 10).
+- **Load:** `rts_gmlc` load x {factor} (DECISIONS 63(5)); `net_of_btm = false` (gross load, RTPV is a resource).
+- **Costs: NOT NREL ATB.** ATB data is not in the repo and the workspace has no network. Candidate costs are stylised
+  `assumed` / confidence `low` values of ATB-2024 / AEO2025 / Sepulveda-2021 order of magnitude (basis per cell in
+  `provenance_cells.csv`, source_id `rts_gmlc_x_assumed`, vintage `G5-3 stylised`). Real WACC 7 % (simple CRF) for all.
+  ATB level-4 values replace them once the ATB file is available (Needs owner). Every result on this case is illustrative.
+- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.4 as written; the ts.* switches come with F-0.5).
+- Assumptions register: `assumptions.csv` (X1-X6 are new). Shares periods, zones, links and fuel tables with `rts_gmlc`.
+"""
 
 
 def main() -> None:
@@ -335,7 +486,8 @@ def main() -> None:
             fuel = fuel_name[g["Fuel"]]
             r["fuel"] = fuel
             c = heat_rate_curve(g)
-            if g["Fuel"] == "Nuclear" or not (c["hr_incr_secant"] > 0):
+            # F4-9 (formulation 2.4, F-0.5): the test is on the curve, F_N > F_0 with two or more points; never on fuel type
+            if not (c["n_points"] >= 2 and c["f_n"] > c["f_0"]):
                 hr, how = c["hr_full_avg"], "full-load average (secant slope is 0 for flat fuel curve)"
             else:
                 hr, how = c["hr_incr_secant"], "secant incremental heat rate PMin..PMax"
@@ -634,6 +786,9 @@ def main() -> None:
                {**common_shared, **{k: "../rts_gmlc_nodal/" + FILES[k] for k in ("zones", "links", "load", "load_meta")},
                 "availability": "../rts_gmlc_px/" + FILES["availability"], "availability_meta": "../rts_gmlc_px/" + FILES["availability_meta"]},
                nodal_sw, cells_npx, notes_npx)
+
+    # --- rts_gmlc_x : expansion variant (gate-5.md section 1 X0/X(n); owner question 5, DECISIONS 63(5)): existing fleet + candidates, load x 1.15
+    write_x_case(out_root / "rts_gmlc_x", out, resources, availability, availability_meta, load, load_meta, cells, assumptions)
 
     # --- reference tables (K6)
     ref_meta = build_reference(raw, out, ld, gen_all_uids)

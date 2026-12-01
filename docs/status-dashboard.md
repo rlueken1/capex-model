@@ -78,16 +78,30 @@ with "capex"; convert cron (CRON_TZ=America/New_York) to the next 7 days — and
 `cadence` rows if the cron changed. If it isn't available, keep the existing times. The PM
 scrum always rebuilds the full 7-day list.
 
-## Model results tab — refresh after any change to model code or cases
-The dashboard's "Model results" tab reads 8 JSON files made by `scripts/export_dashboard.py`
-(datasets `cases`, `prices`, `prices_large`, `resources`, `setters`, `links`, `binding`, `health`).
-When an item changes `src/capex/` or anything under `cases/`, as its last step before the dashboard
-update:
-1. `python scripts/export_dashboard.py <dir>` (solves all cases; RTS-GMLC takes ~5 min — pass
-   `--cases T1,T2a,...` to skip it only if nothing it uses changed, and then keep its old rows by
-   re-running it later the same day).
-2. If the session has the artifact asset-upload tool: upload the 8 files to the dashboard artifact
-   and point each `datasets/<id>` `source.url` at the new `/_blob/…` url, with
-   `updated: {at: <ISO UTC>, by: "export_dashboard.py @ <branch> <commit>"}` (use `update`, not `set`).
-   If it does not, add a line to the run report's `needs_owner`: "Model results tab is stale since <commit>".
-Never edit `files/*` (the page) — only the datasets' `source.url` and `updated`.
+## Model results tab — refreshes after any change to cases or model code (DECISIONS 77)
+The "Model results" tab reads 10 JSON datasets made by `scripts/export_dashboard.py`: `cases`, `highlights`
+(ranked key findings per case), `builds` (new capacity and cost recovery by zone × tech), `prices`, `prices_large`,
+`resources`, `setters`, `links`, `binding`, `health`.
+
+**When:** last step of any session that added or changed anything under `cases/` (a new test case is picked up
+automatically — no list to edit) or under `src/capex/` (a new feature and its test cases). Prep-only sessions skip it.
+
+1. `python scripts/export_dashboard.py /tmp/dash_out` (add `--dry-run` first to see what is stale). It re-solves
+   only cases whose inputs or the model code changed: new and changed cases always, code-stale ones cheapest first
+   within `budget_s` (scripts/dashboard_cases.yaml, 1500 s). Heavy cases run the lighter variant listed there.
+   A case that fails or times out keeps its last good result, marked stale on the tab with the reason; a later
+   session catches it up. Do not hand-edit results.
+2. Commit `reports/dashboard/` (per-case cache + `manifest.json`) with the session's other changes.
+3. Upload the 10 `res_*.json` files with the artifact asset-upload tool, then for each dataset `update`
+   `datasets/<id>`: `source.url` = the new `/_blob/…` url, `updated: {at: <ISO UTC>, by: "export_dashboard.py @
+   <branch> <commit>"}` (never `set`; on a version conflict re-read and retry once).
+4. Put the top finding of any new or changed case (the first `highlights` row, e.g. "Built 450 MW: gas_ct …",
+   "No new capacity built …", "Binding: link at limit 25% …") in the session row's `tests` or `progress`, and in the
+   owner summary.
+5. No upload tool in this session: add to the run report's `needs_owner`: "Model results tab is stale since
+   <commit>" — still commit `reports/dashboard/` so the next session only uploads.
+
+A new kind of output that matters for a feature (e.g. reserve prices, capacity-requirement duals) goes into
+`export_dashboard.py` (new columns or a `highlights` kind) in the same item that adds the feature; the page shows
+new `highlights` rows with no page change. Never edit `files/*` (the page) — only the datasets' `source.url` and
+`updated`; page changes are owner-session work.
