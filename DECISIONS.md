@@ -592,3 +592,11 @@
     note (A) filled in Gate 5b). The criteria are frozen as approved. Still open: the 11 Gate 5 decisions
     (`reports/gate-5-review.md`) and the rest of G5-11 (merge `gate-5` → `main`, Gate 5 DONE, create `gate-5b`, which carries
     `gate-5b.md` from `prep`).
+80. **Owner, 2026-12-01 (live reply after scrum 2026-12-01): yes to all 11 Gate 5 decisions** in `reports/gate-5-review.md`.
+    (1) T5/T6 pass; health checks, UNEXPLAINED = 0 and mutations caught. (2) n\* = 12 stays the default, on the markets condition
+    that Gate 5b re-sweeps n = 8/12/16/24 on the redesigned expansion case and may move it. (3) `storage.inter_period = flagged` default;
+    the per-duration-class linking test goes to Gate 5b/15. (4) Complexity-ledger verdicts as recommended; fuel feature decided at
+    Gate 14. (5) Defaults unchanged; carry items closed (S2b stays on its fallback). (6) Forward notes (a)–(e) done; F-0.5 with
+    amendment 1 accepted. (7) Gate 5 signed off knowing Q3/Q15 are vacuous; markets items and forward notes (A)–(E) feed Gate 5b.
+    (8) G5-11 executed in this live session: `gate-5` merged into `main`, Gate 5 DONE, `gate-5b` created from `gate-5` carrying
+    `docs/gates/gate-5b.md` from `prep`.

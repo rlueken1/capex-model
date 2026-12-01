@@ -1,7 +1,8 @@
 # PLAN
 
-STATUS: AWAITING_OWNER_REVIEW
-CURRENT GATE: 5 (Rep periods + storage + renewables) — criteria approved 2026-11-28 (DECISIONS 63, `docs/gates/gate-5.md`); branch `gate-5` (from `gate-4`)
+STATUS: IN_PROGRESS
+CURRENT GATE: 5b (Capacity expansion validation + performance) — criteria approved 2026-12-01 (DECISIONS 79, `docs/gates/gate-5b.md`); branch `gate-5b` (from `gate-5`)
+GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
 GATE 4: approved by owner 2026-11-28 (DECISIONS 61, 62); merged into `main` 2026-11-28 on owner instruction (live session)
 GATE 3: approved by owner 2026-11-27 (DECISIONS 54); merged into `main` 2026-11-27 (8ba64d2) on owner instruction (live session)
 GATE 2: approved by owner 2026-11-27 (DECISIONS 42); merged into `main` 2026-11-27 on owner instruction (live session)
@@ -252,11 +253,10 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   not-judged Q11/Q12 stated plainly; decision list per gate-5.md §11, plus: P15 status, and approval of the Gate 5b criteria if
   P16 is done (DECISIONS 76); then STATUS: AWAITING_OWNER_REVIEW. Consulting reviewer not needed (storage revenue < 0.1% floor).
   Needs G5-9 and all G5-9-fixN done (G5-9-fix1).
-- [ ] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-5b` from `gate-5` (Gate 5b comes before Gate 6, DECISIONS 76), approve the P16 criteria (done 2026-12-01, DECISIONS 79; copy `docs/gates/gate-5b.md` from `prep` to `gate-5b`). Scheduled runs never do this item.
+- [x] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-5b` from `gate-5` (Gate 5b comes before Gate 6, DECISIONS 76), approve the P16 criteria (done 2026-12-01, DECISIONS 79; copy `docs/gates/gate-5b.md` from `prep` to `gate-5b`). Scheduled runs never do this item.
 
 ## Gate 5b work items — branch `gate-5b` (from `gate-5` after G5-11), criteria: `docs/gates/gate-5b.md` (P16, needs owner approval)
-Criteria approved 2026-12-01 (DECISIONS 79). Written by scrum 2026-12-01. **Not claimable until G5-11 creates `gate-5b`**
-(STATUS stays AWAITING_OWNER_REVIEW until then). One item per session, in order; builder ≠ verifier; builds stay linear (continuous
+Criteria approved 2026-12-01 (DECISIONS 79). Written by scrum 2026-12-01. `gate-5b` created 2026-12-01 (G5-11 done); items are claimable in order. One item per session, in order; builder ≠ verifier; builds stay linear (continuous
 MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or changes a case or `src/capex/` runs the dashboard export
 (DECISIONS 77(2)). Where a prep draft exists (P17–P32), the item starts from it (`git checkout origin/prep -- <files>`) and re-checks
 it, if the owner says yes to scrum 2026-12-01 question 1; otherwise it is written from the spec.
@@ -389,6 +389,10 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
+G5-11 done 2026-12-01 (owner, live session): yes to all 11 Gate 5 decisions (DECISIONS 80); `gate-5` merged into `main`; Gate 5 DONE;
+`gate-5b` created from `gate-5` with `docs/gates/gate-5b.md` from `prep`. STATUS: IN_PROGRESS. Next gate item: **G5b-1** (formulation
+lead, Opus). While it is claimed, burst runs take prep P17–P32 (CLAUDE.md "Concurrent runs").
+
 Scrum 2026-12-01 (PM, extra, for the 2-hourly burst to Thu Dec 3 7am ET): Gate 5 work complete, awaiting owner (11 decisions +
 G5-11). Gate 5b criteria approved (DECISIONS 79), so G5b-1…G5b-8 are written above (claimable once G5-11 creates `gate-5b`).
 16 new prep items **P17–P32** pre-stage Gate 5b on `prep`: claimable now without prerequisites: P17, P18, P19, P22, P23, P24, P29,
@@ -422,7 +426,7 @@ G5-8 done 2026-11-29 on `gate-5` (verifier, Sonnet, 1 subagent): Actions run 462
 - 2026-12-01 scrum (PM): (1) when `gate-5b` exists, may G5b-1…G5b-3 start from the `prep` drafts P17–P32 (copied file by file and
   re-checked inside the gate item) instead of rewriting them? rec yes. Non-blocking: prep work continues either way.
 - (answered 2026-12-01, yes to all 19, DECISIONS 79) 2026-12-01 P16: approve `docs/gates/gate-5b.md` criteria (§12).
-- 2026-12-01 G5-10 (PM + markets reviewer, Opus): **Gate 5 review** — `reports/gate-5-review.md`, 11 yes/no decisions (all rec yes): T5/T6, health/mutations, n* = 12 kept with a Gate 5b re-sweep condition, `flagged` default, ledger verdicts, defaults unchanged, carry items (S2b on fallback), forward notes, F-0.5 + amendment 1, sign off knowing Q3/Q15 are vacuous and feed the markets items into P16, then G5-11 merge + create `gate-5b`. Gate 5b criteria not ready (P16 not done).
+- (answered 2026-12-01, yes to all 11, DECISIONS 80; G5-11 done) 2026-12-01 G5-10 (PM + markets reviewer, Opus): **Gate 5 review** — `reports/gate-5-review.md`, 11 yes/no decisions (all rec yes): T5/T6, health/mutations, n* = 12 kept with a Gate 5b re-sweep condition, `flagged` default, ledger verdicts, defaults unchanged, carry items (S2b on fallback), forward notes, F-0.5 + amendment 1, sign off knowing Q3/Q15 are vacuous and feed the markets items into P16, then G5-11 merge + create `gate-5b`. Gate 5b criteria not ready (P16 not done).
 - (answered 2026-11-30, owner took the rec: do not wait — G5-10 states it plainly; P15 + re-dispatch follow on `prep`; DECISIONS 74(1)) 2026-11-29 scrum (PM): Q3/Q15 pass only because `rts_gmlc_x` builds nothing. Sign off Gate 5 on that (P15 redesign + Actions re-dispatch follow on `prep`), or wait for P15 and a re-run before G5-10? rec: do not wait; G5-10 states it plainly and P15 results join the Gate 6 work. Non-blocking for G5-8b…G5-9.
 - (answered 2026-11-29, yes to all six, DECISIONS 73) 2026-11-29 G5-8 (verifier; details reports/gate-5-evidence.md "Needs owner"): (1) adopt n_periods = 12 as default (16 fails Q14 on X16 0.120 > 0.10); ci.yml `GATE5_NSTAR` and workflow `n_star` change 16 → 12? rec yes. (2) `rts_gmlc_x` builds nothing (Z_inv = 0 in X0 and all X(n), so FY16 = X0 exactly): accept Q3/Q15 as vacuous and open a follow-up item to redesign `rts_gmlc_x` so candidates get built? rec yes. (3) keep n* = 12 although Q11/Q12 would fail it without the 0.1% storage-revenue floor (alternative 24)? rec yes. (4) builder item to fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (spurious corr 2.0 on C48; n* unaffected)? rec yes. (5) verifier item to replace the T6i fixture (strict xfail kept until then)? rec yes. (6) close HR-S as report only, secant heat-rate rule unchanged (DECISIONS 57)? rec yes. Can be folded into the G5-10 decision list.
 - (answered 2026-11-30, yes on 1–12, no on 13; Gate 12a criteria approved, DECISIONS 74(2)) 2026-11-29 P14: approve the Gate 12a criteria draft — branch `prep`, `docs/gates/gate-12a.md` §12, 13 yes/no questions (rec yes on 1–12, no on 13): two-parameter floor g ≥ m·f·A·K (plain Pmin floor overshoots: C1 −9.4%); must-run = nuclear/coal/gas CC; m from PLEXOS commitment share (cross-fit) on RTS, CEMS on PJM; R4-C targets |C1| ≤ 2.0%, coal/gas-CC share gaps ≤ 2.0 pp, mean-price guard, drop C0; spill at 0.01 $/MWh; `mingen.csv` table; proxy on for Gate 14 if it passes. No rush (needed before Gate 14). Prep list is now exhausted.
