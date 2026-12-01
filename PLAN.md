@@ -241,7 +241,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   `storage.inter_period`, `capex.scoreboard` and the F-0.5 loader rules, incl. A1–A10 per new block (closes the evidence row
   deferred by G5-8). Findings become fix items G5-9-fixN (builder [Sonnet], then verifier [Sonnet] tests), each naming the case
   under `cases/` that shows the fix on the Model results tab; blockers stop G5-10. Spec-only output, no code.
-- [ ] G5-9-fix1 Builder [Sonnet] + verifier subagent [Sonnet] (tests from `reports/gate-5-spec-trace.md` §2 and the amended
+- [~] G5-9-fix1 (claimed 2026-12-01T09:11Z) Builder [Sonnet] + verifier subagent [Sonnet] (tests from `reports/gate-5-spec-trace.md` §2 and the amended
   spec, not from the builder's code), branch `gate-5` (DECISIONS 78): F5-1 `soc_chron.csv` and `storage.link_bounds` for
   t <= h_j only (remainder block stops at h_r); F5-2 DataError for a `ts.forced.fuel_hub` with no `fuel_prices` rows or no
   mapped thermal unit; F5-3 must-run watch uses the case's `tol_q`. Case: new `cases/T6_365day_ld` (`T6_365day` + one
