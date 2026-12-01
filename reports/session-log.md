@@ -509,3 +509,7 @@ Next: P12 (gate-4.md draft).
   scripts/check_t5b_toys.py); P15 rts_gmlc_x + converter + sources row taken from prep (X(12) Z_inv 398.07 M$/yr, CC 975 + CT 1,873 MW;
   rts_gmlc* byte-identical). pytest 1029 pass / 2 known pjm5 Py3.13 fails / 6 skip / 31 xfail. Needs owner: T5b_vres has 30 UNEXPLAINED
   price-setter hours (storage at build bounds; classifier gap) — add a class? rec yes. Next: G5b-2b.
+- 2026-12-01 G5b-2b (data lead subagent Sonnet; main session Opus, scheduled burst): 12 X-family cases via scripts/make_x_family.py
+  (hgas 7.00 $/MMBtu builds PV 707 + wind 318 MW; lcstor needed -60% capex for a 112 MW battery; ret replacement 1.00; green_cp = rule S
+  to 1e-15; nodal X(12) >45 min locally, size only). pytest 1033 pass / 3 fail (2 known pjm5 + btm-rule test on green_cp, verifier to
+  exempt in G5b-3) / 6 skip / 31 xfail. Dashboard: 8 new cases uploaded. Needs owner: nodal Actions-only, 80 MB repo growth. Next: G5b-3.

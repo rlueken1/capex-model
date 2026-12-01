@@ -263,7 +263,7 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
   `audit.build_range`; §10 T5b toys + rule S; benchmarks Q16–Q19; L1) directly from gate-5b.md (P17 dropped); one DECISIONS entry (81). Spec only, no case.
 - [x] G5b-2a Data lead [Sonnet], branch `gate-5b`: write (formulation §10 T5b; declared `F-0.5` until G5b-4a) the toys `cases/T5b_screen`, `T5b_arb(_b)`, `T5b_vres(_b)`, `T5b_2zone(_b)`
   and the P15 `cases/rts_gmlc_x`; local solve matches gate-5b §3; `rts_gmlc` byte-identical; dashboard export.
-- [~] G5b-2b Data lead [Sonnet], branch `gate-5b`: the X-family (`rts_gmlc_x_hgas/_lcstor/_ret/_green/_green_cp/_nodal`, (claimed 2026-12-01T21:11Z)
+- [x] G5b-2b Data lead [Sonnet], branch `gate-5b`: the X-family (`rts_gmlc_x_hgas/_lcstor/_ret/_green/_green_cp/_nodal`,
   generated `_rep{2,4,7}`/`_tr{2,4,8}`) with frozen [A] knob values in `assumptions.csv`; dashboard export.
 - [ ] G5b-3 Verifier [Sonnet], branch `gate-5b`: `tests/gate5b/` and `tests/xcheck/`: §3 toys,
   §4 recompute, §5 I/P, §6 xcheck, rule S, M18–M22, L1; strict xfail only where G5b-4 code is missing. Cases: all T5b toys,
@@ -393,6 +393,16 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
+G5b-2b done 2026-12-01 on `gate-5b` (data lead subagent, Sonnet): 12 X-family case dirs from new `scripts/make_x_family.py`
+(deterministic; existing cases byte-identical), all F-0.5. Frozen knobs: `_hgas` gas 7.00 $/MMBtu (first screen passed);
+`_lcstor` battery capex **−60%** (−30/−40/−50% built no battery; −60% builds 112 MW 4 h; 6/8/10 h classes not built).
+X(12): hgas PV 707 + wind 318 + CC 2,271 + CT 487 MW; ret retires 123_steam_3 + 223_steam_3 (700 MW), replacement 1.00;
+green CC 7,922 + CT 2,720 + PV 529; green_cp matches rule S to 1e-15 (breakevens at the case gas 3.887: 1,889.7 h / 13.03 h);
+rep2/tr2/tr4/tr8 solve (tr8 675 s); rep4/rep7 load-checked only; **`_nodal` X(12) did not finish in 45 min locally** (size only).
+UNEXPLAINED = 0 on every solved case. pytest 1033 pass / 3 fail (2 known pjm5 + new `test_gate5_carry` btm rule on
+`_green_cp`, which has no RTPV by design → verifier exempts greenfield in G5b-3) / 6 skip / 31 xfail. Dashboard: 8 new cases.
+Next: **G5b-3** (verifier: tests/gate5b + xcheck; also exempt greenfield cases from the btm-rule test).
+
 G5b-2a done 2026-12-01 on `gate-5b` (data lead subagent, Sonnet): 7 toy dirs `cases/T5b_screen`, `T5b_arb(_b)`, `T5b_vres(_b)`,
 `T5b_2zone(_b)` (declared F-0.5; generator `scripts/make_t5b_cases.py`, smoke check `scripts/check_t5b_toys.py` 54/54 vs gate-5b §3).
 P15 `cases/rts_gmlc_x` + converter + sources row brought from `prep`: X(12) Z_inv 398.07 M$/yr, CC 975 + CT 1,873 MW (= P15);
@@ -442,6 +452,7 @@ G5-8a done 2026-11-29 on `gate-5` (builder, Sonnet, 1 subagent): `_wcorr` consta
 G5-8 done 2026-11-29 on `gate-5` (verifier, Sonnet, 1 subagent): Actions run 46284648516 all 13 jobs green (X0 20.3 min < 60); artifacts not downloadable from the cloud workspace, so all 20 runs were re-solved locally — objectives match CI to ≤1.2e-9. `reports/gate-5-evidence.md` (HR-S §15, perf §16), 17 ledger rows, `reports/gate-5-data/`, `reports/gate-5-figs/`. Tally 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 below 0.1% floor) / 1 deferred (A1–A10 → G5-9). **Chosen n* = 12** (16 fails Q14 on X16). pytest 1004 pass / 6 skip / 32 xfail; comparison file 43 pass with runs + NSTAR=12. Owner said yes to all six G5-8 questions (DECISIONS 73). Next: **G5-8a** (builder, Sonnet), then G5-8b, G5-9.
 
 ## Needs owner
+- 2026-12-01 G5b-2b (data lead): (1) `_nodal` (73 bus, dcpf, 423k×487k LP) X(12) did not finish in 45 min on the cloud workspace; gate-5b §8 scales nodal at n ≤ 12 on Actions. Keep it in the Actions scaling study only (no local/dashboard runs)? rec yes. (2) The 12 new case dirs add ~80 MB (rep7 25 MB, nodal 18 MB, rep4 15 MB; mostly copied availability). Keep committed, or generate `_rep`/`_tr`/`_nodal` inside the G5b-5 workflow from `scripts/make_x_family.py`? rec generate in the workflow (G5b-5), keep committed until then. (3) `_lcstor` needed −60% battery capex (not −30%) before any battery builds — per the approved stepping rule; noted for the G5b-8 plausibility review. Non-blocking.
 - 2026-12-01 G5b-2a (data lead): `T5b_vres` (storage built at both power and energy bounds) gives 30 UNEXPLAINED price-setter zone-hours (prices 13.70/22.60/32.19 = storage water value + ρ^P), so its run fails health although every gate-5b §3 number matches; gate-5b §9 requires UNEXPLAINED = 0 on toys. Add a price-setter class for storage-water-value hours on build-bound storage (formulation §4/A8 spec change by the formulation lead, code in G5b-4a or a fix item)? rec yes. Non-blocking for G5b-2b/G5b-3.
 - (withdrawn 2026-12-01: `gate-5b` opened before any draft existed; gate items are written from the spec) 2026-12-01 scrum (PM): (1) when `gate-5b` exists, may G5b-1…G5b-3 start from the `prep` drafts P17–P32 (copied file by file and
   re-checked inside the gate item) instead of rewriting them? rec yes. Non-blocking: prep work continues either way.
