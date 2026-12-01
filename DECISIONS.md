@@ -572,3 +572,13 @@
     key findings per case (health, builds and cost recovery, binding constraint families, congestion, price extremes,
     price-setters, change since last export, LP size and solve time). Prep-only sessions (no `src/capex/` or `cases/`
     change) skip it.
+78. **G5-9 spec trace (formulation lead, 2026-12-01; `reports/gate-5-spec-trace.md`).** (1) No blocker: `capex.ts`,
+    `storage.inter_period`, `capex.scoreboard` and the F-0.5 loader rules implement F-0.5; both Gate 5 blocks pass A1–A10.
+    (2) F-0.5 amendment 1 (clarifications, code already conforms unless noted): clustered ids `p001…` and the T6a identity
+    assumption; $k_c$ > pool is a DataError; ζ renormalised over surviving series; $e^{chr}$ for $t\le h_j$ (code follows in
+    G5-9-fix1); an unknown `ts.forced.fuel_hub` is a DataError (code follows in G5-9-fix1); the `full_blocks` identity
+    excludes the `ts` health rows; linking on non-block period sets is allowed (listed order, cyclic); check tolerances for
+    "exactly"/"bit-for-bit"; `INVESTMENT_MARGIN` and non-unique loop hours are interval hours in the price sample.
+    (3) One fix item G5-9-fix1 (F5-1 remainder rows of `soc_chron.csv`/`link_bounds`, F5-2 unknown fuel hub, F5-3 case
+    `tol_q` in the must-run watch; case `cases/T6_365day_ld`); G5-10 waits for it per PLAN. (4) Carries: BLACKOUT sample
+    value at VOLL → Gate 9; NERC holiday calendar for PJM on-peak → Gate 13. No Gate 5 evidence number changes.

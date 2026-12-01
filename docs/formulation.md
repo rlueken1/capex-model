@@ -14,6 +14,10 @@ convention for all cases (note a, F4-9); §1.4 `net_of_btm` rule (note c); (6) �
 With `ts.mode` absent/`full_blocks` and no linked storage, the LP and every canonical output are those of F-0.4; every
 F-0.5 input requires case `formulation_version: F-0.5` (§7.1.11), so T1–T4, `pjm5` and the Gate 4 RTS cases are unchanged
 (A10). `ra.prm` (architecture-spec §B) is not part of F-0.5; it waits for Gate 7 (its toy is renamed T7p there).
+F-0.5 amendment 1 (G5-9 spec trace, 2026-12-01, DECISIONS 78; `reports/gate-5-spec-trace.md` §3): clarifications only —
+period ids and the T6a identity (§7.1.5), $k_c$ above the pool and an unknown `fuel_hub` (§7.1.3), ζ over surviving series
+(§7.1.2), $e^{chr}$ for $t\le h_j$ (§7.2), the `ts` health rows in the `full_blocks` identity and linking on non-block period
+sets (§7.1.11), check tolerances (§8.13), interval sub-tags in the price sample (§7.1.10 C2).
 F-0.4 changes (DECISIONS 56; gate-4.md §3 S1–S4): (S1) §7.4a.12 controllable DC links inside `dcpf` — `links.link_type`
 ∈ {`ac`, `dc`}, switch `tx.dc_links` ∈ {`controllable` (default), `exclude`}; islands from AC lines only; per-component
 congestion rent and price-setter; (S2) §7.4a.7 storage rows in the case-(c) interval LP at the solved water value and a
@@ -617,7 +621,8 @@ average $\omega_g$ to a squared distance regardless of its length or zone count.
 **Multi-zone.** Zones are concatenated coordinates (one clustering for all zones, so one medoid keeps cross-zone
 correlation). Zone weights $\zeta_{g,z}$, $\sum_z\zeta_{g,z}=1$ per group, `ts.zone_weighting`: `energy` (default) — load,
 net_load: zone share of annual load energy; wind, solar: zone share of $\sum\kappa_r$ of the group; fuel $1/|\text{hubs}|$.
-`equal` — $1/|\mathcal Z_g|$. Feature matrix $X\in\mathbb R^{J\times F}$, float64, columns in a fixed order (group order
+`equal` — $1/|\mathcal Z_g|$. A dropped series (below) takes no weight: ζ is renormalised over the group's surviving
+series (amendment 1). Feature matrix $X\in\mathbb R^{J\times F}$, float64, columns in a fixed order (group order
 above, then zone id in `zones.csv` order, then hour; fuel by hub id sorted).
 
 #### 7.1.3 Forced periods — `ts.forced.*`
@@ -631,7 +636,10 @@ Selected on the full year **before** clustering, from system (sum over zones, co
 | `min_margin` (off) | $\arg\min_j\min_h[\sum_{r\in\mathcal R^{TH}\cup\mathcal R^{VRE}}A_{r,j,h}K^0_r+\sum_{r\in\mathcal R^{ST}}P^0_r-\sum_zD_{z,j,h}]$; equals peak net load while $A^{TH}\equiv1$, so on only once outages exist (Gate 14) | `min_margin` |
 | `events` ([]) | list of `{name, start, end}` dates: **every** full block overlapping [start, end]; an event touching the remainder block is a `DataError` | `event:<name>` |
 Ties: earliest block. A block picked by several rules is forced once, reasons joined with `|` in the table order above.
-$\mathcal F$ = forced set, $n_F=|\mathcal F|$. `DataError` `ts.too_many_forced` unless $k_c=$ `ts.n_periods` $-n_F\ge1$.
+$\mathcal F$ = forced set, $n_F=|\mathcal F|$. `DataError` `ts.too_many_forced` unless $k_c=$ `ts.n_periods` $-n_F\ge1$;
+`DataError` also if $k_c$ exceeds the pool $|\mathcal J\setminus\mathcal F|$. A `ts.forced.fuel_hub` that has no `fuel_prices` rows or
+no mapped thermal unit is a `DataError` (unknown value, A1); `ts.forced_skipped` is only for a real hub whose series was
+dropped as constant (amendment 1).
 Example: Winter Storm Elliott (2022-12-23..25, days 357–359) spans blocks 119 and 120 → 2 forced periods.
 **Weight rule for extremes:** a forced block is removed from the pool, becomes its own period with $w_p=1$ **exactly**
 (it represents only itself), is never rescaled (§7.1.6) and never receives the remainder (tsam "append"-type extreme
@@ -674,7 +682,9 @@ current docs). k-means/k-medoids are not built (seeds or MILP); a later gate may
   rescale — Gate 4 behaviour.
 - **Identity (T6a):** `clustered` with $n_{periods}=J$ and every forced rule off gives singleton clusters, so periods,
   weights, `block_map` and all period data tables equal `full_blocks` (rescale snaps to 1 by the §7.1.6 rule); only
-  `rep_kind` (`medoid`) and `cluster_size_blocks` differ in `periods.csv`, and the LP is identical.
+  `rep_kind` (`medoid`) and `cluster_size_blocks` differ in `periods.csv`, and the LP is identical. Clustered period ids are
+  always `p001…` in representative-block order, so the identity assumes the source names its full blocks `p001…pJ`
+  (every F-0.5 case does; amendment 1).
 
 #### 7.1.6 Annual totals — `ts.rescale.{load, vre, fuel}` (default all on; `clustered` only)
 Medoids do not preserve annual sums. For each series $q$ (load per zone; availability per resource $r\in\mathcal R^{VRE}$ as
@@ -726,7 +736,8 @@ period selection (C6 below). One function, `capex.scoreboard`, computes every me
   breakpoints (no binning); `w1_rel` $=W_1/\overline{\pi^{ref}}$. Trimmed $W_1^{[0,0.95]}=\int_0^{0.95}|\hat Q-Q|\,du$, same
   normaliser. Signed quantile errors at $u\in\{0.05,0.25,0.50,0.75,0.95,0.99\}$; weighted shares of hours with $\pi>100$
   and $\pi\le0$. **Degenerate hours:** where §4 gives an interval (`CAPACITY_RENT`/`DEGENERATE`: [`price_lo`,
-  `price_hi`], `price_hi` capped at VOLL; `BLACKOUT`: VOLL) the sample uses the midpoint and every metric row that
+  `price_hi`], `price_hi` capped at VOLL — every `CAPACITY_RENT` hour, sub-tag `DEGENERATE` or `INVESTMENT_MARGIN`, and a
+  non-unique `dcpf` loop hour (§7.4a.7); `BLACKOUT`: VOLL) the sample uses the midpoint and every metric row that
   includes such an hour carries `degenerate_midpoint = true`; lower/upper envelope PDCs (all such hours at `price_lo` /
   `price_hi`) are reported with their $W_1$. Until Gate 9 the upper tail is not judged: the trimmed distance is the
   enforced form; full $W_1$, p95, p99, share $>\$100$ and $\le\$0$ are `baseline`.
@@ -769,7 +780,10 @@ period selection (C6 below). One function, `capex.scoreboard`, computes every me
 Every key above is an **F-0.5 input**: it requires case `formulation_version: F-0.5` (`DataError` otherwise, naming the
 key), as are `rep_kind = remainder` rows. `ts.*` sub-keys other than `ts.mode` are a `DataError` unless
 `ts.mode = clustered`. With `ts.mode` absent or `full_blocks` and no linked storage, the LP and every canonical output
-of an F-0.5 case equal those of the same case declared F-0.4, apart from the hook-13 files (§7.1.9). F-0.4-and-earlier
+of an F-0.5 case equal those of the same case declared F-0.4, apart from the hook-13 files (§7.1.9) and the `ts` family
+rows of `health.csv`/`health_report.md` (amendment 1). On a non-block period set (`single`, a window) the trivial
+`block_map` has one row per period, so a linked storage links those periods in listed order, year-cyclic (allowed; for one
+period it equals cyclic storage with a free start level). F-0.4-and-earlier
 cases are untouched: T1–T4 (`F-0.2`), `pjm5` (`F-0.3`) and the Gate 4 RTS cases (`F-0.4`) keep their goldens (A10).
 
 ### 7.2 Inter-period storage (Gate 5; full spec F-0.5) — `storage.inter_period ∈ {off, flagged, all}` (default `flagged`)
@@ -795,7 +809,8 @@ The bounds on `soc_hi`/`soc_lo` encode $e_{r,p,0}=0$ inside the envelope.
 - `st_link_hi[r,j]`: $B_{r,j}+\overline e_{r,\mathrm{rep}(j)}-x^E_r\le E^0_r$.
 - `st_link_lo[r,j]`: $(1-\sigma_r)^{72}B_{r,j}+\underline e_{r,\mathrm{rep}(j)}\ge0$.
 - `st_pwr`, `st_dur_*` unchanged; `st_emax` is **not** written for linked storage (replaced by `st_link_hi`).
-Chronological SOC $e^{chr}_{r,j,t}=(1-\sigma_r)^tB_{r,j}+e_{r,\mathrm{rep}(j),t}$ (exact superposition). With $\sigma_r=0$ the envelope
+Chronological SOC $e^{chr}_{r,j,t}=(1-\sigma_r)^tB_{r,j}+e_{r,\mathrm{rep}(j),t}$, $t=1..h_j$ (exact superposition; the
+remainder block has $h_r$ real hours, so `soc_chron.csv` and `storage.link_bounds` stop at $h_r$ there, amendment 1). With $\sigma_r=0$ the envelope
 rows are exact ($0\le e^{chr}\le E_r$ ⇔ the two link rows); with $\sigma_r>0$ they are conservative (sufficient, slightly
 tighter; risk R8). The remainder block uses its period's full envelope (conservative) and $e$ at $h_r$; its objective
 weight still covers all 72 h of its period (§1.2 mismatch, risk R7; absent in RTS-GMLC 2020). No objective terms.
@@ -1299,6 +1314,8 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
    | `storage.link_bounds` | $-tol\le e^{chr}_{r,j,t}\le E_r+tol$ for all $(j,t)$, $tol$ = the same profile thresholds in MWh |
    | `storage.link_duals` | the `soc_hi`/`soc_lo` stationarity identities (§7.2), rel $10^{-7}$ of $\max(1,\lvert\sum y\rvert)$ |
    For linked storage `storage.soc_recompute` (§3 check 8) is evaluated on the non-cyclic form ($e_{r,p,0}=0$).
+   "Exactly" and "bit-for-bit" above are checked at tolerances: forced $w_p=1$ within $10^{-9}$, `ts.data_copy` within
+   $10^{-12}$ relative to $\max(1,\lvert\text{value}\rvert)$ (both are 0 in practice; amendment 1).
    **Mutation hooks (verifier tests, gate-5.md §5):** M11 `st_link` written with $(1-\sigma)$ instead of $(1-\sigma)^{h_j}$ in the LP
    only; M12 two `block_map` rows swapped after the solve; M13′ one forced period given $w=2$ with another cluster's weight
    reduced by 1; M14 one `st_link_hi` row dropped; M15 one period's data taken from the wrong block; M17 `pdc.csv`/W1

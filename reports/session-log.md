@@ -470,3 +470,8 @@ Next: P12 (gate-4.md draft).
   verifier updated pins in tests/test_g3_fix3.py (3, test renamed _is_f05) and tests/test_health_fingerprint.py:217. Local pytest 1010 pass / 6 skip / 31 xfail /
   2 fail = test_g4_pjm5_golden[angle,ptdf], pre-existing locally (fail before the bump too; Python 3.13 vs CI 3.12 float last digits). check_markers ok.
   Dashboard export: 18/18 cases re-solved, cost/price ±0.00%, 0 stale. Needs owner: nothing. Next: G5-9 (Opus spec trace).
+- 2026-12-01 G5-9 (formulation lead, Opus main session, no subagents, scheduled): code-vs-spec trace `reports/gate-5-spec-trace.md` of `capex.ts`,
+  `storage.inter_period`, `capex.scoreboard`, F-0.5 loader rules. No blocker; both blocks pass A1–A10 (closes the deferred evidence row).
+  F-0.5 amendment 1 = 7 spec clarifications (DECISIONS 78). Fix item G5-9-fix1 added (soc_chron remainder rows, unknown fuel_hub DataError,
+  must-run tol_q; case cases/T6_365day_ld). Gate 5 test files 142 pass locally. No src/capex or cases change → no dashboard export.
+  Needs owner: nothing. Next: G5-9-fix1, then G5-10.

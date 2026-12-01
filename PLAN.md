@@ -237,15 +237,21 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   the Gate 4 runs stay byte-identical apart from fingerprints (A10). No new feature, so no new case. `src/capex/` changes, so every
   case goes code-stale: run `scripts/export_dashboard.py` (cheap cases first within its 1500 s budget; heavy RTS cases left stale
   catch up next session), commit `reports/dashboard/`, repoint the datasets. pytest + CI green.
-- [~] G5-9 Formulation lead [Opus], branch `gate-5`, no subagents (claimed 2026-12-01T07:11:57Z): code-vs-spec trace `reports/gate-5-spec-trace.md` of `capex.ts`,
+- [x] G5-9 Formulation lead [Opus], branch `gate-5`, no subagents: code-vs-spec trace `reports/gate-5-spec-trace.md` of `capex.ts`,
   `storage.inter_period`, `capex.scoreboard` and the F-0.5 loader rules, incl. A1–A10 per new block (closes the evidence row
   deferred by G5-8). Findings become fix items G5-9-fixN (builder [Sonnet], then verifier [Sonnet] tests), each naming the case
   under `cases/` that shows the fix on the Model results tab; blockers stop G5-10. Spec-only output, no code.
+- [ ] G5-9-fix1 Builder [Sonnet] + verifier subagent [Sonnet] (tests from `reports/gate-5-spec-trace.md` §2 and the amended
+  spec, not from the builder's code), branch `gate-5` (DECISIONS 78): F5-1 `soc_chron.csv` and `storage.link_bounds` for
+  t <= h_j only (remainder block stops at h_r); F5-2 DataError for a `ts.forced.fuel_hub` with no `fuel_prices` rows or no
+  mapped thermal unit; F5-3 must-run watch uses the case's `tol_q`. Case: new `cases/T6_365day_ld` (`T6_365day` + one
+  `long_duration` storage, `storage.inter_period: all`) shows a remainder year with linked storage on the Model results tab.
+  Canonical outputs of every existing case unchanged. pytest + CI green; dashboard export.
 - [ ] G5-10 PM [Sonnet] + markets reviewer [Opus] (1 subagent), branch `gate-5`: `reports/gate-5-review.md` — pass/fail table
   vs gate-5.md §2–§9, price shape and storage plausibility, the vacuous Q3/Q15 (sign-off without P15, DECISIONS 74(1)) and
   not-judged Q11/Q12 stated plainly; decision list per gate-5.md §11, plus: P15 status, and approval of the Gate 5b criteria if
   P16 is done (DECISIONS 76); then STATUS: AWAITING_OWNER_REVIEW. Consulting reviewer not needed (storage revenue < 0.1% floor).
-  Needs G5-9 and all G5-9-fixN done.
+  Needs G5-9 and all G5-9-fixN done (G5-9-fix1).
 - [ ] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-5b` from `gate-5` (Gate 5b comes before Gate 6, DECISIONS 76), approve the P16 criteria. Scheduled runs never do this item.
 
 ## Gate 5b work items — branch `gate-5b` (from `gate-5` after G5-11), criteria: `docs/gates/gate-5b.md` (P16, needs owner approval)
@@ -306,6 +312,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   at the Gate 5 → 5b boundary. Takes P15's case design as input if P15 is done, otherwise specifies what P15 must deliver. Names every 5b case under `cases/`.
 
 ## Next
+
+G5-9 done 2026-12-01 on `gate-5` (formulation lead, Opus, no subagents): `reports/gate-5-spec-trace.md` — **no blocker**; both Gate 5 blocks pass A1–A10 (closes the deferred evidence row). F-0.5 amendment 1 (7 spec clarifications, DECISIONS 78). 2 should-fix + 1 nit → **G5-9-fix1** (remainder rows in `soc_chron.csv`, unknown `ts.forced.fuel_hub` silently skipped, must-run `tol_q`; case `cases/T6_365day_ld`). Carries: BLACKOUT sample value → Gate 9, NERC holidays → Gate 13. No Gate 5 evidence number changes. Next: **G5-9-fix1**, then **G5-10**.
 
 G5-8c done 2026-12-01 on `gate-5` (builder + verifier subagent, Sonnet): `capex.FORMULATION_VERSION` = F-0.5; verifier updated the 4 fingerprint pins. Full local pytest 1010 pass / 6 skip / 31 xfail; the 2 pjm5 golden-identity tests fail locally before and after the bump (Python 3.13 last-digit float noise in price_setter.csv; CI on 3.12 is the judge). Dashboard: all 18 cases re-solved, results unchanged (cost/price ±0.00%), 0 stale. Next: **G5-9** (formulation lead, Opus spec trace).
 
