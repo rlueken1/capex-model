@@ -304,7 +304,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   X(12) check that Z_inv > 0 and new MW > 0 in at least two techs; record built MW by tech/zone as the session's top finding. Dashboard:
   the tab tracks the gate branch, so P15 does not repoint datasets; the case reaches the tab when it lands on `gate-5b`. Record the
   Actions re-dispatch of X0/X(n)/FY as "Needs owner". Needs G5-8 done (ticked). Scrum 2026-11-30: moved ahead of P16 so P16 can use it.
-- [~] P16 Formulation lead [Opus], branch `prep` (DECISIONS 76): draft `docs/gates/gate-5b.md` — capacity expansion validation + (claimed 2026-12-01T15:12Z)
+- [x] P16 Formulation lead [Opus], branch `prep` (DECISIONS 76): draft `docs/gates/gate-5b.md` — capacity expansion validation +
   performance criteria for the new Gate 5b (scope in the gate table row 5b): cases with expected builds, known-answer expansion toys with
   hand-derived builds, optimality certificates, invariance/perturbation tests, independent build cross-check, X(n)-vs-X0 build error,
   runtime/efficiency study design (what is measured, on which machine, targets), and a §12 owner yes/no list. Builds are
@@ -312,6 +312,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   at the Gate 5 → 5b boundary. Takes P15's case design as input if P15 is done, otherwise specifies what P15 must deliver. Names every 5b case under `cases/`.
 
 ## Next
+
+P16 done 2026-12-01 on `prep` (563b335; formulation lead subagent, Opus): DRAFT `docs/gates/gate-5b.md` (264 lines) — cases `rts_gmlc_x` + `_hgas/_ret/_green/_green_cp/_lcstor/_nodal/_rep{k}/_tr{m}`; toys `T5b_screen/_arb/_vres/_2zone` with hand-derived builds (checked by an independent scipy/HiGHS script); certificates C1–C9 recomputed from case CSVs (zero-profit 1e-6/1e-5, duality 1e-7); Q3 non-vacuity guard (≥2 techs, each ≥2% MW), Q16 regret ≤1%, Q17 unserved no worse than X0; perf blocking CI ≤10 min, X(n*) ≤60 s, X0 ≤60 min, mem ≤4 GB; work items G5b-1…8; 19 owner questions (all rec yes). Risk: ~12 VOLL hours in weight-1 forced peak periods drive the CT build. All prep items done. Next: owner (G5-11, live session: merge gate-5, approve gate-5b.md); scheduled runs log 'skipped: nothing claimable'.
 
 P15 done 2026-12-01 on `prep` (data lead subagent, Sonnet; `prep` now has `gate-5` merged in): `cases/rts_gmlc_x` redesigned — flat 2.5 GW data-centre-like load block on top of load x1.15 (peak 11.9 GW) and 21 oil-steam/small-coal units retired (1,701 MW); X7–X9 `assumed`/low. Local X(12): Z_inv $398.1M/yr; built gas CC 975 MW (r1) + gas CT 1,873 MW (r1 755, r3 1,118); no wind/PV/storage at $3.89/MMBtu gas (~30% short of cost); 12 weighted VOLL hours, 3,257 MWh unserved. Record `reports/p15-rts-gmlc-x-redesign.md`. Needs owner: Actions re-dispatch of `gate5-fullyear.yml` (X0/X(n)/FY, ~1 h) on the redesigned case once it lands on `gate-5b`. Dashboard datasets not repointed (P15 rule: the tab tracks the gate branch). Next prep: **P16** (formulation lead, Opus, gate-5b.md draft, uses P15's case).
 

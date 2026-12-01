@@ -489,3 +489,7 @@ Next: P12 (gate-4.md draft).
   +2.5 GW flat load block (peak 11.9 GW) and 1,701 MW oil-steam/small-coal retired (X7–X9 assumed/low). Local X(12): Z_inv $398.1M/yr,
   gas CC 975 MW + gas CT 1,873 MW built; no wind/PV/storage at $3.89 gas. pytest 1022 pass / 2 known pjm5 Py3.13 fails / 6 skip / 31 xfail.
   No dashboard repoint (P15 rule). Needs owner: gate5-fullyear.yml re-dispatch (~1 h) once on gate-5b; recalled PJM/EIA magnitudes to cite. Next prep: P16.
+- 2026-12-01 P16 (formulation lead subagent Opus, scheduled; branch `prep`, 563b335): DRAFT `docs/gates/gate-5b.md` (264 lines) — expansion
+  cases (rts_gmlc_x + 8 variants), 4 T5b toys with hand-derived builds (independently re-solved, all match), certificates C1–C9, invariance/
+  perturbation I1–I7/P1–P5, verifier cross-check LP, Q3 non-vacuity + Q16/Q17, runtime study + targets, work items G5b-1…8. Docs only, no tests run.
+  Needs owner: approve gate-5b.md (19 yes/no questions, all rec yes) at G5-11. All prep items now done → next runs skip.
