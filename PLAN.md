@@ -247,7 +247,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   mapped thermal unit; F5-3 must-run watch uses the case's `tol_q`. Case: new `cases/T6_365day_ld` (`T6_365day` + one
   `long_duration` storage, `storage.inter_period: all`) shows a remainder year with linked storage on the Model results tab.
   Canonical outputs of every existing case unchanged. pytest + CI green; dashboard export.
-- [ ] G5-10 PM [Sonnet] + markets reviewer [Opus] (1 subagent), branch `gate-5`: `reports/gate-5-review.md` — pass/fail table
+- [~] G5-10 PM [Sonnet] + markets reviewer [Opus] (1 subagent), branch `gate-5`: `reports/gate-5-review.md` — pass/fail table (claimed 2026-12-01T11:12Z)
   vs gate-5.md §2–§9, price shape and storage plausibility, the vacuous Q3/Q15 (sign-off without P15, DECISIONS 74(1)) and
   not-judged Q11/Q12 stated plainly; decision list per gate-5.md §11, plus: P15 status, and approval of the Gate 5b criteria if
   P16 is done (DECISIONS 76); then STATUS: AWAITING_OWNER_REVIEW. Consulting reviewer not needed (storage revenue < 0.1% floor).
