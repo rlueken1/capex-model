@@ -480,3 +480,8 @@ Next: P12 (gate-4.md draft).
   inter_period all; 36.4 cycles/yr, link checks pass). tests/test_gate5_fix1.py 7/7 pass (5 fail on unfixed code). Full pytest 1029 pass /
   6 skip / 31 xfail / 2 known pjm5 Py3.13 float fails. Dashboard export 19 cases, existing results unchanged, 0 stale. Needs owner: nothing.
   Next: G5-10 (PM + markets reviewer, Opus).
+- 2026-12-01 G5-10 (PM main session Opus + markets reviewer subagent Opus, scheduled): `reports/gate-5-review.md` — pass/fail vs gate-5 §11 items 1–9,
+  0 FAIL at n*=12; Q3/Q15 stated plainly as vacuous (no builds), Q11/Q12 not judged. Markets: yes, conditional, nothing blocking (Gate 5b re-sweep
+  8/12/16/24; per-resource storage judging; low-tail q05 +$8/MWh; forward notes A–E). Added Gate 5 performance-ledger rows and README §0 pointer.
+  CI green at e741a42; ledger test 21/21. No src/capex or cases change → no dashboard export. STATUS → AWAITING_OWNER_REVIEW.
+  Needs owner: 11-item Gate 5 decision list; G5-11 live session. Next: prep P15, then P16.

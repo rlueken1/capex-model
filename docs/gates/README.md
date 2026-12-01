@@ -49,3 +49,7 @@ Results go in `reports/complexity-ledger.md`, one row per feature, kept current.
 Each gate reports, per benchmark case and mode (plan / operations): rows, columns, nonzeros, solve time, peak memory,
 solver method, vs the previous gate, in `reports/performance-ledger.md`. Growth above 2× needs a ledger reason
 (the feature's value) or a fix. Targets (owner-confirmed or [P]) are in docs/design-review-2026-11-27.md.
+
+## Feature-block contract (from Gate 5; DECISIONS 63(12), 64)
+Every feature switch follows `docs/formulation.md` §0 (A1–A10: switch key, variables, labelled rows, audit hooks,
+price-setter class, ablation identity test). Each gate's spec trace checks A1–A10 for the blocks it adds.
