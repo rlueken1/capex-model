@@ -1,0 +1,55 @@
+case_id: T6_365day_ld
+description: T6_365day plus one long-duration storage with storage.inter_period =
+  all (remainder year, linked storage)
+schema_version: S-0.1
+formulation_version: F-0.5
+base_dollar_year: 2024
+model_year: 2021
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: synth_unused
+seed: 0
+solver:
+  name: highs
+switches:
+  storage.inter_period: all
+tables:
+  periods:
+    file: periods.csv
+    sha256: 284e801006b4a56e3bc8d3925c6822091358871fb3b3e14d590371099e0af4fc
+  zones:
+    file: zones.csv
+    sha256: 017a1e7415cbace44457721eaae407ea198d2d722d38eec2fc50d3a8ff5f130d
+  load:
+    file: load.csv
+    sha256: cdf3915c370ff2850cc08c05451f16ff81bf1bb11d4f68a4817aa5797e86574f
+  load_meta:
+    file: load_meta.csv
+    sha256: 9563af0ce922672353806bb866b3ee1af9724e16011fed1ca71de19514e4910f
+  resources:
+    file: resources.csv
+    sha256: dbd218deb912025aef5cf69375543ce25f746f2dacea009a87df4bee4e4e5a6b
+  finance:
+    file: finance.csv
+    sha256: 1c1d19dbe25b547bfbabb561a359032e68fe77ab5deb2a447eeedb4d9c2e4fb5
+  availability:
+    file: availability.csv
+    sha256: 8a3e6975a434ceca73492b234ee8f5e50860bcdaedf1db3e8c86a98efbfb6932
+  availability_meta:
+    file: availability_meta.csv
+    sha256: a2e8c09ffb19940aa1e01a9e153935c0625b4f1e3343fba6af7216bce791bd11
+  fuel_map:
+    file: fuel_map.csv
+    sha256: 8d37ccfd48f959d5c82bfeb68309bbf0ea7866e579763ac73f04197c88b02868
+  fuel_prices:
+    file: fuel_prices.csv
+    sha256: e0b30ba8e83737e2beff16b79c0ccd588049a0837539c9a48a7e91307beb8fa0
+  fuel_prices_meta:
+    file: fuel_prices_meta.csv
+    sha256: 682781f486b5232d96bfb6c99640feb19c5eae4fb992f8f5d38e58011ee1aa1f
+  sources:
+    file: ../../data/common/sources.csv
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f

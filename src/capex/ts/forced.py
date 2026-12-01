@@ -8,7 +8,7 @@ import numpy as np
 
 from ..errors import DataError
 from .config import TsConfig
-from .features import FeatureSpace, net_load, vre_energy_weights, vre_mix
+from .features import FeatureSpace, net_load, used_hubs, vre_energy_weights, vre_mix
 from .source import Fleet, Source
 
 
@@ -76,7 +76,9 @@ def select(src: Source, fleet: Fleet, cfg: TsConfig, space: FeatureSpace, year: 
         j = int(np.argmin(energy))
         picks.append(Pick(j, "min_renewable", float(energy[j])))
     if cfg.forced_on("max_fuel_price"):
-        hub = cfg.fuel_hub or default_hub(fleet, sorted(h for h in fleet.hub_k0 if h in src.hubs))
+        if cfg.fuel_hub is not None and cfg.fuel_hub not in used_hubs(src, fleet):
+            raise DataError(f"ts.forced.fuel_hub {cfg.fuel_hub!r} has no fuel_prices rows or no thermal unit mapped to it")
+        hub = cfg.fuel_hub or default_hub(fleet, used_hubs(src, fleet))
         daily = None if hub is None else _hub_series(src, space, hub)
         if daily is None:
             infos.append({"code": "ts.forced_skipped", "rule": "max_fuel_price", "hub": hub,

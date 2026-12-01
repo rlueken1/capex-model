@@ -6,8 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..config import Tolerances
-from ..data import read_manifest, read_tables
+from ..data import read_manifest, read_tables, read_tolerances
 from .sample import SYSTEM, Sample
 
 WATCH_TECHS = ("nuclear", "coal", "gas_cc")
@@ -39,11 +38,18 @@ def _unit_rows(run_dir: Path, sample: Sample, units: pd.DataFrame, tol_q: float)
     return rows
 
 
+def _case_tol_q(case_dir: Path) -> float:
+    """The case's own `tol_q_abs_mw` (case.yaml `tolerances`, read as the audit reads it)."""
+    manifest = read_manifest(case_dir)
+    dcpf = (manifest.get("switches") or {}).get("tx.model", "transport") == "dcpf"
+    return read_tolerances(manifest, dcpf).tol_q_abs_mw
+
+
 def must_run_watch(run_dir: Path, sample: Sample, case_dir: Path | None) -> pd.DataFrame:
     """`must_run_watch.csv`: a `system` row (weighted hours at pi <= $0.01) and, if `case_dir` is given, one row per watched unit."""
     price = sample.prices[SYSTEM if SYSTEM in sample.prices else next(iter(sample.prices))].mid
     zero_h = float((sample.weights * (price <= ZERO_PRICE).sum(axis=1)).sum())
     system = {"tech": "system", "resource_id": "system", "weighted_hours_below_pmin": zero_h,
               "share_below_pmin": zero_h / (72 * sample.weights.sum()), "energy_below_pmin_mwh": np.nan}
-    units = [] if case_dir is None else _unit_rows(run_dir, sample, _pmin(case_dir), Tolerances().tol_q_abs_mw)
+    units = [] if case_dir is None else _unit_rows(run_dir, sample, _pmin(case_dir), _case_tol_q(case_dir))
     return pd.DataFrame([system, *units], columns=COLUMNS)

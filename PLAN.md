@@ -241,7 +241,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   `storage.inter_period`, `capex.scoreboard` and the F-0.5 loader rules, incl. A1–A10 per new block (closes the evidence row
   deferred by G5-8). Findings become fix items G5-9-fixN (builder [Sonnet], then verifier [Sonnet] tests), each naming the case
   under `cases/` that shows the fix on the Model results tab; blockers stop G5-10. Spec-only output, no code.
-- [~] G5-9-fix1 (claimed 2026-12-01T09:11Z) Builder [Sonnet] + verifier subagent [Sonnet] (tests from `reports/gate-5-spec-trace.md` §2 and the amended
+- [x] G5-9-fix1 Builder [Sonnet] + verifier subagent [Sonnet] (tests from `reports/gate-5-spec-trace.md` §2 and the amended
   spec, not from the builder's code), branch `gate-5` (DECISIONS 78): F5-1 `soc_chron.csv` and `storage.link_bounds` for
   t <= h_j only (remainder block stops at h_r); F5-2 DataError for a `ts.forced.fuel_hub` with no `fuel_prices` rows or no
   mapped thermal unit; F5-3 must-run watch uses the case's `tol_q`. Case: new `cases/T6_365day_ld` (`T6_365day` + one
@@ -312,6 +312,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   at the Gate 5 → 5b boundary. Takes P15's case design as input if P15 is done, otherwise specifies what P15 must deliver. Names every 5b case under `cases/`.
 
 ## Next
+
+G5-9-fix1 done 2026-12-01 on `gate-5` (builder + verifier subagents, Sonnet): F5-1 `soc_chron.csv`/`link_bounds` use t <= h_j only (8,760 rows on a 365-day year); F5-2 unknown or unmapped `ts.forced.fuel_hub` → DataError; F5-3 must-run watch uses the case `tol_q`. New `cases/T6_365day_ld` (200 MW / 2,400 MWh long-duration storage, `inter_period: all`; 36.4 cycles/yr, link checks pass). Verifier `tests/test_gate5_fix1.py` 7 tests (5 fail on the unfixed code, all pass now). Full pytest 1029 pass / 6 skip / 31 xfail / 2 known pjm5 Py3.13 float fails. Dashboard: 19 cases, existing results unchanged. Next: **G5-10** (PM + markets reviewer, Opus).
 
 G5-9 done 2026-12-01 on `gate-5` (formulation lead, Opus, no subagents): `reports/gate-5-spec-trace.md` — **no blocker**; both Gate 5 blocks pass A1–A10 (closes the deferred evidence row). F-0.5 amendment 1 (7 spec clarifications, DECISIONS 78). 2 should-fix + 1 nit → **G5-9-fix1** (remainder rows in `soc_chron.csv`, unknown `ts.forced.fuel_hub` silently skipped, must-run `tol_q`; case `cases/T6_365day_ld`). Carries: BLACKOUT sample value → Gate 9, NERC holidays → Gate 13. No Gate 5 evidence number changes. Next: **G5-9-fix1**, then **G5-10**.
 

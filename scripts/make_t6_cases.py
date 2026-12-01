@@ -6,6 +6,7 @@ Deterministic (closed-form series, no randomness, no network); rerunning reprodu
 in case.yaml. Stdlib + pandas/numpy/yaml only. Every value is `assumed` (source_id `synthetic_t6`, confidence low): these are fixtures, not data.
 
 Cases written (one zone `A`, existing fleet only; coal 500 MW, gas CC 600, gas CT 300, wind 500, PV 400; firm 1400 MW vs load <= ~1250 MW):
+  T6_365day_ld  T6_365day plus one long-duration storage, storage.inter_period = all (G5-9-fix1; remainder year with linked storage)
   T6_365day   2021 (365 d): J = 121 full blocks + remainder period (r_y = 2 d, h_r = 48 h, weight 2/3). T6b, T6e. formulation_version F-0.5
               (the `remainder` rep_kind is an F-0.5 input), so the *current* loader rejects it until G5-5; see README.md.
   T6_forced   2020 (366 d, J = 122): unique load peak in block 40, net-load peak in 77, VRE drought in 95, 3-day gas spike in block 12. T6d, T6f.
@@ -34,6 +35,11 @@ GAS0, COAL0 = 3.5, 2.2          # $/MMBtu, constant series level
 SPIKE = (22.0, 26.0, 24.0)      # T6d: 3-day gas spike, $/MMBtu on days 34-36 (block 12)
 
 
+LD_CASE = "T6_365day_ld"
+LD_STORAGE = dict(resource_id="ld_1", zone="A", type="ST", tech="storage", status="existing", k0_mw=200.0, e0_mwh=2400.0, xmax_mw=0.0,
+                  xmax_mwh=0.0, vom_usd_mwh=0.0, eta_c_frac=0.92, eta_d_frac=0.92, selfdis_frac_h=0.0002, long_duration=True,
+                  dollar_year=2024, **{**P, "basis": "synthetic fixture unit: 200 MW / 2400 MWh (12 h) long-duration storage with round-number "
+                                       "efficiency (0.92 each way) and self-discharge, sized to cycle against the daily-varying gas price"})
 def prov(basis: str) -> dict:
     return {**P, "basis": basis}
 
@@ -192,6 +198,8 @@ def tables_for(s: dict, case_id: str, year: int) -> dict:
                              **prov("synthetic fixture unit: round-number capacity, heat rate and VOM chosen so the merit order is coal < gas CC < gas CT "
                                     "at the constant fuel prices"))
                         for i, t, tech, f, k, hr, vom in spec])
+    if case_id == LD_CASE:
+        res = pd.concat([res, pd.DataFrame([LD_STORAGE])], ignore_index=True)
     finance = pd.DataFrame([dict(finance_class="synth_unused", mode="simple_crf", wacc_real_frac=0.07,
                                  **prov("placeholder required by the loader; existing fleet only, never used"))])
     avm = pd.DataFrame([dict(resource_id=i, profile_year=year, weather_year=np.nan,
@@ -227,6 +235,12 @@ formulation 7.1.1. Wind storms (CF = 1 for 14 h) sit in blocks 10, 50, 100 so th
 Gas is daily-varying (seasonal + 6.7-day cycle), coal constant. One zone, existing fleet only. All values `assumed` (synthetic_t6).
 Regenerate: `python scripts/make_t6_cases.py`.
 """,
+    LD_CASE: """# T6_365day_ld (synthetic, G5-9-fix1)
+T6_365day (J = 121 full blocks + 2-day remainder, h_r = 48) plus one existing `long_duration` storage `ld_1` (200 MW / 2400 MWh, eta 0.92 each
+way, self-discharge 0.0002/h) and `storage.inter_period: all`, so the Model results tab shows a remainder year with linked storage:
+`soc_chron.csv` must have 8,760 rows per resource (e^chr only for t <= h_j) and `storage.link_bounds` judges those hours only. Every storage
+value is `assumed` (synthetic_t6). Regenerate: `python scripts/make_t6_cases.py`.
+""",
     "T6_forced": """# T6_forced (synthetic, G5-3)
 Built to test gate-5.md T6d (forced periods) and T6f (fuel mapping). 2020 (366 d, J = 122, no remainder), one zone, existing fleet.
 By construction (self-checked in the generator against the formulation 7.1.3 rules; blocks are 1-based):
@@ -257,7 +271,8 @@ mismatch, share 17/262 (hand count, T6i). Earlier version (G5-3) had a +0.02 %/d
 }
 
 
-def write_case(root: Path, case_id: str, description: str, kind: str, year: int, formulation_version: str) -> dict:
+def write_case(root: Path, case_id: str, description: str, kind: str, year: int, formulation_version: str, switches: dict | None = None) -> dict:
+    switches = switches or {}
     s = build_series(kind, year)
     out = root / case_id
     out.mkdir(parents=True, exist_ok=True)
@@ -271,7 +286,7 @@ def write_case(root: Path, case_id: str, description: str, kind: str, year: int,
     tables["deflator"] = {"file": "../../data/common/deflator.csv", "sha256": sha256(REPO / "data/common/deflator.csv")}
     manifest = {"case_id": case_id, "description": description, "schema_version": "S-0.1", "formulation_version": formulation_version,
                 "base_dollar_year": 2024, "model_year": year, "dt_h": 1.0, "voll_usd_mwh": 10000, "voll_dollar_year": 2024,
-                "finance_default": "synth_unused", "seed": 0, "solver": {"name": "highs"}, "switches": {}, "tables": tables}
+                "finance_default": "synth_unused", "seed": 0, "solver": {"name": "highs"}, "switches": switches, "tables": tables}
     (out / "case.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False))
     return s
 
@@ -281,6 +296,8 @@ def main() -> None:
     ap.add_argument("--out-root", default=str(REPO / "cases"))
     root = Path(ap.parse_args().out_root)
     write_case(root, "T6_365day", "Synthetic 365-day year: J=121 blocks + 2-day remainder (h_r=48); T6b/T6e source case", "365", 2021, "F-0.5")
+    write_case(root, LD_CASE, "T6_365day plus one long-duration storage with storage.inter_period = all (remainder year, linked storage)",
+               "365", 2021, "F-0.5", {"storage.inter_period": "all"})
     s = write_case(root, "T6_forced", "Synthetic leap year with forced extremes in blocks 12/40/77/95 and a daily-gas spike; T6d/T6f",
                    "forced", 2020, "F-0.4")
     chk = check_forced(s)

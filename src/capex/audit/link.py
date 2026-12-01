@@ -38,6 +38,11 @@ def _stationarity(sv: Solved, link: sl.Linking) -> float:
     return worst
 
 
+def real_hours(link: sl.Linking) -> np.ndarray:
+    """(J,T) bool: hour t of block j is a calendar hour, t <= h_j (the remainder block has h_r < T hours; 7.2)."""
+    return np.arange(sl.T)[None, :] < link.hours[:, None]
+
+
 def _tables(sv: Solved, eco: Economics, link: sl.Linking, b: np.ndarray, local: np.ndarray, chron: np.ndarray
             ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """`storage_link.csv` and `soc_chron.csv` (7.2 outputs); the link residual is B_{j+} - (1-sigma)^{h_j} B_j - e_{rep(j),h_j}
@@ -56,8 +61,9 @@ def _tables(sv: Solved, eco: Economics, link: sl.Linking, b: np.ndarray, local: 
         "link_value_usd_mwh": -sv.row_dual("st_link").ravel(), "rent_en_usd_mwh": eco.rho_e_block[link.res].ravel(),
         "link_residual_mwh": residual.ravel(), "equiv_cycles_yr": np.repeat(cycles, n_j)})
     r, j, t = np.indices(chron.shape)
-    soc = pd.DataFrame({"resource_id": ids[r.ravel()], "block_j": np.asarray(link.blocks)[j.ravel()], "t": t.ravel() + 1,
-                        "soc_mwh": chron.ravel()})
+    real = real_hours(link)[j, t].ravel()
+    soc = pd.DataFrame({"resource_id": ids[r.ravel()][real], "block_j": np.asarray(link.blocks)[j.ravel()][real],
+                        "t": t.ravel()[real] + 1, "soc_mwh": chron.ravel()[real]})
     return table, soc
 
 
@@ -73,6 +79,7 @@ def link_report(sv: Solved, eco: Economics, link: sl.Linking) -> LinkReport:
     recompute = max(float(np.abs(local - e_rep).max()), float(np.abs(start[:, :-1] - b).max()),
                     float(np.abs(start[:, -1] - b[:, 0]).max()), float(np.abs(recomputed - reported).max()))
     cap = (st.e0 + sv.var("xE"))[link.res][:, None, None]
-    bounds = float(np.maximum(-reported, reported - cap).max(initial=0.0))
+    violation = np.maximum(-reported, reported - cap)
+    bounds = float(violation[:, real_hours(link)].max(initial=0.0))
     table, soc = _tables(sv, eco, link, b, local, reported)
     return LinkReport(recompute, max(0.0, bounds), _stationarity(sv, link), table, soc)

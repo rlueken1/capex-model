@@ -475,3 +475,8 @@ Next: P12 (gate-4.md draft).
   F-0.5 amendment 1 = 7 spec clarifications (DECISIONS 78). Fix item G5-9-fix1 added (soc_chron remainder rows, unknown fuel_hub DataError,
   must-run tol_q; case cases/T6_365day_ld). Gate 5 test files 142 pass locally. No src/capex or cases change → no dashboard export.
   Needs owner: nothing. Next: G5-9-fix1, then G5-10.
+- 2026-12-01 G5-9-fix1 (builder + verifier subagents, Sonnet; main session lead, scheduled): F5-1 soc_chron/link_bounds t <= h_j (8,760 rows),
+  F5-2 unknown/unmapped ts.forced.fuel_hub → DataError, F5-3 must-run watch uses case tol_q. New cases/T6_365day_ld (200 MW/2,400 MWh LDES,
+  inter_period all; 36.4 cycles/yr, link checks pass). tests/test_gate5_fix1.py 7/7 pass (5 fail on unfixed code). Full pytest 1029 pass /
+  6 skip / 31 xfail / 2 known pjm5 Py3.13 float fails. Dashboard export 19 cases, existing results unchanged, 0 stale. Needs owner: nothing.
+  Next: G5-10 (PM + markets reviewer, Opus).
