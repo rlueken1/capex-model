@@ -299,7 +299,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   (per-unit floor g ≥ f·Pmax·avail for must-run classes, f from observed/estimated Pmin per data-sources.md), switch `uc.mingen_proxy` default off,
   labelled rows + price-setter class, RTS-GMLC R4-C targets vs the G4-9 fixed-commitment result, ablation identity, how Gate 11 UC replaces it.
   Owner questions at the end. Stays DRAFT. Needs P13 done.
-- [ ] P15 Data lead [Sonnet], branch `prep` (DECISIONS 73(2), 76): redesign `cases/rts_gmlc_x` (case data only, on `prep`) so the expansion
+- [~] P15 Data lead [Sonnet], branch `prep` (DECISIONS 73(2), 76) (claimed 2026-12-01T13:14Z): redesign `cases/rts_gmlc_x` (case data only, on `prep`) so the expansion
   case builds candidates (e.g. retire part of the fleet or raise load growth, from cited public sources, with provenance), with a local
   X(12) check that Z_inv > 0 and new MW > 0 in at least two techs; record built MW by tech/zone as the session's top finding. Dashboard:
   the tab tracks the gate branch, so P15 does not repoint datasets; the case reaches the tab when it lands on `gate-5b`. Record the
