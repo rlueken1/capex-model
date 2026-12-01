@@ -6,7 +6,12 @@
 
 default_timeout_s: 900        # one case's solve; on timeout the tab keeps the last good result and marks it stale
 budget_s: 1500                # per refresh; new/changed cases always run, code-stale cases run cheapest first until spent
-skip: [raw]                   # raw source data, not a case
+skip: [raw,                   # raw source data, not a case
+       # X-family cases too heavy for the 900 s case timeout / 1500 s budget even at 12 periods (G5b-2b; one solve each on a 2-core cloud box):
+       rts_gmlc_x_nodal,       # 73 zones, 423k x 487k LP at X(12); no optimum after 45 min of solver time
+       rts_gmlc_x_rep4,        # 12 zones, 595k x 599k LP at X(12); about 4.7x rep2 (128 s) in size, expected > 10 min (rep2 128 s)
+       rts_gmlc_x_rep7,        # 21 zones, 1.04M x 1.05M LP at X(12); expected > 20 min
+       rts_gmlc_x_tr8]         # 350k x 328k LP at X(12); solved in 675 s on the 2-core box (tr4 178 s), over the ~5 min per-case allowance
 
 overrides:
   rts_gmlc_x:
@@ -18,3 +23,27 @@ overrides:
   rts_gmlc_nodal_px:
     switches: {ts.mode: clustered, ts.n_periods: 12}
     why: nodal full year takes >30 min; the tab shows 12 representative 3-day periods
+  rts_gmlc_x_hgas:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family case (case-local gas price (HG1)); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_x_lcstor:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family case (battery capex cut and 4/6/8/10 h classes (LS1)); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_x_ret:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family case (remaining coal steam retired (RT1)); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_x_green:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family case (greenfield, candidates only); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_x_green_cp:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family case (greenfield on one copper-plate zone, gas CC + CT (rule S known answer)); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_x_rep2:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family case (2 copies of the 3 zones); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_x_tr2:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family case (2 capex tranches per candidate); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_x_tr4:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family case (4 capex tranches per candidate); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
