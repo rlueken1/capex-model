@@ -231,7 +231,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-8b Verifier [Sonnet], branch `gate-5` (DECISIONS 73(5)): T6i — change the `T6_calendar` fixture or n so the vacuity guard
   0 < on-peak mismatch share < 1 holds, then remove the strict xfail if it passes; add one test from the spec for the `_wcorr` fix
   (near-constant series → corr not reported as 2.0). Tests only, no `src/capex/` edits. Done when pytest + CI green.
-- [ ] G5-8c Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5` (DECISIONS 64(8); open G5-5 note):
+- [~] G5-8c Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5` (DECISIONS 64(8); open G5-5 note): (claimed 2026-12-01T05:12Z)
   `capex.FORMULATION_VERSION` F-0.4 → F-0.5; the verifier subagent updates the F-0.4 pins in `tests/test_g3_fix3.py` (3 asserts) and
   `tests/test_health_fingerprint.py:217` in the same commit. Every fingerprint changes once; canonical outputs of T1–T4, pjm5 and
   the Gate 4 runs stay byte-identical apart from fingerprints (A10). No new feature, so no new case. `src/capex/` changes, so every
