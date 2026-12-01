@@ -255,9 +255,40 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [ ] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-5b` from `gate-5` (Gate 5b comes before Gate 6, DECISIONS 76), approve the P16 criteria (done 2026-12-01, DECISIONS 79; copy `docs/gates/gate-5b.md` from `prep` to `gate-5b`). Scheduled runs never do this item.
 
 ## Gate 5b work items — branch `gate-5b` (from `gate-5` after G5-11), criteria: `docs/gates/gate-5b.md` (P16, needs owner approval)
-Written by the PM scrum after the owner approves the P16 criteria. Each item that adds a feature or test names its case under
-`cases/` (e.g. new expansion toys `cases/T5b_*`, the redesigned `rts_gmlc_x`) so the Model results tab shows it. Builds stay linear
-(continuous MW/MWh, no integer or binary variables; DECISIONS 77). No build items before approval.
+Criteria approved 2026-12-01 (DECISIONS 79). Written by scrum 2026-12-01. **Not claimable until G5-11 creates `gate-5b`**
+(STATUS stays AWAITING_OWNER_REVIEW until then). One item per session, in order; builder ≠ verifier; builds stay linear (continuous
+MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or changes a case or `src/capex/` runs the dashboard export
+(DECISIONS 77(2)). Where a prep draft exists (P17–P32), the item starts from it (`git checkout origin/prep -- <files>`) and re-checks
+it, if the owner says yes to scrum 2026-12-01 question 1; otherwise it is written from the spec.
+- [ ] G5b-1 Formulation lead [Opus], branch `gate-5b`: apply F-0.6 (gate-5b §10: formulation §3 C1–C9, `build_cert.csv`,
+  `audit.build_range`; §10 T5b toys + rule S; benchmarks Q16–Q19; L1) from the P17 draft; one DECISIONS entry. Spec only, no case.
+- [ ] G5b-2a Data lead [Sonnet], branch `gate-5b`: land the toys `cases/T5b_screen`, `T5b_arb(_b)`, `T5b_vres(_b)`, `T5b_2zone(_b)`
+  (P18/P19) and the P15 `cases/rts_gmlc_x`; local solve matches gate-5b §3; `rts_gmlc` byte-identical; dashboard export.
+- [ ] G5b-2b Data lead [Sonnet], branch `gate-5b`: land the X-family (`rts_gmlc_x_hgas/_lcstor/_ret/_green/_green_cp/_nodal`,
+  generated `_rep{2,4,7}`/`_tr{2,4,8}`; P22–P24) with frozen [A] knob values in `assumptions.csv`; dashboard export.
+- [ ] G5b-3 Verifier [Sonnet], branch `gate-5b`: land/finish `tests/gate5b/` and `tests/xcheck/` (P20, P21, P25–P28): §3 toys,
+  §4 recompute, §5 I/P, §6 xcheck, rule S, M18–M22, L1; strict xfail only where G5b-4 code is missing. Cases: all T5b toys,
+  `rts_gmlc_x_green_cp`. pytest + CI green.
+- [ ] G5b-4a Builder [Sonnet], branch `gate-5b`: `build_cert.csv` + C1–C9 audit rows (incl. HiGHS dual objective and max
+  infeasibilities). Case `cases/T5b_screen` (all runs write it). G5b-3 strict xfails for C1–C9 flip to pass; dashboard export.
+- [ ] G5b-4b Builder [Sonnet], branch `gate-5b`: `audit.build_range` (default off, 2 LPs per tech group) → `build_range.csv`;
+  off-switch identity on T1–T4, pjm5, C(12). Case `cases/rts_gmlc_x` (non-unique battery builds); dashboard export.
+- [ ] G5b-4c Builder [Sonnet], branch `gate-5b`: `solver.*` option passthrough (method/presolve/crossover/threads/parallel),
+  ledger writer columns (machine, stage times, iterations, stage RSS), scoreboard `ref_source_id`/`gate` fields (forward note A);
+  defaults byte-identical. Case `cases/rts_gmlc_x`; dashboard export.
+- [ ] G5b-5 Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (from P32; `workflow_dispatch` only: X0/FY/re-sweep per
+  X-family case, scaling + solver matrix) and CI light job (toys + X(12) certificates, ≤ 10 min). Owner copies the workflow to
+  `main` and dispatches it → "Needs owner".
+- [ ] G5b-6a Verifier [Sonnet], branch `gate-5b`: run §3–§6 (toys, `green_cp`, X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`):
+  certificates, I/P table, xcheck table → `reports/gate-5b-evidence.md` part 1.
+- [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (needs the G5b-5 Actions run): §7 Q2–Q19 per X-family case and n = 8/12/16/24
+  vs X0/FY; n\* recommendation; evidence part 2.
+- [ ] G5b-6c Verifier [Sonnet], branch `gate-5b`: §8 runtime study (scaling fits b, solver matrix, machine records) + ledger rows;
+  §9 health/price-setter/scoreboard rows; evidence complete.
+- [ ] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md`; findings → G5b-7-fixN
+  (builder, then verifier tests), each naming its case.
+- [ ] G5b-8 PM + markets reviewer [Opus] (1 subagent), branch `gate-5b`: `reports/gate-5b-review.md` (build plausibility,
+  decision list §11) → STATUS: AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -311,7 +342,57 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   linear (continuous, no integers; DECISIONS 77): criteria test LP builds only. Draft only; owner approves
   at the Gate 5 → 5b boundary. Takes P15's case design as input if P15 is done, otherwise specifies what P15 must deliver. Names every 5b case under `cases/`.
 
+### Gate 5b pre-staging (scrum 2026-12-01) — branch `prep`; criteria approved (DECISIONS 79), so none pre-empts an owner decision
+Rules for P17–P32: work from `docs/gates/gate-5b.md` (on `prep`) only; no `src/capex/` edits; values in gate-5b.md are the
+spec — a mismatch is a finding (record it, do not change the spec or the code). Case data and tests live on `prep` and reach
+the tab when G5b-2/3 land them on `gate-5b` (P15 rule: no dashboard export or repoint from `prep`). Builder ≠ verifier: the
+verifier never reads the data lead's build notes, only the spec and case CSVs. Any item may be claimed in any order once its
+"Needs" items are ticked.
+- [ ] P17 Formulation lead [Opus], branch `prep`: F-0.6 patch draft `docs/drafts/f06-spec-patch.md` — exact text for formulation
+  §3 (C1–C9, `build_cert.csv` columns, `audit.build_range`, L1), §10 (T5b toys, rule S), benchmarks.md Q16–Q19, M18–M22; G5b-1
+  then only applies it. No case (spec).
+- [ ] P18 Data lead [Sonnet], branch `prep`: `cases/T5b_screen`, `cases/T5b_arb`, `cases/T5b_arb_b` from gate-5b §3 (provenance
+  method `assumed`, basis "gate-5b §3"); local solve vs the §3 values (Z, builds, block prices) in `reports/drafts/p18-toys.md`.
+- [ ] P19 Data lead [Sonnet], branch `prep`: `cases/T5b_vres`, `T5b_vres_b`, `T5b_2zone`, `T5b_2zone_b` (link 60 / 200 MW), same
+  check in `reports/drafts/p19-toys.md`.
+- [ ] P20 Verifier [Sonnet], branch `prep`: `tests/gate5b/test_toys.py` from gate-5b §3 only — Z, builds, block prices, uniqueness
+  for every T5b case; a failing known answer is reported as a model finding, not edited. Needs P18, P19 done.
+- [ ] P21 Verifier [Sonnet], branch `prep`: `tests/xcheck/` — independent `highspy` LP (IPM + crossover, asserts no `capex`
+  import) from formulation §2/§7.2; passes on T1–T4 and all T5b toys (gate-5b §6). Needs P18, P19 done.
+- [ ] P22 Data lead [Sonnet], branch `prep`: `cases/rts_gmlc_x_hgas` and `cases/rts_gmlc_x_lcstor` (4/6/8/10 h candidates) via
+  `scripts/convert_rts_gmlc.py`; run the §2 [A]-knob screen (local X(12); step gas +1.00 / capex −10 pp until the guard holds);
+  record final knob, builds by tech-zone in `reports/drafts/p22-xfamily.md`.
+- [ ] P23 Data lead [Sonnet], branch `prep`: `cases/rts_gmlc_x_ret` (retired coal MW listed), `_green`, `_green_cp` (one zone, CC + CT
+  only); local X(12) builds and the `_ret` replacement ratio in `reports/drafts/p23-xfamily.md`.
+- [ ] P24 Data lead [Sonnet], branch `prep`: `cases/rts_gmlc_x_nodal` (73 bus, `dcpf`) and generator `scripts/gen_xfamily.py` for
+  `_rep{2,4,7}` (500 MW chain links) and `_tr{2,4,8}` cost tranches; generated cases committed; LP sizes listed.
+- [ ] P25 Verifier [Sonnet], branch `prep`: `tests/gate5b/test_certs.py` — §4 C2–C6, C9 recomputed from case CSVs + unscaled duals
+  with its own annuity function, on all T5b toys; C1/C7 (need HiGHS dual objective) and `build_cert.csv` checks strict xfail
+  until G5b-4a. Needs P18, P19 done.
+- [ ] P26 Verifier [Sonnet], branch `prep`: rule S (own screening-curve code on the weighted LDC) for `rts_gmlc_x_green_cp` and
+  the Q3g non-vacuity guard on every X-family case → `tests/gate5b/test_rule_s.py`. Needs P22, P23 done.
+- [ ] P27 Verifier [Sonnet], branch `prep`: §5 invariance/perturbation harness I1–I7, P1–P5 (`tests/gate5b/test_invariance.py`,
+  case transforms in the test) on all T5b toys; X(12) runs marked slow. Needs P18, P19 done.
+- [ ] P28 Verifier [Sonnet], branch `prep`: §9.5 mutations M18–M22 (strict xfail where the check needs G5b-4a) and L1 linearity
+  (empty integrality vector on every case) → `tests/gate5b/test_mutations.py`. Needs P18, P19 done.
+- [ ] P29 Builder [Sonnet], branch `prep`: performance baseline on this cloud workspace (reported only; judged timings are Actions):
+  `scripts/perf_probe.py` (no `src/capex/` edit) on `rts_gmlc_x` X(n), n = 4/8/12/16/24/32/48 — rows/cols/nnz, stage times, peak
+  RSS, machine record, and solver options S1–S4 via highspy options if reachable → `reports/drafts/perf-baseline-5b.md`.
+- [ ] P30 Builder [Sonnet], branch `prep`: same probe on `_rep{2,4,7}` and `_tr{2,4,8}` (n = 12) and `_nodal` (n ≤ 12); fit
+  t = a·nnz^b per dimension; flag b > 1.5 and LP build > solve. Needs P24, P29 done.
+- [ ] P31 Data lead [Sonnet], branch `prep`: provenance clean-up — cite (WebSearch, free public sources) every "recalled — verify"
+  value: P15 X7–X9 knobs, the `_hgas` 2022 Henry Hub mean, GitHub runner sizes; script lists blank/`verify` provenance cells over
+  every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
+- [ ] P32 Builder [Sonnet], branch `prep`: draft `.github/workflows/gate5b-expansion.yml` (`workflow_dispatch` only, `contents:
+  read`, 60-min jobs, artifacts) for X0/FY/re-sweep per X-family case using today's CLI; certificate/ledger steps left as named
+  TODO hooks for G5b-4. Needs P22, P23, P24 done.
+
 ## Next
+
+Scrum 2026-12-01 (PM, extra, for the 2-hourly burst to Thu Dec 3 7am ET): Gate 5 work complete, awaiting owner (11 decisions +
+G5-11). Gate 5b criteria approved (DECISIONS 79), so G5b-1…G5b-8 are written above (claimable once G5-11 creates `gate-5b`).
+16 new prep items **P17–P32** pre-stage Gate 5b on `prep`: claimable now without prerequisites: P17, P18, P19, P22, P23, P24, P29,
+P31; the rest unlock as those finish. Next run: **P17** (Opus spec patch) or **P18** (toys). See reports/scrum-2026-12-01.md.
 
 P16 done 2026-12-01 on `prep` (563b335; formulation lead subagent, Opus): DRAFT `docs/gates/gate-5b.md` (264 lines) — cases `rts_gmlc_x` + `_hgas/_ret/_green/_green_cp/_lcstor/_nodal/_rep{k}/_tr{m}`; toys `T5b_screen/_arb/_vres/_2zone` with hand-derived builds (checked by an independent scipy/HiGHS script); certificates C1–C9 recomputed from case CSVs (zero-profit 1e-6/1e-5, duality 1e-7); Q3 non-vacuity guard (≥2 techs, each ≥2% MW), Q16 regret ≤1%, Q17 unserved no worse than X0; perf blocking CI ≤10 min, X(n*) ≤60 s, X0 ≤60 min, mem ≤4 GB; work items G5b-1…8; 19 owner questions (all rec yes). Risk: ~12 VOLL hours in weight-1 forced peak periods drive the CT build. All prep items done. Next: owner (G5-11, live session: merge gate-5, approve gate-5b.md); scheduled runs log 'skipped: nothing claimable'.
 
@@ -338,6 +419,8 @@ G5-8a done 2026-11-29 on `gate-5` (builder, Sonnet, 1 subagent): `_wcorr` consta
 G5-8 done 2026-11-29 on `gate-5` (verifier, Sonnet, 1 subagent): Actions run 46284648516 all 13 jobs green (X0 20.3 min < 60); artifacts not downloadable from the cloud workspace, so all 20 runs were re-solved locally — objectives match CI to ≤1.2e-9. `reports/gate-5-evidence.md` (HR-S §15, perf §16), 17 ledger rows, `reports/gate-5-data/`, `reports/gate-5-figs/`. Tally 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 below 0.1% floor) / 1 deferred (A1–A10 → G5-9). **Chosen n* = 12** (16 fails Q14 on X16). pytest 1004 pass / 6 skip / 32 xfail; comparison file 43 pass with runs + NSTAR=12. Owner said yes to all six G5-8 questions (DECISIONS 73). Next: **G5-8a** (builder, Sonnet), then G5-8b, G5-9.
 
 ## Needs owner
+- 2026-12-01 scrum (PM): (1) when `gate-5b` exists, may G5b-1…G5b-3 start from the `prep` drafts P17–P32 (copied file by file and
+  re-checked inside the gate item) instead of rewriting them? rec yes. Non-blocking: prep work continues either way.
 - (answered 2026-12-01, yes to all 19, DECISIONS 79) 2026-12-01 P16: approve `docs/gates/gate-5b.md` criteria (§12).
 - 2026-12-01 G5-10 (PM + markets reviewer, Opus): **Gate 5 review** — `reports/gate-5-review.md`, 11 yes/no decisions (all rec yes): T5/T6, health/mutations, n* = 12 kept with a Gate 5b re-sweep condition, `flagged` default, ledger verdicts, defaults unchanged, carry items (S2b on fallback), forward notes, F-0.5 + amendment 1, sign off knowing Q3/Q15 are vacuous and feed the markets items into P16, then G5-11 merge + create `gate-5b`. Gate 5b criteria not ready (P16 not done).
 - (answered 2026-11-30, owner took the rec: do not wait — G5-10 states it plainly; P15 + re-dispatch follow on `prep`; DECISIONS 74(1)) 2026-11-29 scrum (PM): Q3/Q15 pass only because `rts_gmlc_x` builds nothing. Sign off Gate 5 on that (P15 redesign + Actions re-dispatch follow on `prep`), or wait for P15 and a re-run before G5-10? rec: do not wait; G5-10 states it plainly and P15 results join the Gate 6 work. Non-blocking for G5-8b…G5-9.

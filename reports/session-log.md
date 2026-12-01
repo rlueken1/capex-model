@@ -494,3 +494,7 @@ Next: P12 (gate-4.md draft).
   perturbation I1–I7/P1–P5, verifier cross-check LP, Q3 non-vacuity + Q16/Q17, runtime study + targets, work items G5b-1…8. Docs only, no tests run.
   Needs owner: approve gate-5b.md (19 yes/no questions, all rec yes) at G5-11. All prep items now done → next runs skip.
 - 2026-12-01T17:12Z skipped: nothing claimable (AWAITING_OWNER_REVIEW; G5-11 is owner-only; all prep items P1–P16 done; gate-5b not created yet).
+- 2026-12-01 scrum (PM, Opus, no subagents, scheduled extra for the 2-hourly burst): Gate 5 work complete, awaiting owner (11 decisions + G5-11).
+  Wrote Gate 5b items G5b-1…G5b-8 (split to 13 one-session items; claimable once `gate-5b` exists) and 16 prep items P17–P32 on `prep`
+  (toys, X-family cases, verifier drafts, xcheck LP, perf baseline, provenance clean-up, workflow draft); 8 claimable now. Dashboard dry-run:
+  19 cases fresh, no export. No tests run (no build work). Needs owner: may Gate 5b start from prep drafts? rec yes. reports/scrum-2026-12-01.md.
