@@ -231,7 +231,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 - [x] G5-8b Verifier [Sonnet], branch `gate-5` (DECISIONS 73(5)): T6i — change the `T6_calendar` fixture or n so the vacuity guard
   0 < on-peak mismatch share < 1 holds, then remove the strict xfail if it passes; add one test from the spec for the `_wcorr` fix
   (near-constant series → corr not reported as 2.0). Tests only, no `src/capex/` edits. Done when pytest + CI green.
-- [~] G5-8c Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5` (DECISIONS 64(8); open G5-5 note): (claimed 2026-12-01T05:12Z)
+- [x] G5-8c Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5` (DECISIONS 64(8); open G5-5 note):
   `capex.FORMULATION_VERSION` F-0.4 → F-0.5; the verifier subagent updates the F-0.4 pins in `tests/test_g3_fix3.py` (3 asserts) and
   `tests/test_health_fingerprint.py:217` in the same commit. Every fingerprint changes once; canonical outputs of T1–T4, pjm5 and
   the Gate 4 runs stay byte-identical apart from fingerprints (A10). No new feature, so no new case. `src/capex/` changes, so every
@@ -306,6 +306,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   at the Gate 5 → 5b boundary. Takes P15's case design as input if P15 is done, otherwise specifies what P15 must deliver. Names every 5b case under `cases/`.
 
 ## Next
+
+G5-8c done 2026-12-01 on `gate-5` (builder + verifier subagent, Sonnet): `capex.FORMULATION_VERSION` = F-0.5; verifier updated the 4 fingerprint pins. Full local pytest 1010 pass / 6 skip / 31 xfail; the 2 pjm5 golden-identity tests fail locally before and after the bump (Python 3.13 last-digit float noise in price_setter.csv; CI on 3.12 is the judge). Dashboard: all 18 cases re-solved, results unchanged (cost/price ±0.00%), 0 stale. Next: **G5-9** (formulation lead, Opus spec trace).
 
 Scrum 2026-11-30 (PM): Gate 5 ≈ 82%; no gate work since G5-8b (the Nov 26–29 burst schedule ended; normal cadence resumed). Order:
 **G5-8c** (Tue) → **G5-9** (Opus trace) → G5-9-fixN if any → **G5-10** (review, then AWAITING_OWNER_REVIEW). Prep **P15** then **P16**

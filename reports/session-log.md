@@ -466,3 +466,7 @@ Next: P12 (gate-4.md draft).
   Re-planned per DECISIONS 76–77: G5-11 creates `gate-5b`; Gate 5b items wait for P16 approval; P15 before P16; fix items name their case.
   Dashboard dry-run: 18 cases fresh, no export; only "bad" finding is T3a unserved energy (by design, VOLL toy). No tests run (no build work).
   Needs owner: nothing blocking. reports/scrum-2026-11-30.md. Next: G5-8c (Tue Dec 1).
+- 2026-12-01 G5-8c (builder, Opus main session + verifier Sonnet subagent, scheduled): `capex.FORMULATION_VERSION` F-0.4 → F-0.5 (DECISIONS 64(8));
+  verifier updated pins in tests/test_g3_fix3.py (3, test renamed _is_f05) and tests/test_health_fingerprint.py:217. Local pytest 1010 pass / 6 skip / 31 xfail /
+  2 fail = test_g4_pjm5_golden[angle,ptdf], pre-existing locally (fail before the bump too; Python 3.13 vs CI 3.12 float last digits). check_markers ok.
+  Dashboard export: 18/18 cases re-solved, cost/price ±0.00%, 0 stale. Needs owner: nothing. Next: G5-9 (Opus spec trace).

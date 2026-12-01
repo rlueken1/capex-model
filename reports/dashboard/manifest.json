@@ -1,134 +1,134 @@
 {
- "exported_at": "2026-11-30T21:27:04Z",
- "repo_commit": "c53b3fa",
+ "exported_at": "2026-12-01T05:40:00Z",
+ "repo_commit": "8ff327f",
  "branch": "gate-5",
- "code_hash": "f81856fc5d0c25ce",
+ "code_hash": "d48517d38de9d2f1",
  "cases": {
   "T1": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:40:59Z",
-   "wall_s": 0.9
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:41Z",
+   "wall_s": 0.7
   },
   "T2a": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:40:59Z",
-   "wall_s": 0.8
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:40Z",
+   "wall_s": 0.7
   },
   "T2b": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:00Z",
-   "wall_s": 0.9
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:41Z",
+   "wall_s": 0.6
   },
   "T2c": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:01Z",
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:42Z",
    "wall_s": 0.9
   },
   "T3a": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:02Z",
-   "wall_s": 0.9
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:43Z",
+   "wall_s": 0.7
   },
   "T3b": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:03Z",
-   "wall_s": 0.9
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:44Z",
+   "wall_s": 0.8
   },
   "T4": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:04Z",
-   "wall_s": 0.9
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:44Z",
+   "wall_s": 0.7
   },
   "T6_365day": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:08Z",
-   "wall_s": 3.4
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:56Z",
+   "wall_s": 2.8
   },
   "T6_calendar": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:11Z",
-   "wall_s": 3.1
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:48Z",
+   "wall_s": 2.2
   },
   "T6_forced": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:14Z",
-   "wall_s": 3.2
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:50Z",
+   "wall_s": 2.4
   },
   "T6_fuelconst": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:18Z",
-   "wall_s": 3.3
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:53Z",
+   "wall_s": 2.6
   },
   "pjm5bus": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:41:19Z",
-   "wall_s": 1.0
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:18:45Z",
+   "wall_s": 0.7
   },
   "rts_gmlc": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:45:23Z",
-   "wall_s": 238.7
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:29:20Z",
+   "wall_s": 228.3
   },
   "rts_gmlc_nodal": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T20:48:38Z",
-   "wall_s": 193.5
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:25:28Z",
+   "wall_s": 190.7
   },
   "rts_gmlc_nodal_px": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T21:12:44Z",
-   "wall_s": 190.6
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:22:17Z",
+   "wall_s": 180.6
   },
   "rts_gmlc_px": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T21:17:13Z",
-   "wall_s": 263.6
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:33:36Z",
+   "wall_s": 252.1
   },
   "rts_gmlc_px_cp": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T21:23:17Z",
-   "wall_s": 360.2
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:40:00Z",
+   "wall_s": 380.7
   },
   "rts_gmlc_x": {
    "state": "fresh",
-   "note": "",
-   "commit": "c53b3fa",
-   "exported_at": "2026-11-30T21:23:41Z",
-   "wall_s": 23.4
+   "note": "refreshed this export",
+   "commit": "8ff327f",
+   "exported_at": "2026-12-01T05:19:15Z",
+   "wall_s": 18.2
   }
  }
 }
