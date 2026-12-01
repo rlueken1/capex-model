@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import FORMULATION_VERSION, SCHEMA_VERSION
-from .audit import assumptions, duals
+from . import SCHEMA_VERSION, ts
+from .audit import assumptions, duals, network
 from .audit.fingerprint import Fingerprint, run_fingerprint
 from .audit.report import HealthReport, health_report
 from .audit.solved import Solved
@@ -65,12 +65,12 @@ def run_json(sv: Solved, health: HealthReport, fp: Fingerprint) -> dict:
     comps = fp.components
     return {
         "run_id": uuid.uuid4().hex, "fingerprint": str(fp), "fingerprint_sha256": fp.sha256, "valid": fp.valid,
-        "case_id": c.case_id, "formulation_version": FORMULATION_VERSION, "schema_version": SCHEMA_VERSION,
+        "case_id": c.case_id, "formulation_version": c.formulation_version, "schema_version": SCHEMA_VERSION,
         "git_commit": comps["git_commit"], "dirty_diff_hash": comps["dirty_diff_hash"], "solver": sol.solver_name,
         "solver_version": sol.solver_version, "solver_options": sol.options, "python": comps["python"],
         "packages": comps["packages"], "seed": c.seed, "timestamp": datetime.now(timezone.utc).isoformat(),
         "solve_time_s": sol.solve_time_s, "rows": sv.lp.n_rows, "cols": sv.lp.n_cols, "nnz": int(sv.lp.a.nnz),
-        "status": sol.status, "crossover_ran": sol.crossover_ran, "iterations": sol.iterations,
+        "status": sol.status, "excluded_links": list(c.excluded_links), "crossover_ran": sol.crossover_ran, "iterations": sol.iterations,
         "z_total_usd_yr": sv.z_total, "z0_usd_yr": sv.z0, "health": health.status, "scaling": comps["scaling"]}
 
 
@@ -92,6 +92,15 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
     if a.price_setter is not None:
         tables |= {"price_setter": a.price_setter.table, "price_setter_summary": a.price_setter.summary,
                    "link_issues": a.price_setter.link_issues}
+    if sv.case.ts is not None:
+        tables |= ts.output_tables(sv.case)
+    if a.link is not None:
+        tables |= {"storage_link": a.link.storage_link, "soc_chron": a.link.soc_chron}
+    if a.network is not None:
+        tables["zone_hourly"] = tables["zone_hourly"].assign(**network.zone_hourly_columns(sv, a.network))
+        tables |= {"angles": network.angles_table(sv, a.network), "islands": network.islands_table(sv.case, a.network)}
+        if a.price_setter is not None:
+            tables["price_setter_loop"] = a.price_setter.loop
     return tables
 
 
@@ -101,10 +110,13 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport) -> Fingerprin
     for name, table in output_tables(sv, health).items():
         table.to_csv(out_dir / f"{name}.csv", index=False)
     fp = fingerprint_of(sv, health)
-    (out_dir / "run.json").write_text(json.dumps(run_json(sv, health, fp), indent=2, default=str))
+    run = run_json(sv, health, fp)
+    (out_dir / "run.json").write_text(json.dumps(run, indent=2, default=str))
+    if sv.case.ts is not None:
+        (out_dir / "periods_meta.json").write_text(ts.meta_json(sv.case))
     (out_dir / "conditioning.json").write_text(json.dumps(
         {"metrics": health.audit.conditioning.metrics, "status": health.audit.conditioning.status}, indent=2, default=str))
-    (out_dir / "assumptions.md").write_text(assumptions.assumptions_book(sv.case))
+    (out_dir / "assumptions.md").write_text(assumptions.assumptions_book(sv.case, run["run_id"], run["fingerprint"]))
     (out_dir / "health_report.md").write_text(health.to_markdown(sv.case.case_id))
     return fp
 

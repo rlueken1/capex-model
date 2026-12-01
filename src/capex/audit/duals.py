@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ..model import Block
+from ..storage_link import linking, unlinked
 from .solved import Solved
 
 # bound family label -> (column block, side)
@@ -20,17 +21,38 @@ class Economics:
     pi: np.ndarray        # (Z,P,T) energy price, $/MWh
     rho: np.ndarray       # (G,P,T) capacity scarcity rent per available MW-hour
     rho_p: np.ndarray     # (S,P,T) storage power rent
-    rho_e: np.ndarray     # (S,P,T) storage energy rent
+    rho_e: np.ndarray     # (S,P,T) storage energy rent (0 for linked storage)
+    rho_e_block: np.ndarray  # (S,J) linked storage energy rent per real block, rho^E_{r,j} = -y (formulation 7.2; J = 0 if none)
     v: np.ndarray         # (S,P,T) water value, $/MWh stored
     mu_link: np.ndarray   # (L,P,T) signed congestion rent pi_e - pi_o
     mu_use: np.ndarray    # (Z,P,T) blackout rent (use_ub), <= 0 side only
 
 
+def nodal_price(sv: Solved) -> np.ndarray:
+    """pi_{n,p,t}: dual of a unit injection at n, $/MWh. Sums coefficient x dual over every row that touches the
+    column use[n]: `bal` (transport, angle form) or `bal_sys` + `ptdf_flow` (PTDF form, formulation 7.4a.5)."""
+    use = sv.lp.cols["use"]
+    touching = sv.lp.a[:, use.offset:use.offset + use.size]
+    return (touching.T @ sv.y).reshape(use.shape) / sv.case.w[None, :, None]
+
+
+def energy_rents(sv: Solved, w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(rho^E per hour (S,P,T), rho^E per real block (S,J)): `st_emax` for unlinked storage, `st_link_hi` for linked (7.2)."""
+    link = linking(sv.case)
+    hourly = np.zeros(sv.var("soc").shape)
+    hourly[unlinked(len(sv.case.storage.ids), link)] = -sv.row_dual("st_emax") / w
+    block = np.zeros((hourly.shape[0], link.n_blocks if link else 0))
+    if link:
+        block[link.res] = -sv.row_dual("st_link_hi")
+    return hourly, block
+
+
 def economic_duals(sv: Solved) -> Economics:
     w = sv.case.w[None, :, None]
+    rho_e, rho_e_block = energy_rents(sv, w)
     return Economics(
-        pi=sv.row_dual("bal") / w, rho=-sv.row_dual("gen_max") / w, rho_p=-sv.row_dual("st_pwr") / w,
-        rho_e=-sv.row_dual("st_emax") / w, v=-sv.row_dual("st_soc") / w, mu_link=-sv.col_dual("flow") / w,
+        pi=nodal_price(sv), rho=-sv.row_dual("gen_max") / w, rho_p=-sv.row_dual("st_pwr") / w,
+        rho_e=rho_e, rho_e_block=rho_e_block, v=-sv.row_dual("st_soc") / w, mu_link=-sv.col_dual("flow") / w,
         mu_use=-np.minimum(sv.col_dual("use"), 0.0) / w)
 
 
@@ -60,7 +82,17 @@ def raw_duals(sv: Solved) -> pd.DataFrame:
         finite = np.isfinite(bound).ravel()
         frame = _frame(blk, dual=dual, slack=slack, weight=sv.weights(blk))[finite]
         frames.append(frame.assign(label=label))
-    return pd.concat(frames, ignore_index=True)
+    return pd.concat([*frames, *_theta_reduced_costs(sv)], ignore_index=True)
+
+
+def _theta_reduced_costs(sv: Solved) -> list[pd.DataFrame]:
+    """Angle reduced costs ($/rad-yr, formulation 6.1 S4). They are 0 at every optimum, so rows are listed only where
+    nonzero (a mutation or a non-optimal basis); the unscaling uses k_theta = 1."""
+    if "theta" not in sv.lp.cols:
+        return []
+    blk, rc = sv.lp.cols["theta"], sv.col_dual("theta")
+    frame = _frame(blk, dual=rc, slack=np.full(rc.shape, np.nan), weight=sv.weights(blk))
+    return [frame[(rc != 0.0).ravel()]]
 
 
 def reduced_costs(sv: Solved) -> pd.DataFrame:
@@ -71,7 +103,7 @@ def reduced_costs(sv: Solved) -> pd.DataFrame:
 
 def economic_table(sv: Solved, eco: Economics) -> pd.DataFrame:
     """Hourly prices and balance residuals per (zone, period, t) (output zone_hourly)."""
-    blk = sv.lp.rows["bal"]
+    blk = sv.lp.cols["use"]
     return _frame(blk, demand_mw=sv.case.demand, unserved_mw=sv.var("use"), lmp_usd_mwh=eco.pi,
                   bal_residual_mw=balance_residuals(sv), weight_hours=sv.weights(blk)).drop(columns="label")
 

@@ -105,3 +105,480 @@
     reading in `conditioning.py` (`rhs_ratio`, `bound_max`); its SPEC-AMBIGUITY note can be dropped at the next code
     touch. (c) §5.2: the ANN ≥ I/n output check applies only when r ≥ 0 and PFF ≥ 1 (ATB-style PFF ≥ 1 for any nominal
     WACC ≥ 0); a directly supplied pff < 1 skips it, as `econ.py:annualize` does.
+
+2026-11-26 (owner, Gate 1 review — "yes to all" on reports/gate-1-review.md decisions 1–9, plus P1 licence question)
+33. Gate 1 review answered yes to all 9 items: (1) T1–T4 within tolerance; (2) all health checks pass, UNEXPLAINED = 0;
+    (3) fingerprint deterministic (environment-bound by design); (4) all audit mutations caught; (5) spec changes
+    F-0.2 amendments 1–2 / DECISIONS 30–32 accepted; (6) local log in place of CI accepted (moot, CI green);
+    (7) merge `gate-1` into `main` and mark Gate 1 DONE **after** item 8's fixes land and CI is green — this is the
+    owner's advance approval for that merge, executed by item W7; (8) close M1, M2, C1, C2 first via W6-spec1, W6-fix1,
+    W6-fix1-test; (9) carry later-gate findings (W5 F3–F5, F7, F8; markets M3–M5, M7; consulting C3–C8) into the draft
+    criteria of the gates named (P2 and later gate drafts).
+34. RTS-GMLC licence (P1): no LICENSE file upstream; owner approves use as an internal test system (subset vendored in
+    `cases/raw/rts_gmlc/`, cited) and never in client deliverables until terms are confirmed.
+
+2026-11-26 (formulation lead, W6-spec1 — spec from W6 findings M1, M2, M6, C1, C2; owner pre-approved by DECISIONS 33 item 8)
+35. F-0.2 amendment 3 (reporting only; LP, duals, price checks and thresholds unchanged; version stays F-0.2). (a) M1, new rule:
+    a `CAPACITY_RENT` hour's setters are the rent-set units (at cap, ρ > tol_π) with an interior build (`INVESTMENT_MARGIN`),
+    else the rent-set unit(s) with the highest MC (`DEGENERATE`); only setters share the hour in the summary; the full rent
+    set goes in new column `rent_ids`; `setter_cost` stays the interval lower end max MC at cap (formulation §4). Reason: on a
+    real fleet nearly every unit is at cap in scarcity hours, so equal splitting would credit nuclear/coal as price-setters.
+    (b) M2: `rents.rent_note` = `non-unique (bound)` for candidates with build_status `at_zero` (§8 item 5). (c) C1:
+    data-schema §5 `rents` names the unit of every column ($/yr totals vs $/MW-yr, $/MWh-yr per unit). (d) C2: assumptions
+    book starts with run_id/fingerprint (= run.json), case, base $ year, and a "Toy case: all inputs assumed…" banner when
+    no input cell is observed/derived/estimated (§8 item 11; data-sources.md). (e) M6: §10 T2a typo, v = 60·0.9 = 54.
+
+2026-11-26 (formulation lead, W6-spec2 — conflict found by W6-fix1; within DECISIONS 33 item 8 scope)
+36. F-0.2 amendment 4 (reporting only; LP, fingerprint inputs and thresholds unchanged; version stays F-0.2). Canonical
+    outputs, the object of gate-1.md §3 byte-identity, = every file in `outputs/<run_id>/` except `run.json`, with
+    `assumptions.md` compared after removing its single `- run_id: ` line (which must exist once and equal `run.json`).
+    Per-run values (run_id, timestamps, solve time) may appear only there; all other files are pure functions of the
+    fingerprint inputs. data-schema §5 "every output table has `run_id`" replaced: tables carry no `run_id` column (the
+    code already omits it); stacking readers take it from `run.json`. Reason: DECISIONS 35(d) put the random run_id in
+    the assumptions book, which made byte-identity impossible as worded. Rejected: a deterministic run_id (two runs
+    would share an id) and dropping run_id from the book (undoes C2). Verifier updates its test in W6-fix1-test.
+
+2026-11-26 (owner)
+37. Gate 1 approved; owner instructed the merge of `gate-1` into `main` (done 2026-11-26; CLAUDE.md conflict resolved
+    with gate-1's version; 460 tests pass on main). `gate-2` created from `main`, prep branch P1–P10 merged into it.
+38. Owner answered yes to every open recommendation: P3 (MATPOWER case5.m used as an internal test system, vendored and
+    cited, not in client deliverables); P5 (append an `rts_gmlc` row to data/common/sources.csv and re-hash T1–T4
+    manifests in one commit at Gate 4; heat-rate choice gets its DECISIONS entry at Gate 4); P8 (M7.1 pass/fail years are
+    2024/25 and 2025/26; collar-capped years reported against PJM's uncollared simulation + MW shortfall); P9 (all 6
+    storage-study outline items, applied at Gate 15); P10 (all 10 EIA-mapping items); Gate 2 criteria
+    (docs/gates/gate-2.md) approved as drafted. Gate 3 and Gate 5 drafts stay DRAFT until their own boundary.
+
+2026-11-26 (owner)
+39. Owner answered yes to G2-3's question: `.github/workflows/data-download.yml` copied alone onto `main` (f123ad1) so GitHub
+    can dispatch it (dispatch needs the file on the default branch). Dispatch-only, `contents: read`; a run with
+    `--ref gate-2` uses gate-2's workflow and scripts. No other gate-2 work is on `main`; Gate 2 is not merged or done.
+
+2026-11-26 (formulation lead, G2-6 — P1-b, delegated by approved gate-2.md §4)
+40. P1-b: **exclude** the shared source registry `data/common/sources.csv` from per-file sha256 pinning in case manifests.
+    T1–T4 `case.yaml` list `sources` without `sha256`; every other table (incl. shared `deflator.csv`) stays pinned.
+    data-schema §5 and §6 rule 1 amended. Reason: the registry changes no number in the LP; it only gates provenance
+    (`source_id` must exist, data-schema §6 rule 7) and, later, licence checks. Pinning it made every registry append
+    (many coming at Gates 4, 16, 18) break every case until re-hashed — noise, not signal. Reproducibility is kept: the
+    run fingerprint already hashes the registry as a canonical input table (formulation §8.10), so a registry edit still
+    changes the fingerprint of every run that loads it. Rules: the registry is append-only for `source_id` (never delete
+    or rename an id a case cites); rows may gain columns/fields. Rejected: keep pinning (re-hash churn across all cases per
+    registry row); a case-local registry copy per case (drifts; the rts_gmlc copy is retired at Gate 4). Effect on
+    DECISIONS 38 (P5): at Gate 4 append the `rts_gmlc` row and point rts_gmlc at the common file; no T* re-hash needed.
+    Not an LP or formulation change (version stays F-0.2). T1–T4 fingerprints change once (manifest config component).
+    Local: 547 pass / 30 skip / 0 fail; check_markers exit 0.
+
+2026-11-26 (owner, live reply to G2-7's question)
+41. Owner answered yes to G2-7's question (V2-1): once G2-7a fixes `.github/workflows/data-download.yml` on `gate-2`, the
+    run doing G2-7a copies that one file alone onto `main` (as DECISIONS 39), so G2-7b can dispatch it. Only that
+    file; no merge; Gate 2 stays not merged and not done.
+42. Owner answered yes to all 9 Gate 2 review items (reports/gate-2-review.md, 2026-11-27): C1–C9 pass; D1–D8 pass with
+    D4/D5/D7 as carried limitations; F3–F5, P1-a/b closed; pinned versions (requirements-ci.txt, ubuntu-24.04) are the
+    supported environment; DECISIONS 38–41 and data-schema §5/§6.1 accepted; owner enables branch protection on `main`
+    requiring `ci`; merge `gate-2` → `main` and mark Gate 2 DONE (owner later said to merge before the branch deletion; branch neutralized instead);
+    markets items (a) log provenance/hashes and (b) case5.m hash test go into Gate 3 criteria, (c)–(f) are later-gate notes
+    (Gate 4/11/16); bump Actions majors (Node 20 deprecation) in Gate 3.
+
+2026-11-27 (owner, live session)
+43. Gate restructure: multi-year optimization is a critical feature and gets its own gates, inserted right after Gate 6
+    (GenX cross-check). The owner let the formulation lead set the split: **two gates** — 7 Multi-year expansion core
+    (perfect foresight: model years, discounted year weights, vintages, lifetimes, horizon-end annuity truncation; toys +
+    RTS-GMLC) and 8 Foresight modes + per-year periods + GenX multi-stage cross-check. Design draft:
+    docs/drafts/multi-year-design.md (its O3–O12 stay open for the owner, due by the Gate 6 → 7 boundary). All gates
+    renumbered, sequential. **Old → new map** (every gate number in entries 1–42, docs/drafts/* and reports/* before this
+    date uses OLD numbers): 0–6 unchanged; 7→9 reserves/ORDC; 8→10 zonal transmission; 9→11 UC; 10→12 policy + build/
+    retirement; 11→13 PJM one-zone slice; 12→14 scoreboard v0; 13→15 PJM single node; 14→16 capacity market;
+    15→17 storage value study; 16→18 full data pipeline; 17→19 calibration + hold-out; 18→20 PJM zonal (multi-year
+    now from Gates 7–8, applied at PJM scale); 19→21 local web UI; 20→22 continuous accuracy.
+44. Design review (owner asked 2026-11-27 for a crisp, lightweight, best-practice design; docs/design-review-2026-11-27.md).
+    Kept: one LP, block builder, 3-day rep periods, Kotzur SOC, clustered linear UC, ORDC, audit layer, test ladder.
+    Changed, no new gates: (a) **one formulation, two modes** — plan (rep periods, multi-year, LP, investment duals) and
+    operations (one year, full chronology, fixed fleet, rolling windows, optional UC); client hourly prices, spreads and
+    storage revenue come from operations mode; Gate 4 builds operations mode (extends DECISIONS 3's "one-off" dispatch
+    check into a mode; no 8760 *expansion* still holds); Gate 5 adds plan-vs-operations revenue reconciliation.
+    (b) UC (Gate 11) is built in operations mode first; plan-mode UC optional, ledger sets the default.
+    (c) ELCC-accredited planning reserve margin `ra.prm` enters at Gate 7; economic retirement (Gate 12) allowed with it
+    on; Gate 16's VRR curve replaces the hard PRM row. (d) Performance budget from Gate 4: every gate reports size and
+    runtime in `reports/performance-ledger.md`; Gate 7 adds a synthetic PJM-scale stress case; targets [P] pending owner.
+    (e) Every feature is one block with a switch, labelled rows, audit hooks, a price-setter class and an off-identity test.
+    Spec drafting: prep items P11 (architecture spec) and P12 (gate-4.md draft).
+45. Owner reply to 44 (2026-11-27): **no operations mode.** Capacity expansion and prices both come from weighted
+    representative 3-day periods (DECISIONS 3 unchanged). Primary price check: the weighted rep-period price duration
+    curve (each modeled hour counts w_p real hours), plus monthly means and daily spreads from the same periods, mapped
+    to the real-world PDC (benchmarks.md M1.4, M1.1, M1.5). Full-year fixed-fleet dispatch stays the one-off check of
+    period selection only. Reverts 44(a) and 44(b): Gate 4 keeps its original scope; Gate 5 adds the PDC comparison
+    instead of revenue reconciliation; UC (Gate 11) is in the expansion LP, switch default off unless the ledger shows it
+    changes builds or PDC fit. 44(c) PRM at Gate 7, (d) performance budget, (e) block contract stand. Note: before
+    Gate 9 (ORDC) prices at capacity-bound hours are non-unique, so the PDC upper tail is judged from Gate 9 on.
+46. Owner (2026-11-27): full (integer/MIP) unit commitment is not used — the model stays an LP. The basis is
+    **linearized clustered UC** (Palmintier & Webster; continuous commitment, formulation §7.5), built at Gate 11 with
+    `uc.enabled` **default off**. The ledger reports its effect on builds and the PDC fit; switching it on by default is
+    considered no earlier than Gate 19 (calibration + hold-out) and needs an owner decision.
+47. Owner (2026-11-27): **Gate 3 criteria approved** (docs/gates/gate-3.md) with dispatch tolerance 0.01 MW and the P5e load
+    scan kept; carried items K1–K3 added (DECISIONS 42). The default network model is and stays **`tx.model = transport`
+    (pipe-and-bubble zonal transport)** everywhere, incl. PJM zonal; `dcpf` is an option only (reaffirms DECISIONS 29).
+    **Runtime targets confirmed:** PJM single node, 1 year (~20 periods) ≤ 2 min; PJM zonal (~20 zones, 50+ clusters),
+    4 model years ≤ 30 min — with or without linearized UC (no separate UC target: linearized UC is part of the zonal
+    LP); CI ≤ 10 min. Branch `gate-3` created from `gate-2`.
+
+2026-11-27 (formulation lead, G3-1 — W-spec, gate-3.md §6)
+48. Formulation **F-0.3**: §7.4a DC power flow option completed (spec only; `transport` stays the default, DECISIONS 29/47).
+    Switches `tx.model` (`transport`|`dcpf`), `tx.dcpf_form` (`angle` default|`ptdf`), `tx.ref_bus` (default: first zone of
+    each island in `zones.csv` order). Angle form: free `theta` (rad, unscaled; `kvl` coefficient $k_P b_l$, $b_l$ =
+    `base_mva`/`reactance_pu` MW/rad), rows `kvl` and one `ref_angle` **row** per island-hour (dual is 0 by construction).
+    PTDF form: per-island PTDF from the reduced B matrix; rows `bal_sys` + `ptdf_flow` with `flow` columns **kept**, so flow
+    limits stay column bounds (no ranged rows; F5 not exercised) and $\mu$ is read identically in both forms and in
+    `transport`: $\mu=-s_f/w$, signed, $\mu f\ge0$. LMP decomposition $\pi_n=\lambda_{ref}-\sum_l H_{l,n}\mu_l$ (+ loss 0);
+    components are reference-bus dependent, totals, $\mu$ and $\alpha$ are not. Congestion-rent identity per hour.
+    Checks (dcpf only): `kvl.recompute`, `ptdf.recompute` (case-data route, no shared builder code), `lmp.decomposition`,
+    `congestion_rent`, `dcpf.line_duals`, `dcpf.islands`, `price_setter.loop_alpha`. Price-setter: congested islands use
+    bus-local classes, then `CONGESTION_LOOP` with $\alpha_n^\top=\phi_n\Phi^+$ over marginal buses and binding lines
+    ($\sum\alpha=1$, not convex); `DEGENERATE` when weights are non-unique (min-norm) or not computable (interval from a
+    tiny restricted dual LP). Outputs: `zone_hourly` LMP components, `angles`, `islands`, `price_setter_loop`; `flows`
+    unchanged. Identity under `transport`: canonical outputs of T1–T4 byte-identical to golden Gate-2 outputs
+    (`tests/golden/gate2/`) with fingerprint/version/git fields masked; loader accepts case `F-0.2` and `F-0.3`.
+    data-schema `links.csv` validation (dcpf: x>0, base>0, symmetric rating, rating 0 an error, blank = unlimited).
+    Mutation hooks M7–M10 named (§7.4a.10). gate-3.md §2 surplus corrected 14,957.28 → 14,957.29 (arithmetic only;
+    gate-3.md is where the number is stated; criteria and tolerances unchanged). Rejected: `ref_angle` as a column bound
+    (M9 would be invisible); PTDF limits as ranged rows (extra adapter risk, μ read from a different place); convex
+    (non-negative) loop weights (wrong: P5a bus D has α = 1.497/−0.497).
+49. Owner (2026-11-27, live reply to the G3-1 questions): (a) **yes** — the Gate-2 output key columns (`zone,period,t`,
+    `link,period,t`, `resource,period,t`, `g_mw`) stay as they are through Gate 3 (transport byte-identity) and are
+    reconciled with data-schema (`period_id`, `link_id`, `resource_id`) in a later schema bump; (b) **yes** — the
+    `pjm5` test case keeps uppercase zone ids `A`–`E` (T4 precedent); real PJM data keeps lowercase ids.
+
+2026-11-27 (formulation lead, G3-3-fix2 — spec ruling on cross-machine float noise)
+50. Formulation F-0.3 **amendment 1** (comparison rule only; LP, outputs, fingerprint inputs and thresholds unchanged,
+    version string stays `F-0.3`): new §8.10a. When two runs' canonical outputs are compared (§7.4a.9 golden identity,
+    Gate-2 C7 two-job compare, later golden tests), the `value` field of `health.csv` and the value cell of the
+    `health_report.md` check table are equal at $|a-b|\le10^{-12}$ absolute or relative; every other byte of every
+    canonical output stays identical (row set/order, status, tolerance, detail; all decision outputs). Cause (CI run 148,
+    job 140393434312): only `strong_duality` differed, 1.7e-16 vs 0.0 on T1/T2b/T2c/T3a/T4, between the golden machine
+    and the CI runner. This workspace reproduces golden byte-identically on Py 3.13.18 and on Py 3.12.16 with the CI pins,
+    so the difference is the machine, not Python: BLAS/SIMD reduction order is CPU-dependent and not a fingerprint input. Explains run 142's "seed"
+    difference in `compare` (two runners). Rejected: (a) rounding health values in outputs — changes outputs, forces a
+    golden regeneration (SOURCE.txt forbids it to make a test pass) and a src change; (b) regenerating golden in CI from
+    the Gate-2 merge commit — doubles CI solves, weakens the fixed reference; (c) tolerance on all files — would hide
+    real drift in decision outputs. Possible later hardening (not required): exactly rounded sums (`math.fsum`) for
+    health diagnostics, which would make the values CPU-independent; it changes golden health values, so it needs its own
+    item and owner yes. This narrows how Gate-2 C7 "byte-identical" is read (two health values only) → owner yes/no in
+    the Gate-3 review.
+
+2026-11-27 (formulation lead, G3-6 code-vs-spec trace, reports/gate-3-spec-trace.md)
+51. Formulation F-0.3 **amendment 2** (rules/wording only; LP, duals, thresholds unchanged, version string stays `F-0.3`).
+    (a) §7.4a.1: a `switches` key the code does not implement is a `DataError` whatever its value (incl. reserved
+    later-gate keys); implemented at Gate 3: `tx.model`, `tx.dcpf_form`, `tx.ref_bus`, `scaling`; unknown `tolerances`
+    keys and a non-string `tx.ref_bus` are `DataError`, not `TypeError` (G3-5 found `tx.dcpf_formm: ptdf` silently ran
+    angle; this trace found `tx.losses: true` silently ignored). (b) §7.4a.6 `congestion_rent` per island-hour (was
+    summed over islands per hour; residuals of two islands could cancel). Non-toy MW warn/fail split stays unbuilt for
+    all four MW checks and is specified in Gate 4 (every Gate 3 case is a test system at 1e-6). (c) §7.4a.7: line
+    $tol_\pi$ = max of the end buses' $tol_\pi$, line $tol_q$ = `tol_q_abs_mw` (the code's reading); $\mathcal M_i$ members
+    must pass their class price check (code); `BLACKOUT` is **not** a marginal member (π = VOLL + μ^use is not a known
+    cost; the F-0.3 text was wrong) and becomes a case-(c) bound π ≥ VOLL; storage bounds in case (c) deferred (interval
+    only wider). (d) §4 "List cells": the Gate-2 code's join/order rules ratified (transport byte identity freezes them;
+    "sorted" in §7.4a.7 for `setter_ids`/`binding_links` was not what the code writes); `island_id` integer, 0-based
+    price island under `transport`, k of `ik` under `dcpf`. (e) §8.10: the fingerprint carries the **code's** version
+    (`capex.FORMULATION_VERSION`, F-0.3 from Gate 3; §7.4a.9 already masks it in the golden test); `run.json` keeps the
+    case's declared version. (f) §8.12: congestion rent per hour/year is read from `flows` (no table). Rejected: changing
+    `setter_ids` to sorted order (breaks transport golden); keeping the fingerprint at F-0.2 (hides the formulation
+    change; §7.4a.9 was written to let it differ). Code fixes: G3-6-fix2/fix3 in PLAN.md.
+52. Owner (2026-11-27, live reply to the G3-6 questions, `reports/gate-3-spec-trace.md` §4): **yes to all four.**
+    (1) Switch keys strict: a key the code does not implement is a `DataError` even at its default-off value (e.g.
+    `reserves.enabled: false`), per DECISIONS 51(a). (2) Every run fingerprint, T1–T4 included, changes once as the code's
+    `formulation_version` goes F-0.2 → F-0.3 (DECISIONS 51(e)); outputs stay byte-identical. (3) F3-3, F3-9, F3-12,
+    F3-13 carried to Gate 4 (F3-9/F3-13 wait for the first `dcpf` case with storage if dcpf is not kept for Gate 4).
+    (4) DECISIONS 50 / §8.10a accepted: Gate-2 C7 "byte-identical" reads with health `value` compared at 1e-12
+    abs-or-rel, all other bytes exact. G3-7 records these as answered in the Gate 3 decision list.
+
+2026-11-27 (formulation lead, G3-6-fix4 — spec ruling on an empty `tx.ref_bus` list)
+53. Formulation F-0.3 **amendment 3** (load rule only; LP, outputs, fingerprint inputs unchanged, version string stays
+    `F-0.3`): §7.4a.1 + data-schema rule 11 — `tx.ref_bus: []` is a `DataError` ("names no zone; omit the key for the
+    default"); an entry that is not a zone id (incl. `""`) already was. The default reference rule (first zone of each
+    island in `zones.csv` order) is asked for only by omitting the key; a non-empty list may still leave islands unnamed
+    (they take the default). Reasons: (a) one spelling per meaning — absent and `[]` would be two `case.config` values,
+    so two fingerprints (§7.4a.9 "absent stays absent") for the same LP; (b) consistent with the strict-key rule
+    (DECISIONS 51(a)/52(1)): an empty list is more likely a script's empty selection than a request for the default.
+    Rejected: `[]` = default (silent, and the fingerprint split). Effect: the strict xfail
+    `test_loader_empty_ref_bus_list_is_rejected` in `tests/test_g3_fix3.py` is right as written (no verifier change);
+    G3-6-fix5 builder makes the loader raise, verifier removes the xfail marker. Found by G3-6-fix3.
+
+2026-11-27 (owner, live reply "Approve proceed" to reports/gate-3-review.md)
+54. Owner answered **yes to all 10 Gate 3 review items**: (1) P5a–P5f within tolerance, LMPs matched at 0.01 (published row
+    reproduced independently; Li & Bo table not read); (2) health checks, UNEXPLAINED = 0, CONGESTION_LOOP α correct; (3) M7–M10
+    caught; (4) `transport` default and Gate 1 results unchanged; (5) §7.4a / F-0.3 amendments 1–3 accepted; (6) `pjm5` provenance
+    accepted, licence `verify` = internal test use only, never shipped to clients; (7) `dcpf` kept as an option for Gate 4
+    RTS-GMLC, `transport` stays default; (8) merge `gate-3` → `main`, Gate 3 DONE; (9) delete branch `g2-7b-broken-hash`;
+    (10) markets notes (a)–(c) go into the Gate 4 criteria draft (P12), (d)–(f) are later-gate notes (PJM zonal gates).
+
+2026-11-27 (owner, live reply "Approve all" to the P12 draft `docs/gates/gate-4.md`)
+55. Owner **approved the Gate 4 criteria** (`docs/gates/gate-4.md`, drafted on `prep` as P12, copied to `gate-4` unchanged
+    except its status line) and answered **yes to O1–O7**: (1) the 336-h PLEXOS DA window (p063–p067) is the Gate 4
+    reference, full year for health/performance only; (2) a 73-bus nodal variant is the `dcpf` case; (3) S1 HVDC 113–316 as a
+    controllable link, key absent = `controllable` (an A1 deviation), `exclude` = ablation; (4) LMPs reported, not judged,
+    replacing benchmarks §6 "zonal price MAE ≤10%" for G4; (5) judge on the PLEXOS-aligned fleet (CSP, storage removed), storage
+    checked by R4-NS and fixtures; (6) S2 storage interval conditional on the solved water value; (7) [P] tolerances C1 5%,
+    G1 3 pp, budgets window ≤60 s, full year ≤5 min / 4 GB, R4-NF outside CI. Branch `gate-4` created from `gate-3`; the
+    P11 architecture draft travels with it as an input (its own O1–O6 stay open). Spec changes S1–S5 land in G4-1 (F-0.4).
+
+2026-11-27 (formulation lead, G4-1 W-spec, gate-4.md §3 S1–S5)
+56. Formulation **F-0.4** (code `capex.FORMULATION_VERSION` F-0.3 → F-0.4; every fingerprint changes once, canonical outputs
+    of T1–T4 and `pjm5` unchanged except one new `dcpf` health row, removed before the golden compare, §7.4a.9). Loader
+    accepts F-0.2/F-0.3/F-0.4; the F-0.4 inputs (`links.link_type`, `tx.dc_links`, `audit_profile`) require `F-0.4`.
+    (S1, §7.4a.12) Controllable DC link: `link_type` ∈ {`ac`, `dc`} (blank = `ac`); a `dc` row is a zero-cost `flow`
+    column with bounds $-F^-\le f\le F^+$ (asymmetric allowed, 0 in either direction = `DataError`), injection pair in `bal`
+    / `bal_sys` / `ptdf_flow` (hook H1), no `kvl` row; islands from AC lines only; $\mu_k=\pi_e-\pi_o$; rent identity per
+    rent component (islands + all DC links); price-setter per price component (islands + DC links strictly inside limits)
+    with free-DC rows in $\hat\Phi$; `link_inconsistent` evaluated on DC links. Switch `tx.dc_links` absent = `controllable`
+    (owner's A1 deviation, DECISIONS 55(3)), `exclude` drops `dc` rows after validation (ids in `run.json`
+    `excluded_links`); a `DataError` outside `dcpf`. Replaces §7.4a "no HVDC/transport links mixed with lines".
+    (S2, §7.4a.7; closes F3-9/F3-13) Storage not in $\mathcal M_i$ adds idle / discharge-at-limit / charge-at-limit rows to
+    the case-(c) interval LP at the solved $v$, relaxed by $tol_\pi$; solver status mapped to an enum (UNBOUNDED and
+    UNBOUNDED_OR_INFEASIBLE → ±∞ after a feasibility pre-check of the solved point; anything else, or NaN, = failed solve);
+    new check `price_setter.loop_interval` (count, pass 0). (S3, §3; closes F3-3) top-level `audit_profile` ∈ {`exact`
+    (default), `standard`} for `balance`, `storage.soc_recompute`, `kvl.recompute`, `ptdf.recompute`; under `standard`
+    the keys `bal_residual_mw`/`kvl_residual_mw` are `DataError`. (S4, §6.1; closes F3-12) general column/row unscaling
+    rule; θ reduced cost and `ref_angle` use $k=1$. (S5) benchmarks §6 G4 row: 336-h window, LMPs reported.
+    Details decided here (gate-4.md left them open): F-0.4 version gate on the new inputs (same pattern as dcpf ⇒ F-0.3);
+    DC rating 0 in either direction is an error (no one-way links yet, avoids a link stuck at a bound at f = 0);
+    `tx.dc_links` under `transport` is an error while `tx.dcpf_form`/`tx.ref_bus` stay "ignored" (F-0.3 behaviour kept,
+    changing it would move fingerprints; harmonise if A1 is adopted); S2 rows relaxed by $tol_\pi$ so the solved point
+    always passes; storage with $P\le tol_q$ and simultaneous charge/discharge add no row (interval only wider there);
+    new health row kept even when vacuous (value 0) rather than emitted only when case (c) occurs.
+    Rejected: S1 exclusion as default (drops a tie at its limit 96% of reference hours), a fixed 100 MW injection
+    (reference reverses in 20 h), a DC link as an AC line with tiny reactance (wrong physics, conditioning); S2 full-dual
+    interval with $v$ free (needs the whole storage dual system in the tiny LP; owner chose conditional, 55(6)); S3 a
+    test-system flag inferred from provenance (`is_toy`) — implicit, and `pjm5` is observed data yet a test system.
+
+2026-11-27 (formulation lead, G4-1 heat-rate choice; DECISIONS 38 P5 note)
+57. Heat rate from a piecewise fuel curve (formulation §2.4): $HR_r$ = secant incremental rate $(F_N-F_0)/(P_N-P_0)$ over
+    the operating range, or the full-load average $F_N/P_N$ when the curve is flat ($F_N\le F_0$, RTS nuclear); **no
+    no-load term** before the UC gate (Gate 11); intercept kept as `x_noload_mmbtu_h`. Ratifies the RTS-GMLC converter
+    (`cases/rts_gmlc/README.md`, cell provenance derived L1). Reasons: (a) the LP has one linear cost per unit and no
+    commitment, so the price it can form is an incremental cost; the secant is the MW-width-weighted mean of the
+    `HR_incr` segments, i.e. the best single incremental rate over the range; (b) zero new columns or rows; (c) the
+    missing no-load cost is a separate, measured line (gate-4.md C2 basis gap, 4.9% in the window), not mixed into
+    dispatch error. Rejected: full-load average heat rate (folds no-load fuel into MC, overstates marginal cost and
+    prices, distorts merit order between units with different no-load shares); piecewise segments as separate columns
+    (3× thermal columns; without Pmin/commitment the lowest segment is dispatchable from 0 MW, so the extra accuracy is
+    spurious until UC); `HR_incr` of the last segment (overstates the price at partial load). Accuracy cost flagged in
+    §2.4/§9: flatter intra-unit price steps; cost understated by no-load fuel.
+
+2026-11-27 (builder, G4-4)
+58. Window runs load (formulation §1.2 weight identity): when every period is `rep_kind = full_block` with $w_p=1$, the load
+    check is $\sum_p w_p\le D_y/3$ instead of equality. Reason: the Gate 4 judged runs (R4-Z/C/N/NS, gate-4.md §2) and the
+    B1 test restrict `rts_gmlc*` to p063–p067, which sums to 5 blocks, not 122; F-0.4 text required the identity with no
+    exception, so those cases could not load. Every other case keeps the equality. Also (S4 implementation reading):
+    `duals_raw` lists θ reduced-cost rows only where nonzero, so the pjm5 `duals_raw.csv` stays byte-identical; the
+    `price_setter` cells `price_lo`/`price_hi` are `None` (empty in CSV) instead of NaN where no interval applies.
+
+2026-11-28 (owner, live session: "Accept your recommendations on all questions", answering G4-5/G4-6b)
+59. (1) R4-NF full-year jobs: `r4nf` and `r4nf-tests` timeouts raised 30 → 120 min in `gate4-fullyear.yml` (R4-F jobs
+    stay at 30); R4-NF remains report-only (gate-4.md §8). (2) `gate4-fullyear.yml` copied to `main` (dispatch-only use,
+    `contents: read`, inert unless dispatched or its own path changes; same scope as DECISIONS 39/41) so later items can
+    `workflow_dispatch` it with `--ref gate-4`. (3) Performance ledger keeps the local rows, with the Actions R4-F numbers in
+    its footnote and the evidence file. (4) G4-6b complexity verdicts accepted as proposals for the G4-8 review:
+    `tx.dc_links` keep (default `controllable`); `tx.model=dcpf` keep as option, default `transport`. Still open (no
+    recommendation was given): C1/G1 accept-as-UC-gap vs fail, and the S2b closure route — owner rules at G4-8.
+
+2026-11-28 (formulation lead, G4-7 spec trace, reports/gate-4-spec-trace.md)
+60. **F-0.4 amendment 1** (audit rules only; LP, fingerprint inputs and every canonical output of T1–T4 and `pjm5`
+    unchanged; `capex.FORMULATION_VERSION` stays F-0.4). (a) §7.4a.7: a `TIE_AT_BOUND` unit joins $\mathcal M_i$ only at
+    an exact tie $\lvert\pi_m-c_m\rvert\le\varepsilon_{tie}=10^{-7}$ \$/MWh (fixed constant). Cause of the R4-NX
+    `price_setter.loop_alpha` fail (2.4e-3, evidence §14): `321_cc_1` at 0 MW with $c_m-\pi_m=3.6\times10^{-3}$ passed the
+    $tol_\pi$ = 0.01 label check, entered $\Phi z=c_{\mathcal B}$ as a third row for two unknowns, and the min-norm
+    weights could not satisfy an inconsistent system. A scratch run with the rule gives R4-NX 31/31 pass (loop_alpha
+    9.6e-12) and leaves R4-N (2.0e-11) and R4-NS (2.3e-12) passing. (b) Resource-bound rows of the interval LP are exact;
+    only S2 rows are relaxed. (c) A failed interval side gives `primary_class` `UNEXPLAINED` (§4 Step 2 wins over the
+    F-0.4 wording "keeps class CONGESTION_LOOP"); `loop_interval` counts failed sides. (d) M13/M16 hooks named
+    (`capex.audit.loopsetter._storage_bounds`, `capex.audit.loop.side_value`). (e) §7.4a.13 resolves the 8 G4-3 SPEC-GAPs,
+    incl. the reachability condition for case (c) and a constructive S2b fixture (interior candidate build); whether
+    Gate 4 needs S2b closed stays an owner ruling at G4-8 (DECISIONS 59).
+    Rejected: loosening `loop_alpha` to $tol_\pi$ (would hide real α errors of the size M7–M10 produce on non-toy cases);
+    using the solved bus price as $c_b$ (makes the check true by construction); dropping case (b) least squares for an
+    LP fit (more code, same inconsistency). Accuracy cost: none; the dropped unit is not marginal (nonzero reduced cost).
+
+2026-11-28 (owner, live session: "Yes to all", answering reports/gate-4-review.md decision list 1–11)
+61. (1) C1/G1 fails on R4-Z/C/N are accepted as an **explained UC gap**, **conditional on G4-9**: the verifier reruns R4-C
+    in the independent scipy harness with PLEXOS commitment fixed (g ∈ [Pmin·u^PX, Pmax·u^PX]); no `src/capex/` change.
+    If C1 ≲ 2% and coal/gas-CC ≤ 3 pp, the 6 red test ids become `xfail(strict=True)` citing this entry (thresholds
+    unchanged) plus a non-judging regression pin (C1 7.1 ± 0.5 pp; coal/gas CC ± 0.5 pp); targets carry to Gate 11 at
+    2% / 2 pp. If the diagnostic does not confirm UC, Gate 4 stays open and the cause is sought in the data. No min-gen
+    proxy in the model at this gate (DECISIONS 26). (2) L1/L2/P1/U0 reported with gap labels: accepted. (3) Health,
+    UNEXPLAINED = 0, storage under dcpf (R4-NS, S2a/S2c): accepted. (4) H1a–e, A1, U1, B1, N1 and M13–M16: accepted.
+    (5) Golden identity T1–T4 + pjm5 and F-0.4 with amendment 1 (DECISIONS 60): accepted. (6) Performance ledger
+    accepted; R4-NF recorded as "did not finish in 120 min", report-only; the r4nf/r4nf-tests jobs leave the push trigger
+    (dispatch only). (7) `tx.dc_links` keep, default `controllable`; `tx.model` dcpf as option, `transport` default.
+    (8) K4–K6 and provenance accepted; cell-level assumptions book deferred to Gate 5 (F4-3). (9) S2b: strict xfail
+    accepted; constructive candidate-build fixture carried to Gate 5. (10) Merge `gate-4` → `main` and mark Gate 4 DONE
+    **after** G4-9 confirms and the xfail conversion turns CI green on `gate-4` (merge in a live owner session; scheduled
+    runs never merge). (11) Gate 5 carry list (review §5: F4-3, F4-5, S2b fixture, F4-8/F4-9 notes, optional secant
+    heat-rate sizing) and markets forward notes (a)–(e) are inputs to the Gate 5 criteria draft (prep P13).
+62. (owner, live session 2026-11-28) (1) **Gate 4 DONE**: G4-9…G4-11 complete, CI green on `gate-4` (run 46154900942); `gate-4` merged into
+    `main` (incl. `gate4-fullyear.yml`); `gate-5` created from `gate-4`. (2) **New Gate 12a — must-run min-gen proxy**, its own gated feature
+    before the PJM scoreboard (Gate 14), because the Gate 4 UC gap (coal +8.4 / gas CC −10.3 pp on RTS-GMLC, 92% of it from Pmin
+    commitment) would otherwise dominate the first PJM backcast. Simplest form first (DECISIONS 26): linear per-unit output floors for
+    must-run classes, no commitment variables, switch default off, ablation + complexity-ledger row; proven on RTS-GMLC before PJM.
+    Chosen over moving Gate 11 (linear UC) earlier because it is smaller; Gate 11 stays where it is and supersedes the proxy. This
+    revises the "no min-gen proxy at this gate" note in DECISIONS 61(1) for later gates only. Criteria drafted in prep P14.
+
+2026-11-28 (owner, live session: "Yes to all", answering docs/gates/gate-5.md §12 questions 1–19, prep P13)
+63. **Gate 5 criteria approved** (`docs/gates/gate-5.md` revision 2, drafted on `prep` as P7/P13, copied to `gate-5`
+    unchanged apart from the status line; spec draft `docs/drafts/gate5-rep-periods-spec.md` copied with it). Yes to:
+    (1) Ward + medoid only, no seed; (2) forced-period defaults (peak load, peak net load, VRE drought, max fuel price on;
+    `min_margin` off until Gate 14; forced $w=1$, never the remainder); (3) rescale load/VRE/fuel by default;
+    (4) one full-chronology expansion reference X0 on RTS-GMLC as a test-only exception to DECISIONS 3, never on PJM;
+    (5) build `rts_gmlc_x` (candidates gas CT/CC, wind, PV, 4-h battery, 100-h LDES; load × 1.15; ATB or `assumed` costs);
+    (6) fuel feature tested on a synthetic daily-gas fixture, scored at Gate 14; (7) regression ε = max(1% rel, spread
+    over `n_periods` $n^*\pm2$) replaces "5 clustering seeds"; (8) default `n_periods` by the §2 sweep rule;
+    (9) remainder → nearest non-forced period; (10) §4 tolerances as proposed; (11) weighted rep-period PDC is the primary
+    price check (Q7 trimmed $W_1^{[0,0.95]}$ ≤ 0.05 vs R0), upper tail `baseline` until Gate 9, `onpeak_mismatch_share`
+    reported (closes architecture-spec O4, O5); (12) feature-block contract (architecture-spec §A) adopted at G5-1 with
+    F4-8 as accepted deviations; `ra.prm` waits for Gate 7, its toy renamed T7p; (13) goldens refreshed only at gate
+    boundaries from approved code (closes O6), first refresh = F4-3 `assumptions.md` at Gate 5 start (G5-2);
+    (14) `net_of_btm = true` + `solar_rtpv` in the same zone is a `DataError`; (15) S2b: constructive candidate fixture,
+    fallback hook-level test with S2b staying strict xfail; (16) F4-5 status enum in Gate 5 (G5-2); (17) full-year runs
+    and the sweep only via `workflow_dispatch` in `gate5-fullyear.yml` (60-min jobs), file copied to `main` by the owner;
+    (18) HR-S secant heat-rate sizing on R4-C, one report-only run; (19) must-run watch reported as Gate 12a's baseline.
+    Work items G5-1…G5-10 (gate-5.md §10) entered in PLAN.md; STATUS → IN_PROGRESS. architecture-spec O1–O3 stay open (Gate 7).
+
+2026-11-28 (G5-1 W-spec, formulation lead; scheduled run; implements DECISIONS 45, 63 — owner judges it at the Gate 5 review, gate-5.md §11 item 9)
+64. **Formulation F-0.5** (`docs/formulation.md`; benchmarks.md and data-schema.md edited in the same commit). (1) New §0
+    **feature-block contract** A1–A10 (architecture-spec §A) with accepted deviations: F4-8 (`tx.dc_links` DC rows read and
+    hashed under `exclude`, DC columns inside `flow`); `storage.inter_period` default `flagged` (≡ `off` on every case
+    without a `long_duration = true` resource, i.e. all cases to date); declared row-family replacements (A4) for linked
+    storage and period data. (2) §7.1 **representative periods** = the approved draft (gate5-rep-periods-spec §7.1, edits
+    E1–E2): Ward + medoid, no seed (`seed` manifest key not read by `ts`), forced $w=1$, remainder to the nearest non-forced
+    period (§1.2 updated), rescale, fit report; `clustered` needs a full-year source case. §7.1.10 = architecture-spec §C
+    (weighted rep-period PDC with exact $W_1$ and trimmed $W_1^{[0,0.95]}$, reconstruction calendar for monthly means,
+    daily spreads with $n_{p,k}$, M1.3 info, period-selection check C6), plus the must-run watch (note e) and
+    `lmp_components = energy+congestion` (note d). Scoreboard files go to `reports/scoreboard/<run_id>/`, not into run
+    outputs, so canonical outputs are unchanged. (3) §7.2 **inter-period storage** = the draft, plus E5: rows unchanged
+    under `dcpf`, §7.4a.7 S2 rows read $v$ from the non-cyclic `st_soc`, `storage.link_recompute` follows `audit_profile`;
+    outputs `storage_link.csv`, `soc_chron.csv`. (4) §8 **hook 13** (gate-5.md calls it "hook 12"; 12 is already the
+    network hook, so the number moves, content unchanged) and the seven health checks; mutation hooks M11–M17. (5) §2.4
+    **heat-rate convention for all cases** (note a): secant incremental over the operating range whenever two points are
+    known; full-load average only when $F_N\le F_0$ or one rate is known; test on the curve, not fuel type (F4-9).
+    (6) §1.4/data-schema **`net_of_btm` rule** (note c; DECISIONS 63(14)), applied to every case version.
+    (7) benchmarks.md: §2 price series per DECISIONS 45, M1.3 → `info`, trimmed M1.4 rule, §5 "until Gate 9",
+    regression ε = max(1% rel, spread over $n^*\pm2$) (DECISIONS 63(7)), G5 ladder row = gate-5.md §4, scoreboard columns
+    `curve_basis`, `lmp_components`; all gate numbers in benchmarks.md and the formulation §7 sketches renumbered to
+    DECISIONS 43. (8) **Versioning:** every F-0.5 input (`ts.*`, `storage.inter_period`, `rep_kind = remainder`) requires
+    case `formulation_version: F-0.5`; `capex.FORMULATION_VERSION` becomes `F-0.5` in the builder commit that first accepts
+    an F-0.5 case (every fingerprint changes once; F-0.2–F-0.4 canonical outputs unchanged, A10). `ra.prm`
+    (architecture-spec §B, O1–O3) is not in F-0.5; it waits for Gate 7, its toy renamed T7p. Not done here (not in the
+    G5-1 list): architecture-spec §D E4 (a `docs/gates/README.md` pointer to §0) — left for the PM at the Gate 5 review.
+
+65. **G5-2 builder choices** (F4-3, F4-5; no formulation change). (1) `resolved_provenance` is an in-memory `Case` field, one row
+    per non-null value cell of the provenance tables; `link_type` is excluded (a format flag; the book must not depend on it,
+    7.4a.12). The parquet file of data-sources.md is not written yet. (2) Book section 2 replaces the per-table mix by the
+    per-family mix (observed/derived/estimated/assumed shares of cells, and of `k0_mw` for resource families; families
+    capacity, heat rate, VOM, FOM, capex, fuel price, load, profiles, `other`; no outage cells exist yet); the est_level split
+    is not shown. Section 7 lists every cell-level override as its own line. T1-T4/pjm5 `assumptions.md` goldens refreshed once
+    (DECISIONS 63(13)); other golden bytes unchanged. (3) `SolveStatus` (OPTIMAL, INFEASIBLE, UNBOUNDED,
+    UNBOUNDED_OR_INFEASIBLE, OTHER; str values equal the old HiGHS strings so `run.json` is unchanged); the scipy adapter returns
+    its status instead of raising (`run.solve_case` still raises `SolverError` when not optimal).
+
+66. **G5-3 data-lead choices** (no formulation change). (1) `rts_gmlc_x` is built by `scripts/convert_rts_gmlc.py` (reproducible): full
+    `rts_gmlc` fleet + 17 candidates `x_<zone>_<tech>` (gas CT/CC, 4-h battery, 100-h LDES with `long_duration` in r1–r3; wind in r1, r3;
+    PV in r1–r3; r2 has no existing wind), wind/PV on the capacity-weighted existing zone profile, `xmax = inf`, load × 1.15
+    (peak 9,421 MW). **Costs are not NREL ATB:** the ATB file is not in the repo and the workspace has no network, so candidate
+    costs are stylised 2024$ values of ATB-2024 / AEO2025 / Sepulveda-2021 order of magnitude, `method=assumed`, `confidence=low`,
+    source_id `rts_gmlc_x_assumed`, one basis string per cost cell; real WACC 7 % simple CRF; ATB level-4 values replace them when the
+    file is available (Needs owner). (2) F4-9 done: the converter tests `F_N > F_0` on the curve (≥ 2 points), not fuel type;
+    every `rts_gmlc*` byte is identical after regeneration. (3) Synthetic T6 cases `T6_365day`, `T6_forced`, `T6_fuelconst`,
+    `T6_calendar` (+ daily-gas fixture `fuel_prices_daily.csv`) from `scripts/make_t6_cases.py`, source_id `synthetic_t6`. `T6_forced`,
+    `T6_fuelconst`, `T6_calendar` declare `formulation_version: F-0.4` so the current loader reads them (a test copy sets F-0.5 and
+    `ts.*`); `T6_365day` declares F-0.5 (the `remainder` period is an F-0.5 input) and is rejected by the current loader until G5-5.
+    (4) `net_of_btm` was already present (false) on every case's `load_meta.csv`; the loader reads it; no loader change.
+67. **Owner, 2026-11-28 (live reply after G5-3): stylised `rts_gmlc_x` costs are OK for now.** The `assumed`/`low` candidate
+    costs of DECISIONS 66(1) stand for Gate 5 work and evidence runs; the NREL ATB download is not a Gate 5 blocker and is no
+    longer an open owner item. ATB level-4 costs replace them when the data is fetched for a later gate (latest by Gate 14, PJM).
+68. **Owner, 2026-11-28 (live reply after G5-4): `net_of_btm` loader rule — yes to both.** (1) The builder adds the spec's rule in
+    G5-5: `net_of_btm = true` with a `solar_rtpv` resource in the same zone is a `DataError` (gate-5 §8(c), data-schema 2.3,
+    formulation 1.4, DECISIONS 63(14), 64(6)), for every formulation version; this supersedes "no loader change" in DECISIONS 66(4).
+    (2) A non-boolean `net_of_btm` value is a `DataError`. The strict-xfail tests in `tests/test_gate5_carry.py` become passes.
+69. **G5-5 builder choices** (spec-silent; data-schema §1/§5 and formulation §7.4a.9 lines updated, no LP change). (1) `capex.ts` package;
+    `ward_medoid(X, k)` returns `(labels, {label: medoid row})`, deterministic, no seed. (2) Zone weights renormalised over the series
+    left after dropping; an event that overlaps no block or lies outside the year, and `ts.n_periods` larger than the pool, are
+    `DataError`. (3) `ts_fit.csv` series names `load:Z`, `wind:Z`, `solar:Z`, `net_load:Z`, `system_load`, `system_net_load`,
+    `fuel:hub`, `corr`; `ts_rescale.csv` columns `series,s_q,residual,residual_rel`; `ts.feature_dropped`/`ts.forced_skipped` infos
+    only in `periods_meta.json`. (4) `periods.csv`/`block_map.csv` written for every F-0.5 run; under `full_blocks` without remainder
+    `block_map.weight_fraction` = $w_p$ (= 1). (5) `Case` gains `ts`, `block_map`, `phi`; `case.tables` stays the source tables, so
+    the fingerprint `tables` component is equal for `full_blocks` and `clustered` (T6a); new fingerprint component `ts`.
+    (6) Loader checks resources before periods (only multi-fault error order changes). (7) `capex.FORMULATION_VERSION` stays `F-0.4`
+    pending the owner question in PLAN.md (tests pin it). (8) `storage.inter_period` accepted as a switch key only until G5-6.
+70. **G5-6 builder choices** (spec-silent; no LP change with `inter_period=off`). (1) A linked set $R^{LD}$ exists only when `case.ts`
+    is set (F-0.5); `off` → none, `flagged` → `long_duration`, `all` → every storage resource; `soc`, `st_soc`, `st_emax` keep their
+    families, `st_emax` restricted to unlinked ids; rows identical under `transport` and `dcpf`. (2) `soc_b` dims (resource, block_j)
+    over linked resources only. (3) `storage.link_duals`: an envelope is interior when > `tol_q_abs_mw`; at its bound only the residual
+    sign is checked, relative to max(1, |Σy|). (4) `storage_link.csv` adds `equiv_cycles_yr` = Σ w·d / E_r; `soc_chron.csv` holds e^chr.
+    (5) Scoreboard locations = zones, plus a load-weighted `system` row only when >1 zone; degenerate hours (DEGENERATE,
+    INVESTMENT_MARGIN, BLACKOUT) enter every metric at the interval midpoint. (6) `scoreboard.run(run_dir, dest, reference_dir=None,
+    case_dir=None)`; all rows `status=baseline`; M1.3 not computed (no actuals). (7) Must-run tol_q = `Tolerances().tol_q_abs_mw`.
+    (8) `capex.FORMULATION_VERSION` stays `F-0.4` pending the owner question.
+71. **G5-7 builder choices** (spec-silent; no `src/capex/` change). (1) Provisional n* = 16 (`GATE5_NSTAR` in `ci.yml`, `n_star`
+    default in `gate5-fullyear.yml`); G5-8 replaces both with the chosen n*. (2) C(n)/X(n) leave `storage.inter_period` at the code
+    default (`flagged`, gate-5 §2 "defaults"); R0, X0, RS, FY use `all`; R0c `off`. (3) `scripts/gate5_fullyear.py` stages each run
+    as a temp F-0.5 variant (`case_id = <case>_<label>`); repo `case.yaml` files stay F-0.4. (4) RS reuses the Gate 4 window
+    p063–p067 (as `tests/rts_compare.make_window_case`). (5) FY re-solves X(n*) in its own job (no artifact download), then fixes its
+    builds as existing units (k0 = new_mw, e0 = new_mwh, xmax = 0; unbuilt candidates dropped). (6) Scoreboard references: C<n> vs R0,
+    X<n> vs X0; R0c, RS, FY unreferenced. (7) Jobs fail only on health `fail`; `warn` passes. (8) §2 thermal aggregation for X0 > 60 min
+    not implemented; applied only if Actions shows the overrun.
+72. **Owner, 2026-11-29 (live reply after G5-7): thermal aggregation yes; workflow copy deferred.** (1) If X0 exceeds 60 min on
+    Actions, aggregate thermal units by (zone, tech, MC rounded to $1/MWh) in both X0 and X(n), per gate-5 §2, and the evidence
+    says so. (2) The owner copies `gate5-fullyear.yml` to `main` and dispatches it on the morning of 2026-11-29; G5-8 is blocked
+    until then, and scheduled runs before that take prep item P14 instead (gate items stay in order; nothing later than G5-8 starts).
+73. **Owner, 2026-11-29 (live reply after G5-8): yes to all six G5-8 questions** (`reports/gate-5-evidence.md` "Needs owner").
+    (1) Default `ts.n_periods` = 12 (n* by the gate-5 rule; 16 fails Q14 on X16, 0.120 > 0.10; runner-up 24). `GATE5_NSTAR` in
+    `ci.yml` and the `n_star` default in `gate5-fullyear.yml` on `gate-5` change 16 → 12 now; the code default lands with the builder
+    item G5-8a (formulation §7.4a table updated). (2) Gate 5 is judged with Q3 and Q15 recorded as vacuous (`rts_gmlc_x` builds
+    nothing: Z_inv = 0 in X0 and every X(n), so FY16 = X0); a follow-up item redesigns `rts_gmlc_x` so candidates get built, then the
+    X runs are re-dispatched (~1 h of Actions). (3) n* = 12 stands although Q11/Q12 would fail it without the 0.1%-of-Z^var
+    storage-revenue floor. (4) Builder item: fix the `_wcorr` constant-series guard in `src/capex/ts/fit.py` (float-noise variance
+    ~1e-31 passes `va > 0`, giving a spurious corr_max_abs 2.0 on C48) and re-run C48. (5) Verifier item: replace the T6i fixture or
+    period count so its vacuity guard 0 < share < 1 can hold; strict xfail stays until then (supersedes the G5-6 question).
+    (6) HR-S closes as a report only; the secant heat-rate rule (DECISIONS 57) is unchanged.
+74. **Owner, 2026-11-30 (live reply): takes the recommendations.** (1) Gate 5 is signed off without waiting for P15: G5-10's
+    review states plainly that Q3/Q15 pass only because `rts_gmlc_x` builds nothing; the P15 redesign and its Actions
+    re-dispatch follow on `prep` and report against Gate 5 afterwards. (2) Gate 12a criteria (`docs/gates/gate-12a.md` on
+    `prep`, P14): yes on questions 1–12, no on 13; criteria approved and frozen as drafted with those answers. (3) The G4-3,
+    G4-4 and G4-6a "Needs owner" entries were settled by the Gate 4 sign-off (DECISIONS 61–62) and are closed.
+75. **Owner, 2026-11-30 (live reply): yes to all open recommendations.** (1) P11 architecture spec (`prep`) O1–O6 all yes:
+    PJM reserve requirement stated as forecast peak × FPR; existing storage duration rounded down for its ELCC class;
+    candidate storage has fixed duration (one candidate per 4/6/8/10 h class) when the reserve margin is on; PDC upper
+    tail (p95+, hours > $100) reported only until ORDC, trimmed distance enforced before then; weekday/weekend mismatch
+    of representative periods tracked; golden outputs for switch-off identity tests refreshed only at gate boundaries,
+    from the approved branch. (2) DECISIONS 58 confirmed as built (loader accepts Σw ≤ D_y/3 when every period is a
+    `full_block` with w = 1); no `case.yaml` window key. (3) Multi-year design (`docs/drafts/multi-year-design.md` §6)
+    O3–O12 all yes as recommended. (4) Branch `g2-7b-broken-hash` deletion and branch protection on `main` stay owner
+    actions on GitHub (the cloud workspace is refused both, 2026-11-30).
+76. **Owner, 2026-11-30 (live): capacity expansion must be tested thoroughly soon — new Gate 5b, right after Gate 5 and
+    before the GenX cross-check (Gate 6).** Reason recorded: `rts_gmlc_x` builds nothing (X0 peak 9,421 MW vs 14,550 MW
+    installed, max LMP $33.83/MWh, no reserves or capacity requirement until Gates 9/16, so an energy-only LP earns no rent
+    to cover any candidate's fixed cost; gate-5-evidence §8), which left Q3/Q15 vacuous. Gate 5b scope: correctness and
+    optimality of builds (expected-build cases incl. P15, analytic expansion toys, zero-profit/rent ≤ cost certificates,
+    invariance and perturbation tests, an independent LP cross-check of builds, X(n) vs X0 build error) and efficiency
+    (runtime/size/memory scaling and solver-option study, feeding the performance ledger). Criteria drafted in prep P16,
+    approved by the owner at the Gate 5 → 5b boundary. Existing gate numbers stay (same pattern as Gate 12a, DECISIONS 62).
+77. **Owner, 2026-11-30 (live): build decisions are linear; the dashboard's Model results tab refreshes itself.**
+    (1) Capacity expansion is an LP: every build variable (MW, MWh, transmission if ever added) is continuous with
+    0 ≤ x ≤ X^max. No integer or binary variables anywhere (unit size, lumpy builds, commitment stay linearized per
+    DECISIONS 46), to keep solve times low. A feature that would need integers is redesigned as a linear relaxation or
+    goes to the owner first. Gate 5b tests the LP builds (zero-profit for interior builds is exact only because they are
+    linear). (2) After any work item that adds or changes a case under `cases/`, or changes `src/capex/` (a new feature
+    with its test cases), the session runs `scripts/export_dashboard.py` and publishes its datasets, per
+    `docs/status-dashboard.md`. The export finds cases itself (every `cases/*/case.yaml`), re-solves only what changed
+    (input and code hashes cached in `reports/dashboard/`), runs lighter variants for heavy cases listed in
+    `scripts/dashboard_cases.yaml` (12 representative periods for `rts_gmlc_x` and the nodal cases), and writes ranked
+    key findings per case (health, builds and cost recovery, binding constraint families, congestion, price extremes,
+    price-setters, change since last export, LP size and solve time). Prep-only sessions (no `src/capex/` or `cases/`
+    change) skip it.
+78. **G5-9 spec trace (formulation lead, 2026-12-01; `reports/gate-5-spec-trace.md`).** (1) No blocker: `capex.ts`,
+    `storage.inter_period`, `capex.scoreboard` and the F-0.5 loader rules implement F-0.5; both Gate 5 blocks pass A1–A10.
+    (2) F-0.5 amendment 1 (clarifications, code already conforms unless noted): clustered ids `p001…` and the T6a identity
+    assumption; $k_c$ > pool is a DataError; ζ renormalised over surviving series; $e^{chr}$ for $t\le h_j$ (code follows in
+    G5-9-fix1); an unknown `ts.forced.fuel_hub` is a DataError (code follows in G5-9-fix1); the `full_blocks` identity
+    excludes the `ts` health rows; linking on non-block period sets is allowed (listed order, cyclic); check tolerances for
+    "exactly"/"bit-for-bit"; `INVESTMENT_MARGIN` and non-unique loop hours are interval hours in the price sample.
+    (3) One fix item G5-9-fix1 (F5-1 remainder rows of `soc_chron.csv`/`link_bounds`, F5-2 unknown fuel hub, F5-3 case
+    `tol_q` in the must-run watch; case `cases/T6_365day_ld`); G5-10 waits for it per PLAN. (4) Carries: BLACKOUT sample
+    value at VOLL → Gate 9; NERC holiday calendar for PJM on-peak → Gate 13. No Gate 5 evidence number changes.

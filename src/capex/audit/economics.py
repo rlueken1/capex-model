@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from ..storage_link import linked_mask
 from .duals import Economics
 from .solved import Solved
 
@@ -66,6 +67,12 @@ def gen_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
         "revenue_identity_residual": energy_rev - var_cost - rent * k})
 
 
+def energy_rent(w: np.ndarray, eco: Economics) -> np.ndarray:
+    """R^E_r in $/MWh-yr: sum_p w_p sum_t rho^E for unlinked storage, sum_j rho^E_{r,j} for linked (formulation 7.2)."""
+    hourly = (w * eco.rho_e).sum(axis=(1, 2))
+    return hourly + eco.rho_e_block.sum(axis=1) if eco.rho_e_block.size else hourly
+
+
 def storage_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     st, w = sv.case.storage, sv.case.w[None, :, None]
     xp, xe = sv.var("xP"), sv.var("xE")
@@ -74,14 +81,14 @@ def storage_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     energy_rev = (w * price * (sv.var("dis") - sv.var("ch"))).sum(axis=(1, 2))
     var_cost = (w * st.vom[:, None, None] * sv.var("dis")).sum(axis=(1, 2))
     r_p = (w * eco.rho_p).sum(axis=(1, 2))
-    r_e = (w * eco.rho_e).sum(axis=(1, 2))
+    r_e = energy_rent(w, eco)
     status = _status(xp, st.xp_max, _tol_q(sv, p_cap))
     candidate = st.status == "candidate"
     fixed_dur = candidate & (st.dur_lo == st.dur_hi)           # NaN != NaN -> False
     delta = np.nan_to_num(st.dur_lo)
     excess = (r_p + delta * r_e) - (st.cp + delta * st.ce)
     ok = np.where(fixed_dur, _zero_profit_ok(excess, st.cp + delta * st.ce, status, sv.case.tolerances.zero_profit_rel),
-                  np.where(candidate, _column_sign_ok(sv, status), True))
+                  np.where(candidate, _column_sign_ok(sv, status, _status(xe, st.xe_max, _tol_q(sv, e_cap))), True))
     fixed = st.cp * xp + st.ce * xe + st.fom0
     return pd.DataFrame({
         "resource_id": st.ids, "kind": "ST", "energy_revenue": energy_rev, "variable_cost": var_cost,
@@ -91,11 +98,14 @@ def storage_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
         "revenue_identity_residual": energy_rev - var_cost - (r_p * p_cap + r_e * e_cap)})
 
 
-def _column_sign_ok(sv: Solved, status: np.ndarray) -> np.ndarray:
-    """Storage without a fixed duration: the solver's own reduced costs have the sign its build status requires."""
-    tol = sv.case.tolerances.zero_profit_rel
-    s = sv.col_dual("xP")
+def _sign_ok(s: np.ndarray, status: np.ndarray, tol: float) -> np.ndarray:
     return np.where(status == "interior", np.abs(s) <= tol, np.where(status == "at_zero", s >= -tol, s <= tol))
+
+
+def _column_sign_ok(sv: Solved, status_p: np.ndarray, status_e: np.ndarray) -> np.ndarray:
+    """Storage without a fixed duration: the solver's reduced costs s_xP and s_xE each have the sign their build status requires."""
+    tol = sv.case.tolerances.zero_profit_rel
+    return _sign_ok(sv.col_dual("xP"), status_p, tol) & _sign_ok(sv.col_dual("xE"), status_e, tol)
 
 
 def storage_reduced_cost_residual(sv: Solved, eco: Economics) -> float:
@@ -105,7 +115,7 @@ def storage_reduced_cost_residual(sv: Solved, eco: Economics) -> float:
     if len(cand) == 0:
         return 0.0
     r_p = (w * eco.rho_p).sum(axis=(1, 2))[cand]
-    r_e = (w * eco.rho_e).sum(axis=(1, 2))[cand]
+    r_e = energy_rent(w, eco)[cand]
     y_lo = np.zeros(len(st.ids))
     y_hi = np.zeros(len(st.ids))
     y_lo[np.flatnonzero(~np.isnan(st.dur_lo) & (st.status == "candidate"))] = sv.row_dual("st_dur_lo")
@@ -117,7 +127,8 @@ def storage_reduced_cost_residual(sv: Solved, eco: Economics) -> float:
 
 def rent_table(sv: Solved, eco: Economics) -> pd.DataFrame:
     """Revenue/rent table per resource with zero-profit flags (hook 5, section 3 checks 5-6)."""
-    return pd.concat([gen_rents(sv, eco), storage_rents(sv, eco)], ignore_index=True)
+    table = pd.concat([gen_rents(sv, eco), storage_rents(sv, eco)], ignore_index=True)
+    return table.assign(rent_note=np.where(table["build_status"] == "at_zero", "non-unique (bound)", ""))
 
 
 @dataclass(frozen=True)
@@ -136,6 +147,7 @@ def storage_report(sv: Solved, eco: Economics) -> StorageReport:
         simul_chdis=(np.minimum(ch, dis) > q[:, None, None]).ravel())
     prev = np.roll(soc, 1, axis=2)
     net = (st.eta_c[:, None, None] * ch - dis / st.eta_d[:, None, None] - st.sigma[:, None, None] * prev).sum(axis=2)
+    net[linked_mask(sv.case)] = np.nan            # linked storage is not cyclic inside a period: closure is empty (7.2 outputs)
     closure = pd.DataFrame({"resource": np.repeat(st.ids, len(sv.case.periods)),
                             "period": np.tile(sv.case.periods, len(st.ids)), "closure_residual_mwh": net.ravel()})
     return StorageReport(hourly=hourly, closure=closure)
@@ -148,7 +160,9 @@ def soc_recompute_residual(sv: Solved) -> float:
         return 0.0
     sig, eta_c, eta_d = (a[:, None, None] for a in (st.sigma, st.eta_c, st.eta_d))
     e = sv.var("soc")
-    resid = e - (1 - sig) * np.roll(e, 1, axis=2) - eta_c * sv.var("ch") + sv.var("dis") / eta_d
+    prev = np.roll(e, 1, axis=2)
+    prev[linked_mask(sv.case), :, 0] = 0.0         # linked storage: non-cyclic st_soc with e_0 = 0 (formulation 7.2)
+    resid = e - (1 - sig) * prev - eta_c * sv.var("ch") + sv.var("dis") / eta_d
     return float(np.abs(resid).max())
 
 

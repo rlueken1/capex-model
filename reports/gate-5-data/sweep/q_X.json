@@ -1,0 +1,2298 @@
+{
+ "4": {
+  "Q2": {
+   "value": 0.02283135460343134,
+   "limit": 0.02,
+   "ok": false
+  },
+  "Q3": {
+   "ok": true,
+   "table": [
+    {
+     "index": "battery_4h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "coal",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "csp",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_cc",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "hydro",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "ldes_100h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "nuclear",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_st",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_pv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_rtpv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "storage",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "wind",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "Q4": {
+   "value": 0.1045805485341278,
+   "limit": 0.03,
+   "ok": false
+  },
+  "Q5": {
+   "value": 0.0,
+   "limit": 0.01,
+   "ok": true
+  },
+  "Q14": {
+   "value": 0.410328584160898,
+   "limit": 0.1,
+   "ok": false
+  },
+  "Q8": {
+   "value": 0.0874479786599553,
+   "limit": 0.05,
+   "ok": false,
+   "n_cells": 72,
+   "onpeak_mismatch_share": 0.0
+  },
+  "Q7X": {
+   "system": 0.04801636816375174,
+   "max_zone": 0.05080936122415132,
+   "full": 0.048852467834109896
+  },
+  "Q9X": {
+   "bias": -0.28396846671607856,
+   "r": 0.4337087327654748,
+   "n_months": 12,
+   "ok": false
+  },
+  "Q11": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 122976.57749315078,
+     "ref": 267467.6675888905,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q12": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 296.4524185488895,
+     "ref": 241.043732358295,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q13": {
+   "c": 0.0,
+   "ref": 0.0,
+   "ok": true
+  },
+  "all_ok": false
+ },
+ "8": {
+  "Q2": {
+   "value": 0.0276380304443834,
+   "limit": 0.02,
+   "ok": false
+  },
+  "Q3": {
+   "ok": true,
+   "table": [
+    {
+     "index": "battery_4h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "coal",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "csp",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_cc",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "hydro",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "ldes_100h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "nuclear",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_st",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_pv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_rtpv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "storage",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "wind",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "Q4": {
+   "value": 0.0351312339542627,
+   "limit": 0.03,
+   "ok": false
+  },
+  "Q5": {
+   "value": 0.0,
+   "limit": 0.01,
+   "ok": true
+  },
+  "Q14": {
+   "value": 0.1588914389916419,
+   "limit": 0.1,
+   "ok": false
+  },
+  "Q8": {
+   "value": 0.03370396813314243,
+   "limit": 0.05,
+   "ok": true,
+   "n_cells": 72,
+   "onpeak_mismatch_share": 0.3053435114503817
+  },
+  "Q7X": {
+   "system": 0.011043863568553582,
+   "max_zone": 0.011573431765658239,
+   "full": 0.011376733154197212
+  },
+  "Q9X": {
+   "bias": -0.10240226893535334,
+   "r": 0.9328371281009837,
+   "n_months": 12,
+   "ok": true
+  },
+  "Q11": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 211892.57914406242,
+     "ref": 267467.6675888905,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q12": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 213.413327344944,
+     "ref": 241.043732358295,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q13": {
+   "c": 0.0,
+   "ref": 0.0,
+   "ok": true
+  },
+  "all_ok": false
+ },
+ "12": {
+  "Q2": {
+   "value": 0.004789272600035726,
+   "limit": 0.02,
+   "ok": true
+  },
+  "Q3": {
+   "ok": true,
+   "table": [
+    {
+     "index": "battery_4h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "coal",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "csp",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_cc",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "hydro",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "ldes_100h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "nuclear",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_st",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_pv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_rtpv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "storage",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "wind",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "Q4": {
+   "value": 0.0189073844991131,
+   "limit": 0.03,
+   "ok": true
+  },
+  "Q5": {
+   "value": 0.0,
+   "limit": 0.01,
+   "ok": true
+  },
+  "Q14": {
+   "value": 0.0888720306493026,
+   "limit": 0.1,
+   "ok": true
+  },
+  "Q8": {
+   "value": 0.022771174214546795,
+   "limit": 0.05,
+   "ok": true,
+   "n_cells": 72,
+   "onpeak_mismatch_share": 0.10305343511450382
+  },
+  "Q7X": {
+   "system": 0.007759596830153648,
+   "max_zone": 0.009138004553665978,
+   "full": 0.008092466415797278
+  },
+  "Q9X": {
+   "bias": -0.06818772884410809,
+   "r": 0.9116458693306264,
+   "n_months": 12,
+   "ok": true
+  },
+  "Q11": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 231464.50705011765,
+     "ref": 267467.6675888905,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q12": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 211.09513553894183,
+     "ref": 241.043732358295,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q13": {
+   "c": 0.0,
+   "ref": 0.0,
+   "ok": true
+  },
+  "all_ok": true
+ },
+ "16": {
+  "Q2": {
+   "value": 0.003127523609143942,
+   "limit": 0.02,
+   "ok": true
+  },
+  "Q3": {
+   "ok": true,
+   "table": [
+    {
+     "index": "battery_4h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "coal",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "csp",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_cc",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "hydro",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "ldes_100h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "nuclear",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_st",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_pv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_rtpv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "storage",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "wind",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "Q4": {
+   "value": 0.0162667314991553,
+   "limit": 0.03,
+   "ok": true
+  },
+  "Q5": {
+   "value": 0.0,
+   "limit": 0.01,
+   "ok": true
+  },
+  "Q14": {
+   "value": 0.1198971339987354,
+   "limit": 0.1,
+   "ok": false
+  },
+  "Q8": {
+   "value": 0.02114239450566087,
+   "limit": 0.05,
+   "ok": true,
+   "n_cells": 72,
+   "onpeak_mismatch_share": 0.22137404580152673
+  },
+  "Q7X": {
+   "system": 0.009771997376360045,
+   "max_zone": 0.011359175912848221,
+   "full": 0.009920407947370563
+  },
+  "Q9X": {
+   "bias": -0.08163268537456797,
+   "r": 0.9264128883261963,
+   "n_months": 12,
+   "ok": true
+  },
+  "Q11": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 221967.28637203458,
+     "ref": 267467.6675888905,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q12": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 270.23766844188697,
+     "ref": 241.043732358295,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q13": {
+   "c": 0.0,
+   "ref": 0.0,
+   "ok": true
+  },
+  "all_ok": false
+ },
+ "24": {
+  "Q2": {
+   "value": 0.008654311004058819,
+   "limit": 0.02,
+   "ok": true
+  },
+  "Q3": {
+   "ok": true,
+   "table": [
+    {
+     "index": "battery_4h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "coal",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "csp",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_cc",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "hydro",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "ldes_100h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "nuclear",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_st",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_pv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_rtpv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "storage",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "wind",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "Q4": {
+   "value": 0.0126799507779365,
+   "limit": 0.03,
+   "ok": true
+  },
+  "Q5": {
+   "value": 0.0,
+   "limit": 0.01,
+   "ok": true
+  },
+  "Q14": {
+   "value": 0.0877992433218037,
+   "limit": 0.1,
+   "ok": true
+  },
+  "Q8": {
+   "value": 0.016051093079042678,
+   "limit": 0.05,
+   "ok": true,
+   "n_cells": 72,
+   "onpeak_mismatch_share": 0.1450381679389313
+  },
+  "Q7X": {
+   "system": 0.004500357928855557,
+   "max_zone": 0.005982271842329069,
+   "full": 0.00465224335355876
+  },
+  "Q9X": {
+   "bias": -0.03321293028989331,
+   "r": 0.9666657812221553,
+   "n_months": 12,
+   "ok": true
+  },
+  "Q11": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 258144.34540581843,
+     "ref": 267467.6675888905,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q12": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 236.72918963793768,
+     "ref": 241.043732358295,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q13": {
+   "c": 0.0,
+   "ref": 0.0,
+   "ok": true
+  },
+  "all_ok": true
+ },
+ "32": {
+  "Q2": {
+   "value": 0.0017393125925818332,
+   "limit": 0.02,
+   "ok": true
+  },
+  "Q3": {
+   "ok": true,
+   "table": [
+    {
+     "index": "battery_4h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "coal",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "csp",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_cc",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "hydro",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "ldes_100h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "nuclear",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_st",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_pv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_rtpv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "storage",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "wind",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "Q4": {
+   "value": 0.0101588258329767,
+   "limit": 0.03,
+   "ok": true
+  },
+  "Q5": {
+   "value": 0.0,
+   "limit": 0.01,
+   "ok": true
+  },
+  "Q14": {
+   "value": 0.0689741191546978,
+   "limit": 0.1,
+   "ok": true
+  },
+  "Q8": {
+   "value": 0.015401636947590091,
+   "limit": 0.05,
+   "ok": true,
+   "n_cells": 72,
+   "onpeak_mismatch_share": 0.13740458015267176
+  },
+  "Q7X": {
+   "system": 0.0033172616257260584,
+   "max_zone": 0.0045181317121446045,
+   "full": 0.003465251962977052
+  },
+  "Q9X": {
+   "bias": -0.011171894040794396,
+   "r": 0.9745012746650767,
+   "n_months": 12,
+   "ok": true
+  },
+  "Q11": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 261597.6606020331,
+     "ref": 267467.6675888905,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": -6.928387873916382e-11,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q12": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 245.76478846525086,
+     "ref": 241.043732358295,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q13": {
+   "c": 0.0,
+   "ref": 0.0,
+   "ok": true
+  },
+  "all_ok": true
+ },
+ "48": {
+  "Q2": {
+   "value": 0.0008093048540800459,
+   "limit": 0.02,
+   "ok": true
+  },
+  "Q3": {
+   "ok": true,
+   "table": [
+    {
+     "index": "battery_4h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "coal",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "csp",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_cc",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "hydro",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "ldes_100h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "nuclear",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_st",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_pv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_rtpv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "storage",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "wind",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "Q4": {
+   "value": 0.011414611456669,
+   "limit": 0.03,
+   "ok": true
+  },
+  "Q5": {
+   "value": 0.0,
+   "limit": 0.01,
+   "ok": true
+  },
+  "Q14": {
+   "value": 0.0499386276605763,
+   "limit": 0.1,
+   "ok": true
+  },
+  "Q8": {
+   "value": 0.013572619782584146,
+   "limit": 0.05,
+   "ok": true,
+   "n_cells": 72,
+   "onpeak_mismatch_share": 0.1450381679389313
+  },
+  "Q7X": {
+   "system": 0.006162339127962732,
+   "max_zone": 0.007338540008826619,
+   "full": 0.006294018292633148
+  },
+  "Q9X": {
+   "bias": 0.04080706763447777,
+   "r": 0.9894910567250624,
+   "n_months": 12,
+   "ok": true
+  },
+  "Q11": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 293584.41768506326,
+     "ref": 267467.6675888905,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q12": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 245.3233926563012,
+     "ref": 241.043732358295,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q13": {
+   "c": 0.0,
+   "ref": 0.0,
+   "ok": true
+  },
+  "all_ok": true
+ },
+ "61": {
+  "Q2": {
+   "value": 0.0008718573544230795,
+   "limit": 0.02,
+   "ok": true
+  },
+  "Q3": {
+   "ok": true,
+   "table": [
+    {
+     "index": "battery_4h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "coal",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "csp",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_cc",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "gas_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "hydro",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "ldes_100h",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "nuclear",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_ct",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "oil_st",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_pv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "solar_rtpv",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "storage",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    },
+    {
+     "index": "wind",
+     "x": 0.0,
+     "x0": 0.0,
+     "diff": 0.0,
+     "limit": 0.0,
+     "ok": true
+    }
+   ]
+  },
+  "Q4": {
+   "value": 0.0066958447377646,
+   "limit": 0.03,
+   "ok": true
+  },
+  "Q5": {
+   "value": 0.0,
+   "limit": 0.01,
+   "ok": true
+  },
+  "Q14": {
+   "value": 0.0261659228338243,
+   "limit": 0.1,
+   "ok": true
+  },
+  "Q8": {
+   "value": 0.010672871929806626,
+   "limit": 0.05,
+   "ok": true,
+   "n_cells": 72,
+   "onpeak_mismatch_share": 0.10305343511450382
+  },
+  "Q7X": {
+   "system": 0.004070558844352935,
+   "max_zone": 0.004728002133801144,
+   "full": 0.004178358881818157
+  },
+  "Q9X": {
+   "bias": 0.03171897627406954,
+   "r": 0.991715799928156,
+   "n_months": 12,
+   "ok": true
+  },
+  "Q11": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 286961.48640347435,
+     "ref": 267467.6675888905,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": 4.998685239385587e-11,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": 0.0,
+     "ref": 0.0,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q12": {
+   "ok": true,
+   "judged": 0,
+   "rows": [
+    {
+     "resource_id": "313_storage_1",
+     "c": 247.23613970335728,
+     "ref": 241.043732358295,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r1_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r2_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_battery_4h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    },
+    {
+     "resource_id": "x_r3_ldes_100h",
+     "c": NaN,
+     "ref": NaN,
+     "rel": NaN,
+     "judged": false,
+     "ok": true
+    }
+   ]
+  },
+  "Q13": {
+   "c": 0.0,
+   "ref": 0.0,
+   "ok": true
+  },
+  "all_ok": true
+ }
+}

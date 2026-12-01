@@ -13,6 +13,7 @@ team of role agents. The repo is the only memory between sessions.
 2. `DECISIONS.md` — settled decisions. Do not reopen them without a new reason.
 3. The latest file in `reports/` (if any).
 
+(Prep items also run when the next gate item is already claimed; see "Concurrent runs".)
 If `PLAN.md` says `STATUS: AWAITING_OWNER_REVIEW`, do **no** gate work. Instead do the next
 unchecked item under "Prep while awaiting owner review" in PLAN.md, on branch `prep`
 (create it from the current gate branch if missing; fetch and rebase before pushing). If
@@ -20,9 +21,10 @@ none is left, append one line to `reports/session-log.md` ("skipped: awaiting re
 
 ## Concurrent runs (burst schedules) — claim before you work
 Runs may start every 20 minutes and overlap. Before doing any work:
-1. Pick the item: the next unchecked gate item in PLAN.md, unless it is already claimed or
-   STATUS is AWAITING_OWNER_REVIEW — then the next unchecked, unclaimed prep item whose
-   "Needs Px done" prerequisite is ticked. Gate items stay strictly in order: never start a
+1. Pick the item: the next unchecked gate item in PLAN.md. If it is already claimed (by a
+   live, non-stale claim), or STATUS is AWAITING_OWNER_REVIEW, take instead the next
+   unchecked, unclaimed prep item whose "Needs Px done" prerequisite is ticked, whatever
+   STATUS says (owner, 2026-11-26). Prep stays on branch `prep` and never touches `src/capex/`. Gate items stay strictly in order: never start a
    later gate item while an earlier one is unchecked.
 2. Claim it on the gate branch: change `- [ ]` to `- [~]` and append `(claimed <ISO UTC>)`
    on that item's line, commit "claim <item>", push. If the push is rejected, fetch,
@@ -49,6 +51,9 @@ Dashboard writes: on a version conflict, re-read and retry once.
 - **No 8760 capacity expansion.** Time structure is weighted representative 3-day periods
   (see DECISIONS.md). A one-off full-year *fixed-fleet dispatch* check is allowed.
 - **Solver:** HiGHS via `highspy`; keep the model solver-agnostic.
+- **Linear builds only** (owner, DECISIONS 77): capacity expansion is an LP. Build variables are continuous
+  (0 ≤ x ≤ X^max); no integer or binary variables anywhere. If a feature seems to need integers, linearize it or
+  ask the owner first.
 - **Network:** this cloud workspace usually cannot reach data websites (EIA, PJM, NREL).
   Downloads run in GitHub Actions workflows (`.github/workflows/`), which cache data as
   artifacts. If that isn't possible, record it in PLAN.md under "Needs owner" and move on.
@@ -72,9 +77,11 @@ Dashboard writes: on a version conflict, re-read and retry once.
 2. Tick the item in PLAN.md, update "Next".
 3. Append 3–5 lines to `reports/session-log.md`: date, item, result, tests passed/failed,
    anything needing the owner.
-4. Update the owner's status dashboard per `docs/status-dashboard.md` (summary, gates,
-   items, decisions, one session row).
-5. Send the owner a ≤5-line summary (SendUserMessage / PushNotification if available).
+4. If this session added or changed anything under `cases/` or `src/capex/`: refresh the Model results tab —
+   `python scripts/export_dashboard.py /tmp/dash_out`, commit `reports/dashboard/`, upload the files and repoint the
+   datasets per `docs/status-dashboard.md` ("Model results tab"). Then update the owner's status dashboard per
+   `docs/status-dashboard.md` (summary, gates, items, decisions, one session row).
+5. Send the owner a ≤5-line summary (name the top key finding if results were refreshed) (SendUserMessage / PushNotification if available).
 
 ## Layout
 - `docs/formulation.md` — math spec (sets, params, vars, constraints, objective)

@@ -1,0 +1,54 @@
+case_id: T6_forced
+description: Synthetic leap year with forced extremes in blocks 12/40/77/95 and a
+  daily-gas spike; T6d/T6f
+schema_version: S-0.1
+formulation_version: F-0.4
+base_dollar_year: 2024
+model_year: 2020
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: synth_unused
+seed: 0
+solver:
+  name: highs
+switches: {}
+tables:
+  periods:
+    file: periods.csv
+    sha256: 4ebc36301416c251009fcd2f1e80c0283849fe02b04e5c7ffaef1814a15d39d7
+  zones:
+    file: zones.csv
+    sha256: 017a1e7415cbace44457721eaae407ea198d2d722d38eec2fc50d3a8ff5f130d
+  load:
+    file: load.csv
+    sha256: cf00abc63e37eca400d30c6548da77b082ca4ba2f155d2216c92760da629e572
+  load_meta:
+    file: load_meta.csv
+    sha256: 1cedc4f348d074ae8e62eddc7cd2cc9d9df383ff5b4c5ddbe80b7e318b067dee
+  resources:
+    file: resources.csv
+    sha256: 43b51b8d61dfa1fba6c967a0f965c148ce112cdab136fbe1fe2a45718217ccf0
+  finance:
+    file: finance.csv
+    sha256: 1c1d19dbe25b547bfbabb561a359032e68fe77ab5deb2a447eeedb4d9c2e4fb5
+  availability:
+    file: availability.csv
+    sha256: 4fbf93103338ea2f75089881d5eb0072cae41973c5018340151510c0a4a5d5ea
+  availability_meta:
+    file: availability_meta.csv
+    sha256: bd57a5fecd544cf85d5c33594a951b2c8c4b531d1aafbae9c9d7d2a475f3ed16
+  fuel_map:
+    file: fuel_map.csv
+    sha256: 8d37ccfd48f959d5c82bfeb68309bbf0ea7866e579763ac73f04197c88b02868
+  fuel_prices:
+    file: fuel_prices.csv
+    sha256: dd9f3eaca88bdd5329eb169db095de1aaa15c3306c3e34d9012bf95f1204ccf8
+  fuel_prices_meta:
+    file: fuel_prices_meta.csv
+    sha256: c34cf9c1db6de97b380892cc4ee728e1909ef388ef4b0902f459f98487269c56
+  sources:
+    file: ../../data/common/sources.csv
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f

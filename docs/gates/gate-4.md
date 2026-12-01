@@ -1,7 +1,7 @@
 # Gate 4 — RTS-GMLC fixed-fleet dispatch vs the PLEXOS reference; first performance-ledger rows: exit criteria
 
-Status: **DRAFT (prep item P12, formulation lead, 2026-11-27) — NOT APPROVED. Owner approves or amends this at the start
-of Gate 4.** Once approved, the criteria are frozen (docs/gates/README.md). Branch `gate-4` is created from `gate-3`.
+Status: **APPROVED by owner 2026-11-27 (DECISIONS 55; drafted as prep item P12, formulation lead). Criteria frozen
+(docs/gates/README.md); O1–O7 answered yes.** Branch `gate-4` is created from `gate-3`.
 Inputs: DECISIONS 3, 29, 45–47, 52(3), 54(7, 10); reports/gate-3-review.md §4 (a)–(c); reports/gate-3-spec-trace.md
 (F3-3, F3-9, F3-12, F3-13); docs/drafts/architecture-spec.md §A (feature-block contract A1–A10); `cases/rts_gmlc/`;
 `cases/raw/rts_gmlc/`. Gate numbers follow DECISIONS 43: reserves = Gate 9, linearized UC = Gate 11.

@@ -1,0 +1,28 @@
+check_id,family,status,value,tolerance,detail
+solver.optimal,solver,pass,0.0,0.0,Optimal
+balance,balance,pass,2.2737367544323206e-12,0.001,max |LHS-D| MW; audit_profile=standard warn>0.001 fail>0.1
+strong_duality,strong_duality,pass,4.103964459298851e-15,1e-07,primal 401674810.615944 dual 401674810.615943 $ (excl. Z0)
+comp_slack,comp_slack,pass,0.0,1e-08,
+dual_sign,dual_sign,pass,5.551115123125783e-17,1e-09,
+zero_profit,zero_profit,pass,0.0,0.0,all candidates ok
+revenue_identity,revenue_identity,pass,3.9189544542910957e-16,1e-06,
+storage_reduced_costs,zero_profit,pass,0.0,1e-06,"recomputed vs solver reduced costs of xP, xE (scaled units)"
+decomposition,decomposition,pass,0.0,1e-09,Z total 401674810.615944 incl. Z0 0.000000
+storage.closure,storage,pass,5.684341886080802e-14,1e-06,"cyclic energy closure, MWh"
+storage.soc_recompute,storage,pass,2.842170943040401e-14,0.001,"st_soc residual recomputed from case eta_c, eta_d, sigma, MWh; audit_profile=standard warn>0.001 fail>0.1"
+storage.simul_chdis,storage,pass,0.0,,hours with simultaneous charge and discharge (not an error)
+basis_valid,price_setter,pass,0.0,0.0,basic solution required (section 4)
+price_setter.unexplained,price_setter,pass,0.0,0.0,UNEXPLAINED zone-hours
+price_setter.link_inconsistent,price_setter,pass,0.0,0.0,link-hours with inconsistent price gap / bound / congestion rent
+price_setter.shares_sum_to_one,price_setter,pass,1.1102230246251565e-16,1e-09,
+conditioning.matrix_ratio,conditioning,pass,1083.5692442366962,1000000.0,warn>1e+06 fail>1e+09
+conditioning.objective_ratio,conditioning,pass,26176.49313521467,100000000.0,warn>1e+08 fail>1e+11
+conditioning.rhs_ratio,conditioning,pass,29748.731787979214,1000000.0,warn>1e+06 fail>1e+09
+conditioning.bound_max,conditioning,pass,2.85,100000.0,warn>100000 fail>1e+07
+conditioning.primal_infeasibility,conditioning,pass,0.0,1e-07,warn>1e-07 fail>1e-05
+conditioning.dual_infeasibility,conditioning,pass,1.1102230246251565e-16,1e-07,warn>1e-07 fail>1e-05
+conditioning.bal_residual_mw,conditioning,pass,2.2737367544323206e-12,0.001,warn>0.001 fail>0.1
+ts.weights,ts,pass,0.0,1e-09,"identity 0, floor 0, forced w != 1: 0, w vs block_map 0"
+ts.assignment,ts,pass,0.0,0.0,0 violations over 122 blocks
+ts.data_copy,ts,pass,0.0,1e-12,"demand 0, availability 0, phi 0"
+ts.fit,ts,warn,29.0,0.0,energy_err_pre 0.209 > 0.05; |s_q - 1| 0.0725 for vre:101_pv_1; |s_q - 1| 0.0717 for vre:101_pv_2; |s_q - 1| 0.0914 for vre:101_pv_4; |s_q - 1| 0.0605 for vre:102_pv_1; |s_q - 1| 0.0567 for vre:102_pv_2; |s_q - 1| 0.0619 for vre:104_pv_1; |s_q - 1| 0.0619 for vre:113_pv_1; |s_q - 1| 0.0537 for vre:118_rtpv_1; |s_q - 1| 0.0536 for vre:118_rtpv_2; |s_q - 1| 0.0586 for vre:118_rtpv_4; |s_q - 1| 0.0602 for vre:118_rtpv_5; |s_q - 1| 0.0557 for vre:118_rtpv_6; |s_q - 1| 0.141 for vre:122_hydro_1; |s_q - 1| 0.141 for vre:122_hydro_2; |s_q - 1| 0.141 for vre:122_hydro_3; |s_q - 1| 0.141 for vre:122_hydro_4; |s_q - 1| 0.141 for vre:122_hydro_5; |s_q - 1| 0.141 for vre:122_hydro_6; |s_q - 1| 0.129 for vre:122_wind_1; |s_q - 1| 0.0945 for vre:212_csp_1; |s_q - 1| 0.0759 for vre:215_pv_1; |s_q - 1| 0.145 for vre:309_wind_1; |s_q - 1| 0.09 for vre:317_wind_1; |s_q - 1| 0.078 for vre:320_rtpv_6; clipping residual 0.046 of vre:122_wind_1; clipping residual 0.0733 of vre:212_csp_1; clipping residual 0.0224 of vre:309_wind_1; clipping residual 0.0173 of vre:317_wind_1

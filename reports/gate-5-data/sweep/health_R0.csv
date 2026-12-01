@@ -1,0 +1,30 @@
+check_id,family,status,value,tolerance,detail
+solver.optimal,solver,pass,0.0,0.0,Optimal
+balance,balance,pass,4.092726157978177e-12,0.001,max |LHS-D| MW; audit_profile=standard warn>0.001 fail>0.1
+strong_duality,strong_duality,pass,7.446008651689071e-14,1e-07,primal 400789151.583306 dual 400789151.583276 $ (excl. Z0)
+comp_slack,comp_slack,pass,0.0,1e-08,
+dual_sign,dual_sign,pass,6.938893903907228e-18,1e-09,
+zero_profit,zero_profit,pass,0.0,0.0,all candidates ok
+revenue_identity,revenue_identity,pass,5.793732595091915e-16,1e-06,
+storage_reduced_costs,zero_profit,pass,0.0,1e-06,"recomputed vs solver reduced costs of xP, xE (scaled units)"
+decomposition,decomposition,pass,0.0,1e-09,Z total 400789151.583306 incl. Z0 0.000000
+storage.closure,storage,pass,0.0,1e-06,"cyclic energy closure, MWh"
+storage.soc_recompute,storage,pass,5.684341886080802e-14,0.001,"st_soc residual recomputed from case eta_c, eta_d, sigma, MWh; audit_profile=standard warn>0.001 fail>0.1"
+storage.simul_chdis,storage,pass,0.0,,hours with simultaneous charge and discharge (not an error)
+basis_valid,price_setter,pass,0.0,0.0,basic solution required (section 4)
+price_setter.unexplained,price_setter,pass,0.0,0.0,UNEXPLAINED zone-hours
+price_setter.link_inconsistent,price_setter,pass,0.0,0.0,link-hours with inconsistent price gap / bound / congestion rent
+price_setter.shares_sum_to_one,price_setter,pass,0.0,1e-09,
+conditioning.matrix_ratio,conditioning,pass,1083.5692442366962,1000000.0,warn>1e+06 fail>1e+09
+conditioning.objective_ratio,conditioning,pass,1246.4996731054605,100000000.0,warn>1e+08 fail>1e+11
+conditioning.rhs_ratio,conditioning,pass,28510.035532507445,1000000.0,warn>1e+06 fail>1e+09
+conditioning.bound_max,conditioning,pass,2.85,100000.0,warn>100000 fail>1e+07
+conditioning.primal_infeasibility,conditioning,pass,0.0,1e-07,warn>1e-07 fail>1e-05
+conditioning.dual_infeasibility,conditioning,pass,2.42861286636753e-17,1e-07,warn>1e-07 fail>1e-05
+conditioning.bal_residual_mw,conditioning,pass,4.092726157978177e-12,0.001,warn>0.001 fail>0.1
+ts.weights,ts,pass,0.0,1e-09,"identity 0, floor 0, forced w != 1: 0, w vs block_map 0"
+ts.assignment,ts,pass,0.0,0.0,0 violations over 122 blocks
+ts.data_copy,ts,pass,0.0,1e-12,"demand 0, availability 0, phi 0"
+storage.link_recompute,storage,pass,7.105427357601002e-13,0.001,"st_soc (non-cyclic), B_j incl. year closure and e^chr vs the chronological recursion from case data, MWh; audit_profile=standard warn>0.001 fail>0.1"
+storage.link_bounds,storage,pass,5.684341886080802e-14,0.001,"max violation of 0 <= e^chr <= E_r, MWh; audit_profile=standard warn>0.001 fail>0.1"
+storage.link_duals,storage,pass,6.017841856913943e-15,1e-07,"soc_hi / soc_lo stationarity: sum_t y^imax = sum_{rep(j)=p} y^hi (likewise imin, lo), relative"

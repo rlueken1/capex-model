@@ -1,8 +1,8 @@
 # Gate 5 — Representative periods + inter-period storage + renewables: exit criteria
 
-Status: **DRAFT — revision 2 (prep item P13, 2026-11-28; revision 1 = P7, 2026-11-26). Not approved.** The owner approves
-(or amends) it before Gate 5 work starts; criteria are then frozen (docs/gates/README.md). Branch `gate-5` (created from
-`gate-4` on 2026-11-28, DECISIONS 62).
+Status: **APPROVED by the owner 2026-11-28 (live session, "Yes to all" to §12 questions 1–19; DECISIONS 63).** Drafted on
+`prep` as P7 (revision 1, 2026-11-26) and P13 (revision 2, 2026-11-28); copied to `gate-5` unchanged apart from this line.
+Criteria are frozen (docs/gates/README.md). Branch `gate-5` (created from `gate-4` on 2026-11-28, DECISIONS 62).
 Spec: `docs/drafts/gate5-rep-periods-spec.md` (§7.1–§7.2, §8 additions) and `docs/drafts/architecture-spec.md` §A
 (feature-block contract) and §C (weighted rep-period price duration curve, DECISIONS 45). The W-spec item (§10) copies
 both into formulation.md as **F-0.5**. First gate under the scoreboard and complexity-review rules (README §3–4);

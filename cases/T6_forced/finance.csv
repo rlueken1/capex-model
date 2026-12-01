@@ -1,0 +1,2 @@
+finance_class,mode,wacc_real_frac,source_id,vintage,retrieved,method,confidence,basis
+synth_unused,simple_crf,0.07,synthetic_t6,G5-3,2026-11-28,assumed,low,"placeholder required by the loader; existing fleet only, never used"

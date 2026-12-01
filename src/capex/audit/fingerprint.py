@@ -12,6 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 from .. import FORMULATION_VERSION
+from .. import ts
 from ..data import Case
 from ..solver import Solution
 
@@ -50,7 +51,7 @@ def git_state() -> tuple[str, str]:
     try:
         commit = _git(["rev-parse", "HEAD"]).decode().strip()
         diff = _git(["diff", "HEAD", "--", *CODE_PATHS])
-        untracked = sorted(_git(["ls-files", "--others", "--exclude-standard", "--", *CODE_PATHS]).decode().split())
+        untracked = sorted(_git(["ls-files", "--others", "--exclude-standard", "-z", "--", *CODE_PATHS]).decode().split("\0")[:-1])
     except (OSError, subprocess.CalledProcessError):
         return "unknown", "unknown"
     digest = hashlib.sha256(diff)
@@ -71,7 +72,7 @@ def package_versions() -> dict[str, str]:
 
 def fingerprint_components(case: Case, solution: Solution, scaling: dict) -> dict:
     commit, dirty = git_state()
-    return {
+    comps = {
         "tables": {k: hashlib.sha256(canonical_table(v).encode()).hexdigest() for k, v in sorted(case.tables.items())},
         "config": json.loads(json.dumps(case.config, sort_keys=True, default=str)),
         "tolerances": case.tolerances.as_dict(), "scaling": scaling, "formulation_version": FORMULATION_VERSION,
@@ -79,6 +80,7 @@ def fingerprint_components(case: Case, solution: Solution, scaling: dict) -> dic
         "solver": {"name": solution.solver_name, "version": solution.solver_version,
                    "options": json.loads(json.dumps(solution.options, sort_keys=True))},
         "python": sys.version, "packages": package_versions(), "seed": case.seed}
+    return comps | ({"ts": ts.fingerprint_component(case)} if case.ts is not None else {})
 
 
 def run_fingerprint(case: Case, solution: Solution, scaling: dict, valid: bool) -> Fingerprint:

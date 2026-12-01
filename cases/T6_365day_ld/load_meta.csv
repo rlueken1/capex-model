@@ -1,0 +1,2 @@
+zone,net_of_btm,year,source_id,vintage,retrieved,method,confidence,basis
+A,False,2021,synthetic_t6,G5-3,2026-11-28,assumed,low,"synthetic hourly load (closed form, scripts/make_t6_cases.py); gross load, no BTM solar in the case"
