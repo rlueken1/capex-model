@@ -379,7 +379,7 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   case transforms in the test) on all T5b toys; X(12) runs marked slow. Needs P18, P19 done.
 - [-] P28 (dropped 2026-12-01: gate twin on `gate-5b`) Verifier [Sonnet], branch `prep`: §9.5 mutations M18–M22 (strict xfail where the check needs G5b-4a) and L1 linearity
   (empty integrality vector on every case) → `tests/gate5b/test_mutations.py`. Needs P18, P19 done.
-- [ ] P29 Builder [Sonnet], branch `prep`: performance baseline on this cloud workspace (reported only; judged timings are Actions):
+- [~] P29 Builder [Sonnet], branch `prep`: performance baseline on this cloud workspace (reported only; judged timings are Actions): (claimed 2026-12-01T23:42Z)
   `scripts/perf_probe.py` (no `src/capex/` edit) on `rts_gmlc_x` X(n), n = 4/8/12/16/24/32/48 — rows/cols/nnz, stage times, peak
   RSS, machine record, and solver options S1–S4 via highspy options if reachable → `reports/drafts/perf-baseline-5b.md`.
 - [ ] P30 Builder [Sonnet], branch `prep`: same probe on `_rep{2,4,7}` and `_tr{2,4,8}` (n = 12) and `_nodal` (n ≤ 12); fit
