@@ -259,23 +259,25 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
 Criteria approved 2026-12-01 (DECISIONS 79). Written by scrum 2026-12-01. `gate-5b` created 2026-12-01 (G5-11 done); items are claimable in order. One item per session, in order; builder ≠ verifier; builds stay linear (continuous
 MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or changes a case or `src/capex/` runs the dashboard export
 (DECISIONS 77(2)). Items are written from the spec on `gate-5b` (prep twins P17–P28, P32 were dropped when `gate-5b` opened).
-- [~] G5b-1 Formulation lead [Opus], branch `gate-5b`: apply F-0.6 (gate-5b §10: formulation §3 C1–C9, `build_cert.csv`, (claimed 2026-12-01T17:49Z)
-  `audit.build_range`; §10 T5b toys + rule S; benchmarks Q16–Q19; L1) from the P17 draft; one DECISIONS entry. Spec only, no case.
-- [ ] G5b-2a Data lead [Sonnet], branch `gate-5b`: land the toys `cases/T5b_screen`, `T5b_arb(_b)`, `T5b_vres(_b)`, `T5b_2zone(_b)`
-  (P18/P19) and the P15 `cases/rts_gmlc_x`; local solve matches gate-5b §3; `rts_gmlc` byte-identical; dashboard export.
-- [ ] G5b-2b Data lead [Sonnet], branch `gate-5b`: land the X-family (`rts_gmlc_x_hgas/_lcstor/_ret/_green/_green_cp/_nodal`,
-  generated `_rep{2,4,7}`/`_tr{2,4,8}`; P22–P24) with frozen [A] knob values in `assumptions.csv`; dashboard export.
-- [ ] G5b-3 Verifier [Sonnet], branch `gate-5b`: land/finish `tests/gate5b/` and `tests/xcheck/` (P20, P21, P25–P28): §3 toys,
+- [x] G5b-1 Formulation lead [Opus], branch `gate-5b`: apply F-0.6 (gate-5b §10: formulation §3 C1–C9, `build_cert.csv`,
+  `audit.build_range`; §10 T5b toys + rule S; benchmarks Q16–Q19; L1) directly from gate-5b.md (P17 dropped); one DECISIONS entry (81). Spec only, no case.
+- [ ] G5b-2a Data lead [Sonnet], branch `gate-5b`: write (formulation §10 T5b; declared `F-0.5` until G5b-4a) the toys `cases/T5b_screen`, `T5b_arb(_b)`, `T5b_vres(_b)`, `T5b_2zone(_b)`
+  and the P15 `cases/rts_gmlc_x`; local solve matches gate-5b §3; `rts_gmlc` byte-identical; dashboard export.
+- [ ] G5b-2b Data lead [Sonnet], branch `gate-5b`: the X-family (`rts_gmlc_x_hgas/_lcstor/_ret/_green/_green_cp/_nodal`,
+  generated `_rep{2,4,7}`/`_tr{2,4,8}`) with frozen [A] knob values in `assumptions.csv`; dashboard export.
+- [ ] G5b-3 Verifier [Sonnet], branch `gate-5b`: `tests/gate5b/` and `tests/xcheck/`: §3 toys,
   §4 recompute, §5 I/P, §6 xcheck, rule S, M18–M22, L1; strict xfail only where G5b-4 code is missing. Cases: all T5b toys,
   `rts_gmlc_x_green_cp`. pytest + CI green.
-- [ ] G5b-4a Builder [Sonnet], branch `gate-5b`: `build_cert.csv` + C1–C9 audit rows (incl. HiGHS dual objective and max
-  infeasibilities). Case `cases/T5b_screen` (all runs write it). G5b-3 strict xfails for C1–C9 flip to pass; dashboard export.
+- [ ] G5b-4a Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5b`: `build_cert.csv` + C1–C9 audit rows
+  (incl. HiGHS dual objective and max infeasibilities), L1 `ModelError`, loader accepts `F-0.6`; `capex.FORMULATION_VERSION` F-0.5 →
+  F-0.6 with the verifier updating version pins in the same commit (DECISIONS 81(8)); switch the `T5b_*` and X-family `case.yaml`
+  declarations to `F-0.6` so their certificates appear on the tab. Case `cases/T5b_screen` (all runs write it). G5b-3 strict xfails for C1–C9 flip to pass; dashboard export.
 - [ ] G5b-4b Builder [Sonnet], branch `gate-5b`: `audit.build_range` (default off, 2 LPs per tech group) → `build_range.csv`;
   off-switch identity on T1–T4, pjm5, C(12). Case `cases/rts_gmlc_x` (non-unique battery builds); dashboard export.
 - [ ] G5b-4c Builder [Sonnet], branch `gate-5b`: `solver.*` option passthrough (method/presolve/crossover/threads/parallel),
   ledger writer columns (machine, stage times, iterations, stage RSS), scoreboard `ref_source_id`/`gate` fields (forward note A);
   defaults byte-identical. Case `cases/rts_gmlc_x`; dashboard export.
-- [ ] G5b-5 Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (from P32; `workflow_dispatch` only: X0/FY/re-sweep per
+- [ ] G5b-5 Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (`workflow_dispatch` only: X0/FY/re-sweep per
   X-family case, scaling + solver matrix) and CI light job (toys + X(12) certificates, ≤ 10 min). Owner copies the workflow to
   `main` and dispatches it → "Needs owner".
 - [ ] G5b-6a Verifier [Sonnet], branch `gate-5b`: run §3–§6 (toys, `green_cp`, X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`):
@@ -390,6 +392,13 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   TODO hooks for G5b-4. Needs P22, P23, P24 done.
 
 ## Next
+
+G5b-1 done 2026-12-01 on `gate-5b` (formulation lead, Opus main session, no subagents; owner live session): **F-0.6** — formulation
+§3.1 build certificates C1–C9 (`build_cert.csv`, health family `build`), `audit.build_range`, L1 linearity; §4 solver-option
+rule (S2 presolve-off is the real default, gate-5b §8 S1 label read accordingly); §8 hooks 14–15, M18–M22; §10 T5b toys + rule S;
+benchmarks G5b row Q16–Q19 + forward note A; data-schema rows (DECISIONS 81). LP unchanged; spec only, no tests run.
+Next: **G5b-2a** (data lead: T5b toy cases + P15 `rts_gmlc_x`). Cases declare `F-0.5` (loadable today; no F-0.6 input needed);
+G5b-4a switches them to `F-0.6` together with the code version bump, so the loader, CI and dashboard never meet an unknown version.
 
 G5-11 done 2026-12-01 (owner, live session): yes to all 11 Gate 5 decisions (DECISIONS 80); `gate-5` merged into `main`; Gate 5 DONE;
 `gate-5b` created from `gate-5` with `docs/gates/gate-5b.md` from `prep`. STATUS: IN_PROGRESS. Next gate item: **G5b-1** (formulation

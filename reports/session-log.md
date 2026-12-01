@@ -501,3 +501,7 @@ Next: P12 (gate-4.md draft).
 - 2026-12-01 G5-11 (owner, live reply in the scrum session; PM Opus executed): yes to all 11 Gate 5 decisions (DECISIONS 80). `gate-5` merged into `main`
   (e963086; only conflict gate5-fullyear.yml n_star default 16 → 12, took gate-5's); Gate 5 DONE; `gate-5b` created from `gate-5` with
   `docs/gates/gate-5b.md` from `prep`. STATUS: IN_PROGRESS. No tests run (no code change). Next: G5b-1 (Opus); prep P17–P32 in parallel.
+- 2026-12-01 G5b-1 (formulation lead, Opus main session, no subagents; owner live session "proceed"): spec F-0.6 — formulation §3.1 build
+  certificates C1–C9 (`build_cert.csv`, health family `build`), `audit.build_range`, L1; §4 solver-option rule (presolve-off S2 is the baseline;
+  gate-5b §8 "S1 default" label read accordingly); §8 hooks 14–15 + M18–M22; §10 T5b toys + rule S; benchmarks G5b row; data-schema rows.
+  DECISIONS 81. LP unchanged; toys spot-checked by hand (Z of screen/arb/vres/2zone match). No tests run (spec only). Next: G5b-2a.

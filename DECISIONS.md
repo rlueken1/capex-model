@@ -600,3 +600,19 @@
     amendment 1 accepted. (7) Gate 5 signed off knowing Q3/Q15 are vacuous; markets items and forward notes (A)–(E) feed Gate 5b.
     (8) G5-11 executed in this live session: `gate-5` merged into `main`, Gate 5 DONE, `gate-5b` created from `gate-5` carrying
     `docs/gates/gate-5b.md` from `prep`.
+81. **G5b-1 spec F-0.6 (formulation lead, Opus, 2026-12-01; owner live session asked to proceed).** Audit and tooling only;
+    the LP is unchanged. (1) formulation §3.1: certificates C1–C7, C9 on every case declaring `F-0.6` (`build_cert.csv`,
+    `build_cert_summary.csv`, health family `build`), cost side recomputed by the audit's own annuity code (no `capex.econ`
+    import), rent side from unscaled duals × case availability; C8 is a cross-run verifier check. (2) C6 money closure gains
+    the term $\sum_{at\_max}(R-C)X^{max}$ (rent of a candidate held at its build limit), missing from gate-5b.md §4's wording;
+    it is zero unless a build limit binds (P4 caps one). (3) Switch `audit.build_range` (off | on | tech list), audit-only,
+    two auxiliary LPs per tech group with $c^\top x\le Z^*(1+10^{-6})$ after the audit; absent ⇒ byte-identical. (4) L1: any
+    integer column is a `ModelError` before the solve (DECISIONS 77); `build.linear` health row on F-0.6 runs. (5) §4 solver
+    options: F-0.6 cases accept a fixed option list; runs without a basis (IPM without crossover, PDLP) are timing records
+    (`valid=false`, basis-dependent checks skipped). **Reading of gate-5b §8:** it labels S1 (presolve on) "default", but
+    the model default is presolve off (DECISIONS 25), so S2 is the baseline and S1 a candidate change under the §8 rule —
+    frozen criteria not edited. (6) §8 hook 14 (+ M18–M22) and hook 15 performance record in `run.json` (non-canonical) and
+    ledger columns. (7) §10 T5b toys (variants as `_b` case dirs) and rule S. (8) benchmarks.md G5b row (Q16–Q19) and the
+    forward-note-A rule for `ref_source_id`/`gate`; data-schema rows for the new outputs. Version: `capex.FORMULATION_VERSION`
+    becomes F-0.6 in G5b-4a, with the verifier updating the version pins in the same commit (as G5-8c); fingerprints of all
+    runs change once, canonical outputs of every F-0.5-and-earlier case stay byte-identical (A10).
