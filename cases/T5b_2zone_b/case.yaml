@@ -1,0 +1,42 @@
+case_id: T5b_2zone_b
+description: "T5b two zones, link 200 MW (variant b)"
+schema_version: S-0.1
+formulation_version: F-0.5
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches: {}
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: a8b335655d5fd8ba5df07835f2b7239658c8f2201d411b7b4e888ac4d5597f99
+  load:
+    file: load.csv
+    sha256: 1ff1ffbe9e0a4bc73a1061728b8ff95128149ad971dc9ab2e540e92d7b94256a
+  load_meta:
+    file: load_meta.csv
+    sha256: 47793c7d91b408073b7402ad5239f5f0c24e8b37652e2ad76efc73ebc98add7e
+  resources:
+    file: resources.csv
+    sha256: c72ec318b16a2871a14ad3a651fee845c70526fcfcbaf85b225ea083639642dc
+  finance:
+    file: finance.csv
+    sha256: f48a3711a2844fa49436b009f8faf65f018576e6249be5143874090cfb36f58d
+  links:
+    file: links.csv
+    sha256: 547e4ee0cc19401a74143141ade935ada0f02a37f45bc86362141c8810182aca
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

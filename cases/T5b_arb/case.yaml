@@ -1,0 +1,39 @@
+case_id: T5b_arb
+description: "T5b storage arbitrage build, C^E=1000"
+schema_version: S-0.1
+formulation_version: F-0.5
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches: {}
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: 5100864760b460ef436e2acc11d618ddc165518e2063b2acd24be714ec177a56
+  load:
+    file: load.csv
+    sha256: 7d90772e052884b1b66c38bd177ffd3284ecd7bcd7af5972d7b3ccecfd9d2fbb
+  load_meta:
+    file: load_meta.csv
+    sha256: 676e4361225492c12106df485499d0f68ecd63bcddc102fdd837d3cb2586c959
+  resources:
+    file: resources.csv
+    sha256: af260dae7032edcbe06891195d184bea67a8da5a82b818b960d28f5c9c19abef
+  finance:
+    file: finance.csv
+    sha256: f48a3711a2844fa49436b009f8faf65f018576e6249be5143874090cfb36f58d
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
