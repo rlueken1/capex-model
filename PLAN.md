@@ -299,7 +299,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   (per-unit floor g ≥ f·Pmax·avail for must-run classes, f from observed/estimated Pmin per data-sources.md), switch `uc.mingen_proxy` default off,
   labelled rows + price-setter class, RTS-GMLC R4-C targets vs the G4-9 fixed-commitment result, ablation identity, how Gate 11 UC replaces it.
   Owner questions at the end. Stays DRAFT. Needs P13 done.
-- [~] P15 Data lead [Sonnet], branch `prep` (DECISIONS 73(2), 76) (claimed 2026-12-01T13:14Z): redesign `cases/rts_gmlc_x` (case data only, on `prep`) so the expansion
+- [x] P15 Data lead [Sonnet], branch `prep` (DECISIONS 73(2), 76): redesign `cases/rts_gmlc_x` (case data only, on `prep`) so the expansion
   case builds candidates (e.g. retire part of the fleet or raise load growth, from cited public sources, with provenance), with a local
   X(12) check that Z_inv > 0 and new MW > 0 in at least two techs; record built MW by tech/zone as the session's top finding. Dashboard:
   the tab tracks the gate branch, so P15 does not repoint datasets; the case reaches the tab when it lands on `gate-5b`. Record the
@@ -312,6 +312,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   at the Gate 5 → 5b boundary. Takes P15's case design as input if P15 is done, otherwise specifies what P15 must deliver. Names every 5b case under `cases/`.
 
 ## Next
+
+P15 done 2026-12-01 on `prep` (data lead subagent, Sonnet; `prep` now has `gate-5` merged in): `cases/rts_gmlc_x` redesigned — flat 2.5 GW data-centre-like load block on top of load x1.15 (peak 11.9 GW) and 21 oil-steam/small-coal units retired (1,701 MW); X7–X9 `assumed`/low. Local X(12): Z_inv $398.1M/yr; built gas CC 975 MW (r1) + gas CT 1,873 MW (r1 755, r3 1,118); no wind/PV/storage at $3.89/MMBtu gas (~30% short of cost); 12 weighted VOLL hours, 3,257 MWh unserved. Record `reports/p15-rts-gmlc-x-redesign.md`. Needs owner: Actions re-dispatch of `gate5-fullyear.yml` (X0/X(n)/FY, ~1 h) on the redesigned case once it lands on `gate-5b`. Dashboard datasets not repointed (P15 rule: the tab tracks the gate branch). Next prep: **P16** (formulation lead, Opus, gate-5b.md draft, uses P15's case).
 
 G5-10 done 2026-12-01 on `gate-5` (PM main session + markets reviewer subagent, Opus): `reports/gate-5-review.md` — 0 FAIL at n* = 12; Q3/Q15 vacuous (`rts_gmlc_x` builds nothing: Gate 5 proves nothing about expansion), Q11/Q12 not judged (storage < 0.1% floor). Markets verdict **yes, conditional, nothing blocking**: Gate 5b re-sweeps n = 8/12/16/24 on the redesigned expansion case; storage judged per resource without the floor before Gate 15; low-tail price error (q05 +$8/MWh on C12) to be judged; forward notes (A)–(E). Performance-ledger Gate 5 rows and README §0 pointer added. **STATUS: AWAITING_OWNER_REVIEW** — 11-item decision list at the end of the review. Next: owner (G5-11, live session); scheduled runs take prep **P15**, then **P16**.
 

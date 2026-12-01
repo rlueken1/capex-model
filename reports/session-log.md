@@ -485,3 +485,7 @@ Next: P12 (gate-4.md draft).
   8/12/16/24; per-resource storage judging; low-tail q05 +$8/MWh; forward notes A–E). Added Gate 5 performance-ledger rows and README §0 pointer.
   CI green at e741a42; ledger test 21/21. No src/capex or cases change → no dashboard export. STATUS → AWAITING_OWNER_REVIEW.
   Needs owner: 11-item Gate 5 decision list; G5-11 live session. Next: prep P15, then P16.
+- 2026-12-01 P15 (data lead subagent Sonnet, scheduled; branch `prep`, gate-5 merged into prep first): `cases/rts_gmlc_x` redesigned so it builds —
+  +2.5 GW flat load block (peak 11.9 GW) and 1,701 MW oil-steam/small-coal retired (X7–X9 assumed/low). Local X(12): Z_inv $398.1M/yr,
+  gas CC 975 MW + gas CT 1,873 MW built; no wind/PV/storage at $3.89 gas. pytest 1022 pass / 2 known pjm5 Py3.13 fails / 6 skip / 31 xfail.
+  No dashboard repoint (P15 rule). Needs owner: gate5-fullyear.yml re-dispatch (~1 h) once on gate-5b; recalled PJM/EIA magnitudes to cite. Next prep: P16.
