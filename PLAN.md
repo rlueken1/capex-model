@@ -255,7 +255,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   Needs G5-9 and all G5-9-fixN done (G5-9-fix1).
 - [x] G5-11 OWNER ACTION (live session): merge `gate-5` → `main`, mark Gate 5 DONE, create `gate-5b` from `gate-5` (Gate 5b comes before Gate 6, DECISIONS 76), approve the P16 criteria (done 2026-12-01, DECISIONS 79; copy `docs/gates/gate-5b.md` from `prep` to `gate-5b`). Scheduled runs never do this item.
 
-## Gate 5b work items — branch `gate-5b` (from `gate-5` after G5-11), criteria: `docs/gates/gate-5b.md` (P16, needs owner approval)
+## Gate 5b work items — branch `gate-5b` (from `gate-5` after G5-11), criteria: `docs/gates/gate-5b.md` (P16, approved 2026-12-01, DECISIONS 79)
 Criteria approved 2026-12-01 (DECISIONS 79). Written by scrum 2026-12-01. `gate-5b` created 2026-12-01 (G5-11 done); items are claimable in order. One item per session, in order; builder ≠ verifier; builds stay linear (continuous
 MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or changes a case or `src/capex/` runs the dashboard export
 (DECISIONS 77(2)). Where a prep draft exists (P17–P32), the item starts from it (`git checkout origin/prep -- <files>`) and re-checks

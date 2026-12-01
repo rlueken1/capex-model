@@ -498,3 +498,6 @@ Next: P12 (gate-4.md draft).
   Wrote Gate 5b items G5b-1…G5b-8 (split to 13 one-session items; claimable once `gate-5b` exists) and 16 prep items P17–P32 on `prep`
   (toys, X-family cases, verifier drafts, xcheck LP, perf baseline, provenance clean-up, workflow draft); 8 claimable now. Dashboard dry-run:
   19 cases fresh, no export. No tests run (no build work). Needs owner: may Gate 5b start from prep drafts? rec yes. reports/scrum-2026-12-01.md.
+- 2026-12-01 G5-11 (owner, live reply in the scrum session; PM Opus executed): yes to all 11 Gate 5 decisions (DECISIONS 80). `gate-5` merged into `main`
+  (e963086; only conflict gate5-fullyear.yml n_star default 16 → 12, took gate-5's); Gate 5 DONE; `gate-5b` created from `gate-5` with
+  `docs/gates/gate-5b.md` from `prep`. STATUS: IN_PROGRESS. No tests run (no code change). Next: G5b-1 (Opus); prep P17–P32 in parallel.
