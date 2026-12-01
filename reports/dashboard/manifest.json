@@ -1,6 +1,6 @@
 {
- "exported_at": "2026-12-01T19:48:24Z",
- "repo_commit": "ebecb40",
+ "exported_at": "2026-12-01T22:20:40Z",
+ "repo_commit": "87eb10b",
  "branch": "gate-5b",
  "code_hash": "bad049c1d90a4a3d",
  "cases": {
@@ -146,7 +146,7 @@
   },
   "rts_gmlc": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "ebecb40",
    "exported_at": "2026-12-01T19:38:17Z",
    "wall_s": 223.7
@@ -167,14 +167,14 @@
   },
   "rts_gmlc_px": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "ebecb40",
    "exported_at": "2026-12-01T19:42:36Z",
    "wall_s": 254.2
   },
   "rts_gmlc_px_cp": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "ebecb40",
    "exported_at": "2026-12-01T19:48:24Z",
    "wall_s": 344.2
@@ -185,6 +185,62 @@
    "commit": "ebecb40",
    "exported_at": "2026-12-01T19:25:28Z",
    "wall_s": 35.4
+  },
+  "rts_gmlc_x_green": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "87eb10b",
+   "exported_at": "2026-12-01T22:09:49Z",
+   "wall_s": 7.7
+  },
+  "rts_gmlc_x_green_cp": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "87eb10b",
+   "exported_at": "2026-12-01T22:09:50Z",
+   "wall_s": 1.1
+  },
+  "rts_gmlc_x_hgas": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "87eb10b",
+   "exported_at": "2026-12-01T22:10:28Z",
+   "wall_s": 37.9
+  },
+  "rts_gmlc_x_lcstor": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "87eb10b",
+   "exported_at": "2026-12-01T22:13:41Z",
+   "wall_s": 192.4
+  },
+  "rts_gmlc_x_rep2": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "87eb10b",
+   "exported_at": "2026-12-01T22:15:56Z",
+   "wall_s": 133.9
+  },
+  "rts_gmlc_x_ret": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "87eb10b",
+   "exported_at": "2026-12-01T22:16:39Z",
+   "wall_s": 42.6
+  },
+  "rts_gmlc_x_tr2": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "87eb10b",
+   "exported_at": "2026-12-01T22:17:38Z",
+   "wall_s": 59.3
+  },
+  "rts_gmlc_x_tr4": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "87eb10b",
+   "exported_at": "2026-12-01T22:20:40Z",
+   "wall_s": 180.7
   }
  }
 }
