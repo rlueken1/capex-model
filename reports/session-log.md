@@ -493,3 +493,4 @@ Next: P12 (gate-4.md draft).
   cases (rts_gmlc_x + 8 variants), 4 T5b toys with hand-derived builds (independently re-solved, all match), certificates C1–C9, invariance/
   perturbation I1–I7/P1–P5, verifier cross-check LP, Q3 non-vacuity + Q16/Q17, runtime study + targets, work items G5b-1…8. Docs only, no tests run.
   Needs owner: approve gate-5b.md (19 yes/no questions, all rec yes) at G5-11. All prep items now done → next runs skip.
+- 2026-12-01T17:12Z skipped: nothing claimable (AWAITING_OWNER_REVIEW; G5-11 is owner-only; all prep items P1–P16 done; gate-5b not created yet).
