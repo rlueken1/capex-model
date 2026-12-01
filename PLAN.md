@@ -237,7 +237,7 @@ One item per session, in order; builder ≠ verifier. Details and pass rules: ga
   the Gate 4 runs stay byte-identical apart from fingerprints (A10). No new feature, so no new case. `src/capex/` changes, so every
   case goes code-stale: run `scripts/export_dashboard.py` (cheap cases first within its 1500 s budget; heavy RTS cases left stale
   catch up next session), commit `reports/dashboard/`, repoint the datasets. pytest + CI green.
-- [ ] G5-9 Formulation lead [Opus], branch `gate-5`, no subagents: code-vs-spec trace `reports/gate-5-spec-trace.md` of `capex.ts`,
+- [~] G5-9 Formulation lead [Opus], branch `gate-5`, no subagents (claimed 2026-12-01T07:11:57Z): code-vs-spec trace `reports/gate-5-spec-trace.md` of `capex.ts`,
   `storage.inter_period`, `capex.scoreboard` and the F-0.5 loader rules, incl. A1–A10 per new block (closes the evidence row
   deferred by G5-8). Findings become fix items G5-9-fixN (builder [Sonnet], then verifier [Sonnet] tests), each naming the case
   under `cases/` that shows the fix on the Model results tab; blockers stop G5-10. Spec-only output, no code.
