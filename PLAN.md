@@ -304,7 +304,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   X(12) check that Z_inv > 0 and new MW > 0 in at least two techs; record built MW by tech/zone as the session's top finding. Dashboard:
   the tab tracks the gate branch, so P15 does not repoint datasets; the case reaches the tab when it lands on `gate-5b`. Record the
   Actions re-dispatch of X0/X(n)/FY as "Needs owner". Needs G5-8 done (ticked). Scrum 2026-11-30: moved ahead of P16 so P16 can use it.
-- [ ] P16 Formulation lead [Opus], branch `prep` (DECISIONS 76): draft `docs/gates/gate-5b.md` — capacity expansion validation +
+- [~] P16 Formulation lead [Opus], branch `prep` (DECISIONS 76): draft `docs/gates/gate-5b.md` — capacity expansion validation + (claimed 2026-12-01T15:12Z)
   performance criteria for the new Gate 5b (scope in the gate table row 5b): cases with expected builds, known-answer expansion toys with
   hand-derived builds, optimality certificates, invariance/perturbation tests, independent build cross-check, X(n)-vs-X0 build error,
   runtime/efficiency study design (what is measured, on which machine, targets), and a §12 owner yes/no list. Builds are
