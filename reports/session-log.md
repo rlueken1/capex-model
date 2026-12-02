@@ -513,3 +513,7 @@ Next: P12 (gate-4.md draft).
   (hgas 7.00 $/MMBtu builds PV 707 + wind 318 MW; lcstor needed -60% capex for a 112 MW battery; ret replacement 1.00; green_cp = rule S
   to 1e-15; nodal X(12) >45 min locally, size only). pytest 1033 pass / 3 fail (2 known pjm5 + btm-rule test on green_cp, verifier to
   exempt in G5b-3) / 6 skip / 31 xfail. Dashboard: 8 new cases uploaded. Needs owner: nodal Actions-only, 80 MB repo growth. Next: G5b-3.
+- 2026-12-02 P29 (builder role, main session Opus, scheduled burst; G5b-3 claimed by another run): prep `9c9d6d8`
+  scripts/perf_probe.py + reports/drafts/perf-baseline-5b.md. rts_gmlc_x X(4..48) S2 solve 9-359 s, b=1.37 (1.84 for n>=12, flag);
+  build <=0.1 s; RSS <=1.27 GB; presolve-on 3.05x faster at X12. Finding: zonal build split differs by solver at equal objective
+  (tech totals unique). No tests run (no src/capex change); dashboard results not refreshed (prep). Next: P31 / G5b-3.

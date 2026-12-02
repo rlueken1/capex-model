@@ -379,7 +379,7 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   case transforms in the test) on all T5b toys; X(12) runs marked slow. Needs P18, P19 done.
 - [-] P28 (dropped 2026-12-01: gate twin on `gate-5b`) Verifier [Sonnet], branch `prep`: §9.5 mutations M18–M22 (strict xfail where the check needs G5b-4a) and L1 linearity
   (empty integrality vector on every case) → `tests/gate5b/test_mutations.py`. Needs P18, P19 done.
-- [~] P29 Builder [Sonnet], branch `prep`: performance baseline on this cloud workspace (reported only; judged timings are Actions): (claimed 2026-12-01T23:42Z)
+- [x] P29 Builder [Sonnet], branch `prep`: performance baseline on this cloud workspace (reported only; judged timings are Actions):
   `scripts/perf_probe.py` (no `src/capex/` edit) on `rts_gmlc_x` X(n), n = 4/8/12/16/24/32/48 — rows/cols/nnz, stage times, peak
   RSS, machine record, and solver options S1–S4 via highspy options if reachable → `reports/drafts/perf-baseline-5b.md`.
 - [ ] P30 Builder [Sonnet], branch `prep`: same probe on `_rep{2,4,7}` and `_tr{2,4,8}` (n = 12) and `_nodal` (n ≤ 12); fit
@@ -392,6 +392,13 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   TODO hooks for G5b-4. Needs P22, P23, P24 done.
 
 ## Next
+
+P29 done 2026-12-02 on `prep` (9c9d6d8; builder role, main session, no subagents; G5b-3 was claimed): `scripts/perf_probe.py` +
+`reports/drafts/perf-baseline-5b.md` — `rts_gmlc_x` X(n), n = 4…48, S2 (default) solve 9.0 / 40.5 / 32.0 / 34.9 / 97 / 150 / 359 s;
+b = 1.37 overall, **1.84 for n ≥ 12 (> 1.5 flag)**; LP build ≤ 0.1 s (never > solve); peak RSS ≤ 1.27 GB. Presolve on (S1)
+3.05× faster at n = 12, 1.95× at n = 24 (local screen only). **Zonal build split is degenerate**: same objective and tech totals
+(n = 12: CC 975 + CT 1,873 MW) but different zones per solver — build ranges (G5b-4b) needed before comparing builds by zone.
+Next prep while a gate item is claimed: **P31**, then **P30**. Gate: **G5b-3**.
 
 G5b-2b done 2026-12-01 on `gate-5b` (data lead subagent, Sonnet): 12 X-family case dirs from new `scripts/make_x_family.py`
 (deterministic; existing cases byte-identical), all F-0.5. Frozen knobs: `_hgas` gas 7.00 $/MMBtu (first screen passed);
