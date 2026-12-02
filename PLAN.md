@@ -397,4 +397,5 @@ G5b-4b done 2026-12-02 on `gate-5b` (builder + verifier subagents, Sonnet): `cap
 off/on/tech list, F-0.6) writes `build_range.csv` + `build.range_solve`; off-switch byte identity on T1–T4, pjm5, C(12); verifier's
 independent ranges agree on all 7 T5b toys (strict xfail removed). Not switched on in `cases/rts_gmlc_x`: aux LPs are 8–15× the main
 solve at X(12) (DECISIONS 83(6)) — **for G5b-6c**: time the aux LPs; **for G5b-7**: status string `Optimal` vs spec `optimal`.
+**For G5b-6a/G5b-7:** `T5b_vres` fails health (30 UNEXPLAINED price-setter zone-hours), so it never reaches the results tab.
 Next: G5b-4c (`solver.*` passthrough, ledger columns).

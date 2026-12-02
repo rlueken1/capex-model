@@ -532,3 +532,4 @@ pytest fast 1311 pass / 2 known pjm5 fail / 29 skip / 39 xfail. DECISIONS 82 bui
 `src/capex/audit/build_range.py` + switch `audit.build_range` (off/on/tech list) → `build_range.csv`, `build.range_solve`; off-switch byte-identical on T1–T4, pjm5, C(12).
 Verifier: independent ranges agree on all 7 T5b toys; strict xfail removed; 2 identity tests added. pytest fast 1325 pass / 2 known pjm5 fail / 29 skip / 32 xfail; markers OK.
 Not on in `rts_gmlc_x`: aux LP 223–415 s at X(12) vs 28 s main (DECISIONS 83). Next: G5b-4c.
+Dashboard: export 8ad1ad6, 10 datasets repointed. T5b_vres still missing on the tab: run fails health with 30 UNEXPLAINED price-setter hours (pre-existing; for G5b-6a/G5b-7).
