@@ -2,7 +2,7 @@
 Each mutation is applied to the LP only (case data untouched), the mutated LP is solved by the production HiGHS adapter, and
 two detectors are run:
   * the VERIFIER's detector (g5blib: own annuity, own rents from case data) - judged now;
-  * capex's own `build.*` health row (needs G5b-4a: `capex.audit` does not write the `build` family yet) - strict xfail.
+  * capex's own `build.*` health row (G5b-4a; F-0.6 runs).
 The unmutated run must pass the verifier's detector (control), otherwise the detection proves nothing."""
 from __future__ import annotations
 
@@ -45,7 +45,6 @@ def test_m18_candidate_cfix_x101_in_lp_only(solved):
     assert gap > 1e-9
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (the `build` health family is not written yet)")
 def test_m18_capex_health_row_cost_recompute_fails():
     sv = g.lp_with(g.CASES / "T5b_screen", g.scale_x_cost("mid", 1.01))
     assert health_status(sv, "build.cost_recompute") == "fail"
@@ -85,7 +84,6 @@ def test_m19_crf_at_nominal_not_real_wacc_in_lp_only():
     assert gap > 1e-3, gap                         # CRF(9.14%, 30) / CRF(7%, 30) is about 1.14: a ~10% cost error
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (the `build` health family is not written yet)")
 def test_m19_capex_health_row_cost_recompute_fails():
     d = g.CASES / "rts_gmlc_x_green_cp"
     sv = g.lp_with(d, nominal_for_real(None, d))
@@ -102,7 +100,6 @@ def test_m20_candidate_vre_availability_one_in_lp_only(solved):
     assert max(c2, c5) > 1e-6, (c2, c5)             # caught by the case-data recompute of C2 and/or C5
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (the `build` health family is not written yet)")
 def test_m20_capex_health_rows_fail():
     sv = g.lp_with(g.CASES / "T5b_vres", g.vre_avail_to_one("pv"))
     assert "fail" in (health_status(sv, "build.zero_profit_data"), health_status(sv, "build.revenue_identity_data"))
@@ -139,7 +136,6 @@ def test_m21_is_also_caught_by_c4(solved):
     assert np.abs(c_lp - want).max() > 1.0
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (the `build` health family is not written yet)")
 def test_m21_capex_health_row_cost_recompute_fails(solved):
     sv0 = solved("T5b_screen")
     bad = g.solve_case_object(g.double_w_and_fixed(sv0.case), g.scale_inv_cost(2.0))
@@ -178,7 +174,6 @@ def test_m22_drop_st_dur_rows_in_lp_only(vres_dur):
     assert duration_violation(bad) > 1.0, "dropping the rows lets storage exceed its data duration bound"
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (the `build` health family is not written yet)")
 def test_m22_capex_health_row_reduced_cost_fails(vres_dur):
     sv = g.lp_with(vres_dur, g.relax_rows("st_dur_hi"))
     assert health_status(sv, "build.reduced_cost") == "fail"
@@ -201,7 +196,6 @@ def test_l1_x12_green_cp_clustered_run_is_linear(tmp_path):
     assert seen["passed"] and all(n == 0 for n in seen["passed"]) and seen["held"] <= {0}
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (`build.linear` health row, F-0.6 runs)")
 def test_l1_build_linear_health_row_present(tmp_path):
     d = g.stage("T5b_screen", tmp_path, name="f06", version="F-0.6")
     sv, health, _ = g.solve_health(d, tmp_path / "out")

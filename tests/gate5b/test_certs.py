@@ -1,7 +1,6 @@
 """Gate 5b section 4: optimality certificates C1-C9, recomputed by the verifier from case CSVs (own annuity function,
 `g5blib.c_data`) and unscaled duals times availability read from the case (`g5blib.certificates`), never from matrix
-coefficients. C1 and C7 as health rows and every `build_cert.csv` / `build_cert_summary.csv` check need G5b-4a (the code does
-not write them yet): strict xfail citing Gate 5b. Everything else is judged now."""
+coefficients. C1 and C7 as health rows and the `build_cert.csv` / `build_cert_summary.csv` checks are judged on F-0.6 runs (G5b-4a)."""
 from __future__ import annotations
 
 import numpy as np
@@ -149,7 +148,6 @@ def f06_run(tmp_path_factory):
     return get
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (build_cert.csv, build_cert_summary.csv and the `build` health family are not written yet)")
 @pytest.mark.parametrize("case", g.TOYS)
 def test_build_cert_csv_matches_verifier_recompute(case, f06_run):
     sv, health, d, out = f06_run(case)
@@ -169,7 +167,6 @@ def test_build_cert_csv_matches_verifier_recompute(case, f06_run):
     assert bc["pass"].astype(bool).all()
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (build_cert.csv, build_cert_summary.csv and the `build` health family are not written yet)")
 @pytest.mark.parametrize("case", g.TOYS)
 def test_build_health_rows_and_c1_c6_c7_terms(case, f06_run):
     sv, health, d, out = f06_run(case)
@@ -183,7 +180,6 @@ def test_build_health_rows_and_c1_c6_c7_terms(case, f06_run):
     assert len(summ), "C1, C6, C7 run-level terms"
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (build_cert.csv, build_cert_summary.csv and the `build` health family are not written yet)")
 def test_c7_infeasibility_recorded_and_small(f06_run):
     sv, health, d, out = f06_run("T5b_screen")
     summ = pd.read_csv(out / "build_cert_summary.csv").set_index("term")["value"]

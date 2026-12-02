@@ -174,6 +174,10 @@ ANNUITY_PATTERNS = [
 ]
 
 
+# Narrow allow-list (formulation section 3.1): the build-certificate audit must re-code the annuity and never import capex.econ.
+BUILD_CERT_AUDIT = SRC / "audit" / "build_cert.py"
+
+
 def _hits(path: Path):
     out = []
     for no, line in enumerate(path.read_text().splitlines(), 1):
@@ -192,7 +196,25 @@ def test_no_annuity_math_outside_econ():
     for f in sorted(SRC.rglob("*.py")):
         if f.name == "econ.py" and f.parent == SRC:
             continue
+        if f == BUILD_CERT_AUDIT:      # formulation 3.1: the audit re-codes the annuity independently of capex.econ
+            continue
         h = _hits(f)
         if h:
             offenders[str(f.relative_to(SRC.parent.parent))] = h
     assert not offenders, f"annuity-style math outside capex/econ.py: {offenders}"
+
+
+def test_build_cert_audit_does_not_import_econ():
+    """Formulation 3.1: the allow-listed audit module is independent of capex.econ (else the re-coded annuity checks nothing)."""
+    import ast
+    tree = ast.parse(BUILD_CERT_AUDIT.read_text())
+    bad = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            bad += [a.name for a in n.names if a.name.split(".")[-1] == "econ" or a.name.startswith("capex.econ")]
+        elif isinstance(n, ast.ImportFrom):
+            mod = n.module or ""
+            if mod.endswith("econ") or mod.startswith("capex.econ") or any(a.name == "econ" for a in n.names):
+                bad.append(mod)
+    assert not bad, bad
+    assert _hits(BUILD_CERT_AUDIT), "allow-list entry is stale: build_cert.py no longer contains annuity math"

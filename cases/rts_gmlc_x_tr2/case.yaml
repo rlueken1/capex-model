@@ -2,7 +2,7 @@ case_id: rts_gmlc_x_tr2
 description: rts_gmlc_x with every candidate split into 2 capex tranches (+2 % each,
   equal X^max); scaling case, Gate 5b X-family
 schema_version: S-0.1
-formulation_version: F-0.5
+formulation_version: F-0.6
 base_dollar_year: 2024
 model_year: 2020
 dt_h: 1.0

@@ -411,7 +411,7 @@ from `st_link_hi`, §7.2).
 
 | Id | Certificate | Rule | Pass |
 |---|---|---|---|
-| C1 | strong duality (check 2) **and** the solver's own dual objective | $\lvert Z^{dual}_{solver}-Z^{primal}\rvert/\lvert Z\rvert$, both on the LP objective (no $Z^0$); HiGHS `getDualObjectiveValue` unscaled by $k_C$ (§6.1). An adapter that exposes none writes `info: not exposed` | rel $\le10^{-7}$ |
+| C1 | strong duality (check 2) **and** the solver's own dual objective | $\lvert Z^{dual}_{solver}-Z^{primal}\rvert/\lvert Z\rvert$, both on the LP objective (no $Z^0$); the solver's own gap: HiGHS `info.primal_dual_objective_error` (relative, so no unscaling; the highspy binding of `getDualObjectiveValue` returns no value). An adapter that exposes none writes `info: not exposed` | rel $\le10^{-7}$ |
 | C2 | zero-profit, interior | $\lvert R-C^{data}\rvert/C^{data}$ per judged column | $\le10^{-6}$ `exact`; $\le10^{-5}$ `standard` |
 | C3 | rent vs cost at a bound | `at_zero`: $R\le C^{data}(1+10^{-6})$; `at_max`: $R\ge C^{data}(1-10^{-6})$; storage at $P=E=0$ is dual-degenerate (check 7): the interval is tested, never a point | as stated |
 | C4 | cost recompute | $\lvert C^{data}-C^{LP}\rvert/C^{data}$, $C^{LP}$ = the column's objective coefficient unscaled by $k_C$ and the column scale (§6.1) | rel $\le10^{-9}$ |

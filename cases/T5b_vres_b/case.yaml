@@ -1,7 +1,7 @@
 case_id: T5b_vres_b
 description: "T5b VRE + storage, C^E=15000 (variant b: no storage)"
 schema_version: S-0.1
-formulation_version: F-0.5
+formulation_version: F-0.6
 base_dollar_year: 2024
 model_year: 2025
 dt_h: 1.0

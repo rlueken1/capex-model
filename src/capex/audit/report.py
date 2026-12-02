@@ -6,9 +6,10 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from .. import storage_link
+from .. import F06_FORMULATION, storage_link
 from . import conditioning as cond
 from . import duals, economics
+from .build_cert import BuildCert, build_certificates
 from .duality import DualityReport, duality_report
 from .link import TOL_DUAL_REL, LinkReport, link_report
 from .loopsetter import alpha_residual, dcpf_price_setter
@@ -38,6 +39,7 @@ class Audit:
     price_setter: PriceSetter | None      # None when the solution has no valid basis
     network: NetworkReport | None = None  # dcpf only
     link: LinkReport | None = None        # linked storage only (storage.inter_period, formulation 7.2)
+    build_cert: BuildCert | None = None   # F-0.6 cases only (formulation 3.1)
 
 
 def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> PriceSetter | None:
@@ -50,8 +52,9 @@ def run_audit(sv: Solved) -> Audit:
     eco = duals.economic_duals(sv)
     net = network_report(sv, eco) if sv.case.dcpf else None
     link = storage_link.linking(sv.case)
+    duality = duality_report(sv)
     return Audit(
-        economics=eco, balance_residual=duals.balance_residuals(sv), duality=duality_report(sv),
+        economics=eco, balance_residual=duals.balance_residuals(sv), duality=duality,
         conditioning=cond.conditioning_report(sv), raw_duals=duals.raw_duals(sv), reduced_costs=duals.reduced_costs(sv),
         binding=duals.binding_report(sv), binding_bounds=duals.binding_bounds(sv),
         objective=economics.objective_decomposition(sv), rents=economics.rent_table(sv, eco),
@@ -59,7 +62,8 @@ def run_audit(sv: Solved) -> Audit:
         soc_residual=economics.soc_recompute_residual(sv),
         curtail_unserved=economics.curtailment_unserved(sv),
         price_setter=_setter(sv, eco, net), network=net,
-        link=link_report(sv, eco, link) if link else None)
+        link=link_report(sv, eco, link) if link else None,
+        build_cert=build_certificates(sv, eco, duality) if sv.case.formulation_version == F06_FORMULATION else None)
 
 
 def _check(check_id: str, family: str, value: float, tolerance: float, detail: str = "") -> dict:
@@ -180,7 +184,8 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
         _info("storage.simul_chdis", "storage", n_simul, "hours with simultaneous charge and discharge (not an error)"),
         _check("basis_valid", "price_setter", float(not sv.sol.basis_valid), 0, "basic solution required (section 4)"),
         *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else []),
-        *(ts_checks(sv) if sv.case.ts is not None else []), *(_link_checks(sv, audit) if audit.link else [])]
+        *(ts_checks(sv) if sv.case.ts is not None else []), *(_link_checks(sv, audit) if audit.link else []),
+        *(audit.build_cert.checks if audit.build_cert else [])]
     return pd.DataFrame(checks)
 
 

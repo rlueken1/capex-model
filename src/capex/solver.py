@@ -12,6 +12,7 @@ import numpy as np
 import scipy.optimize as spo
 import scipy.sparse as sp
 
+from .errors import ModelError
 from .model import LP
 
 DEFAULT_HIGHS_OPTIONS: dict = {
@@ -48,10 +49,21 @@ class Solution:
     solver_version: str
     options: dict = field(default_factory=dict)
     solve_time_s: float = 0.0
+    objective_gap: float | None = None              # solver's own relative primal-dual objective gap (C1); None = adapter exposes none
+    max_primal_infeasibility: float | None = None   # solver-reported, scaled LP units; None = not exposed
+    max_dual_infeasibility: float | None = None
+    integrality: tuple[int, ...] = ()               # integrality vector the model held at the solve (empty = all continuous, L1)
 
     @property
     def optimal(self) -> bool:
         return self.status is SolveStatus.OPTIMAL
+
+
+def require_linear(lp: LP) -> None:
+    """L1 (DECISIONS 77): an integer or binary column anywhere is a ModelError, raised before the solve."""
+    integrality = getattr(lp, "integrality", None)       # solvers are also handed bare LP-like objects (adapter smoke tests)
+    if integrality is not None and np.any(np.asarray(integrality) != 0):
+        raise ModelError(f"L1: {int(np.count_nonzero(integrality))} integer/binary column(s); capacity expansion is an LP")
 
 
 class Solver(Protocol):
@@ -89,6 +101,7 @@ class HighsSolver:
 
     def solve(self, lp: LP) -> Solution:
         import highspy
+        require_linear(lp)
         inf = highspy.kHighsInf
         model = highspy.HighsLp()
         model.num_col_, model.num_row_ = lp.n_cols, lp.n_rows
@@ -113,7 +126,10 @@ class HighsSolver:
             iterations=int(info.simplex_iteration_count + info.ipm_iteration_count),
             basis_valid=info.basis_validity == highspy.BasisValidity.kBasisValidityValid,
             crossover_ran=info.crossover_iteration_count > 0, solver_name=self.name, solver_version=h.version(),
-            options=dict(self.options), solve_time_s=elapsed)
+            options=dict(self.options), solve_time_s=elapsed, objective_gap=float(info.primal_dual_objective_error),
+            max_primal_infeasibility=float(info.max_primal_infeasibility),
+            max_dual_infeasibility=float(info.max_dual_infeasibility),
+            integrality=tuple(int(v) for v in h.getLp().integrality_))
 
 
 class ScipyHighsSolver:
@@ -121,6 +137,7 @@ class ScipyHighsSolver:
     name = "scipy-highs-ds"
 
     def solve(self, lp: LP) -> Solution:
+        require_linear(lp)
         a = lp.a.tocsr()
         eq = lp.row_lo == lp.row_hi
         le = ~eq & np.isfinite(lp.row_hi)

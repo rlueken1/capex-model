@@ -189,7 +189,7 @@ TABLE_ORDER = ["periods", "zones", "links", "load", "load_meta", "resources", "f
 
 
 def write_case(out: Path, case_id: str, description: str, owned: dict, shared: dict, switches: dict, cells: list, assumptions: pd.DataFrame,
-               finance_default: str = "rts_unused") -> None:
+               finance_default: str = "rts_unused", formulation_version: str = "F-0.4") -> None:
     """Write one case directory. owned = {table: (filename, df)} written here; shared = {table: relative path of an already generated file in
     another case dir} (listed in the manifest with its sha256, like the shared deflator). `sources` always points at data/common/sources.csv
     (no sha256, DECISIONS 40); there is no case-local registry (K4)."""
@@ -207,7 +207,7 @@ def write_case(out: Path, case_id: str, description: str, owned: dict, shared: d
             tables[name] = {"file": shared[name], "sha256": sha256((out / shared[name]).resolve())}
     tables["sources"] = {"file": "../../data/common/sources.csv"}
     tables["deflator"] = {"file": "../../data/common/deflator.csv", "sha256": sha256(REPO / "data/common/deflator.csv")}
-    manifest = {"case_id": case_id, "description": description, "schema_version": "S-0.1", "formulation_version": "F-0.4",
+    manifest = {"case_id": case_id, "description": description, "schema_version": "S-0.1", "formulation_version": formulation_version,
                 "base_dollar_year": BASE_YEAR, "model_year": MODEL_YEAR, "dt_h": 1.0, "voll_usd_mwh": 10000, "voll_dollar_year": 2024,
                 "finance_default": finance_default, "seed": 0, "solver": {"name": "highs"}, "switches": dict(switches),
                 "audit_profile": "standard", "tables": tables}
@@ -372,7 +372,7 @@ def write_x_case(out_x: Path, out_base: Path, resources: pd.DataFrame, availabil
     shared = {k: rel + FILES[k] for k in ("periods", "zones", "links", "fuel_map", "fuel_prices", "fuel_prices_meta")}
     write_case(out_x, "rts_gmlc_x", "RTS-GMLC expansion variant: full fleet (3 zones, incl. CSP and storage) + stylised candidates (gas CT/CC, wind, PV, "
                "4-h battery, 100-h LDES) per zone, load x 1.15 plus a flat 2,500 MW block, small coal/oil steam units retired (P15 stress design), full year 2020 as 122 blocks of 72 h; Gate 5 X0/X(n)",
-               owned, shared, {}, cells_x, xnotes, finance_default="x_simple_crf")
+               owned, shared, {}, cells_x, xnotes, finance_default="x_simple_crf", formulation_version="F-0.6")
     (out_x / "README.md").write_text(X_README.format(n=len(new_res), factor=X_LOAD_FACTOR, flat=X_FLAT_MW, nret=len(retire_ids), retmw=ret_mw))
 
 
@@ -396,7 +396,7 @@ internal use only (DECISIONS 34).
   `assumed` / confidence `low` values of ATB-2024 / AEO2025 / Sepulveda-2021 order of magnitude (basis per cell in
   `provenance_cells.csv`, source_id `rts_gmlc_x_assumed`, vintage `G5-3 stylised`). Real WACC 7 % (simple CRF) for all.
   ATB level-4 values replace them once the ATB file is available (Needs owner). Every result on this case is illustrative.
-- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.4 as written; the ts.* switches come with F-0.5).
+- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.6, a superset of F-0.5 and F-0.4: ts.* switches and build certificates).
 - Assumptions register: `assumptions.csv` (X1-X9 are new). Shares periods, zones, links and fuel tables with `rts_gmlc`.
 """
 

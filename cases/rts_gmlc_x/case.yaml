@@ -4,7 +4,7 @@ description: 'RTS-GMLC expansion variant: full fleet (3 zones, incl. CSP and sto
   x 1.15 plus a flat 2,500 MW block, small coal/oil steam units retired (P15 stress
   design), full year 2020 as 122 blocks of 72 h; Gate 5 X0/X(n)'
 schema_version: S-0.1
-formulation_version: F-0.4
+formulation_version: F-0.6
 base_dollar_year: 2024
 model_year: 2020
 dt_h: 1.0

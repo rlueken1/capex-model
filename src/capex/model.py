@@ -61,6 +61,7 @@ class LP:
     rows: dict[str, Block]
     cols: dict[str, Block]
     scaling: Scaling
+    integrality: np.ndarray | None = None    # per-column integrality flags; None = every column continuous (L1: must stay so)
 
     @property
     def col_scale(self) -> np.ndarray:

@@ -616,3 +616,21 @@
     forward-note-A rule for `ref_source_id`/`gate`; data-schema rows for the new outputs. Version: `capex.FORMULATION_VERSION`
     becomes F-0.6 in G5b-4a, with the verifier updating the version pins in the same commit (as G5-8c); fingerprints of all
     runs change once, canonical outputs of every F-0.5-and-earlier case stay byte-identical (A10).
+82. **G5b-4a builder choices (builder, Sonnet, 2026-12-02; spec-silent points only).** (1) C1 solver side: the highspy 1.16
+    binding of `getDualObjectiveValue` takes an out-parameter and returns only a status, so the adapter reads
+    `info.primal_dual_objective_error` (HiGHS's own relative primal–dual objective gap) into `Solution.objective_gap`;
+    `build_cert_summary.csv` carries it as `c1_rel_gap_solver` next to `c1_rel_gap_duals` (check 2); `build.dual_objective`
+    judges the larger. An adapter without it (scipy) leaves `None` and the row says `info: ... not exposed`. §3.1 C1 reworded
+    in the same change. (2) Columns with duration rows but unequal bounds (xP, xE separate) cannot be judged on R − C (the
+    duration duals carry rent between P and E): C2/C3 use the effective rent R − (duration terms) = C − `s_recomp` (equal to R
+    for generators, the combined column and storage without duration rows); `rent` stays the raw R^P / R^E. `rel_gap` is
+    |R_eff − C|/C for `interior` and the signed violation margin for `at_zero` (R_eff − C)/C and `at_max` (C − R_eff)/C, so a
+    positive margin above 1e-6 fails C3. (3) C9 adds the primal duration leg (xE − δ̄ xP ≤ 0, δ̲ xP − xE ≤ 0, relative to
+    max(1, xE)) to `build.reduced_cost`, since dropping the `st_dur_*` rows (M22) is invisible to the dual recompute. (4) The
+    at-max C6 term is written −s_recomp·X^max = (R_eff − C)X^max. (5) π in C5/C6 is the audit's economic price (`eco.pi`,
+    unscaled duals), so the PTDF form needs no new access path. (6) `LP.integrality` (default `None` = all continuous) exists so
+    L1 is testable: any non-zero entry is a `ModelError` in both adapters before the solve; the HiGHS adapter passes no
+    integrality vector and records the vector the model held (`Solution.integrality`) for `build.linear`. (7) Loader: F-0.6
+    joins every F-0.3/F-0.4/F-0.5 gate (`F05_FORMULATIONS`); `rts_gmlc_x` (P15) and the whole X-family and T5b toys declare
+    F-0.6 (generators `convert_rts_gmlc.py`, `make_x_family.py`, `make_t5b_cases.py` updated). (8) Summary terms: `c1_*`,
+    `c6_*` (money, Z^LP, existing, at-max, congestion, blackout, residual, relative residual), `c7_*`.

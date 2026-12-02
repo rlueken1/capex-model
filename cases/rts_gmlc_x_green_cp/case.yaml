@@ -2,7 +2,7 @@ case_id: rts_gmlc_x_green_cp
 description: rts_gmlc_x greenfield on one copper-plate zone, gas CC + CT candidates
   only (known-answer case, gate-5b.md rule S); Gate 5b X-family
 schema_version: S-0.1
-formulation_version: F-0.5
+formulation_version: F-0.6
 base_dollar_year: 2024
 model_year: 2020
 dt_h: 1.0

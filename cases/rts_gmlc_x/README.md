@@ -18,5 +18,5 @@ internal use only (DECISIONS 34).
   `assumed` / confidence `low` values of ATB-2024 / AEO2025 / Sepulveda-2021 order of magnitude (basis per cell in
   `provenance_cells.csv`, source_id `rts_gmlc_x_assumed`, vintage `G5-3 stylised`). Real WACC 7 % (simple CRF) for all.
   ATB level-4 values replace them once the ATB file is available (Needs owner). Every result on this case is illustrative.
-- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.4 as written; the ts.* switches come with F-0.5).
+- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.6, a superset of F-0.5 and F-0.4: ts.* switches and build certificates).
 - Assumptions register: `assumptions.csv` (X1-X9 are new). Shares periods, zones, links and fuel tables with `rts_gmlc`.

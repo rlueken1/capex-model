@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-FV = "F-0.5"          # declared F-0.5 until G5b-4a switches the toys to F-0.6 (formulation section 10 T5b)
+FV = "F-0.6"          # build certificates (G5b-4a; formulation section 10 T5b)
 VINT = "F-0.6"
 RET = "2026-12-01"
 BASIS = "docs/gates/gate-5b.md section 3; docs/formulation.md section 10 T5b"
