@@ -522,3 +522,8 @@ Next: P12 (gate-4.md draft).
 All T5b toys match gate-5b §3; certificates C1–C6/C9 recomputed pass; rule S exact on `green_cp`; independent LP agrees (Z 1e-6) on T1–T4, toys, X(12) X-family.
 pytest 1289 pass / 2 known pjm5 fails / 29 skip / 60 xfail; slow 23/23 pass; marker checker passes. No src/capex or cases change → no dashboard export.
 Needs owner: Q17 warning on `green_cp` (X(12) USE 7,313 vs X0 2,422 MWh), I6/M21 in-memory only, slow suite in dispatch workflow. Next: G5b-4a.
+
+2026-12-02 G5b-4a (main session Opus as coordinator; builder subagent Sonnet, verifier subagent Sonnet for pin edits; scheduled burst run) on `gate-5b`:
+`src/capex/audit/build_cert.py` + `build_cert.csv`/`build_cert_summary.csv`/`build` health family (C1–C7, C9, L1), L1 ModelError, loader F-0.6,
+FORMULATION_VERSION F-0.6, T5b + X-family cases → F-0.6. rts_gmlc_x X(12): CC 975 MW r1, CT 755 r1 + 1,118 r3; all certificates pass (C6 5.5e-16).
+pytest fast 1311 pass / 2 known pjm5 fail / 29 skip / 39 xfail. DECISIONS 82 builder choices; 3 flagged by verifier for G5b-7 spec trace. Next: G5b-4b.
