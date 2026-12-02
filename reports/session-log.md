@@ -517,3 +517,8 @@ Next: P12 (gate-4.md draft).
   scripts/perf_probe.py + reports/drafts/perf-baseline-5b.md. rts_gmlc_x X(4..48) S2 solve 9-359 s, b=1.37 (1.84 for n>=12, flag);
   build <=0.1 s; RSS <=1.27 GB; presolve-on 3.05x faster at X12. Finding: zonal build split differs by solver at equal objective
   (tech totals unique). No tests run (no src/capex change); dashboard results not refreshed (prep). Next: P31 / G5b-3.
+
+2026-12-01 G5b-3 (verifier subagent, Sonnet; scheduled burst run) on `gate-5b`: `tests/gate5b/` + `tests/xcheck/` (307 new tests, 23 slow behind `CAPEX_RUN_SLOW=1`).
+All T5b toys match gate-5b §3; certificates C1–C6/C9 recomputed pass; rule S exact on `green_cp`; independent LP agrees (Z 1e-6) on T1–T4, toys, X(12) X-family.
+pytest 1289 pass / 2 known pjm5 fails / 29 skip / 60 xfail; slow 23/23 pass; marker checker passes. No src/capex or cases change → no dashboard export.
+Needs owner: Q17 warning on `green_cp` (X(12) USE 7,313 vs X0 2,422 MWh), I6/M21 in-memory only, slow suite in dispatch workflow. Next: G5b-4a.

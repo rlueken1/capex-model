@@ -265,7 +265,7 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
   and the P15 `cases/rts_gmlc_x`; local solve matches gate-5b §3; `rts_gmlc` byte-identical; dashboard export.
 - [x] G5b-2b Data lead [Sonnet], branch `gate-5b`: the X-family (`rts_gmlc_x_hgas/_lcstor/_ret/_green/_green_cp/_nodal`,
   generated `_rep{2,4,7}`/`_tr{2,4,8}`) with frozen [A] knob values in `assumptions.csv`; dashboard export.
-- [~] G5b-3 Verifier [Sonnet], branch `gate-5b`: `tests/gate5b/` and `tests/xcheck/`: §3 toys, (claimed 2026-12-01T23:12Z)
+- [x] G5b-3 Verifier [Sonnet], branch `gate-5b`: `tests/gate5b/` and `tests/xcheck/`: §3 toys,
   §4 recompute, §5 I/P, §6 xcheck, rule S, M18–M22, L1; strict xfail only where G5b-4 code is missing. Cases: all T5b toys,
   `rts_gmlc_x_green_cp`. pytest + CI green.
 - [ ] G5b-4a Builder [Sonnet] + verifier subagent [Sonnet] (pin edits only), branch `gate-5b`: `build_cert.csv` + C1–C9 audit rows
@@ -393,6 +393,16 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
+G5b-3 done 2026-12-01 on `gate-5b` (verifier subagent, Sonnet): `tests/gate5b/` (toys 36, certs 104, invariance 92, rule S 7,
+mutations 30) + `tests/xcheck/` (independent highspy LP, no `capex` import; 38). All 7 T5b toys match gate-5b §3 (Z, builds, block
+prices, uniqueness); C1–C6, C9 recomputed pass on toys, `green_cp`, X(12) of `rts_gmlc_x`/`_hgas`; rule S exact on `green_cp` X0/X(8,12,16,24);
+xcheck Z to 1e-6 on T1–T4, toys, X(12) of `_x/_hgas/_ret/_lcstor`. Strict xfails wait for G5b-4a (`build_cert.csv`, `build.*` rows,
+capex-side M18–M22, `build_range.csv`). New `slow` marker: 23 tests skipped unless `CAPEX_RUN_SLOW=1` (~55 min; G5b-5 workflow must set it).
+Greenfield cases exempt from the btm RTPV rule. pytest 1289 pass / 2 known pjm5 / 29 skip / 60 xfail. **Finding:** Q17 would fail on
+`green_cp` (full-year USE of the X(12) fleet 7,313 MWh vs X0 2,422, limit 3,093) — judged in G5b-6. Note for builder (G5b-4a): C9 needs
+a primal duration leg (M22 is invisible to a dual recompute); C2/C3 on fixed-duration storage use the combined xP+dxE column.
+Next: **G5b-4a** (builder + verifier pins: build_cert, F-0.6).
+
 P29 done 2026-12-02 on `prep` (9c9d6d8; builder role, main session, no subagents; G5b-3 was claimed): `scripts/perf_probe.py` +
 `reports/drafts/perf-baseline-5b.md` — `rts_gmlc_x` X(n), n = 4…48, S2 (default) solve 9.0 / 40.5 / 32.0 / 34.9 / 97 / 150 / 359 s;
 b = 1.37 overall, **1.84 for n ≥ 12 (> 1.5 flag)**; LP build ≤ 0.1 s (never > solve); peak RSS ≤ 1.27 GB. Presolve on (S1)
@@ -459,6 +469,7 @@ G5-8a done 2026-11-29 on `gate-5` (builder, Sonnet, 1 subagent): `_wcorr` consta
 G5-8 done 2026-11-29 on `gate-5` (verifier, Sonnet, 1 subagent): Actions run 46284648516 all 13 jobs green (X0 20.3 min < 60); artifacts not downloadable from the cloud workspace, so all 20 runs were re-solved locally — objectives match CI to ≤1.2e-9. `reports/gate-5-evidence.md` (HR-S §15, perf §16), 17 ledger rows, `reports/gate-5-data/`, `reports/gate-5-figs/`. Tally 23 PASS / 0 FAIL / 2 not judged (Q11/Q12 below 0.1% floor) / 1 deferred (A1–A10 → G5-9). **Chosen n* = 12** (16 fails Q14 on X16). pytest 1004 pass / 6 skip / 32 xfail; comparison file 43 pass with runs + NSTAR=12. Owner said yes to all six G5-8 questions (DECISIONS 73). Next: **G5-8a** (builder, Sonnet), then G5-8b, G5-9.
 
 ## Needs owner
+- 2026-12-01 G5b-3 (verifier): (1) Q17 warning — `rts_gmlc_x_green_cp` X(12) fleet has 3× the X0 unserved energy under full-year dispatch (7,313 vs 2,422 MWh; Q17 limit 3,093); formally judged in G5b-6, likely the n* re-sweep. (2) gate-5b §5 I6 ("all w_p × 2") and M21 cannot be written as case data (loader requires Σw = D_y/3); tested in memory instead — accept? rec yes. (3) 23 slow tests (~55 min) run only with `CAPEX_RUN_SLOW=1`, in the G5b-5 dispatch workflow, not blocking CI — accept? rec yes. Non-blocking.
 - 2026-12-01 G5b-2b (data lead): (1) `_nodal` (73 bus, dcpf, 423k×487k LP) X(12) did not finish in 45 min on the cloud workspace; gate-5b §8 scales nodal at n ≤ 12 on Actions. Keep it in the Actions scaling study only (no local/dashboard runs)? rec yes. (2) The 12 new case dirs add ~80 MB (rep7 25 MB, nodal 18 MB, rep4 15 MB; mostly copied availability). Keep committed, or generate `_rep`/`_tr`/`_nodal` inside the G5b-5 workflow from `scripts/make_x_family.py`? rec generate in the workflow (G5b-5), keep committed until then. (3) `_lcstor` needed −60% battery capex (not −30%) before any battery builds — per the approved stepping rule; noted for the G5b-8 plausibility review. Non-blocking.
 - 2026-12-01 G5b-2a (data lead): `T5b_vres` (storage built at both power and energy bounds) gives 30 UNEXPLAINED price-setter zone-hours (prices 13.70/22.60/32.19 = storage water value + ρ^P), so its run fails health although every gate-5b §3 number matches; gate-5b §9 requires UNEXPLAINED = 0 on toys. Add a price-setter class for storage-water-value hours on build-bound storage (formulation §4/A8 spec change by the formulation lead, code in G5b-4a or a fix item)? rec yes. Non-blocking for G5b-2b/G5b-3.
 - (withdrawn 2026-12-01: `gate-5b` opened before any draft existed; gate items are written from the spec) 2026-12-01 scrum (PM): (1) when `gate-5b` exists, may G5b-1…G5b-3 start from the `prep` drafts P17–P32 (copied file by file and

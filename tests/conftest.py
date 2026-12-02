@@ -38,3 +38,19 @@ def canon(tmp_path_factory):
             cache[name] = Canon(name, case_dir, out, sv, health, fp, output_tables(sv, health))
         return cache[name]
     return get
+
+
+# ---- Gate 5b (G5b-3): `slow` marker. Tests marked slow (> ~60 s: X(12) solves of the RTS-GMLC X-family) are skipped unless
+# CAPEX_RUN_SLOW=1 is set; the G5b-5 workflows set it. check_markers.py requires the reason to cite a Gate or DECISIONS number.
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow: > ~60 s; skipped unless CAPEX_RUN_SLOW=1 (Gate 5b)")
+
+
+def pytest_collection_modifyitems(config, items):
+    import os
+    if os.environ.get("CAPEX_RUN_SLOW"):
+        return
+    skip = pytest.mark.skip(reason="Gate 5b: slow test, set CAPEX_RUN_SLOW=1 to run (X(12) solves of the X-family)")
+    for item in items:
+        if "slow" in item.keywords:
+            item.add_marker(skip)
