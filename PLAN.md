@@ -272,7 +272,7 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
   (incl. HiGHS dual objective and max infeasibilities), L1 `ModelError`, loader accepts `F-0.6`; `capex.FORMULATION_VERSION` F-0.5 →
   F-0.6 with the verifier updating version pins in the same commit (DECISIONS 81(8)); switch the `T5b_*` and X-family `case.yaml`
   declarations to `F-0.6` so their certificates appear on the tab. Case `cases/T5b_screen` (all runs write it). G5b-3 strict xfails for C1–C9 flip to pass; dashboard export.
-- [~] G5b-4b Builder [Sonnet], branch `gate-5b`: `audit.build_range` (default off, 2 LPs per tech group) → `build_range.csv`; (claimed 2026-12-02T04:56:20Z)
+- [x] G5b-4b Builder [Sonnet], branch `gate-5b`: `audit.build_range` (default off, 2 LPs per tech group) → `build_range.csv`;
   off-switch identity on T1–T4, pjm5, C(12). Case `cases/rts_gmlc_x` (non-unique battery builds); dashboard export.
 - [ ] G5b-4c Builder [Sonnet], branch `gate-5b`: `solver.*` option passthrough (method/presolve/crossover/threads/parallel),
   ledger writer columns (machine, stage times, iterations, stage RSS), scoreboard `ref_source_id`/`gate` fields (forward note A);
@@ -393,11 +393,8 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
-G5b-4a done 2026-12-02 on `gate-5b` (builder + verifier subagents, Sonnet): `capex.audit.build_cert` writes `build_cert.csv`,
-`build_cert_summary.csv` and the `build` health family (C1–C7, C9, L1) on every F-0.6 case; L1 integer columns raise `ModelError`
-before any solve; loader accepts F-0.6; `FORMULATION_VERSION` = F-0.6 (pins updated by verifier); T5b_* and all X-family cases
-declare F-0.6 (P15 `rts_gmlc_x` moved from F-0.4). All `build.*` rows pass on T5b_screen, `rts_gmlc_x` X(12), pjm5 (dcpf, congestion
-rent closes C6), `lcstor` X(12). Builder choices in DECISIONS 82. **For G5b-7 (formulation lead):** verifier flags three choices that go
-beyond §3.1 text — (2) C2/C3 on effective rent C − s_recomp for storage with unequal duration bounds, (4) C6 at-max term uses that
-effective rent, (3) `build.reduced_cost` adds a primal duration check; confirm or write them into §3.1. C5 on linked storage (`lcstor`)
-passes with thin margin (7.6e-7 vs 1e-6). Next: G5b-4b (`audit.build_range`).
+G5b-4b done 2026-12-02 on `gate-5b` (builder + verifier subagents, Sonnet): `capex.audit.build_range` (switch `audit.build_range`,
+off/on/tech list, F-0.6) writes `build_range.csv` + `build.range_solve`; off-switch byte identity on T1–T4, pjm5, C(12); verifier's
+independent ranges agree on all 7 T5b toys (strict xfail removed). Not switched on in `cases/rts_gmlc_x`: aux LPs are 8–15× the main
+solve at X(12) (DECISIONS 83(6)) — **for G5b-6c**: time the aux LPs; **for G5b-7**: status string `Optimal` vs spec `optimal`.
+Next: G5b-4c (`solver.*` passthrough, ledger columns).

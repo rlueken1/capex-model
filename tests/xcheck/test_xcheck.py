@@ -155,7 +155,22 @@ def test_x12_family_z_and_builds_agree(case, staged_solve, tmp_path):
 
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 5b: needs G5b-4a (`audit.build_range` and build_range.csv are not implemented yet)")
+def groups_by_tech(p):
+    """Spec grouping (formulation 3.1): per resources.tech over candidate columns; storage gets a mw (xP) and a mwh (xE) group."""
+    gr = {}
+    for i in range(len(p.g_id)):
+        if not np.isnan(p.g_cost[i]):
+            gr.setdefault((p.g_tech[i], "mw"), []).append(("x", i))
+    for i in range(len(p.s_id)):
+        if not np.isnan(p.s_cp[i]):
+            gr.setdefault((p.s_tech[i], "mw"), []).append(("xP", i))
+            gr.setdefault((p.s_tech[i], "mwh"), []).append(("xE", i))
+    return gr
+
+
+BR_COLS = ["tech", "measure", "x_star", "x_min", "x_max", "width", "unique", "status_min", "status_max", "z_star", "eps"]
+
+
 @pytest.mark.parametrize("case", g.TOYS)
 def test_capex_build_range_csv_agrees_with_independent_range(case, tmp_path):
     d = g.stage(case, tmp_path, name="br", version="F-0.6", switches={"audit.build_range": "on"})
@@ -163,8 +178,34 @@ def test_capex_build_range_csv_agrees_with_independent_range(case, tmp_path):
     br = pd.read_csv(tmp_path / "out" / "build_range.csv")
     p, _ = prob_for(g.CASES / case)
     ref = xlp.build_and_solve(p)
-    mine = xlp.build_range(p, {f"{t}": [("x", i)] for i, t in enumerate(p.g_tech) if not np.isnan(p.g_cost[i])}, ref.z)
-    for r in br[br["measure"] == "mw"].itertuples():
-        row = mine[mine["group"] == r.tech]
-        if len(row):
-            assert abs(r.x_min - row["x_min"].iloc[0]) <= B_TOL and abs(r.x_max - row["x_max"].iloc[0]) <= B_TOL
+    gr = groups_by_tech(p)
+    # spec columns, one row per (tech, measure) group, nothing else
+    assert list(br.columns) == BR_COLS
+    assert set(zip(br["tech"], br["measure"])) == set(gr), (set(zip(br["tech"], br["measure"])), set(gr))
+    assert br["status_min"].str.lower().eq("optimal").all() and br["status_max"].str.lower().eq("optimal").all(), br[["status_min", "status_max"]]
+    assert (br["eps"] == 1e-6).all()
+    assert (br["x_min"] - B_TOL <= br["x_star"]).all() and (br["x_star"] <= br["x_max"] + B_TOL).all()
+    assert np.allclose(br["width"], br["x_max"] - br["x_min"], atol=1e-9)
+    total_mw = br.loc[br["measure"] == "mw", "x_star"].sum()
+    assert list(br["unique"].astype(bool)) == list(br["width"] <= 1e-3 * total_mw), br[["tech", "measure", "width", "unique"]]
+    # independent range, named by (tech, measure)
+    mine = xlp.build_range(p, {f"{t}|{m}": v for (t, m), v in gr.items()}, ref.z).set_index("group")
+    for r in br.itertuples():
+        row = mine.loc[f"{r.tech}|{r.measure}"]
+        assert abs(r.x_min - row["x_min"]) <= B_TOL and abs(r.x_max - row["x_max"]) <= B_TOL, (r.tech, r.measure, r, row)
+
+
+@pytest.mark.parametrize("case", ["T1", "T5b_screen"])
+def test_build_range_key_absent_writes_nothing(case, tmp_path):
+    d = g.stage(case, tmp_path, name="off", version="F-0.6")
+    _, health, _ = g.solve_health(d, tmp_path / "out")
+    assert not (tmp_path / "out" / "build_range.csv").exists()
+    assert "build.range_solve" not in set(health.checks["check_id"])
+
+
+def test_build_range_listed_tech_only(tmp_path):
+    d = g.stage("T5b_screen", tmp_path, name="one", version="F-0.6", switches={"audit.build_range": ["peak"]})
+    _, health, _ = g.solve_health(d, tmp_path / "out")
+    br = pd.read_csv(tmp_path / "out" / "build_range.csv")
+    assert set(br["tech"]) == {"peak"} and list(br["measure"]) == ["mw"]
+    assert (health.checks["check_id"] == "build.range_solve").sum() == 1

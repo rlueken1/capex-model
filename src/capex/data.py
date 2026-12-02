@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, SCHEMA_VERSION, econ, network
+from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATION, SCHEMA_VERSION, econ, network
 from . import ts as tsmod
 from .config import NetworkTolerances, Tolerances
 from .errors import DataError
@@ -56,7 +56,7 @@ REQUIRED_TABLES = ["periods", "load", "load_meta", "zones", "resources", "financ
 NULLABLE = {"links": ["ntc_fwd_mw", "ntc_rev_mw"]}      # blank rating = unlimited (data-schema 3.2)
 TX_MODELS = ("transport", "dcpf")
 DCPF_FORMS = ("angle", "ptdf")
-SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling") + tsmod.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
+SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
 DC_LINK_MODES = ("controllable", "exclude")
 LINK_TYPES = ("ac", "dc")
 AUDIT_PROFILES = ("exact", "standard")
@@ -211,6 +211,7 @@ def check_network_switches(manifest: dict) -> None:
             raise DataError("switch tx.ref_bus names no zone; omit the key for the default")
     if not isinstance(switches.get("scaling", True), bool):
         raise DataError(f"switch scaling must be true or false, got {switches['scaling']!r}")
+    check_build_range_switch(switches, manifest["formulation_version"])
     model, form = switches.get("tx.model", "transport"), switches.get("tx.dcpf_form", "angle")
     if model not in TX_MODELS:
         raise DataError(f"switch tx.model must be one of {TX_MODELS}, got {model!r}")
@@ -225,6 +226,24 @@ def check_network_switches(manifest: dict) -> None:
             raise DataError("switch tx.dc_links is a sub-switch of tx.model = dcpf")
         if manifest["formulation_version"] not in F04_FORMULATIONS:
             raise DataError(f"switch tx.dc_links requires formulation_version in {F04_FORMULATIONS}")
+
+
+def build_range_mode(value) -> bool | tuple[str, ...]:
+    """`audit.build_range` (formulation 3.1): False = off, True = on, else the tuple of listed techs. YAML 1.1 reads an
+    unquoted `on`/`off` as a boolean, so booleans are accepted as the same words."""
+    if value is None or value is False or value == "off":
+        return False
+    if value is True or value == "on":
+        return True
+    if isinstance(value, (list, tuple)) and value and all(isinstance(t, str) and t for t in value):
+        return tuple(value)
+    raise DataError(f"switch audit.build_range must be off, on or a non-empty list of tech names, got {value!r}")
+
+
+def check_build_range_switch(switches: dict, formulation_version: str) -> None:
+    if "audit.build_range" in switches and build_range_mode(switches["audit.build_range"]) \
+            and formulation_version != F06_FORMULATION:
+        raise DataError(f"switch audit.build_range requires formulation_version {F06_FORMULATION}")
 
 
 def read_tolerances(manifest: dict, dcpf: bool) -> Tolerances:

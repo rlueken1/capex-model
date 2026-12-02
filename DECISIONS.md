@@ -634,3 +634,14 @@
     joins every F-0.3/F-0.4/F-0.5 gate (`F05_FORMULATIONS`); `rts_gmlc_x` (P15) and the whole X-family and T5b toys declare
     F-0.6 (generators `convert_rts_gmlc.py`, `make_x_family.py`, `make_t5b_cases.py` updated). (8) Summary terms: `c1_*`,
     `c6_*` (money, Z^LP, existing, at-max, congestion, blackout, residual, relative residual), `c7_*`.
+83. **G5b-4b builder choices (builder + verifier, Sonnet, 2026-12-02; spec-silent points only).** (1) YAML 1.1 reads bare
+    `on`/`off` as booleans, so `audit.build_range` accepts `true`/`false` as `on`/`off`; any other non-list value is a
+    `DataError`; `on` or a list needs F-0.6; a listed tech with no candidate column is a `ModelError`. (2) The auxiliary solves
+    run inside `run_audit` after every main hook (not after `write_outputs`) so `build.range_solve` lands in `health.csv`; main
+    tables are unchanged, `health.csv`/`health_report.md` gain that one row only when the key is set. (3) Cost cap row is
+    `c'x ≤ Z + ε|Z|` (valid for negative Z). (4) `unique` uses Σx* over all candidate MW columns (gen `x` + storage `xP`) whatever
+    techs are listed; NaN width ⇒ `unique=False`. (5) `z_star` is unscaled Z^LP in $/yr; `status_*` carry the adapter string
+    (`Optimal`), the verifier compares case-insensitively. (6) Not switched on in `cases/rts_gmlc_x`: one auxiliary LP took
+    223–415 s at X(12) (main solve 28 s, ~8–15×, likely the dense cost-cap row) and the case runs at X0 (~1,483 s main solve),
+    so an export with the key would take hours. Ranges on X(n*) are run by G5b-6a as the spec says; aux-LP cost goes to the
+    G5b-6c runtime study. At X(12), `battery_4h` MW range was [0, 0.017] — effectively unique at zero.

@@ -1,15 +1,17 @@
 """Aggregates all audit hooks for one solve and runs the health checks (section 8, gate-1 section 3)."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 import pandas as pd
 
 from .. import F06_FORMULATION, storage_link
+from ..data import build_range_mode
 from . import conditioning as cond
 from . import duals, economics
 from .build_cert import BuildCert, build_certificates
+from .build_range import BuildRange, build_ranges
 from .duality import DualityReport, duality_report
 from .link import TOL_DUAL_REL, LinkReport, link_report
 from .loopsetter import alpha_residual, dcpf_price_setter
@@ -40,6 +42,7 @@ class Audit:
     network: NetworkReport | None = None  # dcpf only
     link: LinkReport | None = None        # linked storage only (storage.inter_period, formulation 7.2)
     build_cert: BuildCert | None = None   # F-0.6 cases only (formulation 3.1)
+    build_range: BuildRange | None = None  # only with switch audit.build_range (formulation 3.1)
 
 
 def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> PriceSetter | None:
@@ -49,6 +52,12 @@ def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> Pric
 
 
 def run_audit(sv: Solved) -> Audit:
+    """Every hook on the main solve; the build-range auxiliary LPs run last and read, never change, the rest."""
+    audit = _main_audit(sv)
+    return replace(audit, build_range=build_ranges(sv)) if build_range_mode(sv.case.switches.get("audit.build_range")) else audit
+
+
+def _main_audit(sv: Solved) -> Audit:
     eco = duals.economic_duals(sv)
     net = network_report(sv, eco) if sv.case.dcpf else None
     link = storage_link.linking(sv.case)
@@ -185,7 +194,7 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
         _check("basis_valid", "price_setter", float(not sv.sol.basis_valid), 0, "basic solution required (section 4)"),
         *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else []),
         *(ts_checks(sv) if sv.case.ts is not None else []), *(_link_checks(sv, audit) if audit.link else []),
-        *(audit.build_cert.checks if audit.build_cert else [])]
+        *(audit.build_cert.checks if audit.build_cert else []), *(audit.build_range.checks if audit.build_range else [])]
     return pd.DataFrame(checks)
 
 
