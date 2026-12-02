@@ -1,0 +1,41 @@
+{
+ "case": "rts_gmlc_x",
+ "n": 48,
+ "solver": "S2",
+ "options": {},
+ "rows": 592086,
+ "cols": 595244,
+ "nnz": 1706357,
+ "highs_run_time_s": 358.9104833602905,
+ "simplex_iter": 582530,
+ "ipm_iter": 0,
+ "crossover_iter": 0,
+ "pdlp_iter": 0,
+ "status": "Optimal",
+ "objective": 1668.3395920947546,
+ "basis_valid": true,
+ "health": "warn",
+ "health_fail": [],
+ "new_mw": {
+  "x_r1_gas_ct": 1540.4,
+  "x_r2_gas_cc": 1004.4,
+  "x_r2_gas_ct": 512.4
+ },
+ "t": {
+  "ts": 0.2585691960000531,
+  "load": 0.6805265479999889,
+  "build": 0.10262254300005225,
+  "solve": 358.9104833602905,
+  "audit": 1.183819362999884,
+  "write": 5.3084971539999515
+ },
+ "rss_mb": {
+  "load": 190.90234375,
+  "ts": 190.90234375,
+  "build": 303.20703125,
+  "solve": 1268.94921875,
+  "audit": 1268.94921875,
+  "write": 1268.94921875
+ },
+ "wall_s": 367.54082664
+}
