@@ -403,6 +403,7 @@ some hours long — check Actions minutes first (G5b-6b needs the run).
 S2 (presolve off) as baseline — spec wording to fix in G5b-7. (2) `_lcstor` X(12) solves in ~215 s locally vs the ≤ 60 s target; not in CI light;
 confirm on Actions. (3) `tests/xcheck` X(12) ~6 min per case, kept out of CI light — run in G5b-6a. (4) `scripts/gate5_fullyear.py fix_fleet`
 raises TypeError on integer `k0_mw` columns (toys only; X-family floats unaffected).
+(5) Not yet in the dispatch workflow: the 23-test slow suite (`CAPEX_RUN_SLOW=1`, open d99) and generating rep/tr/nodal cases in the workflow (open d96) — add when the owner answers.
 Carried from G5b-4c: change `threads` only across fresh processes; `reports/performance-ledger.md` hand-added tables break `read_ledger`
 (pre-existing) — move them before `capex ledger` writes (G5b-6c); presolve/crossover times parse the HiGHS 1.16 log (null on other versions).
 Carried from G5b-4b: **for G5b-6c** time the `build_range` aux LPs (8–15× the main solve at X(12), DECISIONS 83(6)); **for G5b-7**
