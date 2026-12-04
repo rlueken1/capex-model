@@ -280,8 +280,8 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
 - [x] G5b-5 Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (`workflow_dispatch` only: X0/FY/re-sweep per
   X-family case, scaling + solver matrix) and CI light job (toys + X(12) certificates, ≤ 10 min). Owner copies the workflow to
   `main` and dispatches it → "Needs owner".
-- [ ] G5b-6a Verifier [Sonnet], branch `gate-5b`: run §3–§6 (toys, `green_cp`, X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`):
-  certificates, I/P table, xcheck table → `reports/gate-5b-evidence.md` part 1.
+- [~] G5b-6a Verifier [Sonnet], branch `gate-5b`: run §3–§6 (toys, `green_cp`, X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`):
+  certificates, I/P table, xcheck table → `reports/gate-5b-evidence.md` part 1. (claimed 2026-12-04T18:43Z)
 - [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (needs the G5b-5 Actions run): §7 Q2–Q19 per X-family case and n = 8/12/16/24
   vs X0/FY; n\* recommendation; evidence part 2.
 - [ ] G5b-6c Verifier [Sonnet], branch `gate-5b`: §8 runtime study (scaling fits b, solver matrix, machine records) + ledger rows;
