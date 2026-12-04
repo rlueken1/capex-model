@@ -277,7 +277,7 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
 - [x] G5b-4c Builder [Sonnet], branch `gate-5b`: `solver.*` option passthrough (method/presolve/crossover/threads/parallel),
   ledger writer columns (machine, stage times, iterations, stage RSS), scoreboard `ref_source_id`/`gate` fields (forward note A);
   defaults byte-identical. Case `cases/rts_gmlc_x`; dashboard export.
-- [ ] G5b-5 Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (`workflow_dispatch` only: X0/FY/re-sweep per
+- [~] G5b-5 (claimed 2026-12-04T06:41Z) Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (`workflow_dispatch` only: X0/FY/re-sweep per
   X-family case, scaling + solver matrix) and CI light job (toys + X(12) certificates, ≤ 10 min). Owner copies the workflow to
   `main` and dispatches it → "Needs owner".
 - [ ] G5b-6a Verifier [Sonnet], branch `gate-5b`: run §3–§6 (toys, `green_cp`, X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`):
