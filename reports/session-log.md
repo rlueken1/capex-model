@@ -539,3 +539,9 @@ F-0.6 `solver.options` allow-list (DataError otherwise), timing records (`valid=
 (`machine`, `stage_s`, `iterations` map, `stage_rss_mb`; new `capex/perf.py`), ledger columns, scoreboard `gate`/`ref_source_id`/`ref_vintage` (opt-in). DECISIONS 84.
 Defaults byte-identical (T1, T3a, T5b_screen, pjm5bus). pytest fast 1352 pass (27 new) / 2 known pjm5 fail / 29 skip / 32 xfail; markers OK.
 Needs owner: none blocking; performance-ledger.md hand tables break `read_ledger` (pre-existing) — fix before G5b-6c. Next: G5b-5.
+
+2026-12-04 G5b-5 (main session Opus as coordinator; builder subagent Sonnet; scheduled run) on `gate-5b`:
+`.github/workflows/gate5b-expansion.yml` (dispatch-only: X0 judged cases, X(n) re-sweep 8/12/16/24, FY(12), scaling 21 configs, solver matrix S1–S5),
+`scripts/gate5b_run.py` driver, CI job `gate5b-light` (toys 35 pass/1 xfail, certs 16 pass, `_ret` X(12) run; ~2 min local). actionlint clean.
+No src/capex or cases change → no dashboard export. Findings: `_lcstor` X(12) ~215 s locally (> 60 s target); §8 S1 "presolve on (default)" wording vs formulation default off.
+Needs owner: copy workflow to `main` and dispatch on `gate-5b` (>100 jobs; check Actions minutes). Next: G5b-6a.

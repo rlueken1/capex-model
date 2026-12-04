@@ -277,7 +277,7 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
 - [x] G5b-4c Builder [Sonnet], branch `gate-5b`: `solver.*` option passthrough (method/presolve/crossover/threads/parallel),
   ledger writer columns (machine, stage times, iterations, stage RSS), scoreboard `ref_source_id`/`gate` fields (forward note A);
   defaults byte-identical. Case `cases/rts_gmlc_x`; dashboard export.
-- [~] G5b-5 (claimed 2026-12-04T06:41Z) Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (`workflow_dispatch` only: X0/FY/re-sweep per
+- [x] G5b-5 Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (`workflow_dispatch` only: X0/FY/re-sweep per
   X-family case, scaling + solver matrix) and CI light job (toys + X(12) certificates, ≤ 10 min). Owner copies the workflow to
   `main` and dispatches it → "Needs owner".
 - [ ] G5b-6a Verifier [Sonnet], branch `gate-5b`: run §3–§6 (toys, `green_cp`, X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`):
@@ -393,11 +393,17 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
-G5b-4c done 2026-12-03 on `gate-5b` (builder + verifier subagents, Sonnet): F-0.6 `solver.options` allow-list (other keys → DataError),
-timing records (`valid=false`, basis checks `skipped: no basis`), `run.json` performance record (`machine`, `stage_s`, `iterations` map,
-`stage_rss_mb`; `capex.perf`), ledger columns, `scoreboard.run(..., gate=, reference_dir=)` fills `gate`/`ref_source_id`/`ref_vintage`.
-Defaults byte-identical; DECISIONS 84. **For G5b-5/6c:** change `threads` only across fresh processes (in-process 1→2 returns status
-Other); `reports/performance-ledger.md` hand-added tables break `read_ledger` (pre-existing) — move them before `capex ledger` writes;
-presolve/crossover times parse the HiGHS 1.16 log (null on other versions). Next: G5b-5.
+G5b-5 done 2026-12-04 on `gate-5b` (builder subagent Sonnet): `.github/workflows/gate5b-expansion.yml` (`workflow_dispatch` only, `contents: read`;
+jobs setup/x0/xn/fy/scaling/solver/collect; inputs `part`, `cases`, `n_values`, `n_star`, `x0_ranges`), driver `scripts/gate5b_run.py`
+(fresh process per solve, median of 3, machine block, `<label>.record.json`), CI job `gate5b-light` (T5b toys + X(12) certificates of
+`rts_gmlc_x`, `_hgas`, `_ret`; ~2 min locally). actionlint clean. Next: G5b-6a.
+**Needs owner:** copy `gate5b-expansion.yml` to `main` and dispatch it on `gate-5b` (`part` input lets you run pieces); full run is >100 jobs,
+some hours long — check Actions minutes first (G5b-6b needs the run).
+**For G5b-6a/6c/7:** (1) gate-5b §8 calls S1 "presolve on (default)" but the model default is presolve off (formulation §4); the workflow uses
+S2 (presolve off) as baseline — spec wording to fix in G5b-7. (2) `_lcstor` X(12) solves in ~215 s locally vs the ≤ 60 s target; not in CI light;
+confirm on Actions. (3) `tests/xcheck` X(12) ~6 min per case, kept out of CI light — run in G5b-6a. (4) `scripts/gate5_fullyear.py fix_fleet`
+raises TypeError on integer `k0_mw` columns (toys only; X-family floats unaffected).
+Carried from G5b-4c: change `threads` only across fresh processes; `reports/performance-ledger.md` hand-added tables break `read_ledger`
+(pre-existing) — move them before `capex ledger` writes (G5b-6c); presolve/crossover times parse the HiGHS 1.16 log (null on other versions).
 Carried from G5b-4b: **for G5b-6c** time the `build_range` aux LPs (8–15× the main solve at X(12), DECISIONS 83(6)); **for G5b-7**
 status string `Optimal` vs spec `optimal`; **for G5b-6a/G5b-7** `T5b_vres` fails health (30 UNEXPLAINED price-setter zone-hours).
