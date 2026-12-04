@@ -274,9 +274,9 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
   declarations to `F-0.6` so their certificates appear on the tab. Case `cases/T5b_screen` (all runs write it). G5b-3 strict xfails for C1–C9 flip to pass; dashboard export.
 - [x] G5b-4b Builder [Sonnet], branch `gate-5b`: `audit.build_range` (default off, 2 LPs per tech group) → `build_range.csv`;
   off-switch identity on T1–T4, pjm5, C(12). Case `cases/rts_gmlc_x` (non-unique battery builds); dashboard export.
-- [~] G5b-4c Builder [Sonnet], branch `gate-5b`: `solver.*` option passthrough (method/presolve/crossover/threads/parallel),
+- [x] G5b-4c Builder [Sonnet], branch `gate-5b`: `solver.*` option passthrough (method/presolve/crossover/threads/parallel),
   ledger writer columns (machine, stage times, iterations, stage RSS), scoreboard `ref_source_id`/`gate` fields (forward note A);
-  defaults byte-identical. Case `cases/rts_gmlc_x`; dashboard export. (claimed 2026-12-03T23:41Z; stale claim 2026-12-02T10:12Z taken over)
+  defaults byte-identical. Case `cases/rts_gmlc_x`; dashboard export.
 - [ ] G5b-5 Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (`workflow_dispatch` only: X0/FY/re-sweep per
   X-family case, scaling + solver matrix) and CI light job (toys + X(12) certificates, ≤ 10 min). Owner copies the workflow to
   `main` and dispatches it → "Needs owner".
@@ -393,9 +393,11 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
-G5b-4b done 2026-12-02 on `gate-5b` (builder + verifier subagents, Sonnet): `capex.audit.build_range` (switch `audit.build_range`,
-off/on/tech list, F-0.6) writes `build_range.csv` + `build.range_solve`; off-switch byte identity on T1–T4, pjm5, C(12); verifier's
-independent ranges agree on all 7 T5b toys (strict xfail removed). Not switched on in `cases/rts_gmlc_x`: aux LPs are 8–15× the main
-solve at X(12) (DECISIONS 83(6)) — **for G5b-6c**: time the aux LPs; **for G5b-7**: status string `Optimal` vs spec `optimal`.
-**For G5b-6a/G5b-7:** `T5b_vres` fails health (30 UNEXPLAINED price-setter zone-hours), so it never reaches the results tab.
-Next: G5b-4c (`solver.*` passthrough, ledger columns).
+G5b-4c done 2026-12-03 on `gate-5b` (builder + verifier subagents, Sonnet): F-0.6 `solver.options` allow-list (other keys → DataError),
+timing records (`valid=false`, basis checks `skipped: no basis`), `run.json` performance record (`machine`, `stage_s`, `iterations` map,
+`stage_rss_mb`; `capex.perf`), ledger columns, `scoreboard.run(..., gate=, reference_dir=)` fills `gate`/`ref_source_id`/`ref_vintage`.
+Defaults byte-identical; DECISIONS 84. **For G5b-5/6c:** change `threads` only across fresh processes (in-process 1→2 returns status
+Other); `reports/performance-ledger.md` hand-added tables break `read_ledger` (pre-existing) — move them before `capex ledger` writes;
+presolve/crossover times parse the HiGHS 1.16 log (null on other versions). Next: G5b-5.
+Carried from G5b-4b: **for G5b-6c** time the `build_range` aux LPs (8–15× the main solve at X(12), DECISIONS 83(6)); **for G5b-7**
+status string `Optimal` vs spec `optimal`; **for G5b-6a/G5b-7** `T5b_vres` fails health (30 UNEXPLAINED price-setter zone-hours).

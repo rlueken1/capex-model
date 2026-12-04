@@ -533,3 +533,9 @@ pytest fast 1311 pass / 2 known pjm5 fail / 29 skip / 39 xfail. DECISIONS 82 bui
 Verifier: independent ranges agree on all 7 T5b toys; strict xfail removed; 2 identity tests added. pytest fast 1325 pass / 2 known pjm5 fail / 29 skip / 32 xfail; markers OK.
 Not on in `rts_gmlc_x`: aux LP 223–415 s at X(12) vs 28 s main (DECISIONS 83). Next: G5b-4c.
 Dashboard: export 8ad1ad6, 10 datasets repointed. T5b_vres still missing on the tab: run fails health with 30 UNEXPLAINED price-setter hours (pre-existing; for G5b-6a/G5b-7).
+
+2026-12-03 G5b-4c (main session Opus as coordinator; builder subagent Sonnet, verifier subagent Sonnet; scheduled Thu run; took over stale 2026-12-02 claim) on `gate-5b`:
+F-0.6 `solver.options` allow-list (DataError otherwise), timing records (`valid=false`, basis checks `skipped: no basis`), run.json performance record
+(`machine`, `stage_s`, `iterations` map, `stage_rss_mb`; new `capex/perf.py`), ledger columns, scoreboard `gate`/`ref_source_id`/`ref_vintage` (opt-in). DECISIONS 84.
+Defaults byte-identical (T1, T3a, T5b_screen, pjm5bus). pytest fast 1352 pass (27 new) / 2 known pjm5 fail / 29 skip / 32 xfail; markers OK.
+Needs owner: none blocking; performance-ledger.md hand tables break `read_ledger` (pre-existing) — fix before G5b-6c. Next: G5b-5.
