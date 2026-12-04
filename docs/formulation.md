@@ -1409,7 +1409,9 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
    in the fingerprint): `machine` (`nproc`, CPU model from `/proc/cpuinfo`, `MemTotal` MB, OS image, Python and HiGHS
    versions, `threads`), `stage_s` (`load`, `ts`, `build`, `solve` = HiGHS `run_time`, `presolve` and `crossover` from the
    log where reported, `audit`, `write`), `iterations` (`simplex`, `ipm`, `crossover`), `stage_rss_mb` (`VmHWM` read after each
-   stage). `python -m capex ledger` writes these as performance-ledger columns (`machine`, stage times, iterations, method,
+   stage; `iterations` is a map and replaces the earlier integer; `presolve` is the time of the last presolve pass in the HiGHS log (1 s
+   resolution), `crossover` the IPX runtime minus its last interior-point iteration time, both null where the log shows none).
+   `python -m capex ledger` writes these as performance-ledger columns (`machine`, stage times, iterations, method,
    presolve, crossover, threads, per-stage peak RSS) next to the existing ones. Reading `VmHWM` on a non-Linux host writes
    NaN, never an error.
 

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import SCHEMA_VERSION, ts
+from . import F06_FORMULATION, SCHEMA_VERSION, perf, ts
 from .audit import assumptions, duals, network
 from .audit.fingerprint import Fingerprint, run_fingerprint
 from .audit.report import HealthReport, health_report
@@ -20,11 +20,15 @@ from .model import build_lp
 from .solver import Solver, SolverError, make_solver
 
 
-def solve_case(case: Case, scaling: Scaling | None = None, solver: Solver | None = None) -> Solved:
-    """Build the LP and solve it; raises SolverError unless optimal."""
+def solve_case(case: Case, scaling: Scaling | None = None, solver: Solver | None = None,
+               stages: perf.Stages | None = None) -> Solved:
+    """Build the LP and solve it; raises SolverError unless optimal. `stages` records the build and solve stage."""
+    stages = stages or perf.Stages()
     scaling = scaling or (Scaling() if case.switches.get("scaling", True) else Scaling.off())
-    lp = build_lp(case, scaling)
-    sol = (solver or make_solver(case.solver_config)).solve(lp)
+    with stages.stage("build"):
+        lp = build_lp(case, scaling)
+    with stages.stage("solve"):
+        sol = (solver or make_solver(case.solver_config)).solve(lp)
     if not sol.optimal:
         raise SolverError(f"{case.case_id}: solver status {sol.status}")
     return Solved(case, lp, sol)
@@ -60,8 +64,16 @@ def _flows(sv: Solved, eco: duals.Economics) -> pd.DataFrame:
         flow_mw=flow.ravel(), congestion_rent_usd_mwh=eco.mu_link.ravel(), at_bound=at_bound.ravel())
 
 
-def run_json(sv: Solved, health: HealthReport, fp: Fingerprint) -> dict:
+def _stage_s(sv: Solved, stages: perf.Stages) -> dict:
+    """`stage_s` of hook 15: `solve` is the adapter's solve time; `presolve` and `crossover` only where the HiGHS log reports them."""
+    sol, sec = sv.sol, stages.seconds
+    return {"load": sec.get("load"), "ts": sec.get("ts"), "build": sec.get("build"), "solve": sol.solve_time_s,
+            "presolve": sol.presolve_s, "crossover": sol.crossover_s, "audit": sec.get("audit"), "write": sec.get("write")}
+
+
+def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Stages | None = None) -> dict:
     c, sol = sv.case, sv.sol
+    stages = stages or perf.Stages()
     comps = fp.components
     return {
         "run_id": uuid.uuid4().hex, "fingerprint": str(fp), "fingerprint_sha256": fp.sha256, "valid": fp.valid,
@@ -70,14 +82,17 @@ def run_json(sv: Solved, health: HealthReport, fp: Fingerprint) -> dict:
         "solver_version": sol.solver_version, "solver_options": sol.options, "python": comps["python"],
         "packages": comps["packages"], "seed": c.seed, "timestamp": datetime.now(timezone.utc).isoformat(),
         "solve_time_s": sol.solve_time_s, "rows": sv.lp.n_rows, "cols": sv.lp.n_cols, "nnz": int(sv.lp.a.nnz),
-        "status": sol.status, "excluded_links": list(c.excluded_links), "crossover_ran": sol.crossover_ran, "iterations": sol.iterations,
-        "z_total_usd_yr": sv.z_total, "z0_usd_yr": sv.z0, "health": health.status, "scaling": comps["scaling"]}
+        "status": sol.status, "excluded_links": list(c.excluded_links), "crossover_ran": sol.crossover_ran,
+        "machine": perf.machine(sol.options.get("threads")), "stage_s": _stage_s(sv, stages),
+        "iterations": {"simplex": sol.simplex_iterations, "ipm": sol.ipm_iterations, "crossover": sol.crossover_iterations},
+        "stage_rss_mb": stages.rss_mb, "z_total_usd_yr": sv.z_total, "z0_usd_yr": sv.z0, "health": health.status, "scaling": comps["scaling"]}
 
 
 def fingerprint_of(sv: Solved, health: HealthReport) -> Fingerprint:
     s = sv.lp.scaling
+    basis_ok = sv.sol.basis_valid or sv.case.formulation_version != F06_FORMULATION    # F-0.6: no basis = timing record
     return run_fingerprint(sv.case, sv.sol, {"k_p": s.k_p, "k_c": s.k_c, "s_obj": s.s_obj},
-                           valid=health.audit.conditioning.worst != "fail")
+                           valid=health.audit.conditioning.worst != "fail" and basis_ok)
 
 
 def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
@@ -108,13 +123,16 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
     return tables
 
 
-def write_outputs(out_dir: Path, sv: Solved, health: HealthReport) -> Fingerprint:
-    """Write all output tables (CSV), conditioning.json, run.json, assumptions.md and health_report.md."""
+def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.Stages | None = None) -> Fingerprint:
+    """Write all output tables (CSV), conditioning.json, run.json, assumptions.md and health_report.md.
+    The `write` stage of `run.json` covers the output tables (run.json cannot time its own write)."""
+    stages = stages or perf.Stages()
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name, table in output_tables(sv, health).items():
-        table.to_csv(out_dir / f"{name}.csv", index=False)
+    with stages.stage("write"):
+        for name, table in output_tables(sv, health).items():
+            table.to_csv(out_dir / f"{name}.csv", index=False)
     fp = fingerprint_of(sv, health)
-    run = run_json(sv, health, fp)
+    run = run_json(sv, health, fp, stages)
     (out_dir / "run.json").write_text(json.dumps(run, indent=2, default=str))
     if sv.case.ts is not None:
         (out_dir / "periods_meta.json").write_text(ts.meta_json(sv.case))
@@ -126,6 +144,12 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport) -> Fingerprin
 
 
 def run_case(case_dir: str | Path, out_dir: str | Path) -> tuple[Solved, HealthReport, Fingerprint]:
-    sv = solve_case(load_case(case_dir))
-    health = health_report(sv)
-    return sv, health, write_outputs(Path(out_dir), sv, health)
+    stages = perf.Stages()
+    with stages.stage("load"):
+        case = load_case(case_dir)
+    stages.seconds["ts"] = case.ts_seconds
+    stages.seconds["load"] -= case.ts_seconds
+    sv = solve_case(case, stages=stages)
+    with stages.stage("audit"):
+        health = health_report(sv)
+    return sv, health, write_outputs(Path(out_dir), sv, health, stages)

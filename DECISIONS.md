@@ -645,3 +645,21 @@
     223–415 s at X(12) (main solve 28 s, ~8–15×, likely the dense cost-cap row) and the case runs at X0 (~1,483 s main solve),
     so an export with the key would take hours. Ranges on X(n*) are run by G5b-6a as the spec says; aux-LP cost goes to the
     G5b-6c runtime study. At X(12), `battery_4h` MW range was [0, 0.017] — effectively unique at zero.
+84. **G5b-4c builder choices (builder, Sonnet, 2026-12-03; spec-silent points only).** (1) Option validation: only the keys of
+    `solver.options` are checked against the §4 list (the outer `name` is not), only on `F-0.6` cases; defaults such as `random_seed`
+    still merge in and enter the fingerprint, so a case may not set `random_seed` itself. (2) Timing record: `valid=false` is the
+    fingerprint's `valid` flag (so the fingerprint string ends `-INVALID`); the skipped rows are `basis_valid`, `price_setter.basis`,
+    `comp_slack`, `zero_profit`, `build.zero_profit_data` (C2), `build.bound_rent` (C3), `build.reduced_cost` (C9), written with status
+    `skipped`, NaN value and detail `skipped: no basis`; `dual_sign`, `revenue_identity`, `storage_reduced_costs`, C5 and C6 still run.
+    (3) `stage_s.solve` is the adapter's own timer around `Highs.run()` (as `solve_time_s`), not a second clock. `presolve`/`crossover`:
+    the HiGHS 1.16 log has no timer lines, so presolve is the time stamp (whole seconds) of the last presolve-pass line and crossover is
+    the IPX `Runtime` minus the time of the last interior-point iteration; null where absent. The adapter now runs with
+    `output_flag` on, console off, log to a temp file (results unchanged). (4) `ts` is timed inside `load_case` (`Case.ts_seconds`) and
+    subtracted from `load`; `write` times the output tables only (run.json cannot time its own write); `stage_rss_mb` has `load`, `build`,
+    `solve`, `audit`, `write`. (5) `run.json` `iterations` is now the map `{simplex, ipm, crossover}`; `conditioning.json` keeps its
+    integer (simplex + ipm). (6) Ledger: new columns appended after `ratio` (`machine`, `load s`, `ts s`, `build s`, `presolve s`,
+    `crossover s`, iteration counts, `presolve`, `threads`, RSS after load/build/solve); `audit`/`write` times are not measured by the
+    ledger (it does not audit). Old rows read back with empty cells. The committed `reports/performance-ledger.md` has hand-added
+    tables below the main one that `read_ledger` cannot parse (pre-existing), so `ledger` cannot rewrite that file until they are moved.
+    (7) Scoreboard: `scoreboard.run(..., gate=)` sets `gate` and, with a `reference_dir`, `ref_source_id` and `ref_vintage` from that
+    run's `run.json`; no `gate` keeps every existing caller's rows byte-identical (the `gate` column existed, always empty).

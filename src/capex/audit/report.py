@@ -171,6 +171,19 @@ def _conditioning_checks(audit: Audit) -> list[dict]:
             for k, status in c.status.items()]
 
 
+NO_BASIS_SKIPPED = ("basis_valid", "price_setter.basis", "comp_slack", "zero_profit", "build.zero_profit_data",
+                    "build.bound_rent", "build.reduced_cost")    # formulation 4: basis-dependent checks of a timing record
+
+
+def _skip_without_basis(sv: Solved, checks: pd.DataFrame) -> pd.DataFrame:
+    """F-0.6 run without a valid basis (IPM without crossover, PDLP): the basis-dependent rows read `skipped: no basis`."""
+    if sv.sol.basis_valid or sv.case.formulation_version != F06_FORMULATION:
+        return checks
+    rows = checks["check_id"].isin(NO_BASIS_SKIPPED)
+    checks.loc[rows, ["status", "value", "tolerance", "detail"]] = ["skipped", np.nan, np.nan, "skipped: no basis"]
+    return checks
+
+
 def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
     """All checks as a table with status pass | warn | fail."""
     tol, d = sv.case.tolerances, audit.duality
@@ -195,7 +208,7 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
         *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else []),
         *(ts_checks(sv) if sv.case.ts is not None else []), *(_link_checks(sv, audit) if audit.link else []),
         *(audit.build_cert.checks if audit.build_cert else []), *(audit.build_range.checks if audit.build_range else [])]
-    return pd.DataFrame(checks)
+    return _skip_without_basis(sv, pd.DataFrame(checks))
 
 
 @dataclass(frozen=True)

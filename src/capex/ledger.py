@@ -1,7 +1,9 @@
 """Performance ledger writer (docs/gates/README.md "Performance budget", gate-4.md section 8).
 
 One row per case x run in `reports/performance-ledger.md`: LP size, solve time (median of repeats), peak RSS, solver
-method and crossover, HiGHS version, runner, git commit, and the previous gate's solve time with the ratio."""
+method and crossover, HiGHS version, runner, git commit, and the previous gate's solve time with the ratio. F-0.6 adds the
+performance-record columns of formulation 8 hook 15 (machine, stage times, iterations, presolve, threads, per-stage peak RSS);
+rows written before it keep empty cells there."""
 from __future__ import annotations
 
 import os
@@ -11,6 +13,7 @@ import statistics
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from . import perf
 from .audit.fingerprint import git_state
 from .config import Scaling
 from .data import load_case
@@ -20,7 +23,15 @@ from .solver import make_solver
 LEDGER_PATH = Path("reports/performance-ledger.md")
 HEADERS = {"case": "case", "run": "run", "rows": "rows", "cols": "cols", "nnz": "nnz", "solve_s": "solve s (median)",
            "repeats": "n", "peak_rss_mb": "peak RSS MB", "method": "method", "crossover": "crossover",
-           "highs": "HiGHS", "runner": "runner", "commit": "git commit", "previous_s": "previous gate s", "ratio": "ratio"}
+           "highs": "HiGHS", "runner": "runner", "commit": "git commit", "previous_s": "previous gate s", "ratio": "ratio",
+           "machine": "machine", "load_s": "load s", "ts_s": "ts s", "build_s": "build s", "presolve_s": "presolve s",
+           "crossover_s": "crossover s", "simplex_it": "simplex it", "ipm_it": "ipm it", "crossover_it": "crossover it",
+           "presolve": "presolve", "threads": "threads", "rss_load_mb": "RSS load MB", "rss_build_mb": "RSS build MB",
+           "rss_solve_mb": "RSS solve MB"}
+SECONDS = ("solve_s", "previous_s", "load_s", "ts_s", "build_s", "presolve_s", "crossover_s")
+INTEGERS = ("rows", "cols", "nnz", "repeats", "simplex_it", "ipm_it", "crossover_it", "threads")
+FLOATS = ("solve_s", "peak_rss_mb", "previous_s", "load_s", "ts_s", "build_s", "presolve_s", "crossover_s", "rss_load_mb",
+          "rss_build_mb", "rss_solve_mb")
 
 
 @dataclass(frozen=True)
@@ -39,6 +50,20 @@ class LedgerRow:
     runner: str
     commit: str
     previous_s: float | None = None
+    machine: str = ""
+    load_s: float | None = None
+    ts_s: float | None = None
+    build_s: float | None = None
+    presolve_s: float | None = None
+    crossover_s: float | None = None
+    simplex_it: int | None = None
+    ipm_it: int | None = None
+    crossover_it: int | None = None
+    presolve: str = ""
+    threads: int | None = None
+    rss_load_mb: float | None = None
+    rss_build_mb: float | None = None
+    rss_solve_mb: float | None = None
 
     @property
     def ratio(self) -> float | None:
@@ -50,13 +75,22 @@ def runner_type() -> str:
     return f"{hosted}{platform.system()} {platform.machine()} {os.cpu_count()} cpu"
 
 
+def _machine_cell(threads: object) -> str:
+    m = perf.machine(threads)
+    return f"{m['cpu_model']}; {m['nproc']} cpu; {m['mem_total_mb']} MB; {m['os_image']}; Python {m['python']}"
+
+
 def measure(case_dir: str | Path, run: str, repeats: int = 3, previous_s: float | None = None) -> LedgerRow:
     """Build the case's LP once and solve it `repeats` times with the case's solver; the row carries the median solve
     time. Peak RSS is the process high-water mark (run each ledger row in its own process for a per-case value)."""
-    case = load_case(case_dir)
-    lp = build_lp(case, Scaling() if case.switches.get("scaling", True) else Scaling.off())
+    stages = perf.Stages()
+    with stages.stage("load"):
+        case = load_case(case_dir)
+    with stages.stage("build"):
+        lp = build_lp(case, Scaling() if case.switches.get("scaling", True) else Scaling.off())
     solver = make_solver(case.solver_config)
-    sols = [solver.solve(lp) for _ in range(repeats)]
+    with stages.stage("solve"):
+        sols = [solver.solve(lp) for _ in range(repeats)]
     first = sols[0]
     return LedgerRow(
         case=case.case_id, run=run, rows=lp.n_rows, cols=lp.n_cols, nnz=int(lp.a.nnz),
@@ -64,15 +98,20 @@ def measure(case_dir: str | Path, run: str, repeats: int = 3, previous_s: float 
         peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0,
         method=str(first.options.get("solver", first.solver_name)),
         crossover=str(first.options.get("run_crossover", "n/a")), highs=first.solver_version, runner=runner_type(),
-        commit=git_state()[0], previous_s=previous_s)
+        commit=git_state()[0], previous_s=previous_s, machine=_machine_cell(first.options.get("threads")),
+        load_s=stages.seconds["load"] - case.ts_seconds, ts_s=case.ts_seconds, build_s=stages.seconds["build"],
+        presolve_s=first.presolve_s, crossover_s=first.crossover_s, simplex_it=first.simplex_iterations,
+        ipm_it=first.ipm_iterations, crossover_it=first.crossover_iterations,
+        presolve=str(first.options.get("presolve", "n/a")), threads=first.options.get("threads"),
+        rss_load_mb=stages.rss_mb["load"], rss_build_mb=stages.rss_mb["build"], rss_solve_mb=stages.rss_mb["solve"])
 
 
 def _cell(name: str, value: object) -> str:
     if value is None:
         return ""
-    if name in ("solve_s", "previous_s"):
+    if name in SECONDS:
         return f"{value:.4g}"
-    if name in ("peak_rss_mb",):
+    if name == "peak_rss_mb" or name.startswith("rss_"):
         return f"{value:.0f}"
     if name == "ratio":
         return f"{value:.2f}"
@@ -92,13 +131,9 @@ def render(rows: list[LedgerRow]) -> str:
 
 
 def _parse(cell: str, name: str) -> object:
-    if name in ("rows", "cols", "nnz", "repeats"):
-        return int(cell.replace(",", ""))
-    if name in ("solve_s", "peak_rss_mb"):
-        return float(cell)
-    if name == "previous_s":
-        return float(cell) if cell else None
-    return cell
+    if name in INTEGERS:
+        return int(cell.replace(",", "")) if cell else None
+    return (float(cell) if cell else None) if name in FLOATS else cell
 
 
 def read_ledger(path: Path) -> list[LedgerRow]:

@@ -2,10 +2,13 @@
 y_i = dZ*/db_i for rows, s_j = c_j - sum_i a_ij y_i for columns (all in scaled units of the LP it was given)."""
 from __future__ import annotations
 
+import re
+import tempfile
 import time
 from enum import StrEnum
 from dataclasses import dataclass, field
 from importlib.metadata import version
+from pathlib import Path
 from typing import Protocol
 
 import numpy as np
@@ -53,6 +56,11 @@ class Solution:
     max_primal_infeasibility: float | None = None   # solver-reported, scaled LP units; None = not exposed
     max_dual_infeasibility: float | None = None
     integrality: tuple[int, ...] = ()               # integrality vector the model held at the solve (empty = all continuous, L1)
+    simplex_iterations: int = 0                     # performance record (formulation 8 hook 15); `iterations` = simplex + ipm
+    ipm_iterations: int = 0
+    crossover_iterations: int = 0
+    presolve_s: float | None = None                 # from the HiGHS log where it reports them, else None
+    crossover_s: float | None = None
 
     @property
     def optimal(self) -> bool:
@@ -92,6 +100,25 @@ def scipy_status(res: spo.OptimizeResult) -> SolveStatus:
     return SCIPY_STATUS.get(res.status, SolveStatus.OTHER)
 
 
+_PRESOLVE_PASS = re.compile(r"^\d+ rows, \d+ cols, \d+ nonzeros (\d+)s$", re.M)
+_IPM_ITERATION = re.compile(r"^\s+\d+\*?(?:\s+\S+){5}\s+([\d.]+)$", re.M)
+_IPX_RUNTIME = re.compile(r"^\s+Runtime:\s+([\d.]+)s$", re.M)
+
+
+def presolve_seconds(log: str) -> float | None:
+    """Time of the last presolve pass line (whole seconds, the log's resolution); None when the log shows no presolve."""
+    head, found, _ = log.partition("Presolve reductions:")
+    passes = _PRESOLVE_PASS.findall(head)
+    return float(passes[-1]) if found and passes else None
+
+
+def crossover_seconds(log: str) -> float | None:
+    """IPX runtime minus the time of its last interior-point iteration; None when the log shows no crossover."""
+    ipm, found, rest = log.partition("Running crossover")
+    runtime, iterations = _IPX_RUNTIME.search(rest), _IPM_ITERATION.findall(ipm)
+    return round(float(runtime[1]) - float(iterations[-1]), 3) if found and runtime and iterations else None
+
+
 class HighsSolver:
     """HiGHS via highspy, dual simplex by default (a basic solution is required by the price-setter)."""
     name = "highs"
@@ -112,12 +139,16 @@ class HighsSolver:
         model.a_matrix_.format_ = highspy.MatrixFormat.kColwise
         model.a_matrix_.start_, model.a_matrix_.index_, model.a_matrix_.value_ = csc.indptr, csc.indices, csc.data
         h = highspy.Highs()
-        for key, value in {"output_flag": False, **self.options}.items():
-            h.setOptionValue(key, value)
-        h.passModel(model)
-        t0 = time.perf_counter()
-        h.run()
-        elapsed = time.perf_counter() - t0
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "highs.log"
+            for key, value in {"output_flag": True, "log_to_console": False, "log_file": str(log_path), **self.options}.items():
+                h.setOptionValue(key, value)
+            h.passModel(model)
+            t0 = time.perf_counter()
+            h.run()
+            elapsed = time.perf_counter() - t0
+            h.setOptionValue("log_file", "")
+            log = log_path.read_text() if log_path.exists() else ""
         info, sol = h.getInfo(), h.getSolution()
         status = HIGHS_STATUS.get(h.getModelStatus(), SolveStatus.OTHER)
         return Solution(
@@ -129,7 +160,10 @@ class HighsSolver:
             options=dict(self.options), solve_time_s=elapsed, objective_gap=float(info.primal_dual_objective_error),
             max_primal_infeasibility=float(info.max_primal_infeasibility),
             max_dual_infeasibility=float(info.max_dual_infeasibility),
-            integrality=tuple(int(v) for v in h.getLp().integrality_))
+            integrality=tuple(int(v) for v in h.getLp().integrality_),
+            simplex_iterations=int(info.simplex_iteration_count), ipm_iterations=int(info.ipm_iteration_count),
+            crossover_iterations=int(info.crossover_iteration_count), presolve_s=presolve_seconds(log),
+            crossover_s=crossover_seconds(log))
 
 
 class ScipyHighsSolver:
@@ -155,7 +189,7 @@ class ScipyHighsSolver:
                 x=nan_cols, row_dual=nan_rows, col_dual=nan_cols, row_activity=nan_rows, objective=np.nan,
                 status=status, iterations=int(res.nit), basis_valid=False, crossover_ran=False,
                 solver_name=self.name, solver_version=version("scipy"), options={"method": "highs-ds"},
-                solve_time_s=elapsed)
+                solve_time_s=elapsed, simplex_iterations=int(res.nit))
         row_dual = np.zeros(lp.n_rows)
         row_dual[eq] = res.eqlin.marginals
         row_dual[le] = res.ineqlin.marginals[:le.sum()]
@@ -164,7 +198,8 @@ class ScipyHighsSolver:
             x=res.x, row_dual=row_dual, col_dual=res.lower.marginals + res.upper.marginals,
             row_activity=a @ res.x, objective=float(res.fun), status=status, iterations=int(res.nit),
             basis_valid=True, crossover_ran=False, solver_name=self.name, solver_version=version("scipy"),
-            options={"method": "highs-ds"}, solve_time_s=elapsed)
+            options={"method": "highs-ds"}, solve_time_s=elapsed,
+            simplex_iterations=int(res.nit))
 
 
 def make_solver(config: dict) -> Solver:
