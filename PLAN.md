@@ -402,6 +402,10 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
+G5b-6a1 done 2026-12-05 (verifier Sonnet): `reports/gate-5b-evidence.md` part 1a — toys 7/7, C1–C9 pass on all 8 cases, I/P pass,
+rule S match; only `T5b_vres` health fails (30 UNEXPLAINED hours, d94). For G5b-7: `green_cp` breakeven 1,888.7 h (spec) vs 1,889.74 h (data);
+P5 direction miss on `T5b_arb` (50→45 MW at load ×1.1). Workspace needs `pip install highspy pyyaml` + `PYTHONPATH=src`. **Next: G5b-6a2.**
+
 **Scrum 2026-12-04 (PM):** G5b-6a's run died at the usage limit (no commit); split into G5b-6a1/6a2 and moved G5b-7 before
 G5b-6b so the gate keeps moving while the owner's Actions dispatch (d100) is pending. Next: G5b-6a1. Prep P30/P31 stay claimable
 when a gate item is claimed. Dashboard results: export run this scrum (see `reports/scrum-2026-12-04.md`).
