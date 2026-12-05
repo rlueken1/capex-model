@@ -545,3 +545,8 @@ Needs owner: none blocking; performance-ledger.md hand tables break `read_ledger
 `scripts/gate5b_run.py` driver, CI job `gate5b-light` (toys 35 pass/1 xfail, certs 16 pass, `_ret` X(12) run; ~2 min local). actionlint clean.
 No src/capex or cases change → no dashboard export. Findings: `_lcstor` X(12) ~215 s locally (> 60 s target); §8 S1 "presolve on (default)" wording vs formulation default off.
 Needs owner: copy workflow to `main` and dispatch on `gate-5b` (>100 jobs; check Actions minutes). Next: G5b-6a.
+
+2026-12-04 PM scrum (main session Opus, scheduled Fri 6:45pm ET) on `gate-5b`: G5b-6a claim (18:43Z) stale — run hit usage limit,
+no commit; released and split into G5b-6a1/6a2; G5b-7 moved ahead of G5b-6b (6b/6c wait for the owner's Actions dispatch, d100).
+Results check: re-solved code-stale `rts_gmlc_px`/`_px_cp` (no change); `T5b_vres` still fails health (d94). 10 datasets repointed.
+No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow). Report: `reports/scrum-2026-12-04.md`. Next: G5b-6a1.

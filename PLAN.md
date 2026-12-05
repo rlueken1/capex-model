@@ -280,14 +280,23 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
 - [x] G5b-5 Builder [Sonnet], branch `gate-5b`: `gate5b-expansion.yml` (`workflow_dispatch` only: X0/FY/re-sweep per
   X-family case, scaling + solver matrix) and CI light job (toys + X(12) certificates, ≤ 10 min). Owner copies the workflow to
   `main` and dispatches it → "Needs owner".
-- [~] G5b-6a Verifier [Sonnet], branch `gate-5b`: run §3–§6 (toys, `green_cp`, X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`):
-  certificates, I/P table, xcheck table → `reports/gate-5b-evidence.md` part 1. (claimed 2026-12-04T18:43Z)
-- [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (needs the G5b-5 Actions run): §7 Q2–Q19 per X-family case and n = 8/12/16/24
-  vs X0/FY; n\* recommendation; evidence part 2.
-- [ ] G5b-6c Verifier [Sonnet], branch `gate-5b`: §8 runtime study (scaling fits b, solver matrix, machine records) + ledger rows;
-  §9 health/price-setter/scoreboard rows; evidence complete.
-- [ ] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md`; findings → G5b-7-fixN
+**Re-plan (scrum 2026-12-04):** the G5b-6a run (claimed 18:43Z) hit the usage limit at 21:33Z with no commit; claim released
+and the item split in two. G5b-7 moves ahead of G5b-6b because 6b/6c need the owner's Actions run (d100) and the trace does not;
+order is now 6a1 → 6a2 → 7 → 7-fixN → 6b → 6c → 8. No new LP feature in this gate (gate-5b §1); builds stay linear (DECISIONS 77).
+- [ ] G5b-6a1 Verifier [Sonnet], branch `gate-5b`, no subagents: §3 toys + §4 certificates (C1–C9 from `build_cert.csv`) + §5 I/P
+  table on all `T5b_*` toys and `rts_gmlc_x_green_cp` (rule S) → `reports/gate-5b-evidence.md` part 1a. Fast tests only (no
+  `CAPEX_RUN_SLOW`). Record `T5b_vres` health fail (30 UNEXPLAINED hours, d94) as a finding. Cases: `T5b_*`, `rts_gmlc_x_green_cp`.
+- [ ] G5b-6a2 Verifier [Sonnet], branch `gate-5b`, no subagents: X(12) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`: §4 certificates,
+  §5 I/P on X(12) of `rts_gmlc_x`/`_hgas`/`_lcstor`, §6 xcheck table (`CAPEX_RUN_SLOW=1`, one case per pytest call; ~6 min each,
+  `_lcstor` ~215 s solve) → evidence part 1b. Cases: those four.
+- [ ] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md` incl. the carried points
+  (§8 S1 presolve wording, `Optimal` vs `optimal`, DECISIONS 82–84 flags, `fix_fleet` int `k0_mw` TypeError); findings → G5b-7-fixN
   (builder, then verifier tests), each naming its case.
+- [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (needs the G5b-5 Actions run, d100): §7 Q2–Q19 per X-family case and n = 8/12/16/24
+  vs X0/FY; n\* recommendation; Q17 `green_cp` warning (d97) judged; evidence part 2. Cases: X-family.
+- [ ] G5b-6c Verifier [Sonnet], branch `gate-5b` (needs the same run): §8 runtime study (scaling fits b, solver matrix, machine
+  records, `build_range` aux-LP times) + ledger rows (fix the hand tables that break `read_ledger` first); §9 health/price-setter/
+  scoreboard rows; evidence complete. Cases: `rts_gmlc_x`, `_rep*`, `_tr*`, `_nodal` (Actions only, d95).
 - [ ] G5b-8 PM + markets reviewer [Opus] (1 subagent), branch `gate-5b`: `reports/gate-5b-review.md` (build plausibility,
   decision list §11) → STATUS: AWAITING_OWNER_REVIEW.
 
@@ -392,6 +401,10 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   TODO hooks for G5b-4. Needs P22, P23, P24 done.
 
 ## Next
+
+**Scrum 2026-12-04 (PM):** G5b-6a's run died at the usage limit (no commit); split into G5b-6a1/6a2 and moved G5b-7 before
+G5b-6b so the gate keeps moving while the owner's Actions dispatch (d100) is pending. Next: G5b-6a1. Prep P30/P31 stay claimable
+when a gate item is claimed. Dashboard results: export run this scrum (see `reports/scrum-2026-12-04.md`).
 
 G5b-5 done 2026-12-04 on `gate-5b` (builder subagent Sonnet): `.github/workflows/gate5b-expansion.yml` (`workflow_dispatch` only, `contents: read`;
 jobs setup/x0/xn/fy/scaling/solver/collect; inputs `part`, `cases`, `n_values`, `n_star`, `x0_ranges`), driver `scripts/gate5b_run.py`
