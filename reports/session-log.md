@@ -550,3 +550,9 @@ Needs owner: copy workflow to `main` and dispatch on `gate-5b` (>100 jobs; check
 no commit; released and split into G5b-6a1/6a2; G5b-7 moved ahead of G5b-6b (6b/6c wait for the owner's Actions dispatch, d100).
 Results check: re-solved code-stale `rts_gmlc_px`/`_px_cp` (no change); `T5b_vres` still fails health (d94). 10 datasets repointed.
 No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow). Report: `reports/scrum-2026-12-04.md`. Next: G5b-6a1.
+
+2026-12-05 G5b-6a1 (main session Opus as coordinator; verifier subagent Sonnet; scheduled run) on `gate-5b`:
+`reports/gate-5b-evidence.md` part 1a — §3 toys 7/7 (44/44 quantities in tol), §4 C1–C9 pass on all 8 cases, §5 I1–I7/P1–P5 pass on the toys,
+rule S matches on `green_cp` (X0, X(8/12/16/24)); C8 regret +0.642% (<1%). pytest fast gate5b+xcheck: 313 pass / 23 skip (slow) / 1 xfail (T5b_vres health) / 0 fail.
+Findings: F5b-1a-1 `T5b_vres` 30 UNEXPLAINED price-setter hours (d94, blocks health criterion until answered); P5 direction miss on `T5b_arb` (50→45 MW at load ×1.1, non-blocking);
+`green_cp` breakeven 1,888.7 h (spec) vs 1,889.74 h (data) → G5b-7 trace. No src/capex or cases change → no dashboard export. Needs owner: d100, d94. Next: G5b-6a2.

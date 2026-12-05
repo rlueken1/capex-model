@@ -283,7 +283,7 @@ MW/MWh, no integer or binary variables; DECISIONS 77); every item that adds or c
 **Re-plan (scrum 2026-12-04):** the G5b-6a run (claimed 18:43Z) hit the usage limit at 21:33Z with no commit; claim released
 and the item split in two. G5b-7 moves ahead of G5b-6b because 6b/6c need the owner's Actions run (d100) and the trace does not;
 order is now 6a1 → 6a2 → 7 → 7-fixN → 6b → 6c → 8. No new LP feature in this gate (gate-5b §1); builds stay linear (DECISIONS 77).
-- [~] G5b-6a1 Verifier [Sonnet], branch `gate-5b`, no subagents: §3 toys + §4 certificates (C1–C9 from `build_cert.csv`) + §5 I/P (claimed 2026-12-05T17:41:56Z)
+- [x] G5b-6a1 Verifier [Sonnet], branch `gate-5b`, no subagents: §3 toys + §4 certificates (C1–C9 from `build_cert.csv`) + §5 I/P
   table on all `T5b_*` toys and `rts_gmlc_x_green_cp` (rule S) → `reports/gate-5b-evidence.md` part 1a. Fast tests only (no
   `CAPEX_RUN_SLOW`). Record `T5b_vres` health fail (30 UNEXPLAINED hours, d94) as a finding. Cases: `T5b_*`, `rts_gmlc_x_green_cp`.
 - [ ] G5b-6a2 Verifier [Sonnet], branch `gate-5b`, no subagents: X(12) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`: §4 certificates,
