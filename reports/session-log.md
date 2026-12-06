@@ -556,3 +556,9 @@ No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow)
 rule S matches on `green_cp` (X0, X(8/12/16/24)); C8 regret +0.642% (<1%). pytest fast gate5b+xcheck: 313 pass / 23 skip (slow) / 1 xfail (T5b_vres health) / 0 fail.
 Findings: F5b-1a-1 `T5b_vres` 30 UNEXPLAINED price-setter hours (d94, blocks health criterion until answered); P5 direction miss on `T5b_arb` (50→45 MW at load ×1.1, non-blocking);
 `green_cp` breakeven 1,888.7 h (spec) vs 1,889.74 h (data) → G5b-7 trace. No src/capex or cases change → no dashboard export. Needs owner: d100, d94. Next: G5b-6a2.
+
+2026-12-06 G5b-6a2 (main session Opus as coordinator; verifier subagent Sonnet; scheduled run) on `gate-5b`:
+`reports/gate-5b-evidence.md` part 1b — X(12) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`: C1–C7, C9 pass on all four; health no fail (1 `ts.fit` warn each), 0 UNEXPLAINED hours.
+Slow pytest (CAPEX_RUN_SLOW=1, one case per call): 23 pass / 0 fail; xcheck Z agrees ≤1e-15 rel, prices ≤7e-10 $/MWh (ad hoc). Builds: `_x` gas only 2,848 MW; `_hgas` adds wind 318 + PV 707; `_lcstor` battery_4h 112 MW.
+Findings (non-blocking, for G5b-7): per-zone build split non-unique (F5b-1b-2); no cert tests for `_ret`/`_lcstor` (F5b-1b-4); X(12) I/P battery partial (F5b-1b-5); `_lcstor` 169 s solve (reported only).
+No src/capex or cases change → no dashboard export. Needs owner: d100, d94. Next: G5b-7.

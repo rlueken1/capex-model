@@ -286,7 +286,7 @@ order is now 6a1 → 6a2 → 7 → 7-fixN → 6b → 6c → 8. No new LP feature
 - [x] G5b-6a1 Verifier [Sonnet], branch `gate-5b`, no subagents: §3 toys + §4 certificates (C1–C9 from `build_cert.csv`) + §5 I/P
   table on all `T5b_*` toys and `rts_gmlc_x_green_cp` (rule S) → `reports/gate-5b-evidence.md` part 1a. Fast tests only (no
   `CAPEX_RUN_SLOW`). Record `T5b_vres` health fail (30 UNEXPLAINED hours, d94) as a finding. Cases: `T5b_*`, `rts_gmlc_x_green_cp`.
-- [~] G5b-6a2 Verifier [Sonnet], branch `gate-5b`, no subagents: X(12) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`: §4 certificates, (claimed 2026-12-06T01:41Z)
+- [x] G5b-6a2 Verifier [Sonnet], branch `gate-5b`, no subagents: X(12) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`: §4 certificates,
   §5 I/P on X(12) of `rts_gmlc_x`/`_hgas`/`_lcstor`, §6 xcheck table (`CAPEX_RUN_SLOW=1`, one case per pytest call; ~6 min each,
   `_lcstor` ~215 s solve) → evidence part 1b. Cases: those four.
 - [ ] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md` incl. the carried points
@@ -401,6 +401,10 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   TODO hooks for G5b-4. Needs P22, P23, P24 done.
 
 ## Next
+
+G5b-6a2 done 2026-12-06 (verifier Sonnet): evidence part 1b — X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`: C1–C7, C9 pass on all four,
+health no fail (0 UNEXPLAINED), 23/23 slow tests pass, xcheck Z ≤1e-15 rel. For G5b-7: F5b-1b-2 per-zone build split non-unique (tech totals unique);
+F5b-1b-4 no cert test params for `_ret`/`_lcstor`; F5b-1b-5 X(12) I/P battery runs only I4/I6/P2/P4; `_lcstor` solve 169 s here (target 60 s, Actions judges). **Next: G5b-7.**
 
 G5b-6a1 done 2026-12-05 (verifier Sonnet): `reports/gate-5b-evidence.md` part 1a — toys 7/7, C1–C9 pass on all 8 cases, I/P pass,
 rule S match; only `T5b_vres` health fails (30 UNEXPLAINED hours, d94). For G5b-7: `green_cp` breakeven 1,888.7 h (spec) vs 1,889.74 h (data);

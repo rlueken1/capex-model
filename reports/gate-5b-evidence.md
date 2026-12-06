@@ -138,6 +138,105 @@ Single node, no existing units; rule S code is the verifier's (`tests/gate5b/tes
 
 No test failures, no weakened or modified tests, no tolerance changed.
 
-### Part 1b (G5b-6a2) — pending
+## Part 1b — X-family X(12): certificates, I/P, xcheck (G5b-6a2)
+
+Verifier: G5b-6a2, branch `gate-5b`, commit `66104b1`, date 2026-12-05. Machine: cloud workspace, 2 cores, 8 GB, HiGHS 1.16.1, Python 3.13.18; **timings are cloud-workspace, not judged** (judged timings are the Actions runs per section 8). Cases: `rts_gmlc_x`, `rts_gmlc_x_hgas`, `rts_gmlc_x_ret`, `rts_gmlc_x_lcstor`, each at X(12) = `ts.mode clustered`, `ts.n_periods 12` (the CLI has no n option, so the case was staged with `g5blib.stage(..., switches=x_switches(12))`, formulation F-0.6, and run with `python -m capex run <staged> --out /tmp/g5b6a2/out/<case>`; two runs concurrent on the 2 cores). Pytest was run with `CAPEX_RUN_SLOW=1`, one case per pytest call, `PYTHONPATH=src`. Run outputs are in `/tmp` and not committed. No test, tolerance or source file was changed.
+
+### Bottom line
+- Certificates C1-C7 and C9 pass on all four X(12) runs (every `build_cert.csv` row `pass`, nine `build.*` health rows `pass`); C8 is `green_cp` only and does not apply here.
+- All 23 slow tests selected for these cases pass (16 certificate, 3 I/P battery, 4 xcheck); 0 failed, 0 skipped, 0 xfailed.
+- Independent LP agrees with the model on Z to <= 1.0e-15 relative (all four; spec 1e-6). Per tech-zone builds lie inside the independent build range (test). The model's per-resource and per-zone build split differs from the independent LP's by up to 1,125 MW, but tech totals across zones are identical (see F5b-1b-2).
+- Health: no fail on any case (38 pass, 1 warn each: `ts.fit`, the same warning on all four); 0 UNEXPLAINED price-setter hours; exit code 0.
+- `_lcstor` X(12) solve 168.7 s here (target <= 60 s is reported only, not judged here).
+- Coverage gaps against the item text are findings, not failures: no certificate test for `_ret` (F5b-1b-4), and the X(12) I/P battery covers only I4, I6, P2, P4 (F5b-1b-5).
+
+### Pytest results (`CAPEX_RUN_SLOW=1`, one case per call)
+| call | passed | failed | skipped / xfailed | duration |
+|---|---|---|---|---|
+| `test_certs.py -k rts_gmlc_x-x12` (C1-C7, C9; 8 tests) | 8 | 0 | 0 / 0 | 33 s |
+| `test_certs.py -k rts_gmlc_x_hgas-x12` (8 tests) | 8 | 0 | 0 / 0 | 34 s |
+| `test_certs.py` for `_ret`, `_lcstor` | not parametrised (F5b-1b-4) | | | |
+| `test_invariance.py::test_x12_invariance_and_perturbation_battery[rts_gmlc_x]` | 1 | 0 | 0 / 0 | 125 s |
+| same `[rts_gmlc_x_hgas]` | 1 | 0 | 0 / 0 | 330 s |
+| same `[rts_gmlc_x_lcstor]` | 1 | 0 | 0 / 0 | 825 s |
+| `test_xcheck.py::test_x12_family_z_and_builds_agree[rts_gmlc_x]` | 1 | 0 | 0 / 0 | 223 s |
+| same `[rts_gmlc_x_hgas]` | 1 | 0 | 0 / 0 | 469 s |
+| same `[rts_gmlc_x_ret]` | 1 | 0 | 0 / 0 | 343 s |
+| same `[rts_gmlc_x_lcstor]` | 1 | 0 | 0 / 0 | 886 s |
+| total | 23 | 0 | 0 / 0 | |
+
+The 23 matches the 23 slow tests skipped in Part 1a (16 + 3 + 4). The certificate tests use a staged F-0.5 X(12) fixture; the CLI table below uses the F-0.6 run that writes `build_cert.csv`.
+
+### What X(12) builds (from `capacity.csv`, Z from `run.json`)
+| case | Z (\$/yr) | new MW (total) | builds (MW) | solve (s) | simplex iters | rows x cols |
+|---|---|---|---|---|---|---|
+| rts_gmlc_x | 1,663,372,184.95 | 2,848.4 | gas_cc r1 975.4; gas_ct r1 755.0, r3 1,118.1 | 26.0 | 132,650 | 148,854 x 149,204 |
+| rts_gmlc_x_hgas | 2,463,140,303.88 | 3,781.7 | gas_cc r1 1,368.4, r2 611.6, r3 290.5; gas_ct r3 487.0; wind r1 317.6; solar_pv r3 706.5 | 23.5 | 140,610 | 148,854 x 149,204 |
+| rts_gmlc_x_ret | 1,811,110,438.58 | 3,548.4 | gas_cc r1 1,499.4, r2 175.9; gas_ct r1 295.9, r2 459.1, r3 1,118.1 | 36.4 | 135,811 | 147,126 x 147,474 |
+| rts_gmlc_x_lcstor | 1,662,534,540.31 | 2,894.6 (+446.6 MWh) | gas_cc r1 951.6; gas_ct r2 1,831.3; battery_4h r1 111.7 MW / 446.6 MWh | 168.7 | 282,266 | 172,200 x 172,550 |
+
+### Section 4 certificates (from `build_cert.csv`, `build_cert_summary.csv`, `health.csv`; worst over rows)
+Tolerances as Part 1a (`standard` profile: C2 rel 1e-5). Rows: interior / at_zero (of which ties, |R-C|/C < 1e-6; the others have R < C: solar_pv, wind).
+| case | C1 duals / HiGHS gap | C2 (interior rows) | C3 (at_zero rows, max (R-C)/C) | C4 | C5 | C6 | C7 (primal / dual infeas) | C9 | rows pass | result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| rts_gmlc_x | 7.7e-15 / 2.7e-16 | 4.9e-15 (3) | 4.9e-15 (14; 9 ties) | 1.8e-16 | 3.4e-10 | 5.5e-16 | Optimal, 1.3e-15 / 1.1e-12 | 4.9e-15 | 17/17 | PASS |
+| rts_gmlc_x_hgas | 1.8e-15 / 1.8e-16 | 4.2e-15 (6) | 8.9e-16 (11; 8 ties) | 1.8e-16 | 2.2e-8 | 2.0e-16 | Optimal, 9.2e-15 / 2.0e-13 | 4.2e-15 | 17/17 | PASS |
+| rts_gmlc_x_ret | 5.4e-15 / 5.0e-16 | 6.4e-15 (5) | 6.0e-15 (12; 7 ties) | 1.8e-16 | 1.3e-8 | 1.4e-16 | Optimal, 2.6e-14 / 1.2e-12 | 6.4e-15 | 17/17 | PASS |
+| rts_gmlc_x_lcstor | 1.6e-15 / 2.1e-16 | 2.9e-15 (3) | 2.9e-15 (23; 18 ties) | 1.8e-16 | 2.0e-16 | 4.1e-16 | Optimal, 1.8e-15 / 7.4e-13 | 2.9e-15 | 26/26 | PASS |
+
+C6 terms ($/yr): money 3.464e9 / 4.729e9 / 3.465e9 / 3.468e9; existing-unit rent 1.800e9 / 2.266e9 / 1.654e9 / 1.805e9; congestion rent about 0 / 4.3e4 / 5.1e4 / 0 (x, hgas, ret, lcstor); blackout rent about 0 (5e-9 to 6e-9); absolute residual <= 1.9e-6 \$/yr. C5 is the `build.revenue_identity_data` health value. At-zero storage rows (battery_4h, ldes_100h, battery_6h/8h/10h) have R = C (degenerate ties, allowed by C3). C7 values are scaled-LP units.
+
+### Section 5 — I/P on X(12) (`test_x12_invariance_and_perturbation_battery`)
+The test runs a reduced battery (5 solves per case): I4 (all MW inputs x 10: Z x 10 rel 1e-6, builds x 10 or inside the independent range), I6 (w and fixed costs x 2: Z x 2, builds equal or in range), P2 (gas price +10%: gas burn in MMBtu non-increasing), P4 (largest build capped at 50%: Z' >= Z). I1, I2, I3, I5, I7, P1, P3, P5 are not run at X(12) (F5b-1b-5).
+| Id | rts_gmlc_x | rts_gmlc_x_hgas | rts_gmlc_x_lcstor |
+|---|---|---|---|
+| I1 split candidate | not run | not run | not run |
+| I2 merge / tranches | not run | not run | not run |
+| I3 \$ x 1e-3, x 1e3 | not run | not run | not run |
+| I4 MW x 10 | PASS | PASS | PASS |
+| I5 relabel / shuffle | not run | not run | not run |
+| I6 w x 2, fixed costs x 2 | PASS | PASS | PASS |
+| I7 period duplicated | not run | not run | not run |
+| P1 capex +-10% | not run | not run | not run |
+| P2 gas price +10% (one direction) | PASS | PASS | PASS |
+| P3 VOLL +-10% | not run | not run | not run |
+| P4 cap largest build at 50% | PASS | PASS | PASS |
+| P5 load x 1.1 | not run | not run | not run |
+Battery duration per case: 125 s, 330 s, 825 s. `_ret` is not in the section 5 case list.
+
+### Section 6 — independent cross-check (`tests/xcheck/xlp.py`, IPM + crossover, no capex import)
+Test result (the asserts): Z rel <= 1e-6 and every built tech-zone group inside the independent build range +- 1e-3 MW (`only_built=True`, so zero-build groups are checked only through the Z agreement). Numbers below are an **ad hoc, not a test** recompute with the same inputs (staged F-0.5 X(12), period arrays from the clustered Case, `xlp.build_and_solve(presolve="on")`); the test itself reports only pass/fail. Section 6 states toy prices only, so the price columns are extra.
+| case | Z capex (\$/yr) | Z xlp (\$/yr) | Z rel diff | tech-total build diff (MW, all techs) | max per-resource build diff (MW) | zone-weighted-mean price diff (\$/MWh) | max hourly price diff (\$/MWh) | range test | independent solve (s) |
+|---|---|---|---|---|---|---|---|---|---|
+| rts_gmlc_x | 1,663,372,184.9475 | 1,663,372,184.9475 | 1.0e-15 | 0 (gas_cc 975.35, gas_ct 1,873.04) | 761.1 | 6.4e-14 | 5.3e-11 | PASS | 13.4 |
+| rts_gmlc_x_hgas | 2,463,140,303.8762 | 2,463,140,303.8762 | 0 | 0 | 756.9 | 8.5e-14 | 7.1e-10 | PASS | 15.4 |
+| rts_gmlc_x_ret | 1,811,110,438.5793 | 1,811,110,438.5793 | 2.6e-16 | 0 | 684.7 | 9.2e-14 | 4.4e-10 | PASS | 13.6 |
+| rts_gmlc_x_lcstor | 1,662,534,540.3125 | 1,662,534,540.3125 | 1.9e-15 | 0 (battery_4h 111.66 MW) | 1,124.5 (storage energy 303.0 MWh) | 7.1e-15 | 1.6e-10 | PASS | 34.9 |
+Weighted-mean prices (r1, r2, r3, \$/MWh): x 45.952 / 45.952 / 45.952; hgas 65.817 / 65.817 / 65.812; ret 45.971 / 45.971 / 45.966; lcstor 45.955 on all three zones. Fraction of zone-hours with price diff > 1e-4: 0 on all four.
+
+### Health per case (`python -m capex run`, X(12))
+| case | overall | warn | price_setter.unexplained | balance residual (MW) | SOC recompute / closure | USE weighted hours |
+|---|---|---|---|---|---|---|
+| rts_gmlc_x | pass (38 pass, 1 warn) | `ts.fit`: 33 flags (energy_err_pre 0.0815 > 0.05; per-resource |s_q - 1| up to 0.174 for vre:317_wind_1; clipping residuals up to 0.038) | 0 | 3.2e-12 | 1.4e-12 / 1.4e-12 | 12 |
+| rts_gmlc_x_hgas | pass (38 pass, 1 warn) | same `ts.fit` | 0 | 6.4e-12 | 9.1e-12 / 1.1e-11 | 10 |
+| rts_gmlc_x_ret | pass (38 pass, 1 warn) | same `ts.fit` | 0 | 2.4e-11 | 2.6e-11 / 2.6e-11 | 12 |
+| rts_gmlc_x_lcstor | pass (38 pass, 1 warn) | same `ts.fit` | 0 | 3.6e-12 | 3.8e-13 / 3.4e-13 | 10 |
+
+Price-setter report (weighted-hour shares, per zone, identical across r1-r3 except where noted): `rts_gmlc_x`: gas_cc MARGINAL_UNIT 56.5%, gas_ct 38.8%, oil_ct 1.7%, STORAGE_CH 2.0%, STORAGE_DIS 0.5%, VOLL 0.14%, CAPACITY_RENT 0.3% (gas_cc). `_hgas`: gas_cc 79.6%, gas_ct 17.2-17.5%, oil_ct 1.3%, storage 0.8-1.0%, VOLL 0.11%, CAPACITY_RENT wind 0.15%, solar_pv 0.05%, gas_cc 0.46%, gas_ct 0.12%. `_ret`: gas_cc 56.8%, gas_ct 38.5%, TIE_AT_BOUND gas_ct 0.31%, oil_ct 1.7%, VOLL 0.14%. `_lcstor`: gas_cc 55.9%, gas_ct 35.9%, oil_ct 1.6%, battery_4h CH 2.4% / DIS 1.6%, existing storage CH 1.3% / DIS 1.2%, VOLL 0.11%.
+
+Binding families (`binding.csv`, `rts_gmlc_x`): bal 100%; gen_max 77.6% of weighted rows; st_soc 100%; st_emax 79.7%; st_pwr 87.3%; flow_ub 24.2% and flow_lb 26.1%; `x_ub`, `xP_ub`, `xE_ub` (candidate caps) and `use_ub` 0 (no candidate at its cap, as expected with infinite X^max). `_lcstor`: same pattern (flow_ub 23.8%, flow_lb 26.3%).
+
+### Findings
+1. **F5b-1b-1 `rts_gmlc_x_lcstor` — X(12) solve time (reported, not judged).** CLI solve 168.7 s (wall 173 s, 282,266 simplex iterations, 172,200 x 172,550) (the other three X(12) solves take 23-36 s); target <= 60 s is not met on this 2-core cloud workspace with a concurrent run. Judged timings are the Actions runs (section 8). The other three solve in 23-36 s.
+2. **F5b-1b-2 all four — per-zone build split is non-unique (non-blocking).** The model and the independent LP agree on Z (<= 1e-15) and on tech totals across zones (gas_cc, gas_ct, wind, solar_pv, battery_4h all identical), but differ in the split between zones by 685-1,125 MW per resource (e.g. `rts_gmlc_x`: model builds gas_cc 975 MW in r1 only; the independent LP spreads it 465 / 360 / 150 MW over r1/r2/r3). Zone prices are equal (45.952 on all three zones, differences <= 1e-13) so zone placement is degenerate when the transport network is not binding on price. The section 6 test passes because it compares each tech-zone group to the independent build *range*. A study that reports per-zone builds should use `build_range.csv` ranges, not point values (links to Q3/Q15).
+3. **F5b-1b-3 all four — `ts.fit` health warning (non-blocking, identical on all four).** Same 33 flags: pre-fit energy error 0.0815 > 0.05, per-resource scale factors up to 0.174 off 1 (vre:317_wind_1), clipping residuals up to 0.038 (vre:317_wind_1). It is a property of the 12-period clustering of the shared RTS-GMLC data, not of the build LP.
+4. **F5b-1b-4 `rts_gmlc_x_ret`, `rts_gmlc_x_lcstor` — certificate tests not parametrised (coverage gap, non-blocking).** `test_certs.py` `RUNS` includes X(12) only for `rts_gmlc_x` and `rts_gmlc_x_hgas`; section 4 says every run, and the item lists all four. C1-C9 for `_ret` and `_lcstor` are judged here from the CLI `build_cert.csv`, `build_cert_summary.csv` and `health.csv` only (all pass); there is no independent verifier recompute (`g5blib.certificates`) of them. No test was written. Suggested follow-up: add the two X(12) `slow` params in the next verifier item.
+5. **F5b-1b-5 X-family — I/P battery reduced (coverage gap, non-blocking).** Section 5 lists I1-I7 and P1-P5 on X(12) of `_x`, `_hgas`, `_lcstor`; `test_x12_invariance_and_perturbation_battery` runs I4, I6, P2 (+10% only) and P4 (docstring: "reduced battery"). I1, I2, I3, I5, I7, P1, P3, P5 are not run at X(12) (they pass on the toys, Part 1a). P5 would be reported, not judged.
+6. **F5b-1b-6 `rts_gmlc_x_hgas` — build mix (information).** At the higher gas price X(12) builds wind r1 317.6 MW and solar_pv r3 706.5 MW in addition to 2,758 MW of gas (gas_cc 2,270.5, gas_ct 487.0); base `rts_gmlc_x`, `_ret`, `_lcstor` build gas only (plus 111.7 MW battery_4h in `_lcstor`). Unbuilt solar_pv/wind rows have R/C of 0.59-0.70 on `_x`, `_ret`, `_lcstor` (rent 75-117 k vs cost 127-167 k \$/MW-yr) and 0.86-0.94 on `_hgas` (closer to entry).
+7. **F5b-1b-7 `rts_gmlc_x_lcstor` — what the long-duration and longer batteries do (information).** Only battery_4h is built (111.7 MW / 446.6 MWh, r1, interior, R = C to 1e-15); battery_6h/8h/10h and ldes_100h stay at zero with R = C (ties). Offering the battery family lowers Z from 1,663,372,185 (`_x`) to 1,662,534,540 \$/yr (-837,645 \$/yr, -0.050%), and the battery_4h build goes with 42 MW less gas_ct (1,873 MW in `_x` vs 1,831 MW here) and 24 MW less gas_cc (975.4 vs 951.6 MW), total new MW 2,848 vs 2,895.
+8. **F5b-1b-8 `rts_gmlc_x_ret` — TIE_AT_BOUND (information).** 27 weighted hours per zone (0.31%) are flagged `gas_ct` TIE_AT_BOUND in the price-setter report; they are not UNEXPLAINED and do not fail health.
+
+No test failures, no weakened or modified tests, no tolerance changed. Run artefacts: `/tmp/g5b6a2/out/<case>/`, pytest logs `/tmp/g5b6a2/pt_*.log`, ad hoc xcheck `/tmp/g5b6a2/adhoc_<case>.json`.
+
 ### Part 2 (G5b-6b) — pending
 ### Part 3 (G5b-6c) — pending
