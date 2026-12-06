@@ -289,7 +289,7 @@ order is now 6a1 → 6a2 → 7 → 7-fixN → 6b → 6c → 8. No new LP feature
 - [x] G5b-6a2 Verifier [Sonnet], branch `gate-5b`, no subagents: X(12) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`: §4 certificates,
   §5 I/P on X(12) of `rts_gmlc_x`/`_hgas`/`_lcstor`, §6 xcheck table (`CAPEX_RUN_SLOW=1`, one case per pytest call; ~6 min each,
   `_lcstor` ~215 s solve) → evidence part 1b. Cases: those four.
-- [ ] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md` incl. the carried points
+- [~] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md` incl. the carried points (claimed 2026-12-06T17:42Z)
   (§8 S1 presolve wording, `Optimal` vs `optimal`, DECISIONS 82–84 flags, `fix_fleet` int `k0_mw` TypeError); findings → G5b-7-fixN
   (builder, then verifier tests), each naming its case.
 - [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (needs the G5b-5 Actions run, d100): §7 Q2–Q19 per X-family case and n = 8/12/16/24
