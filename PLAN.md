@@ -289,9 +289,16 @@ order is now 6a1 → 6a2 → 7 → 7-fixN → 6b → 6c → 8. No new LP feature
 - [x] G5b-6a2 Verifier [Sonnet], branch `gate-5b`, no subagents: X(12) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`: §4 certificates,
   §5 I/P on X(12) of `rts_gmlc_x`/`_hgas`/`_lcstor`, §6 xcheck table (`CAPEX_RUN_SLOW=1`, one case per pytest call; ~6 min each,
   `_lcstor` ~215 s solve) → evidence part 1b. Cases: those four.
-- [~] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md` incl. the carried points (claimed 2026-12-06T17:42Z)
+- [x] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md` incl. the carried points
   (§8 S1 presolve wording, `Optimal` vs `optimal`, DECISIONS 82–84 flags, `fix_fleet` int `k0_mw` TypeError); findings → G5b-7-fixN
   (builder, then verifier tests), each naming its case.
+- [ ] G5b-7-fix1 Builder [Sonnet], branch `gate-5b`: per `reports/gate-5b-spec-trace.md` §7 — F5b-7-1 storage at a power bound in
+  `TIE_AT_BOUND`/`CAPACITY_RENT` (formulation §4, F-0.6 cases only), F5b-7-2 `fix_fleet` float cast, F5b-7-3 unknown `audit.build_range`
+  tech → `DataError` at load. Builder smoke tests only (strict xfail on `T5b_vres` will XPASS until fix2). F-0.5-and-earlier outputs
+  byte-identical. Case `cases/T5b_vres` (UNEXPLAINED 30 → 0); dashboard export.
+- [ ] G5b-7-fix2 Verifier [Sonnet], branch `gate-5b`: tests from the trace §7 and amended spec only — drop the `T5b_vres` xfail; storage
+  tie/rent classification (+ F-0.5 identity); `fix_fleet` int columns; build-range unknown tech `DataError`; F5b-1b-4 (`_ret`, `_lcstor`
+  X(12) certs, slow); F5b-1b-5 (I1–I3, I5, I7, P1, P3, P5 at X(12), slow). Fast pytest + CI green. Cases: `T5b_vres`, X-family X(12).
 - [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (needs the G5b-5 Actions run, d100): §7 Q2–Q19 per X-family case and n = 8/12/16/24
   vs X0/FY; n\* recommendation; Q17 `green_cp` warning (d97) judged; evidence part 2. Cases: X-family.
 - [ ] G5b-6c Verifier [Sonnet], branch `gate-5b` (needs the same run): §8 runtime study (scaling fits b, solver matrix, machine
@@ -401,6 +408,12 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   TODO hooks for G5b-4. Needs P22, P23, P24 done.
 
 ## Next
+
+G5b-7 done 2026-12-06 (formulation lead, Opus): `reports/gate-5b-spec-trace.md` — no blocker in the F-0.6 certificate/range/L1/solver/
+perf/scoreboard code; F-0.6 amendment 1 (DECISIONS 85): storage at a power bound joins TIE_AT_BOUND / CAPACITY_RENT (all 30 `T5b_vres`
+UNEXPLAINED hours are a store at P with π = v/η exactly; answers d94's technical part), plus clarifications ratifying DECISIONS 82–84.
+`fix_fleet` int TypeError reproduced (pandas 3.0.5). Fix items G5b-7-fix1 (builder) and G5b-7-fix2 (verifier) added. Owner: R-1 (optimal-face
+build ranges if 6c needs them) [yes]; d100 still blocks 6b/6c. **Next: G5b-7-fix1.**
 
 G5b-6a2 done 2026-12-06 (verifier Sonnet): evidence part 1b — X(12) of `rts_gmlc_x`/`_hgas`/`_ret`/`_lcstor`: C1–C7, C9 pass on all four,
 health no fail (0 UNEXPLAINED), 23/23 slow tests pass, xcheck Z ≤1e-15 rel. For G5b-7: F5b-1b-2 per-zone build split non-unique (tech totals unique);

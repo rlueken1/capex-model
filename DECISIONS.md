@@ -663,3 +663,17 @@
     tables below the main one that `read_ledger` cannot parse (pre-existing), so `ledger` cannot rewrite that file until they are moved.
     (7) Scoreboard: `scoreboard.run(..., gate=)` sets `gate` and, with a `reference_dir`, `ref_source_id` and `ref_vintage` from that
     run's `run.json`; no `gate` keeps every existing caller's rows byte-identical (the `gate` column existed, always empty).
+85. **G5b-7 spec trace (formulation lead, Opus, 2026-12-06; `reports/gate-5b-spec-trace.md`).** (1) No blocker in the F-0.6
+    code: C1–C7, C9, L1, `audit.build_range`, §4 solver options, hooks 14/15 and scoreboard note A implement the spec; C6 checked
+    independently on `pjm5bus` re-declared F-0.6 (dcpf congestion rent, residual 1e-16 rel). (2) F-0.6 amendment 1 (a): storage at
+    its power bound joins `TIE_AT_BOUND` and the `CAPACITY_RENT` at-cap set (never the "with room" set), F-0.6 cases only (A10);
+    no new class. All 30 `T5b_vres` UNEXPLAINED hours are a store at P with π = v/η^d exactly, so this answers the technical
+    part of owner question d94 (recommendation yes; the owner may still veto at the G5b-8 review). (3) Amendment 1 (b)–(d):
+    clarifications ratifying DECISIONS 82(2)–(5), 83(1)–(3), 83(5), 84(1)–(4) (effective rent, C3 on the dual point, C9 primal
+    leg, C6 at-max term, cap row Z+ε|Z|, aux-solve placement, per-tech-over-zones range scope, status strings `Optimal`,
+    timing-record rows, hook-15 clocks), rule S breakevens from case data (1,889.74 h on `green_cp`), data-schema: F-0.6
+    accepts every F-0.3/4/5 input. The S1-presolve carry needed no text (DECISIONS 81(5)). (4) Fix items: G5b-7-fix1 builder
+    (storage price-setter, `fix_fleet` int TypeError, unknown build-range tech → `DataError` at load; case `T5b_vres`),
+    G5b-7-fix2 verifier (tests for those, plus F5b-1b-4 `_ret`/`_lcstor` certificate params and F5b-1b-5 remaining X(12) I/P).
+    (5) Recommendation R-1 (owner): if G5b-6c shows build-range LPs too slow, allow an exact optimal-face formulation
+    (complementary slackness with the solved dual) in place of the dense cost row. No evidence number changes.

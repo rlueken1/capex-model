@@ -562,3 +562,9 @@ Findings: F5b-1a-1 `T5b_vres` 30 UNEXPLAINED price-setter hours (d94, blocks hea
 Slow pytest (CAPEX_RUN_SLOW=1, one case per call): 23 pass / 0 fail; xcheck Z agrees ≤1e-15 rel, prices ≤7e-10 $/MWh (ad hoc). Builds: `_x` gas only 2,848 MW; `_hgas` adds wind 318 + PV 707; `_lcstor` battery_4h 112 MW.
 Findings (non-blocking, for G5b-7): per-zone build split non-unique (F5b-1b-2); no cert tests for `_ret`/`_lcstor` (F5b-1b-4); X(12) I/P battery partial (F5b-1b-5); `_lcstor` 169 s solve (reported only).
 No src/capex or cases change → no dashboard export. Needs owner: d100, d94. Next: G5b-7.
+
+2026-12-06 G5b-7 (formulation lead, Opus, main session, no subagents; scheduled run) on `gate-5b`:
+`reports/gate-5b-spec-trace.md` — F-0.6 certificate/range/L1/solver-option/perf/scoreboard code matches the spec; C6 re-checked on `pjm5bus` as F-0.6 (dcpf).
+F-0.6 amendment 1 (DECISIONS 85): storage at a power bound joins TIE_AT_BOUND / CAPACITY_RENT — all 30 `T5b_vres` UNEXPLAINED hours are a store at P with π = v/η (d94);
+clarifications ratify DECISIONS 82–84; data-schema: F-0.6 accepts every F-0.3/4/5 input. `fix_fleet` int TypeError reproduced. Fast gate5b+xcheck: 313 pass / 23 skip / 1 xfail / 0 fail.
+No src/capex or cases change → no dashboard export. Fix items G5b-7-fix1/-fix2 added. Needs owner: d100 (Actions dispatch), R-1 [yes]. Next: G5b-7-fix1.
