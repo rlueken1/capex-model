@@ -296,15 +296,24 @@ order is now 6a1 → 6a2 → 7 → 7-fixN → 6b → 6c → 8. No new LP feature
   `TIE_AT_BOUND`/`CAPACITY_RENT` (formulation §4, F-0.6 cases only), F5b-7-2 `fix_fleet` float cast, F5b-7-3 unknown `audit.build_range`
   tech → `DataError` at load. Builder smoke tests only (strict xfail on `T5b_vres` will XPASS until fix2). F-0.5-and-earlier outputs
   byte-identical. Case `cases/T5b_vres` (UNEXPLAINED 30 → 0); dashboard export.
-- [ ] G5b-7-fix2 Verifier [Sonnet], branch `gate-5b`: tests from the trace §7 and amended spec only — drop the `T5b_vres` xfail; storage
-  tie/rent classification (+ F-0.5 identity); `fix_fleet` int columns; build-range unknown tech `DataError`; F5b-1b-4 (`_ret`, `_lcstor`
-  X(12) certs, slow); F5b-1b-5 (I1–I3, I5, I7, P1, P3, P5 at X(12), slow). Fast pytest + CI green. Cases: `T5b_vres`, X-family X(12).
+**Re-plan (scrum 2026-12-06):** G5b-7-fix2 split in two (fast tests vs ~30–60 min of slow X(12) solves, so a usage cut loses less);
+new G5b-6c0 pulls the ledger hand-table fix out of 6c because it needs no Actions data. Order: 7-fix1 → 7-fix2a → 7-fix2b → 6c0 →
+6b → 6c → 8. 6b/6c still wait for d100. No new LP feature; builds stay linear (DECISIONS 77).
+- [ ] G5b-7-fix2a Verifier [Sonnet], branch `gate-5b`, no subagents: fast tests from the trace §7 and amended spec only — drop the
+  `T5b_vres` xfail; storage tie/rent classification (positive cases + an F-0.5 identity case); `fix_fleet` on integer `k0_mw` columns;
+  unknown `audit.build_range` tech → `DataError` before any solve. Fast pytest + CI green. Case `cases/T5b_vres` (health pass on the tab).
+- [ ] G5b-7-fix2b Verifier [Sonnet], branch `gate-5b`, no subagents: slow tests (`CAPEX_RUN_SLOW=1`, one case per pytest call) —
+  F5b-1b-4 `_ret`, `_lcstor` X(12) in `test_certs.py`; F5b-1b-5 I1, I2, I3, I5, I7, P1, P3, P5 at X(12) of `_x`, `_hgas`, `_lcstor`
+  (P5 reported, not judged). Append results to evidence part 1b. No `src/capex/` or case change. Cases: `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`.
+- [ ] G5b-6c0 Verifier [Haiku], branch `gate-5b`, no subagents (mechanical): move the hand-added tables below the main table of
+  `reports/performance-ledger.md` to `reports/performance-ledger-notes.md` (content unchanged, link left in place) so `read_ledger`
+  parses the file; prove it with one `capex ledger` round-trip on `cases/T1` that leaves existing rows byte-identical. No `src/capex/` change.
 - [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (needs the G5b-5 Actions run, d100): §7 Q2–Q19 per X-family case and n = 8/12/16/24
   vs X0/FY; n\* recommendation; Q17 `green_cp` warning (d97) judged; evidence part 2. Cases: X-family.
-- [ ] G5b-6c Verifier [Sonnet], branch `gate-5b` (needs the same run): §8 runtime study (scaling fits b, solver matrix, machine
-  records, `build_range` aux-LP times) + ledger rows (fix the hand tables that break `read_ledger` first); §9 health/price-setter/
+- [ ] G5b-6c Verifier [Sonnet], branch `gate-5b` (needs the same run and 6c0): §8 runtime study (scaling fits b, solver matrix, machine
+  records, `build_range` aux-LP times; R-1 optimal-face ranges only if the owner says yes) + ledger rows; §9 health/price-setter/
   scoreboard rows; evidence complete. Cases: `rts_gmlc_x`, `_rep*`, `_tr*`, `_nodal` (Actions only, d95).
-- [ ] G5b-8 PM + markets reviewer [Opus] (1 subagent), branch `gate-5b`: `reports/gate-5b-review.md` (build plausibility,
+- [ ] G5b-8 PM [Sonnet] + markets reviewer [Opus] (1 subagent), branch `gate-5b`: `reports/gate-5b-review.md` (build plausibility,
   decision list §11) → STATUS: AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
@@ -408,6 +417,10 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   TODO hooks for G5b-4. Needs P22, P23, P24 done.
 
 ## Next
+
+**Scrum 2026-12-06 (PM):** G5b-7 done; queue is 7-fix1 → 7-fix2a → 7-fix2b → 6c0, then 6b/6c wait for d100 (workflow still not on
+`main`; no `gate5b-expansion` run yet). Results check: only `T5b_vres` not fresh — re-solved, still fails health (30 UNEXPLAINED,
+fixed by 7-fix1); every other case unchanged, no upload. CI green on 576859a. Gate ~62%. **Next: G5b-7-fix1.**
 
 G5b-7 done 2026-12-06 (formulation lead, Opus): `reports/gate-5b-spec-trace.md` — no blocker in the F-0.6 certificate/range/L1/solver/
 perf/scoreboard code; F-0.6 amendment 1 (DECISIONS 85): storage at a power bound joins TIE_AT_BOUND / CAPACITY_RENT (all 30 `T5b_vres`

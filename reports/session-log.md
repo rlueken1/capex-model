@@ -568,3 +568,8 @@ No src/capex or cases change → no dashboard export. Needs owner: d100, d94. Ne
 F-0.6 amendment 1 (DECISIONS 85): storage at a power bound joins TIE_AT_BOUND / CAPACITY_RENT — all 30 `T5b_vres` UNEXPLAINED hours are a store at P with π = v/η (d94);
 clarifications ratify DECISIONS 82–84; data-schema: F-0.6 accepts every F-0.3/4/5 input. `fix_fleet` int TypeError reproduced. Fast gate5b+xcheck: 313 pass / 23 skip / 1 xfail / 0 fail.
 No src/capex or cases change → no dashboard export. Fix items G5b-7-fix1/-fix2 added. Needs owner: d100 (Actions dispatch), R-1 [yes]. Next: G5b-7-fix1.
+
+2026-12-06 PM scrum (main session Opus, scheduled) on `gate-5b`: G5b-7-fix2 split into 7-fix2a (fast) / 7-fix2b (slow X(12));
+new G5b-6c0 (Haiku) moves ledger hand tables so `read_ledger` parses. Order 7-fix1 → 2a → 2b → 6c0 → 6b → 6c → 8. Gate ~62%.
+Results check: `T5b_vres` re-solved, still fails health (30 UNEXPLAINED; fix1 queued); all else fresh, no upload. CI green 576859a.
+No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow), R-1. Report: `reports/scrum-2026-12-06.md`. Next: G5b-7-fix1.
