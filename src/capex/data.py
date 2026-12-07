@@ -260,6 +260,17 @@ def check_build_range_switch(switches: dict, formulation_version: str) -> None:
         raise DataError(f"switch audit.build_range requires formulation_version {F06_FORMULATION}")
 
 
+def check_build_range_techs(case: "Case") -> None:
+    """A tech named by `audit.build_range` must have a candidate column (formulation 3.1 item 5): a DataError at load."""
+    mode = build_range_mode(case.switches.get("audit.build_range"))
+    if mode is False or mode is True:
+        return
+    known = set(case.gen.tech[case.gen.status == "candidate"]) | set(case.storage.tech[case.storage.status == "candidate"])
+    unknown = sorted(set(mode) - known)
+    if unknown:
+        raise DataError(f"switch audit.build_range names tech(s) without a candidate column: {unknown}")
+
+
 def read_tolerances(manifest: dict, dcpf: bool) -> Tolerances:
     """The run's tolerance set; a key that is not one of its fields is a DataError (7.4a.1, amendment 2).
     Under audit_profile `standard` the two MW keys are not fields of the set (formulation 3, one source per threshold)."""
@@ -784,6 +795,7 @@ def load_case(case_dir: str | Path) -> Case:
         annualization=ann, conversions=conv, n_avail_zeroed=n_zeroed, audit_profile=manifest.get("audit_profile"),
         excluded_links=excluded, resolved_provenance=resolve_provenance(tables, case_dir, excluded),
         ts=applied.record if applied else None, ts_seconds=ts_seconds, block_map=applied.block_map if applied else None, phi=phi)
+    check_build_range_techs(case)
     if case.dcpf:
         check_network(case)
     return case

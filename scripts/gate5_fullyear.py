@@ -94,6 +94,8 @@ def fix_fleet(resources: pd.DataFrame, capacity: pd.DataFrame) -> pd.DataFrame:
     new_mw = resources["resource_id"].map(built["new_mw"]).fillna(0.0)
     new_mwh = resources["resource_id"].map(built["new_mwh"]).fillna(0.0)
     out = resources[~cand | (new_mw > 0)].copy()
+    sized = [c for c in ("k0_mw", "e0_mwh", "xmax_mw", "xmax_mwh") if c in out.columns]
+    out[sized] = out[sized].astype(float)      # integer toy columns would reject the float writes below (pandas 3)
     made = out["status"] == "candidate"
     out.loc[made, "k0_mw"] = new_mw[out.index[made]]
     storage = made & (out["type"] == "ST")

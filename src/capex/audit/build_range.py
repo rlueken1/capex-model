@@ -9,7 +9,6 @@ import pandas as pd
 import scipy.sparse as sp
 
 from ..data import build_range_mode
-from ..errors import ModelError
 from ..model import LP
 from ..solver import make_solver
 from .solved import Solved
@@ -40,9 +39,6 @@ def _selected(sv: Solved, groups: dict) -> dict:
     mode = build_range_mode(sv.case.switches.get("audit.build_range"))
     if mode is True:
         return groups
-    unknown = sorted(set(mode) - {tech for tech, _ in groups})
-    if unknown:
-        raise ModelError(f"audit.build_range names tech(s) without a candidate column: {unknown}")
     return {k: v for k, v in groups.items() if k[0] in mode}
 
 

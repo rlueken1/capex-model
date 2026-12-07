@@ -9,6 +9,7 @@ import pandas as pd
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
+from .. import F06_FORMULATION
 from .duals import Economics
 from .solved import Solved
 
@@ -22,7 +23,8 @@ class _Class(NamedTuple):
     cond: np.ndarray        # (Z,P,T)
     ok: np.ndarray          # (Z,P,T) condition holds and every candidate passes the price check
     setters: np.ndarray     # (Z,R,P,T) bool over the class's resource index set
-    kind: str               # "gen" | "storage" | "zone"
+    kind: str               # "gen" | "storage" | "zone" | "resource" (generators then storage, F-0.6 TIE_AT_BOUND/CAPACITY_RENT)
+    cost: np.ndarray | None = None   # (R,P,T) setter cost of a "resource" pool (storage: discharge or charge cost)
 
 
 class _Interval(NamedTuple):
@@ -101,6 +103,34 @@ def _storage_class(name: str, cond_s: np.ndarray, pc: np.ndarray, inisl: np.ndar
     return _Class(name, cond, cond & ~(cand & ~pc).any(axis=1), cand & pc, "storage")
 
 
+class _StorageBound(NamedTuple):
+    """Storage at its power bound (formulation 4 "Storage at a power bound", F-0.6): costs and class membership, (S,P,T)/(Z,S,P,T)."""
+    cost: np.ndarray        # (S,P,T) k^dis where discharging at the bound, else k^ch
+    tie: np.ndarray         # (Z,S,P,T) TIE_AT_BOUND candidates: at bound, flowing, price within tol of that cost
+    rent: np.ndarray        # (Z,S,P,T) CAPACITY_RENT at-cap units with power rent above tolerance
+    at_cap: np.ndarray      # (Z,S,P,T) discharging at the bound, in the island
+    k_dis: np.ndarray       # (S,P,T)
+    invest: np.ndarray      # (S,) interior power build
+
+
+def _storage_bound(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) -> _StorageBound:
+    st, tol = sv.case.storage, sv.case.tolerances
+    ch, dis, xp = sv.var("ch"), sv.var("dis"), sv.var("xP")
+    p_cap = (st.p0 + xp)[:, None, None]
+    tq = np.maximum(tol.tol_q_abs_mw, tol.tol_q_rel * p_cap)
+    at_bound = ch + dis >= p_cap - tq
+    dis_b, ch_b = at_bound & (dis > tq), at_bound & (ch > tq)
+    k_dis = st.vom[:, None, None] + eco.v / st.eta_d[:, None, None]
+    k_ch = st.eta_c[:, None, None] * eco.v
+    inisl = (isl[:, None] == isl[st.zone][None])
+    pi_z, tpi_z = eco.pi[:, None], tol_pi[:, None]
+    tie = inisl & ((dis_b[None] & (np.abs(pi_z - k_dis[None]) <= tpi_z)) | (ch_b[None] & (np.abs(pi_z - k_ch[None]) <= tpi_z)))
+    at_cap = inisl & dis_b[None]
+    rent = at_cap & (eco.rho_p > tol_pi[st.zone])[None]
+    invest = (xp > tq[:, 0, 0]) & (xp < st.xp_max - tq[:, 0, 0])
+    return _StorageBound(np.where(dis_b, k_dis, k_ch), tie, rent, at_cap, k_dis, invest)
+
+
 def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) -> tuple[list[_Class], _Interval]:
     case, gen, st, tol = sv.case, sv.case.gen, sv.case.storage, sv.case.tolerances
     pi, pi_z = eco.pi, eco.pi[:, None]
@@ -139,7 +169,18 @@ def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) ->
     lo = np.where(inisl_g & at_cap[None], mc_b, -np.inf).max(axis=1, initial=-np.inf)
     hi = np.minimum(case.voll, np.where(inisl_g & room[None], mc_b, np.inf).min(axis=1, initial=np.inf))
     invest = (x > tq[:, 0, 0]) & (x < gen.xmax - tq[:, 0, 0])
-    rent_setters = _rent_setters(rent_units, invest, mc_b, tpi_z)
+    tie_gen, kind, rent_cost, tie_cost = inisl_g & near_mc & (present & ~interior)[None], "gen", mc_b, None
+    tie = _gen_class("TIE_AT_BOUND", present & ~interior, np.ones_like(near_mc), inisl_g & near_mc)
+    if case.formulation_version == F06_FORMULATION:       # storage at its power bound joins both classes (formulation 4)
+        sb = _storage_bound(sv, eco, isl, tol_pi)
+        kind, n_g = "resource", len(gen.ids)
+        cand = np.concatenate([tie_gen, sb.tie], axis=1)
+        tie = _Class("TIE_AT_BOUND", cand.any(axis=1), cand.any(axis=1), cand, kind, np.concatenate([gen.mc, sb.cost]))
+        rent_cost = np.concatenate([mc_b, np.broadcast_to(sb.k_dis[None], sb.at_cap.shape)], axis=1)
+        lo = np.maximum(lo, np.where(sb.at_cap, rent_cost[:, n_g:], -np.inf).max(axis=1, initial=-np.inf))
+        rent_units = np.concatenate([rent_units, sb.rent], axis=1)
+        invest = np.concatenate([invest, sb.invest])
+    rent_setters = _rent_setters(rent_units, invest, rent_cost, tpi_z)
     cond_cr = ~violators & rent_units.any(axis=1)
     ok_cr = cond_cr & (pi >= lo - tol_pi) & (pi <= hi + tol_pi)
     classes = [
@@ -147,8 +188,8 @@ def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) ->
         _gen_class("MARGINAL_UNIT", interior, near_mc, inisl_g),
         _storage_class("STORAGE_DIS", (dis > tq_s) & pwr_slack, pc_dis, inisl_s),
         _storage_class("STORAGE_CH", (ch > tq_s) & pwr_slack, pc_ch, inisl_s),
-        _gen_class("TIE_AT_BOUND", present & ~interior, np.ones_like(near_mc), inisl_g & near_mc),
-        _Class("CAPACITY_RENT", cond_cr, ok_cr, rent_setters, "gen")]
+        tie,
+        _Class("CAPACITY_RENT", cond_cr, ok_cr, rent_setters, kind)]
     return classes, _Interval(lo, hi, rent_units, invest)
 
 
@@ -178,6 +219,9 @@ def pools(case, kind: str, n_p: int, n_t: int) -> dict[str, np.ndarray]:
     if kind == "gen":
         return {"ids": np.asarray(gen.ids, dtype=object), "zone": gen.zone, "tech": gen.tech, "fuel": gen.fuel,
                 "cost": gen.mc}
+    if kind == "resource":
+        g, r = pools(case, "gen", n_p, n_t), pools(case, "storage", n_p, n_t)
+        return {k: np.concatenate([g[k], r[k]]) for k in g}
     if kind == "storage":
         return {"ids": np.asarray(st.ids, dtype=object), "zone": st.zone, "tech": st.tech,
                 "fuel": np.full(len(st.ids), "storage"),
@@ -191,6 +235,8 @@ def pools(case, kind: str, n_p: int, n_t: int) -> dict[str, np.ndarray]:
 def setter_costs(case, eco: Economics, cls: _Class, members: np.ndarray, p: int, t: int) -> list[float]:
     """Section 4 Outputs: class cost of each setter; STORAGE_DIS VOM + v/eta_d, STORAGE_CH eta_c v (v = water value)."""
     st = case.storage
+    if cls.cost is not None:
+        return list(cls.cost[members, p, t])
     if cls.kind == "storage":
         v = eco.v[members, p, t]
         return list(st.vom[members] + v / st.eta_d[members]) if cls.name == "STORAGE_DIS" \
