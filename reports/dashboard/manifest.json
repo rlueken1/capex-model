@@ -1,6 +1,6 @@
 {
- "exported_at": "2026-12-07T02:20:00Z",
- "repo_commit": "14d24fd",
+ "exported_at": "2026-12-07T23:52:42Z",
+ "repo_commit": "683357c",
  "branch": "gate-5b",
  "code_hash": "4709b33b54c429ba",
  "cases": {
@@ -146,38 +146,38 @@
   },
   "rts_gmlc": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "14d24fd",
    "exported_at": "2026-12-07T02:15:30Z",
    "wall_s": 231.8
   },
   "rts_gmlc_nodal": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "14d24fd",
    "exported_at": "2026-12-07T02:11:35Z",
    "wall_s": 181.1
   },
   "rts_gmlc_nodal_px": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "14d24fd",
    "exported_at": "2026-12-07T02:08:33Z",
    "wall_s": 184.8
   },
   "rts_gmlc_px": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "14d24fd",
    "exported_at": "2026-12-07T02:20:00Z",
    "wall_s": 265.7
   },
   "rts_gmlc_px_cp": {
-   "state": "stale: model code changed",
-   "note": "not re-run: refresh budget (1500 s) spent",
-   "commit": "fce7537",
-   "exported_at": "2026-12-04T23:58:22Z",
-   "wall_s": 404.6
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "683357c",
+   "exported_at": "2026-12-07T23:52:42Z",
+   "wall_s": 390.2
   },
   "rts_gmlc_x": {
    "state": "fresh",
@@ -209,7 +209,7 @@
   },
   "rts_gmlc_x_lcstor": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "14d24fd",
    "exported_at": "2026-12-07T02:05:27Z",
    "wall_s": 182.2

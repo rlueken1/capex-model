@@ -578,3 +578,8 @@ No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow)
 `TIE_AT_BOUND`/`CAPACITY_RENT` (F-0.6 only); `T5b_vres` UNEXPLAINED 30 → 0, health pass; `fix_fleet` float cast; unknown build-range tech → `DataError` at load.
 Tests: gate5b+xcheck fast 272 pass, 1 strict-xfail XPASS (`T5b_vres`, expected until fix2a); rest fast 1039 pass, 2 fail (`test_g4_pjm5_golden[angle|ptdf]`, pre-existing on parent commit).
 Byte-identical: T1/T2a/T3a/T4/pjm5bus/T6_forced. Dashboard export done; `rts_gmlc_px_cp` still stale (budget), next session catches up. Next: G5b-7-fix2a.
+
+2026-12-07 PM scrum (main session Opus, scheduled) on `gate-5b`: queue unchanged (7-fix2a → 2b → 6c0 → 6b → 6c → 8); fallback to prep P30/P31 if d100 still open after 6c0. Gate ~65%.
+CI red on 683357c only from the expected `T5b_vres` strict-xfail XPASS (fix2a clears it); pjm5 golden passes on CI.
+Results check: `rts_gmlc_px_cp` code-stale → re-solved (unchanged); 10 datasets uploaded + repointed; no health fail on any case; unserved energy in X-family by design (d97).
+No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow), d94–d99, d101. Report: `reports/scrum-2026-12-07.md`. Next: G5b-7-fix2a.

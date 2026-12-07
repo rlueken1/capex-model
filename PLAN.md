@@ -299,6 +299,9 @@ order is now 6a1 → 6a2 → 7 → 7-fixN → 6b → 6c → 8. No new LP feature
 **Re-plan (scrum 2026-12-06):** G5b-7-fix2 split in two (fast tests vs ~30–60 min of slow X(12) solves, so a usage cut loses less);
 new G5b-6c0 pulls the ledger hand-table fix out of 6c because it needs no Actions data. Order: 7-fix1 → 7-fix2a → 7-fix2b → 6c0 →
 6b → 6c → 8. 6b/6c still wait for d100. No new LP feature; builds stay linear (DECISIONS 77).
+**Re-plan (scrum 2026-12-07):** order unchanged (2a → 2b → 6c0 → 6b → 6c → 8). Fix2a note: CI on 683357c fails only on the expected
+strict-xfail XPASS (`T5b_vres`); `test_g4_pjm5_golden[angle|ptdf]` pass on CI (workspace-only failure, not a fix2a task). If d100 is still
+not done when 6c0 lands, runs fall back to prep P30 → P31, then log "skipped: nothing claimable". No new LP feature; builds stay linear (DECISIONS 77).
 - [ ] G5b-7-fix2a Verifier [Sonnet], branch `gate-5b`, no subagents: fast tests from the trace §7 and amended spec only — drop the
   `T5b_vres` xfail; storage tie/rent classification (positive cases + an F-0.5 identity case); `fix_fleet` on integer `k0_mw` columns;
   unknown `audit.build_range` tech → `DataError` before any solve. Fast pytest + CI green. Case `cases/T5b_vres` (health pass on the tab).
@@ -417,6 +420,10 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   TODO hooks for G5b-4. Needs P22, P23, P24 done.
 
 ## Next
+
+**Scrum 2026-12-07 (PM):** G5b-7-fix1 landed (T5b_vres health passes, 0 UNEXPLAINED). CI red on 683357c only from the expected strict-xfail
+XPASS — fix2a turns it green. Results check: `rts_gmlc_px_cp` was code-stale (fix1 budget) — re-solved this scrum; all else fresh.
+d100 (copy + dispatch `gate5b-expansion.yml`) still not done: no workflow on `main`, no run. Gate ~65%. **Next: G5b-7-fix2a.**
 
 G5b-7-fix1 done 2026-12-07 (builder Sonnet): storage at its power bound now joins `TIE_AT_BOUND`/`CAPACITY_RENT` (F-0.6 cases only);
 `T5b_vres` UNEXPLAINED 30 → 0 (battery is the tie setter in 83% of weighted hours), health passes. `fix_fleet` float cast; unknown
