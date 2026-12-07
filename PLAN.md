@@ -292,7 +292,7 @@ order is now 6a1 → 6a2 → 7 → 7-fixN → 6b → 6c → 8. No new LP feature
 - [x] G5b-7 Formulation lead [Opus], branch `gate-5b`, no subagents: `reports/gate-5b-spec-trace.md` incl. the carried points
   (§8 S1 presolve wording, `Optimal` vs `optimal`, DECISIONS 82–84 flags, `fix_fleet` int `k0_mw` TypeError); findings → G5b-7-fixN
   (builder, then verifier tests), each naming its case.
-- [ ] G5b-7-fix1 Builder [Sonnet], branch `gate-5b`: per `reports/gate-5b-spec-trace.md` §7 — F5b-7-1 storage at a power bound in
+- [~] G5b-7-fix1 (claimed 2026-12-07T01:41Z) Builder [Sonnet], branch `gate-5b`: per `reports/gate-5b-spec-trace.md` §7 — F5b-7-1 storage at a power bound in
   `TIE_AT_BOUND`/`CAPACITY_RENT` (formulation §4, F-0.6 cases only), F5b-7-2 `fix_fleet` float cast, F5b-7-3 unknown `audit.build_range`
   tech → `DataError` at load. Builder smoke tests only (strict xfail on `T5b_vres` will XPASS until fix2). F-0.5-and-earlier outputs
   byte-identical. Case `cases/T5b_vres` (UNEXPLAINED 30 → 0); dashboard export.
