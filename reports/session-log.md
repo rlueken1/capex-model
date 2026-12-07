@@ -573,3 +573,8 @@ No src/capex or cases change → no dashboard export. Fix items G5b-7-fix1/-fix2
 new G5b-6c0 (Haiku) moves ledger hand tables so `read_ledger` parses. Order 7-fix1 → 2a → 2b → 6c0 → 6b → 6c → 8. Gate ~62%.
 Results check: `T5b_vres` re-solved, still fails health (30 UNEXPLAINED; fix1 queued); all else fresh, no upload. CI green 576859a.
 No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow), R-1. Report: `reports/scrum-2026-12-06.md`. Next: G5b-7-fix1.
+
+2026-12-07 G5b-7-fix1 (main session Opus, scheduled; builder subagent Sonnet) on `gate-5b`: storage at its power bound joins
+`TIE_AT_BOUND`/`CAPACITY_RENT` (F-0.6 only); `T5b_vres` UNEXPLAINED 30 → 0, health pass; `fix_fleet` float cast; unknown build-range tech → `DataError` at load.
+Tests: gate5b+xcheck fast 272 pass, 1 strict-xfail XPASS (`T5b_vres`, expected until fix2a); rest fast 1039 pass, 2 fail (`test_g4_pjm5_golden[angle|ptdf]`, pre-existing on parent commit).
+Byte-identical: T1/T2a/T3a/T4/pjm5bus/T6_forced. Dashboard export done; `rts_gmlc_px_cp` still stale (budget), next session catches up. Next: G5b-7-fix2a.
