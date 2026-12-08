@@ -302,7 +302,7 @@ new G5b-6c0 pulls the ledger hand-table fix out of 6c because it needs no Action
 **Re-plan (scrum 2026-12-07):** order unchanged (2a → 2b → 6c0 → 6b → 6c → 8). Fix2a note: CI on 683357c fails only on the expected
 strict-xfail XPASS (`T5b_vres`); `test_g4_pjm5_golden[angle|ptdf]` pass on CI (workspace-only failure, not a fix2a task). If d100 is still
 not done when 6c0 lands, runs fall back to prep P30 → P31, then log "skipped: nothing claimable". No new LP feature; builds stay linear (DECISIONS 77).
-- [ ] G5b-7-fix2a Verifier [Sonnet], branch `gate-5b`, no subagents: fast tests from the trace §7 and amended spec only — drop the
+- [~] G5b-7-fix2a Verifier [Sonnet], branch `gate-5b`, no subagents: fast tests from the trace §7 and amended spec only — drop the (claimed 2026-12-08T23:41Z)
   `T5b_vres` xfail; storage tie/rent classification (positive cases + an F-0.5 identity case); `fix_fleet` on integer `k0_mw` columns;
   unknown `audit.build_range` tech → `DataError` before any solve. Fast pytest + CI green. Case `cases/T5b_vres` (health pass on the tab).
 - [ ] G5b-7-fix2b Verifier [Sonnet], branch `gate-5b`, no subagents: slow tests (`CAPEX_RUN_SLOW=1`, one case per pytest call) —
