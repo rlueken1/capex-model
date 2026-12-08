@@ -269,11 +269,7 @@ def test_l1_toy_lp_has_no_integer_column(name):
 
 
 # ------------------------------------------------------------------------------ health: Gate 1-5 checks on every toy
-VRES_UNEXPLAINED = pytest.mark.xfail(strict=True, reason="DECISIONS 81 / Needs owner G5b-2a: T5b_vres (a) has 30 UNEXPLAINED "
-                                     "price-setter zone-hours (spec-level finding); the numbers are right, the check fails")
-
-
-@pytest.mark.parametrize("name", [pytest.param(n, marks=VRES_UNEXPLAINED) if n == "T5b_vres" else n for n in g.TOYS])
+@pytest.mark.parametrize("name", g.TOYS)
 def test_toy_health_and_unexplained_zero(name, tmp_path):
     """Gate 1-5 health checks all pass and UNEXPLAINED = 0 (gate-5b section 9.1-9.2) on every toy."""
     sv, health, _ = g.solve_health(g.CASES / name, tmp_path)
@@ -283,7 +279,7 @@ def test_toy_health_and_unexplained_zero(name, tmp_path):
 
 
 def test_vres_a_numbers_hold_despite_the_unexplained_finding(tmp_path):
-    """Numbers still checked on T5b_vres (a): only the price-setter row may fail (DECISIONS 81 finding)."""
+    """Numbers still checked on T5b_vres (a): no health row fails (F-0.6 amendment 1, DECISIONS 85, closed the finding)."""
     sv, health, _ = g.solve_health(g.CASES / "T5b_vres", tmp_path)
     failing = {r.check_id for r in health.checks.itertuples() if r.status == "fail"}
     assert failing <= {"price_setter.unexplained"}, failing

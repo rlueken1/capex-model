@@ -583,3 +583,9 @@ Byte-identical: T1/T2a/T3a/T4/pjm5bus/T6_forced. Dashboard export done; `rts_gml
 CI red on 683357c only from the expected `T5b_vres` strict-xfail XPASS (fix2a clears it); pjm5 golden passes on CI.
 Results check: `rts_gmlc_px_cp` code-stale → re-solved (unchanged); 10 datasets uploaded + repointed; no health fail on any case; unserved energy in X-family by design (d97).
 No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow), d94–d99, d101. Report: `reports/scrum-2026-12-07.md`. Next: G5b-7-fix2a.
+
+2026-12-08 G5b-7-fix2a (main session Opus, scheduled; verifier subagent Sonnet) on `gate-5b`: new `tests/gate5b/test_fix2a.py` (12 tests: storage tie/rent
+classification + F-0.5 identity, `fix_fleet` int `k0_mw`, unknown `build_range` tech → `DataError` pre-solve); dropped `T5b_vres` strict xfail. Result ok.
+Tests: 12/12 new pass; fast suite 1365 pass, 2 fail (known workspace-only pjm5 golden angle/ptdf), 31 xfail. CI expected green.
+Finding for formulation lead: §4 amendment 1 "from UNEXPLAINED only" wording is narrower than the class order (24 T5b_vres hours CAPACITY_RENT→TIE_AT_BOUND).
+No src/capex or case change → no results refresh. Needs owner: d100 still open. Next: G5b-7-fix2b.

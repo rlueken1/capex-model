@@ -302,7 +302,7 @@ new G5b-6c0 pulls the ledger hand-table fix out of 6c because it needs no Action
 **Re-plan (scrum 2026-12-07):** order unchanged (2a → 2b → 6c0 → 6b → 6c → 8). Fix2a note: CI on 683357c fails only on the expected
 strict-xfail XPASS (`T5b_vres`); `test_g4_pjm5_golden[angle|ptdf]` pass on CI (workspace-only failure, not a fix2a task). If d100 is still
 not done when 6c0 lands, runs fall back to prep P30 → P31, then log "skipped: nothing claimable". No new LP feature; builds stay linear (DECISIONS 77).
-- [~] G5b-7-fix2a Verifier [Sonnet], branch `gate-5b`, no subagents: fast tests from the trace §7 and amended spec only — drop the (claimed 2026-12-08T23:41Z)
+- [x] G5b-7-fix2a Verifier [Sonnet], branch `gate-5b`, no subagents: fast tests from the trace §7 and amended spec only — drop the
   `T5b_vres` xfail; storage tie/rent classification (positive cases + an F-0.5 identity case); `fix_fleet` on integer `k0_mw` columns;
   unknown `audit.build_range` tech → `DataError` before any solve. Fast pytest + CI green. Case `cases/T5b_vres` (health pass on the tab).
 - [ ] G5b-7-fix2b Verifier [Sonnet], branch `gate-5b`, no subagents: slow tests (`CAPEX_RUN_SLOW=1`, one case per pytest call) —
@@ -420,6 +420,14 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
   TODO hooks for G5b-4. Needs P22, P23, P24 done.
 
 ## Next
+
+G5b-7-fix2a done 2026-12-08 (verifier Sonnet): `tests/gate5b/test_fix2a.py` (12 tests, all pass) + `T5b_vres` strict xfail dropped in
+`test_toys.py` (toy health now plain for all 7 toys; `T5b_vres` health passes, 0 UNEXPLAINED). Covers F5b-7-1 (store at power bound →
+TIE_AT_BOUND/CAPACITY_RENT; F-0.5 re-declaration keeps 30 UNEXPLAINED; T2a–c identity), F5b-7-2 (`fix_fleet` on int64 `k0_mw`), F5b-7-3
+(unknown `build_range` tech → `DataError` before solve). Fast suite 1365 pass / 2 fail (known workspace-only pjm5 golden) / 31 xfail.
+**For formulation lead (spec wording, not a bug):** §4 amendment 1 says shares move "from UNEXPLAINED only", but on `T5b_vres` 24 more hours
+move CAPACITY_RENT(pv) → TIE_AT_BOUND(store) by the §4 class order; reword the sentence or confirm (pinned by a test). No `src/capex/`/case
+change → no results refresh. **Next: G5b-7-fix2b.**
 
 **Scrum 2026-12-07 (PM):** G5b-7-fix1 landed (T5b_vres health passes, 0 UNEXPLAINED). CI red on 683357c only from the expected strict-xfail
 XPASS — fix2a turns it green. Results check: `rts_gmlc_px_cp` was code-stale (fix1 budget) — re-solved this scrum; all else fresh.
