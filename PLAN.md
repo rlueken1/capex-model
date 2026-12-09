@@ -113,6 +113,12 @@ not done when 6c0 lands, runs fall back to prep P30 → P31, then log "skipped: 
   (one case per call), push, dispatch `gate5b-expansion.yml` `part=slow` on `gate-5b`, and stop. No `src/capex/` or case change.
 - [ ] G5b-7-fix2c Verifier [Haiku], branch `gate-5b` (needs the fix2b `part=slow` run): read its `gate5b-slow-*` junit/log artifacts
   (`gh api .../actions/runs/<id>/artifacts`), append the pass/fail table to evidence part 1b; a failure → finding for G5b-8. Cases: as fix2b.
+- [ ] G5b-5c Builder [Sonnet], branch `gate-5b`: speed up `audit.build_range` (run 48217635751: aux LPs ~70× the main solve —
+  X(8) solve 28 s, wall 1,975 s; every X(12–24) ranges job hit the 60-min timeout; X0 ranges hit 140 min). Warm-start each aux LP
+  from the main solve's optimal basis on the same HiGHS model (change objective + add the cost row, no rebuild); if still > 5× the
+  main solve, the optimal-face form (DECISIONS 86 / d101, spec §3.1 change by the formulation lead in the same commit). Builder smoke
+  tests only; outputs identical to today's `build_range.csv` within 1e-6 on T5b toys and `rts_gmlc_x` X(4). Case `cases/rts_gmlc_x`;
+  dashboard export. Then dispatch `part=xn` with `xn_ranges=true` and `n_values=12` (and `part=x0`) for Q3.
 - [ ] G5b-6c0 Verifier [Haiku], branch `gate-5b`, no subagents (mechanical): move the hand-added tables below the main table of
   `reports/performance-ledger.md` to `reports/performance-ledger-notes.md` (content unchanged, link left in place) so `read_ledger`
   parses the file; prove it with one `capex ledger` round-trip on `cases/T1` that leaves existing rows byte-identical. No `src/capex/` change.
@@ -135,6 +141,12 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**Actions run 48217635751 (full, 2026-12-09):** 42 jobs ok, 7 failed, 14 cancelled. OK: X0 timed on 5 of 6 cases (`rts_gmlc_x` X0 1,896 s,
+health pass), fy, solver matrix, non-nodal scaling. Lost: every `xn` job with build ranges (60-min timeout), every X0-with-ranges step
+(140 min), `_lcstor` X0 timed, nodal scaling n=4/8 (n=4 exits 1 with **health fail**, solve 301 s → finding for G5b-6c), n=12 timeout.
+Cause: build-range aux LPs. Fix: workflow input `xn_ranges` (default off) and re-dispatch `part=xn` without ranges (done 2026-12-09)
+so G5b-6b has builds; new G5b-5c speeds up ranges for Q3. Order: 7-fix2b → 5c → 6c0 → 7-fix2c → 6b → 6c → 8.
 
 **Owner live 2026-12-09 (DECISIONS 87): faster runs.** Test tiers: fast (local, ~4 min, was ~7), `ci` (> 10 s, GitHub CI only),
 `slow` (X(12), only in `gate5b-expansion.yml` `part=slow`, one job per case; sessions may dispatch it). G5b-7-fix2b now writes and

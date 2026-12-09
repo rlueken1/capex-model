@@ -46,6 +46,11 @@ on:
         required: true
         type: string
         default: "rts_gmlc_x,rts_gmlc_x_hgas,rts_gmlc_x_ret,rts_gmlc_x_lcstor"
+      xn_ranges:
+        description: "part=xn: also compute build ranges at each X(n) (aux LPs; ~70x the main solve at X(8) on Actions, 2026-12-09)"
+        required: true
+        type: boolean
+        default: false
       x0_ranges:
         description: "Also run X0 with audit.build_range=on (auxiliary LPs, 8-15x the main solve at X(12))"
         required: true
@@ -145,10 +150,12 @@ jobs:
           python -m pip install -e . --no-deps
       - name: Machine record
         run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
-      - name: X(n) clustered, build ranges on
+      - name: X(n) clustered (build ranges only if xn_ranges)
+        env:
+          RANGES: ${{ inputs.xn_ranges && 'on' || 'off' }}
         run: |
           python scripts/gate5b_run.py run "${{ matrix.case }}" --label "xn.${{ matrix.case }}.X${{ matrix.n }}" --out "$RUNNER_TEMP/out" \
-            $CLUSTER --switch ts.n_periods=${{ matrix.n }} --switch audit.build_range=on
+            $CLUSTER --switch ts.n_periods=${{ matrix.n }} --switch audit.build_range=$RANGES
       - name: Step summary
         if: always()
         run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"

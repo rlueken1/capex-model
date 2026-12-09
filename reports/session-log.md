@@ -591,3 +591,4 @@ Finding for formulation lead: §4 amendment 1 "from UNEXPLAINED only" wording is
 No src/capex or case change → no results refresh. Needs owner: d100 still open. Next: G5b-7-fix2b.
 2026-12-09 owner live (same session): d100 yes (full run) — workflow copied to main 96ec042, dispatched run 48217635751 on gate-5b; d94–d99, d101 yes per recs (DECISIONS 86).
 2026-12-09 owner live (same session): DECISIONS 87 — test tiers (fast ~4 min local / ci / slow only in Actions part=slow), follow-on item rule, scrums Wed+Sun, PLAN archived (61→21 KB), blocking questions pushed at once. Fast suite 1354 pass, 2 known fails, 245 s.
+2026-12-09 (same session, later): full Actions run 48217635751 failed in the build-range parts (aux LPs ~70x main solve; xn/X0-range jobs timed out); X0 timed, fy, solver, scaling (non-nodal) OK; nodal n=4 health fail. Added workflow input xn_ranges (default off), re-dispatched part=xn without ranges; new item G5b-5c (build_range speed-up).
