@@ -677,3 +677,9 @@
     G5b-7-fix2 verifier (tests for those, plus F5b-1b-4 `_ret`/`_lcstor` certificate params and F5b-1b-5 remaining X(12) I/P).
     (5) Recommendation R-1 (owner): if G5b-6c shows build-range LPs too slow, allow an exact optimal-face formulation
     (complementary slackness with the solved dual) in place of the dense cost row. No evidence number changes.
+86. **Owner, 2026-12-09 (live, in the G5b-7-fix2a session): d100 and the open Gate 5b questions.** (1) d100 yes, full run:
+    `gate5b-expansion.yml` copied to `main` (96ec042) and dispatched on `gate-5b` with `part=all`
+    (run 48217635751). G5b-6b/6c read its `gate5b-all` artifact. (2) Yes to the recommendation on d94 (no new class; storage joins
+    TIE_AT_BOUND/CAPACITY_RENT per DECISIONS 85), d95 (`_nodal` Actions only), d96 (keep cases committed until the workflow
+    generates rep/tr/nodal), d97 (judge `green_cp` Q17 in G5b-6b), d98 (I6/M21 on the in-memory case), d99 (slow suite only in
+    the dispatch workflow, not blocking CI), d101 (optimal-face build-range LPs allowed only if G5b-6c shows them too slow; R-1).

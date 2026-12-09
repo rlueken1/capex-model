@@ -421,6 +421,10 @@ verifier never reads the data lead's build notes, only the spec and case CSVs. A
 
 ## Next
 
+**Owner live 2026-12-09 (DECISIONS 86):** d100 done — `gate5b-expansion.yml` on `main` (96ec042), full run dispatched on `gate-5b`
+(Actions run 48217635751, `part=all`). d94–d99, d101 answered yes per recommendation. G5b-6b/6c are unblocked once the run's
+`gate5b-all` artifact exists (if any job failed, 6b/6c use the parts that finished and log the rest). Order unchanged: 7-fix2b → 6c0 → 6b → 6c → 8.
+
 G5b-7-fix2a done 2026-12-08 (verifier Sonnet): `tests/gate5b/test_fix2a.py` (12 tests, all pass) + `T5b_vres` strict xfail dropped in
 `test_toys.py` (toy health now plain for all 7 toys; `T5b_vres` health passes, 0 UNEXPLAINED). Covers F5b-7-1 (store at power bound →
 TIE_AT_BOUND/CAPACITY_RENT; F-0.5 re-declaration keeps 30 UNEXPLAINED; T2a–c identity), F5b-7-2 (`fix_fleet` on int64 `k0_mw`), F5b-7-3
