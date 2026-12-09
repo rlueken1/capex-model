@@ -1,0 +1,336 @@
+# Gate 5b, G5b-5 — docs/gates/gate-5b.md sections 2, 7, 8 and 10. Expansion runs and the runtime study. Never on push.
+#   x0      : per judged X-family case, X0 (full_blocks, storage.inter_period=all). Timed run first, then (input x0_ranges) the same
+#             run with audit.build_range=on, so Q3 can read x_X0 as its build range. Never nodal/rep/tr X0 (section 2).
+#   xn      : per judged case and n in the re-sweep (8,12,16,24), X(n) clustered, audit.build_range=on (section 7).
+#   fy      : per judged case, X(n*) then FY(n*) (X(n*) builds fixed, full_blocks, inter_period=all).
+#   scaling : S2 (the model default, presolve off) over n in {4,...,48} and X0 on rts_gmlc_x, zones rep2/4/7, nodal (n<=12, dcpf and
+#             transport), candidate tranches tr2/4/8 (section 8). Median of 3 solves, each in a fresh process (1 if > 5 min).
+#   solver  : S1..S5 and S1 with parallel on, on X(12) of rts_gmlc_x, _hgas, _lcstor, X(24) of rts_gmlc_x and rep7 X(12). Every
+#             config of one case runs in one job (same machine, comparable timings). Options go through the F-0.6 `solver.options`
+#             allow-list (DECISIONS 84); `threads` changes only across fresh processes. S5 (PDLP) is report only.
+#   collect : merges every gate5b-* artifact into one artifact, gate5b-all, and writes the step summary.
+# Every run is `python scripts/gate5b_run.py run ...`, which only calls `python -m capex run`; each record carries the machine block
+# (nproc, CPU model, MemTotal, OS image, Python, HiGHS, threads). Ledger and performance tables are artifacts, nothing is committed.
+# Reading of gate-5b.md section 8 (formulation 4 "Solver options"): the model default is presolve OFF, so S2 is the baseline and the
+# scaling config; S1 (presolve on) is the candidate change judged by the section 8 rule.
+# Owner copies this file to `main` so it can be dispatched with `--ref gate-5b` (DECISIONS 59(2)); it is inert until dispatched.
+# Artifact layout for the verifier (G5b-6b/6c): collect gate5b-all into one folder; labels are <group>.<case>.<run>[.<config>].
+name: gate5b-expansion
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "Which part"
+        required: true
+        type: choice
+        options: [all, x0, xn, fy, scaling, solver]
+        default: all
+      cases:
+        description: "Judged X-family cases for x0, xn, fy (gate-5b.md section 7), comma separated"
+        required: true
+        type: string
+        default: "rts_gmlc_x,rts_gmlc_x_hgas,rts_gmlc_x_ret,rts_gmlc_x_green,rts_gmlc_x_green_cp,rts_gmlc_x_lcstor"
+      n_values:
+        description: "Re-sweep n_periods values (gate-5b.md section 7), comma separated"
+        required: true
+        type: string
+        default: "8,12,16,24"
+      n_star:
+        description: "n* for FY (12, DECISIONS 73)"
+        required: true
+        type: string
+        default: "12"
+      x0_ranges:
+        description: "Also run X0 with audit.build_range=on (auxiliary LPs, 8-15x the main solve at X(12))"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  CLUSTER: "--switch ts.mode=clustered"
+  FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all"
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      cases: ${{ steps.lists.outputs.cases }}
+      n_values: ${{ steps.lists.outputs.n_values }}
+    steps:
+      - name: JSON lists from the comma-separated inputs
+        id: lists
+        env:
+          CASES: ${{ inputs.cases }}
+          N_VALUES: ${{ inputs.n_values }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          def items(name):
+              return [x.strip() for x in os.environ[name].split(",") if x.strip()]
+          print("cases=" + json.dumps(items("CASES")))
+          print("n_values=" + json.dumps([int(x) for x in items("N_VALUES")]))
+          PY
+
+  x0:
+    needs: setup
+    if: inputs.part == 'all' || inputs.part == 'x0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240      # timed X0 (target <= 60 min, blocking) + the optional build-range X0; the step timeouts below bound each part
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.setup.outputs.cases) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: X0 timed (full_blocks, inter_period=all)
+        timeout-minutes: 90
+        run: python scripts/gate5b_run.py run "${{ matrix.case }}" --label "x0.${{ matrix.case }}.X0" --out "$RUNNER_TEMP/out" $FULL
+      - name: X0 with build ranges (Q3 reads x_X0 as its build range)
+        if: ${{ always() && inputs.x0_ranges }}
+        timeout-minutes: 140
+        run: python scripts/gate5b_run.py run "${{ matrix.case }}" --label "x0.${{ matrix.case }}.X0r" --out "$RUNNER_TEMP/out" $FULL --switch audit.build_range=on
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-x0-${{ matrix.case }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  xn:
+    needs: setup
+    if: inputs.part == 'all' || inputs.part == 'xn'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.setup.outputs.cases) }}
+        n: ${{ fromJSON(needs.setup.outputs.n_values) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: X(n) clustered, build ranges on
+        run: |
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "xn.${{ matrix.case }}.X${{ matrix.n }}" --out "$RUNNER_TEMP/out" \
+            $CLUSTER --switch ts.n_periods=${{ matrix.n }} --switch audit.build_range=on
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-xn-${{ matrix.case }}-${{ matrix.n }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  fy:
+    needs: setup
+    if: inputs.part == 'all' || inputs.part == 'fy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120      # X(n*) (~1 min) then the full-chronology fixed-fleet solve, which is X0-sized without the investment columns
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.setup.outputs.cases) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: X(n*)
+        run: |
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.X${{ inputs.n_star }}" --out "$RUNNER_TEMP/out" \
+            $CLUSTER --switch ts.n_periods=${{ inputs.n_star }}
+      - name: FY(n*) (X(n*) builds fixed, full_blocks, inter_period=all)
+        run: |
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.FY${{ inputs.n_star }}" --out "$RUNNER_TEMP/out" \
+            $FULL --fixed-fleet "$RUNNER_TEMP/out/fy.${{ matrix.case }}.X${{ inputs.n_star }}"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-fy-${{ matrix.case }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  scaling:
+    if: inputs.part == 'all' || inputs.part == 'scaling'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90       # median of 3 fresh-process solves; the driver keeps one solve when the first takes more than 5 min
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # periods (S2, rts_gmlc_x); X0 is the n = full-chronology point
+          - { name: n4,  case: rts_gmlc_x, args: "--switch ts.mode=clustered --switch ts.n_periods=4" }
+          - { name: n8,  case: rts_gmlc_x, args: "--switch ts.mode=clustered --switch ts.n_periods=8" }
+          - { name: n12, case: rts_gmlc_x, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: n16, case: rts_gmlc_x, args: "--switch ts.mode=clustered --switch ts.n_periods=16" }
+          - { name: n24, case: rts_gmlc_x, args: "--switch ts.mode=clustered --switch ts.n_periods=24" }
+          - { name: n32, case: rts_gmlc_x, args: "--switch ts.mode=clustered --switch ts.n_periods=32" }
+          - { name: n48, case: rts_gmlc_x, args: "--switch ts.mode=clustered --switch ts.n_periods=48" }
+          - { name: X0,  case: rts_gmlc_x, args: "--switch ts.mode=full_blocks --switch storage.inter_period=all" }
+          # zones 3 -> 6/12/21 (n = 12)
+          - { name: rep2, case: rts_gmlc_x_rep2, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: rep4, case: rts_gmlc_x_rep4, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: rep7, case: rts_gmlc_x_rep7, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          # 73 buses, n <= 12, dcpf (the case's own network model) and transport
+          - { name: nodal-dcpf-n4,  case: rts_gmlc_x_nodal, args: "--switch ts.mode=clustered --switch ts.n_periods=4" }
+          - { name: nodal-dcpf-n8,  case: rts_gmlc_x_nodal, args: "--switch ts.mode=clustered --switch ts.n_periods=8" }
+          - { name: nodal-dcpf-n12, case: rts_gmlc_x_nodal, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: nodal-transport-n4,  case: rts_gmlc_x_nodal, args: "--switch ts.mode=clustered --switch ts.n_periods=4 --switch tx.model=transport" }
+          - { name: nodal-transport-n8,  case: rts_gmlc_x_nodal, args: "--switch ts.mode=clustered --switch ts.n_periods=8 --switch tx.model=transport" }
+          - { name: nodal-transport-n12, case: rts_gmlc_x_nodal, args: "--switch ts.mode=clustered --switch ts.n_periods=12 --switch tx.model=transport" }
+          # candidates x2/4/8 (n = 12)
+          - { name: tr2, case: rts_gmlc_x_tr2, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: tr4, case: rts_gmlc_x_tr4, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: tr8, case: rts_gmlc_x_tr8, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: Solve (S2, median of 3 fresh processes)
+        run: python scripts/gate5b_run.py run "${{ matrix.case }}" --label "scale.${{ matrix.name }}" --out "$RUNNER_TEMP/out" ${{ matrix.args }} --repeats 3 --slim
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-scaling-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  solver:
+    if: inputs.part == 'all' || inputs.part == 'solver'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180      # 6 configs x median of 3 fresh-process solves (1 each above 5 min); rep7 is the long one
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: x12,       case: rts_gmlc_x,        args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: hgas12,    case: rts_gmlc_x_hgas,   args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: lcstor12,  case: rts_gmlc_x_lcstor, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: x24,       case: rts_gmlc_x,        args: "--switch ts.mode=clustered --switch ts.n_periods=24" }
+          - { name: rep7,      case: rts_gmlc_x_rep7,   args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: S1..S5 and S1 parallel (same machine, one fresh process per solve)
+        env:
+          CASE: ${{ matrix.case }}
+          NAME: ${{ matrix.name }}
+          ARGS: ${{ matrix.args }}
+        run: |
+          # S2 is the model default (presolve off). S5 (PDLP) is report only: a failure there never fails the job.
+          # Thread count: 1 everywhere except S1p, which uses every core of the runner.
+          run() {
+            label="$1"; shift
+            python scripts/gate5b_run.py run "$CASE" --label "solver.$NAME.$label" --out "$RUNNER_TEMP/out" $ARGS --repeats 3 --slim "$@"
+          }
+          status=0
+          run S2 || status=1
+          run S1 --option presolve=on || status=1
+          run S3 --option solver=ipm --option run_crossover=on || status=1
+          run S4 --option solver=ipm --option run_crossover=off || status=1
+          run S1p --option presolve=on --option parallel=on --option threads="$(nproc)" || status=1
+          timeout 3600 python scripts/gate5b_run.py run "$CASE" --label "solver.$NAME.S5" --out "$RUNNER_TEMP/out" $ARGS \
+            --repeats 1 --slim --option solver=pdlp --option run_crossover=off || echo "S5 (PDLP, report only) exit $?"
+          exit "$status"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-solver-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  collect:
+    needs: [x0, xn, fy, scaling, solver]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: gate5b-*
+          path: ${{ runner.temp }}/all
+          merge-multiple: true
+      - name: Records and step summary
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/all" | tee "$RUNNER_TEMP/all/summary.md" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the merged artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-all
+          path: ${{ runner.temp }}/all
+          retention-days: 30
