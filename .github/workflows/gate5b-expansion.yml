@@ -24,7 +24,7 @@ on:
         description: "Which part"
         required: true
         type: choice
-        options: [all, x0, xn, fy, scaling, solver]
+        options: [all, x0, xn, fy, scaling, solver, slow]
         default: all
       cases:
         description: "Judged X-family cases for x0, xn, fy (gate-5b.md section 7), comma separated"
@@ -41,6 +41,11 @@ on:
         required: true
         type: string
         default: "12"
+      slow_cases:
+        description: "part=slow: cases whose CAPEX_RUN_SLOW tests run, one job each (DECISIONS 87), comma separated"
+        required: true
+        type: string
+        default: "rts_gmlc_x,rts_gmlc_x_hgas,rts_gmlc_x_ret,rts_gmlc_x_lcstor"
       x0_ranges:
         description: "Also run X0 with audit.build_range=on (auxiliary LPs, 8-15x the main solve at X(12))"
         required: true
@@ -61,12 +66,14 @@ jobs:
     outputs:
       cases: ${{ steps.lists.outputs.cases }}
       n_values: ${{ steps.lists.outputs.n_values }}
+      slow_cases: ${{ steps.lists.outputs.slow_cases }}
     steps:
       - name: JSON lists from the comma-separated inputs
         id: lists
         env:
           CASES: ${{ inputs.cases }}
           N_VALUES: ${{ inputs.n_values }}
+          SLOW_CASES: ${{ inputs.slow_cases }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
@@ -74,6 +81,7 @@ jobs:
               return [x.strip() for x in os.environ[name].split(",") if x.strip()]
           print("cases=" + json.dumps(items("CASES")))
           print("n_values=" + json.dumps([int(x) for x in items("N_VALUES")]))
+          print("slow_cases=" + json.dumps(items("SLOW_CASES")))
           PY
 
   x0:
@@ -306,8 +314,45 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 30
 
+  slow:
+    # DECISIONS 87: the X(12) slow tests (pytest marker `slow`) run here, never in a work session. One job per case
+    # (CAPEX_SLOW_CASE keeps the slow tests parametrized with that case); junit + log go to the artifact for the verifier.
+    needs: setup
+    if: inputs.part == 'all' || inputs.part == 'slow'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.setup.outputs.slow_cases) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Slow tests (CAPEX_RUN_SLOW=1, one case)
+        env:
+          CAPEX_RUN_SLOW: "1"
+          CAPEX_SLOW_CASE: ${{ matrix.case }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/slow"
+          set -o pipefail
+          pytest -v -m slow --durations=0 --junitxml="$RUNNER_TEMP/out/slow/junit.${{ matrix.case }}.xml" 2>&1 | tee "$RUNNER_TEMP/out/slow/pytest.${{ matrix.case }}.log"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-slow-${{ matrix.case }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
   collect:
-    needs: [x0, xn, fy, scaling, solver]
+    needs: [x0, xn, fy, scaling, solver, slow]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
