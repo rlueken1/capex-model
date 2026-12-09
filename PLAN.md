@@ -107,26 +107,45 @@ not done when 6c0 lands, runs fall back to prep P30 → P31, then log "skipped: 
 - [x] G5b-7-fix2a Verifier [Sonnet], branch `gate-5b`, no subagents: fast tests from the trace §7 and amended spec only — drop the
   `T5b_vres` xfail; storage tie/rent classification (positive cases + an F-0.5 identity case); `fix_fleet` on integer `k0_mw` columns;
   unknown `audit.build_range` tech → `DataError` before any solve. Fast pytest + CI green. Case `cases/T5b_vres` (health pass on the tab).
+**Re-plan (scrum 2026-12-09):** xn re-run 48288057156 (no ranges) finished green, so G5b-6b is unblocked (builds from that run, X0/FY/
+solver/scaling from 48217635751). CI `test` went red on 2a4159b from `test_g4_pjm5_golden[angle|ptdf]` with no code change and the same
+highspy 1.16.0 as the green fdb90d0 run → machine-dependent golden; new G5b-ci1. Fix2a's spec-wording finding gets its own small item
+G5b-7-fix3. Order: 7-fix2b (+ follow-on ci1) → 5c (+ follow-on 6c0) → 7-fix2c → 6b → 6c → 7-fix3 → 8. No new LP feature; builds stay
+linear (DECISIONS 77).
 - [ ] G5b-7-fix2b Verifier [Sonnet], branch `gate-5b`, no subagents: **write** the slow tests (marker `slow`) —
   F5b-1b-4 `_ret`, `_lcstor` X(12) in `test_certs.py`; F5b-1b-5 I1, I2, I3, I5, I7, P1, P3, P5 at X(12) of `_x`, `_hgas`, `_lcstor`
   (P5 reported, not judged). **No X(12) solve in the session (DECISIONS 87):** smoke each with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`
   (one case per call), push, dispatch `gate5b-expansion.yml` `part=slow` on `gate-5b`, and stop. No `src/capex/` or case change.
-- [ ] G5b-7-fix2c Verifier [Haiku], branch `gate-5b` (needs the fix2b `part=slow` run): read its `gate5b-slow-*` junit/log artifacts
-  (`gh api .../actions/runs/<id>/artifacts`), append the pass/fail table to evidence part 1b; a failure → finding for G5b-8. Cases: as fix2b.
+  Cases: `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`.
+- [ ] G5b-ci1 Verifier [Sonnet], branch `gate-5b`, no subagents (follow-on eligible; no `src/capex/` change): make
+  `tests/test_g4_pjm5_golden.py` machine-independent. It fails in the workspace always and on CI run 48288034727 (2a4159b; workflow-only
+  diff, highspy 1.16.0 as on green 48219993382): `angle/price_setter.csv` and `ptdf/angles.csv` bytes differ. Diff the two files against
+  the Gate-3 golden; if objective, dispatch and LMPs match to 1e-6 and only degenerate ties differ (tie setter choice, angles in a zero-flow
+  island), compare those two files by value/canonical form at 1e-6 and keep bytes for the rest; else it is a real bug → finding for the
+  builder. One DECISIONS line. Case `cases/pjm5bus`. Fast pytest + CI green.
 - [ ] G5b-5c Builder [Sonnet], branch `gate-5b`: speed up `audit.build_range` (run 48217635751: aux LPs ~70× the main solve —
   X(8) solve 28 s, wall 1,975 s; every X(12–24) ranges job hit the 60-min timeout; X0 ranges hit 140 min). Warm-start each aux LP
   from the main solve's optimal basis on the same HiGHS model (change objective + add the cost row, no rebuild); if still > 5× the
   main solve, the optimal-face form (DECISIONS 86 / d101, spec §3.1 change by the formulation lead in the same commit). Builder smoke
   tests only; outputs identical to today's `build_range.csv` within 1e-6 on T5b toys and `rts_gmlc_x` X(4). Case `cases/rts_gmlc_x`;
-  dashboard export. Then dispatch `part=xn` with `xn_ranges=true` and `n_values=12` (and `part=x0`) for Q3.
-- [ ] G5b-6c0 Verifier [Haiku], branch `gate-5b`, no subagents (mechanical): move the hand-added tables below the main table of
-  `reports/performance-ledger.md` to `reports/performance-ledger-notes.md` (content unchanged, link left in place) so `read_ledger`
+  dashboard export. Then dispatch `part=xn` with `xn_ranges=true` and `n_values=12`, and `part=x0` for `_lcstor` (its X0 was lost) — for Q3.
+- [ ] G5b-6c0 Verifier [Haiku], branch `gate-5b`, no subagents (mechanical; follow-on eligible): move the hand-added tables below the main
+  table of `reports/performance-ledger.md` to `reports/performance-ledger-notes.md` (content unchanged, link left in place) so `read_ledger`
   parses the file; prove it with one `capex ledger` round-trip on `cases/T1` that leaves existing rows byte-identical. No `src/capex/` change.
-- [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (needs the G5b-5 Actions run, d100): §7 Q2–Q19 per X-family case and n = 8/12/16/24
-  vs X0/FY; n\* recommendation; Q17 `green_cp` warning (d97) judged; evidence part 2. Cases: X-family.
-- [ ] G5b-6c Verifier [Sonnet], branch `gate-5b` (needs the same run and 6c0): §8 runtime study (scaling fits b, solver matrix, machine
-  records, `build_range` aux-LP times; R-1 optimal-face ranges only if the owner says yes) + ledger rows; §9 health/price-setter/
-  scoreboard rows; evidence complete. Cases: `rts_gmlc_x`, `_rep*`, `_tr*`, `_nodal` (Actions only, d95).
+- [ ] G5b-7-fix2c Verifier [Haiku], branch `gate-5b` (needs the fix2b `part=slow` run): read its `gate5b-slow-*` junit/log artifacts
+  (`gh api .../actions/runs/<id>/artifacts`), append the pass/fail table to evidence part 1b; a failure → finding for G5b-8. Cases: as fix2b.
+  If the run is not done, skip to 6b and come back.
+- [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (unblocked: runs 48288057156 `xn` + 48217635751 `x0`/`fy`): §7 Q2–Q19 per X-family case
+  and n = 8/12/16/24 vs X0/FY; n\* recommendation; Q17 `green_cp` warning (d97) judged; evidence part 2. Q3 (build ranges) and `_lcstor`
+  vs X0 from the 5c dispatch if done, else "pending 5c" rows. Download only the artifacts needed (`gate5b-all` ~50 MB). Cases: X-family.
+- [ ] G5b-6c Verifier [Sonnet], branch `gate-5b` (needs 6c0): §8 runtime study (scaling fits b, solver matrix, machine records,
+  `build_range` aux-LP times before/after 5c; R-1 optimal-face ranges only if 5c needed them) + ledger rows; §9 health/price-setter/
+  scoreboard rows incl. the `_nodal` n=4 health fail on Actions (finding); evidence complete. Cases: `rts_gmlc_x`, `_rep*`, `_tr*`,
+  `_nodal` (Actions only, d95).
+- [ ] G5b-7-fix3 Formulation lead [Opus], branch `gate-5b`, no subagents (spec wording only, short session): formulation §4 amendment 1
+  says shares move "from UNEXPLAINED only", but on `T5b_vres` 24 hours move CAPACITY_RENT(pv) → TIE_AT_BOUND(store) by the class order
+  (pinned in `tests/gate5b/test_fix2a.py`). Reword to match the class order (or, if the narrower rule is intended, file a builder fix);
+  one DECISIONS line. Case `cases/T5b_vres`; no code change → no export.
 - [ ] G5b-8 PM [Sonnet] + markets reviewer [Opus] (1 subagent), branch `gate-5b`: `reports/gate-5b-review.md` (build plausibility,
   decision list §11) → STATUS: AWAITING_OWNER_REVIEW.
 
@@ -141,6 +160,10 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**Scrum 2026-12-09 (PM):** no work session on Wednesdays; xn re-run 48288057156 green
+(24 jobs, `gate5b-all` 50 MB) → 6b unblocked. CI red on 2a4159b only from the machine-dependent pjm5 golden (new G5b-ci1). Results check:
+all cases fresh; no health fail on the tab. Gate ~70%. **Next: G5b-7-fix2b (follow-on G5b-ci1).**
 
 **Actions run 48217635751 (full, 2026-12-09):** 42 jobs ok, 7 failed, 14 cancelled. OK: X0 timed on 5 of 6 cases (`rts_gmlc_x` X0 1,896 s,
 health pass), fy, solver matrix, non-nodal scaling. Lost: every `xn` job with build ranges (60-min timeout), every X0-with-ranges step

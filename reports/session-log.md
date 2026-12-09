@@ -592,3 +592,8 @@ No src/capex or case change → no results refresh. Needs owner: d100 still open
 2026-12-09 owner live (same session): d100 yes (full run) — workflow copied to main 96ec042, dispatched run 48217635751 on gate-5b; d94–d99, d101 yes per recs (DECISIONS 86).
 2026-12-09 owner live (same session): DECISIONS 87 — test tiers (fast ~4 min local / ci / slow only in Actions part=slow), follow-on item rule, scrums Wed+Sun, PLAN archived (61→21 KB), blocking questions pushed at once. Fast suite 1354 pass, 2 known fails, 245 s.
 2026-12-09 (same session, later): full Actions run 48217635751 failed in the build-range parts (aux LPs ~70x main solve; xn/X0-range jobs timed out); X0 timed, fy, solver, scaling (non-nodal) OK; nodal n=4 health fail. Added workflow input xn_ranges (default off), re-dispatched part=xn without ranges; new item G5b-5c (build_range speed-up).
+
+2026-12-09 PM scrum (main session Opus, scheduled Wed) on `gate-5b`: xn re-run 48288057156 green → G5b-6b unblocked (Q3/`_lcstor` X0 wait for 5c).
+CI `test` red on 2a4159b only from `test_g4_pjm5_golden[angle|ptdf]` (no code change, same highspy) → machine-dependent golden; new G5b-ci1. New G5b-7-fix3 (spec wording, fix2a finding).
+Order: 7-fix2b (+ci1) → 5c (+6c0) → 7-fix2c → 6b → 6c → 7-fix3 → 8. Gate ~70%. Results check: all 34 cases fresh, no re-solve/upload; no health fail on the tab; unserved energy in X-family by design (d97).
+No tests run (no src/capex change). Needs owner: nothing blocking. Report: `reports/scrum-2026-12-09.md`. Next: G5b-7-fix2b.
