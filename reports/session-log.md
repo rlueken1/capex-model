@@ -590,3 +590,4 @@ Tests: 12/12 new pass; fast suite 1365 pass, 2 fail (known workspace-only pjm5 g
 Finding for formulation lead: §4 amendment 1 "from UNEXPLAINED only" wording is narrower than the class order (24 T5b_vres hours CAPACITY_RENT→TIE_AT_BOUND).
 No src/capex or case change → no results refresh. Needs owner: d100 still open. Next: G5b-7-fix2b.
 2026-12-09 owner live (same session): d100 yes (full run) — workflow copied to main 96ec042, dispatched run 48217635751 on gate-5b; d94–d99, d101 yes per recs (DECISIONS 86).
+2026-12-09 owner live (same session): DECISIONS 87 — test tiers (fast ~4 min local / ci / slow only in Actions part=slow), follow-on item rule, scrums Wed+Sun, PLAN archived (61→21 KB), blocking questions pushed at once. Fast suite 1354 pass, 2 known fails, 245 s.

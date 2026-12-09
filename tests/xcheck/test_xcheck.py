@@ -93,7 +93,7 @@ def block_means(p, pi):
     return out
 
 
-@pytest.mark.parametrize("case", SMALL + g.TOYS + ["rts_gmlc_x_green_cp"])
+@pytest.mark.parametrize("case", SMALL + g.TOYS + [pytest.param("rts_gmlc_x_green_cp", marks=pytest.mark.ci)])
 def test_z_and_builds_agree(case, solved):
     sv = solved(case)
     p, _ = prob_for(g.CASES / case)

@@ -57,6 +57,7 @@ def _wrap_load_case(monkeypatch, mutate):
 
 
 # ------------------------------------------------------------------------------------------------ M11
+@pytest.mark.ci
 def test_m11_st_link_uses_one_minus_sigma_instead_of_the_72nd_power(tmp_path, monkeypatch):
     cd = g.toy(tmp_path / "c", "T5f")
     _control(cd, tmp_path / "ctl")

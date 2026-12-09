@@ -683,3 +683,14 @@
     TIE_AT_BOUND/CAPACITY_RENT per DECISIONS 85), d95 (`_nodal` Actions only), d96 (keep cases committed until the workflow
     generates rep/tr/nodal), d97 (judge `green_cp` Q17 in G5b-6b), d98 (I6/M21 on the in-memory case), d99 (slow suite only in
     the dispatch workflow, not blocking CI), d101 (optimal-face build-range LPs allowed only if G5b-6c shows them too slow; R-1).
+87. **Owner, 2026-12-09 (live): run efficiency and test restructure** ("restructure the tests to avoid long solves"; yes to four
+    process changes). (1) Test tiers in `tests/conftest.py`: unmarked = fast (every session, ~4 min on the 2-core workspace, was
+    ~7 min); `ci` (~10–60 s each: R4-N/R4-NS nodal RTS runs, T5g dcpf, T6 365-day, M11, xcheck `green_cp`) skipped locally, run in
+    GitHub CI (CI=true) or with `CAPEX_RUN_CI=1`; `slow` (X(12) X-family) never runs in a session — only in `gate5b-expansion.yml`
+    `part=slow`, one job per case (`CAPEX_SLOW_CASE`), junit + log as artifacts. Sessions may dispatch `part=slow` themselves.
+    `CAPEX_SLOW_N=4` lets a verifier smoke a slow test locally (X(12) value pins then may fail). No test assertion or threshold
+    changed; only where tests run. (2) A session may do one small follow-on item (CLAUDE.md rule; < 40 min used, [Haiku]/[Sonnet],
+    no owner/Actions wait, no new `src/capex/` feature). (3) PM scrum from 4/week to Wed + Sun 6:45pm ET. (4) Finished items and old
+    notes moved to `reports/plan-archive.md` (PLAN.md 61 KB → ~21 KB). (5) A question that blocks the next gate item is pushed to
+    the owner in the same session. (6) G5b-7-fix2b re-scoped (write + smoke + dispatch); G5b-7-fix2c added (read results).
+    CLAUDE.md and `gate5b-expansion.yml` updated on `main` and `gate-5b`.

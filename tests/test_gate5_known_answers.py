@@ -187,6 +187,7 @@ def test_t5f_self_discharge_superposition_is_conservative(tmp_path):
     t5_checks_pass(h)
 
 
+@pytest.mark.ci
 def test_t5g_dcpf_two_bus_linking_adds_no_network_term(tmp_path):
     sv0, _, _ = run(g.toy(tmp_path / "c0", "T5a"), tmp_path / "o0")
     sv, h, _ = run(g.toy(tmp_path / "c1", "T5a", dcpf=True), tmp_path / "o1")

@@ -9,7 +9,8 @@ team of role agents. The repo is the only memory between sessions.
    fetch it (`git fetch --depth=1 origin gate-N && git checkout gate-N`) and read the
    files below from there — the live PLAN.md lives on the newest gate branch, not on `main`.
    New gate branches (e.g. `gate-1`) are created from the previous gate branch.
-1. `PLAN.md` — current gate, status, and the next work item(s).
+1. `PLAN.md` — current gate, status, and the next work item(s). Finished gates' items and old "Next" notes are in
+   `reports/plan-archive.md`; read it only if an item points there.
 2. `DECISIONS.md` — settled decisions. Do not reopen them without a new reason.
 3. The latest file in `reports/` (if any).
 
@@ -35,8 +36,10 @@ Runs may start every 20 minutes and overlap. Before doing any work:
 Dashboard writes: on a version conflict, re-read and retry once.
 
 ## Hard rules
-- **One deliverable per session.** Pick the next unchecked item in PLAN.md, finish it,
-  commit, stop. Do not start a second item.
+- **One deliverable per session, plus at most one small follow-on** (owner, DECISIONS 87). Pick the next unchecked item,
+  finish it, commit and push. You may then claim and do the *next* gate item only if (a) the session has run < 40 minutes,
+  (b) that item is marked [Haiku] or [Sonnet] and is not marked "needs" an owner action or Actions data that is missing,
+  and (c) it adds no feature to `src/capex/`. Never a third item. Each item gets its own claim, commit, tick and log line.
 - **Gate boundaries need the owner.** Never mark a gate DONE, never merge a gate branch
   into `main`, never start work from a later gate. At a gate boundary set
   `STATUS: AWAITING_OWNER_REVIEW` and write the review summary.
@@ -51,12 +54,20 @@ Dashboard writes: on a version conflict, re-read and retry once.
 - **No 8760 capacity expansion.** Time structure is weighted representative 3-day periods
   (see DECISIONS.md). A one-off full-year *fixed-fleet dispatch* check is allowed.
 - **Solver:** HiGHS via `highspy`; keep the model solver-agnostic.
+- **Test tiers** (owner, DECISIONS 87): sessions run only the fast tier locally (`PYTHONPATH=src python -m pytest -q`,
+  ~4 min). Tests > ~10 s are marked `ci` (run in GitHub CI on every push; check the CI result with `gh api` after pushing).
+  X(12)-size tests are marked `slow` and never run in a session: write them, smoke them with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`,
+  push, then dispatch `gate5b-expansion.yml` with `part=slow` (`gh api -X POST .../actions/workflows/gate5b-expansion.yml/dispatches
+  -f ref=<branch> -f inputs[part]=slow`) and let a later session read the junit artifact. No solve over ~5 min in a session.
 - **Linear builds only** (owner, DECISIONS 77): capacity expansion is an LP. Build variables are continuous
   (0 ≤ x ≤ X^max); no integer or binary variables anywhere. If a feature seems to need integers, linearize it or
   ask the owner first.
 - **Network:** this cloud workspace usually cannot reach data websites (EIA, PJM, NREL).
   Downloads run in GitHub Actions workflows (`.github/workflows/`), which cache data as
   artifacts. If that isn't possible, record it in PLAN.md under "Needs owner" and move on.
+- **Blocking questions go out at once** (owner, DECISIONS 87): when a session adds a "Needs owner" question that blocks the
+  next gate item, send it to the owner with PushNotification in the same session (one line: the question and your
+  recommendation), not only on the dashboard. Non-blocking questions wait for the scrum or gate review.
 - **Gate rigor:** follow `docs/gates/README.md`: evidence file, health checks including the
   marginal price-setter report, scoreboard no-regression, complexity value review
   (ablation switch per feature, `reports/complexity-ledger.md`), and a review ending in a

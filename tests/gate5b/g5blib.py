@@ -72,6 +72,9 @@ def stage(case: str, tmp: Path, name: str | None = None, edits: dict | None = No
 
 def x_switches(n: int | None = 12) -> dict:
     """X(n): the clustered run of the X-family cases (gate-5b section 2: X(n) = ts.mode clustered, ts.n_periods n)."""
+    import os
+    if os.environ.get("CAPEX_SLOW_N"):          # DECISIONS 87: local smoke of slow tests at a small n (value pins hold only at n=12)
+        n = int(os.environ["CAPEX_SLOW_N"])
     return {"ts.mode": "clustered", "ts.n_periods": n}
 
 
