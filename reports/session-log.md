@@ -615,3 +615,6 @@ scope, plan grew ~12 → ~20 items, timed-out build-range runs, one item/session
 (blob host blocked) → owner chose new `gate5b-summary.yml` (DECISIONS 91, main + gate-5b), run 48751358762 committed reports/gate5b-data/.
 Slow run 48682633444: 66/66 pass. Part 2: X(12) cost within 1% of X0 (Q2 pass) and prices pass (Q15/Q18), but Q3 builds fail on 5 of 5
 judged cases (CT under-built), Q16 fails 4/5, Q17 (USE) fails 5/5. n*=12 not supported; owner decides at review. No src/capex/case change.
+2026-12-11 G5b-8 (owner live; main Opus as formulation lead + PM, markets reviewer subagent Opus) on `gate-5b`: spec wording fixes
+(DECISIONS 92); `reports/gate-5b-review.md`: LP correct, n=12 build accuracy FAILED (Q3 4/5, Q16 4/5, Q17 5/5; near-peak hours lost).
+Recommend close as recorded failure + fix as first Gate 6 feature. STATUS: AWAITING_OWNER_REVIEW; owner questions 1–16 in the review.

@@ -1,6 +1,6 @@
 # PLAN
 
-STATUS: IN_PROGRESS
+STATUS: AWAITING_OWNER_REVIEW
 CURRENT GATE: 5b (Capacity expansion validation + performance) — criteria approved 2026-12-01 (DECISIONS 79, `docs/gates/gate-5b.md`); branch `gate-5b` (from `gate-5`)
 GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
 GATE 4: approved by owner 2026-11-28 (DECISIONS 61, 62); merged into `main` 2026-11-28 on owner instruction (live session)
@@ -131,7 +131,7 @@ linear (DECISIONS 77).
   Q17 `green_cp` warning (d97) judged; evidence part 2. Q3 judged against the X0 **point** build; techs whose X0 build is non-unique
   (where `build_range.csv` exists) are flagged "range pending (Gate 6 carry C6-1)", not failed; `_lcstor` vs X0 → "X0 lost, Gate 6 carry".
   Download only the artifacts needed. One session; if it runs long, the fix2c table + Q2/Q3 at n = 12 come first. Cases: X-family.
-- [~] G5b-8 Formulation lead [Opus] (main session) + markets reviewer [Opus] (1 subagent), branch `gate-5b`: **first** (was fix3) reword (claimed 2026-12-11T09:12:28Z)
+- [x] G5b-8 Formulation lead [Opus] (main session) + markets reviewer [Opus] (1 subagent), branch `gate-5b`: **first** (was fix3) reword
   formulation §4 amendment 1 to match the class order (`T5b_vres`: 24 h CAPACITY_RENT(pv) → TIE_AT_BOUND(store), pinned in
   `tests/gate5b/test_fix2a.py`), §5 I5 to "every unordered table", and fold DECISIONS 88 into §8.10a; one DECISIONS line. **Then**, as PM,
   `reports/gate-5b-review.md`: build plausibility, a short §8 runtime table from data already on Actions (no new runs), the Gate 6 carry
@@ -155,6 +155,12 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**G5b-8 done 2026-12-11 (owner live "run them now"): STATUS: AWAITING_OWNER_REVIEW.** `reports/gate-5b-review.md` (markets reviewer
+Opus): LP proven correct (toys, C1–C9, xcheck, 66/66 slow); build accuracy at n = 12 FAILED (Q3 4/5, Q16 4/5, Q17 5/5) — near-peak
+hours averaged away → peaking capacity under-built. Recommendation: close as a recorded failure, X(n) for prices/total cost only, fix
+(near-peak block forcing / tail-weighted weights, linear) as first Gate 6 feature before Gate 7. Owner decides questions 1–16.
+Sessions now do prep (P30, P31) or skip until sign-off.
 
 G5b-6b done 2026-12-11 (owner live "run them now"; verifier subagent Sonnet; data via new `gate5b-summary.yml`, DECISIONS 91):
 slow run 66/66 pass. **X(12) does not reproduce X0 builds:** Q2 (cost) passes on all cases (≤ 0.92%), Q15/Q18 (prices) pass, but Q3 fails
