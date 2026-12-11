@@ -610,3 +610,4 @@ Fast tier 1357 pass, 0 fail (first fully green local run since the golden broke)
 2026-12-11 owner live (same session, after G5b-ci1): owner asked why Gate 5b is stalling; diagnosis = validation gate with open-ended
 scope, plan grew ~12 → ~20 items, timed-out build-range runs, one item/session. Owner chose "cut to the core" (DECISIONS 89): G5b-6b
 (+fix2c) → G5b-8 (+fix3) → review; 5c/6c0/6c → Gate 6 carry C6-1..3. PLAN.md, gate-5b.md note, dashboard updated. Next: G5b-6b.
+2026-12-11 owner live: DECISIONS 90 — a non-feature finding is fixed and tested in one session (verifier subagent writes tests from spec); CLAUDE.md updated on main and gate-5b.

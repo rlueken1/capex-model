@@ -709,3 +709,8 @@
     items C6-1..C6-3; gate-5b §8 is reported in the review from data already on Actions, not judged. (3) Q3 is judged against the
     X0 point build; non-unique X0 techs are flagged "range pending (C6-1)", `_lcstor` vs X0 is a carry. (4) A folded item counts
     as part of its host item's deliverable (not a second item under DECISIONS 87). Gate criteria otherwise unchanged.
+90. **Owner, 2026-12-11 (live): one session per finding.** A finding that adds no new feature (bug fix, spec wording, test flake,
+    data/provenance fix) is one item: the main session fixes it and a verifier subagent writes the judging tests from the spec
+    in the same session, without reading the fix diff (builder ≠ verifier kept by role, not by session). The PM no longer splits
+    such findings into fix / test / read-results items (Gate 5b's fix1/fix2a/2b/2c pattern). New features keep separate builder
+    and verifier items. CLAUDE.md updated on `main` and `gate-5b`.
