@@ -64,7 +64,7 @@ Scope (DECISIONS 93): (A) **peak-shoulder remedy first** — the Gate 5b failure
 (C) carry list C6-1..C6-9 (review §6). Until (A) passes, X(n) results answer price-body and total-cost questions only (DECISIONS 93(3)).
 Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90); every feature has a switch,
 ablation identity test and complexity-ledger row.
-- [ ] G6-0 Formulation lead [Opus], branch `gate-6`, ≤ 1 subagent: **first** read the C6-4 full-year runs (FY at n = 16 and 24, Actions run
+- [~] G6-0 Formulation lead (claimed 2026-12-11T18:41:51Z) [Opus], branch `gate-6`, ≤ 1 subagent: **first** read the C6-4 full-year runs (FY at n = 16 and 24, Actions run
   id in "Next"; when done, dispatch `gate5b-summary.yml` on `gate-6` with `runs` = that id + `48288057156 48217635751` and read
   `reports/gate5b-data/`); add their Q16/Q17 rows to `reports/gate-5b-evidence.md` Part 2 as an addendum. **Then** draft
   `docs/gates/gate-6.md`: (A) the peak-shoulder block (review §4 (a): force top-k net-load blocks and/or fit period weights to the net-LDC
