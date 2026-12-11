@@ -117,7 +117,7 @@ linear (DECISIONS 77).
   (P5 reported, not judged). **No X(12) solve in the session (DECISIONS 87):** smoke each with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`
   (one case per call), push, dispatch `gate5b-expansion.yml` `part=slow` on `gate-5b`, and stop. No `src/capex/` or case change.
   Cases: `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`.
-- [~] G5b-ci1 Verifier [Sonnet], branch `gate-5b`, no subagents (follow-on eligible; no `src/capex/` change): make (claimed 2026-12-11T06:41:50Z)
+- [x] G5b-ci1 Verifier [Sonnet], branch `gate-5b`, no subagents (follow-on eligible; no `src/capex/` change): make
   `tests/test_g4_pjm5_golden.py` machine-independent. It fails in the workspace always and on CI run 48288034727 (2a4159b; workflow-only
   diff, highspy 1.16.0 as on green 48219993382): `angle/price_setter.csv` and `ptdf/angles.csv` bytes differ. Diff the two files against
   the Gate-3 golden; if objective, dispatch and LMPs match to 1e-6 and only degenerate ties differ (tie setter choice, angles in a zero-flow
@@ -160,6 +160,11 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+G5b-ci1 done 2026-12-11 (verifier, main session): the pjm5 golden failure was last-ulp float noise (≤ 7.1e-15 rel) in
+`price_setter.csv`, `price_setter_loop.csv`, ptdf `angles.csv`; no tie/setter change, objective/dispatch/LMPs byte-identical.
+Those three files are now compared by value at 1e-9 (DECISIONS 88), all others by bytes; non-vacuity test added. Test file passes
+in the workspace (6/6). **For G5b-7-fix3:** optionally add the DECISIONS 88 value rule to §8.10a. **Next: G5b-5c (follow-on G5b-6c0).**
 
 G5b-7-fix2b done 2026-12-11 (verifier Sonnet): `test_certs.py` gains X(12) `slow` params for `_ret`, `_lcstor` (16 tests); new
 `tests/gate5b/test_invariance_x12.py` (24 `slow` tests: I1, I2, I3×2, I5, I7, P1, P3, P5 on `_x`, `_hgas`, `_lcstor`; P5 reported only).

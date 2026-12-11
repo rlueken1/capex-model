@@ -602,3 +602,8 @@ No tests run (no src/capex change). Needs owner: nothing blocking. Report: `repo
 new `test_invariance_x12.py` (24: I1, I2, I3, I5, I7, P1, P3, P5 on `_x`/`_hgas`/`_lcstor`; P5 reported). Smoke n=4 one case per call: all pass.
 Fast tier 1354 pass, 2 known pjm5 golden fails; check_markers OK. `part=slow` dispatched on `gate-5b`, run 48682633444 (fix2c reads it). No src/capex/case change → no export.
 Finding for G5b-7-fix3: §5 I5 "every table" must exclude `periods` (chronology order). No follow-on (session > 40 min). Next: G5b-ci1, then G5b-5c.
+2026-12-11 G5b-ci1 (main session Opus as verifier, scheduled, no subagents) on `gate-5b`: pjm5 Gate-3 golden failure diagnosed as last-ulp
+float noise (≤ 7.1e-15 rel) in `price_setter.csv`, `price_setter_loop.csv`, ptdf `angles.csv`; no tie/setter change, objective/dispatch/LMPs
+byte-identical → not a bug. `test_g4_pjm5_golden.py` compares those 3 files by value at 1e-9 (DECISIONS 88), bytes elsewhere; non-vacuity test.
+Fast tier 1357 pass, 0 fail (first fully green local run since the golden broke). No src/capex/case change → no export. No follow-on
+(next item G5b-5c is a builder `src/capex/` item). Next: G5b-5c.

@@ -694,3 +694,11 @@
     notes moved to `reports/plan-archive.md` (PLAN.md 61 KB → ~21 KB). (5) A question that blocks the next gate item is pushed to
     the owner in the same session. (6) G5b-7-fix2b re-scoped (write + smoke + dispatch); G5b-7-fix2c added (read results).
     CLAUDE.md and `gate5b-expansion.yml` updated on `main` and `gate-5b`.
+88. **Verifier, 2026-12-11 (G5b-ci1): `pjm5bus` Gate-3 golden compared by value in three derived files.** Diffing current
+    `cases/pjm5bus` (angle, ptdf; highspy 1.16.0) against `tests/golden/gate3/pjm5bus` found no tie or setter change: objective,
+    dispatch, flows and `zone_hourly` LMPs are byte-identical; only numeric cells of `price_setter.csv`, `price_setter_loop.csv`
+    and (ptdf) `angles.csv` differ, by last-ulp noise (max 7.1e-15 rel; every class, setter id, flag and island cell equal).
+    `tests/test_g4_pjm5_golden.py` now compares those three files by value (header, rows and non-numeric cells exact, numbers
+    abs-or-rel 1e-9) and keeps 8.10a bytes for every other file; a non-vacuity test shows a 1e-6 price move, a setter-id or
+    class change and a dropped row still fail. Not a bug, no code change. Test-side only; the formulation lead may fold it into
+    §8.10a wording at G5b-7-fix3.
