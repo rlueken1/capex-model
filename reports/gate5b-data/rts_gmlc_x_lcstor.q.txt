@@ -1,0 +1,23 @@
+## rts_gmlc_x_lcstor
+X0: not available -> Q2, Q3, Q3g, Q16, Q17, Q18 not judged
+
+### X(8)  Z = 1,676,376,419.95
+
+### X(12)  Z = 1,662,534,540.31
+Q15 = 0.001694 (limit 0.05) PASS; full W1/mean = 0.4515
+
+### X(16)  Z = 1,660,011,588.80
+
+### X(24)  Z = 1,667,642,337.21
+
+## n-convergence (information only)
+## rts_gmlc_x_lcstor: new MW by tech
+                 8       12      16      24
+resource_id                                
+battery_4h    111.7   111.7   111.7   284.9
+gas_cc        963.8   951.6   971.6   984.9
+gas_ct       1819.1  1831.3  1811.3  1805.0
+Z: X8 1,676,376,420, X12 1,662,534,540, X16 1,660,011,589, X24 1,667,642,337
+X(8) vs X(24) Q3-rule: outside: battery_4h 173>61; |dZ|/Z = 0.524%
+X(12) vs X(24) Q3-rule: outside: battery_4h 173>61; |dZ|/Z = 0.306%
+X(16) vs X(24) Q3-rule: outside: battery_4h 173>61; |dZ|/Z = 0.458%

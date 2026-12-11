@@ -1,0 +1,58 @@
+## rts_gmlc_x_green
+Q3g: PASS (sum x_X0 = 12,245.3 MW; techs >= 2%: ['gas_cc', 'gas_ct', 'solar_pv']); Z_X0 = 3,590,190,717.98
+
+### X(8)  Z = 3,556,730,204.11
+Q2 = 9.320e-03 (limit 0.02) PASS
+                   x        x0     diff    limit     ok  x0_total_share  range_pending
+battery_4h     0.000     0.000    0.000  244.906   True           0.000          False
+gas_cc      7912.293  7743.513  168.780  774.351   True           0.632          False
+gas_ct      2703.431  3069.882  366.451  306.988  False           0.251          False
+ldes_100h      0.000     0.000    0.000  244.906   True           0.000          False
+solar_pv     448.650  1431.903  983.252  244.906  False           0.117          False
+wind           0.000     0.000    0.000  244.906   True           0.000          False
+
+### X(12)  Z = 3,557,114,425.41
+Q2 = 9.213e-03 (limit 0.02) PASS
+                   x        x0     diff    limit     ok  x0_total_share  range_pending
+battery_4h     0.000     0.000    0.000  244.906   True           0.000          False
+gas_cc      7922.060  7743.513  178.548  774.351   True           0.632          False
+gas_ct      2720.108  3069.882  349.774  306.988  False           0.251          False
+ldes_100h      0.000     0.000    0.000  244.906   True           0.000          False
+solar_pv     528.748  1431.903  903.155  244.906  False           0.117          False
+wind           0.000     0.000    0.000  244.906   True           0.000          False
+Q15 = 0.0007803 (limit 0.05) PASS; full W1/mean = 0.612
+Q16 (Z_FY on X0 basis = 3,813,277,108.81; raw FY total 2,451,462,834.84) = 6.214e-02 (limit 0.01, >= 0 by C8) FAIL
+Q17 USE_FY = 31,562.3906 MWh vs limit 3,136.2518 (USE_X0 2,456.7901, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 95, X0 12
+Q18 q05 err = -3.553e-15 $/MWh (-7.64e-17 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.0001512 (info)
+
+### X(16)  Z = 3,577,491,259.69
+Q2 = 3.537e-03 (limit 0.02) PASS
+                   x        x0     diff    limit    ok  x0_total_share  range_pending
+battery_4h     0.000     0.000    0.000  244.906  True           0.000          False
+gas_cc      7635.843  7743.513  107.670  774.351  True           0.632          False
+gas_ct      3006.325  3069.882   63.557  306.988  True           0.251          False
+ldes_100h      0.000     0.000    0.000  244.906  True           0.000          False
+solar_pv    1590.564  1431.903  158.662  244.906  True           0.117          False
+wind           0.000     0.000    0.000  244.906  True           0.000          False
+
+### X(24)  Z = 3,576,490,419.34
+Q2 = 3.816e-03 (limit 0.02) PASS
+                   x        x0    diff    limit    ok  x0_total_share  range_pending
+battery_4h     0.000     0.000   0.000  244.906  True           0.000          False
+gas_cc      7664.575  7743.513  78.938  774.351  True           0.632          False
+gas_ct      2977.593  3069.882  92.289  306.988  True           0.251          False
+ldes_100h      0.000     0.000   0.000  244.906  True           0.000          False
+solar_pv    1451.640  1431.903  19.737  244.906  True           0.117          False
+wind           0.000     0.000   0.000  244.906  True           0.000          False
+
+## n-convergence (information only)
+## rts_gmlc_x_green: new MW by tech
+                 8       12      16      24
+resource_id                                
+gas_cc       7912.3  7922.1  7635.8  7664.6
+gas_ct       2703.4  2720.1  3006.3  2977.6
+solar_pv      448.7   528.7  1590.6  1451.6
+Z: X8 3,556,730,204, X12 3,557,114,425, X16 3,577,491,260, X24 3,576,490,419
+X(8) vs X(24) Q3-rule: outside: solar_pv 1003>242; |dZ|/Z = 0.553%
+X(12) vs X(24) Q3-rule: outside: solar_pv 923>242; |dZ|/Z = 0.542%
+X(16) vs X(24) Q3-rule: all within; |dZ|/Z = 0.028%
