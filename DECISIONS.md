@@ -719,3 +719,8 @@
     cases" the owner chose summarize in Actions: new `gate5b-summary.yml` (workflow_dispatch, on `main` and `gate-5b`) downloads the
     stored `gate5b-expansion` artifacts in Actions, runs the verifier's read-only §7 scripts (`scripts/gate5b/g5b6b_q.py`,
     `g5b6b_nconv.py`, `assemble_roots.py`) and commits small text results to `reports/gate5b-data/`. No solves in it.
+92. **Formulation lead, 2026-12-11 (G5b-8, was G5b-7-fix3; owner live "run them now"): spec wording only, no LP or code change.**
+    (1) Formulation §4 F-0.6 amendment 1: shares may move to the newly matched store class wherever it precedes the old class in
+    the §4 order (e.g. `T5b_vres` 24 h CAPACITY_RENT(pv) → TIE_AT_BOUND(store)), not "from UNEXPLAINED only"; prices never change.
+    (2) gate-5b §5 I5: "every unordered table" (`periods` row order is chronology). (3) §8.10a gains the DECISIONS 88 value rule
+    for the three derived price-setter files.

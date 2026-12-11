@@ -558,7 +558,9 @@ $c+d\ge P_r-tol_q$ ($tol_q$ on $P_r$). Then, in an F-0.6 case:
   are its `tech` and `storage`, as for `STORAGE_DIS`.
 No new class and no change to the class order; A8 unchanged ("no hourly class"). Expected effect: `T5b_vres` UNEXPLAINED
 30 → 0 with unchanged prices; other F-0.6 cases with storage may list a store in `all_classes`/`setter_ids` of hours that
-already matched, and price-setter shares may move from `UNEXPLAINED` only.
+already matched, and an hour's `primary_class` may change wherever the newly matched store class comes earlier in the §4
+class order than the class it had before — e.g. on `T5b_vres` 24 hours move `CAPACITY_RENT`(pv) → `TIE_AT_BOUND`(store)
+besides the 30 `UNEXPLAINED` hours (G5b-8 wording fix, DECISIONS 92; pinned by `tests/gate5b/test_fix2a.py`). Prices never change.
 
 **Step 2 — unexplained.** If no class matches, or the matched class fails its price check,
 the zone-hour is `UNEXPLAINED`. Health check: count of `UNEXPLAINED` must be 0.
@@ -1411,6 +1413,10 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
     T3a/T4 between machines with identical Python, package and solver versions; nothing else differed. $10^{-12}$ is
     three orders below the tightest health tolerance ($10^{-9}$) and four above the observed noise. If any other field or
     file ever differs across machines, that is a finding for the formulation lead, not a reason to widen this rule.
+    **Derived price-setter files** (DECISIONS 88, folded in by DECISIONS 92): in `price_setter.csv`, `price_setter_loop.csv`
+    and `angles.csv` (ptdf recomputes angles from flows) the numeric cells are compared at abs-or-rel $10^{-9}$, because they
+    are recomputed from duals/flows with the same BLAS-order noise (observed ≤ 7.1e-15 rel, `pjm5bus`); header, row set, row
+    order and every non-numeric cell (classes, setter ids, flags, island ids) stay exact. Every other file stays byte-identical.
 11. **Assumptions book** (from data layer): provenance mix by parameter, dollar-year conversions, annualization table.
    Starts with the run header of data-sources.md "Assumptions book format" item 1 (run_id and fingerprint equal to
    `run.json`, case, base dollar year); for a case with no input cell whose `method` is observed, derived or estimated,

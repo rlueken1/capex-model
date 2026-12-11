@@ -123,7 +123,7 @@ Unique builds compared rel $10^{-6}$; non-unique ones by $Z$ (rel $10^{-7}$) and
 | I2 | merge two identical-cost candidates in one zone; cost tranches with total $X^{max}$ unchanged | $Z$ equal; cheapest tranche fills first |
 | I3 | every \$ input × $\lambda\in\{10^{-3},10^{3}\}$ (capex, FOM, fuel, VOM, VOLL) | builds equal; $Z$, $\pi$, rents × $\lambda$ |
 | I4 | every MW/MWh input × 10 (load, $K^0$, $E^0$, $X^{max}$, links) | builds × 10; $\pi$ equal |
-| I5 | zone ids relabelled, rows of every table shuffled | builds per mapped zone equal; $Z$ rel $10^{-9}$ |
+| I5 | zone ids relabelled, rows of every unordered table shuffled (not `periods`/time series: their row order is chronology; DECISIONS 92) | builds per mapped zone equal; $Z$ rel $10^{-9}$ |
 | I6 | all $w_p$ × 2 and all fixed costs × 2 | builds equal, $Z$ × 2 (annual-vs-weighted bookkeeping) |
 | I7 | one period duplicated, each copy $w_p/2$ (`inter_period=off`) | builds and $Z$ equal |
 | P1 | own capex ±10% for each built tech group (all zones) | $x_k(1.1C)\le x_k(C)\le x_k(0.9C)$ for **every** pair of optima; $\delta x'_k\le Z'-Z\le\delta x_k$ |
