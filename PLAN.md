@@ -117,7 +117,7 @@ linear (DECISIONS 77).
   (P5 reported, not judged). **No X(12) solve in the session (DECISIONS 87):** smoke each with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`
   (one case per call), push, dispatch `gate5b-expansion.yml` `part=slow` on `gate-5b`, and stop. No `src/capex/` or case change.
   Cases: `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`.
-- [ ] G5b-ci1 Verifier [Sonnet], branch `gate-5b`, no subagents (follow-on eligible; no `src/capex/` change): make
+- [~] G5b-ci1 Verifier [Sonnet], branch `gate-5b`, no subagents (follow-on eligible; no `src/capex/` change): make (claimed 2026-12-11T06:41:50Z)
   `tests/test_g4_pjm5_golden.py` machine-independent. It fails in the workspace always and on CI run 48288034727 (2a4159b; workflow-only
   diff, highspy 1.16.0 as on green 48219993382): `angle/price_setter.csv` and `ptdf/angles.csv` bytes differ. Diff the two files against
   the Gate-3 golden; if objective, dispatch and LMPs match to 1e-6 and only degenerate ties differ (tie setter choice, angles in a zero-flow
