@@ -702,3 +702,10 @@
     abs-or-rel 1e-9) and keeps 8.10a bytes for every other file; a non-vacuity test shows a 1e-6 price move, a setter-id or
     class change and a dropped row still fail. Not a bug, no code change. Test-side only; the formulation lead may fold it into
     §8.10a wording at G5b-7-fix3.
+89. **Owner, 2026-12-11 (live): finish Gate 5b on the core question.** Asked why Gate 5b had run 10 days (15 items done, plan
+    grew from ~12 to ~20 items through fix splits, timed-out build-range runs and one-item-per-session pacing), the owner chose
+    "cut to the core": (1) remaining gate items are G5b-6b (folding in G5b-7-fix2c) and G5b-8 (folding in G5b-7-fix3 spec wording).
+    (2) G5b-5c (build-range speed-up), G5b-6c0 (ledger hand tables) and G5b-6c (full §8 runtime study) move to Gate 6 as carry
+    items C6-1..C6-3; gate-5b §8 is reported in the review from data already on Actions, not judged. (3) Q3 is judged against the
+    X0 point build; non-unique X0 techs are flagged "range pending (C6-1)", `_lcstor` vs X0 is a carry. (4) A folded item counts
+    as part of its host item's deliverable (not a second item under DECISIONS 87). Gate criteria otherwise unchanged.

@@ -142,6 +142,9 @@ LP assembly and solve, not aggregation, which T6 covered at Gate 5). Scope: T1�
 X(n\*) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`. Pass: $Z$ rel ≤ $10^{-6}$; per tech-zone build inside the model's build
 range ± $10^{-3}$ MW (toys: equal to the §3 value); toy block-average prices abs ≤ $10^{-4}$.
 
+> **Owner 2026-12-11 (DECISIONS 89):** Q3 judged against the X0 point build (build ranges → Gate 6 carry C6-1); the §8 runtime study
+> is reported from existing Actions data in the review, not judged; the full study is Gate 6 carry C6-3.
+
 ## 7. X(n) vs X0 build error (Q3/Q15 made real) and the re-sweep
 Per X-family case except `nodal`/`rep`/`tr`. Gate-5 definitions kept; new rows Q16–Q19.
 | Id | Metric | Tolerance |

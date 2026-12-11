@@ -123,31 +123,26 @@ linear (DECISIONS 77).
   the Gate-3 golden; if objective, dispatch and LMPs match to 1e-6 and only degenerate ties differ (tie setter choice, angles in a zero-flow
   island), compare those two files by value/canonical form at 1e-6 and keep bytes for the rest; else it is a real bug → finding for the
   builder. One DECISIONS line. Case `cases/pjm5bus`. Fast pytest + CI green.
-- [ ] G5b-5c Builder [Sonnet], branch `gate-5b`: speed up `audit.build_range` (run 48217635751: aux LPs ~70× the main solve —
-  X(8) solve 28 s, wall 1,975 s; every X(12–24) ranges job hit the 60-min timeout; X0 ranges hit 140 min). Warm-start each aux LP
-  from the main solve's optimal basis on the same HiGHS model (change objective + add the cost row, no rebuild); if still > 5× the
-  main solve, the optimal-face form (DECISIONS 86 / d101, spec §3.1 change by the formulation lead in the same commit). Builder smoke
-  tests only; outputs identical to today's `build_range.csv` within 1e-6 on T5b toys and `rts_gmlc_x` X(4). Case `cases/rts_gmlc_x`;
-  dashboard export. Then dispatch `part=xn` with `xn_ranges=true` and `n_values=12`, and `part=x0` for `_lcstor` (its X0 was lost) — for Q3.
-- [ ] G5b-6c0 Verifier [Haiku], branch `gate-5b`, no subagents (mechanical; follow-on eligible): move the hand-added tables below the main
-  table of `reports/performance-ledger.md` to `reports/performance-ledger-notes.md` (content unchanged, link left in place) so `read_ledger`
-  parses the file; prove it with one `capex ledger` round-trip on `cases/T1` that leaves existing rows byte-identical. No `src/capex/` change.
-- [ ] G5b-7-fix2c Verifier [Haiku], branch `gate-5b` (needs the fix2b `part=slow` run): read its `gate5b-slow-*` junit/log artifacts
-  (`gh api .../actions/runs/<id>/artifacts`), append the pass/fail table to evidence part 1b; a failure → finding for G5b-8. Cases: as fix2b.
-  If the run is not done, skip to 6b and come back.
-- [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (unblocked: runs 48288057156 `xn` + 48217635751 `x0`/`fy`): §7 Q2–Q19 per X-family case
-  and n = 8/12/16/24 vs X0/FY; n\* recommendation; Q17 `green_cp` warning (d97) judged; evidence part 2. Q3 (build ranges) and `_lcstor`
-  vs X0 from the 5c dispatch if done, else "pending 5c" rows. Download only the artifacts needed (`gate5b-all` ~50 MB). Cases: X-family.
-- [ ] G5b-6c Verifier [Sonnet], branch `gate-5b` (needs 6c0): §8 runtime study (scaling fits b, solver matrix, machine records,
-  `build_range` aux-LP times before/after 5c; R-1 optimal-face ranges only if 5c needed them) + ledger rows; §9 health/price-setter/
-  scoreboard rows incl. the `_nodal` n=4 health fail on Actions (finding); evidence complete. Cases: `rts_gmlc_x`, `_rep*`, `_tr*`,
-  `_nodal` (Actions only, d95).
-- [ ] G5b-7-fix3 Formulation lead [Opus], branch `gate-5b`, no subagents (spec wording only, short session): formulation §4 amendment 1
-  says shares move "from UNEXPLAINED only", but on `T5b_vres` 24 hours move CAPACITY_RENT(pv) → TIE_AT_BOUND(store) by the class order
-  (pinned in `tests/gate5b/test_fix2a.py`). Reword to match the class order (or, if the narrower rule is intended, file a builder fix);
-  one DECISIONS line. Case `cases/T5b_vres`; no code change → no export.
-- [ ] G5b-8 PM [Sonnet] + markets reviewer [Opus] (1 subagent), branch `gate-5b`: `reports/gate-5b-review.md` (build plausibility,
-  decision list §11) → STATUS: AWAITING_OWNER_REVIEW.
+**Re-plan (owner live 2026-12-11, DECISIONS 89): cut Gate 5b to the core.** Two items left: 6b (folds in fix2c) → 8 (folds in fix3).
+5c, 6c0 and 6c move to Gate 6 as carry-forward items (below), not gate-5b blockers. No new LP feature; builds stay linear (DECISIONS 77).
+- [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (data on Actions: `xn` 48288057156, `x0`/`fy`/solver/scaling 48217635751, `slow`
+  48682633444): **first** (was fix2c) read the `gate5b-slow-*` junit/log artifacts of 48682633444 and append the pass/fail table to
+  evidence part 1b (a failure → finding for G5b-8). **Then** §7 Q2–Q19 per X-family case and n = 8/12/16/24 vs X0/FY; n\* recommendation;
+  Q17 `green_cp` warning (d97) judged; evidence part 2. Q3 judged against the X0 **point** build; techs whose X0 build is non-unique
+  (where `build_range.csv` exists) are flagged "range pending (Gate 6 carry C6-1)", not failed; `_lcstor` vs X0 → "X0 lost, Gate 6 carry".
+  Download only the artifacts needed. One session; if it runs long, the fix2c table + Q2/Q3 at n = 12 come first. Cases: X-family.
+- [ ] G5b-8 Formulation lead [Opus] (main session) + markets reviewer [Opus] (1 subagent), branch `gate-5b`: **first** (was fix3) reword
+  formulation §4 amendment 1 to match the class order (`T5b_vres`: 24 h CAPACITY_RENT(pv) → TIE_AT_BOUND(store), pinned in
+  `tests/gate5b/test_fix2a.py`), §5 I5 to "every unordered table", and fold DECISIONS 88 into §8.10a; one DECISIONS line. **Then**, as PM,
+  `reports/gate-5b-review.md`: build plausibility, a short §8 runtime table from data already on Actions (no new runs), the Gate 6 carry
+  list, decision list §11 → STATUS: AWAITING_OWNER_REVIEW.
+
+**Gate 6 carry-forward from 5b (DECISIONS 89; the PM puts them into the Gate 6 plan):**
+- C6-1 (was G5b-5c) Builder: speed up `audit.build_range` (warm start from the main basis; optimal face per DECISIONS 86/d101 if still
+  > 5× the main solve); then Actions `part=xn` with ranges at n = 12 and `part=x0` for `_lcstor` → Q3 on build ranges.
+- C6-2 (was G5b-6c0) Verifier [Haiku]: move the hand tables out of `reports/performance-ledger.md` so `read_ledger` parses it.
+- C6-3 (was G5b-6c) Verifier: full §8 runtime study (scaling fits, solver matrix, build-range times before/after C6-1, ledger rows,
+  `_nodal` n=4 health fail on Actions).
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -160,6 +155,9 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**Owner live 2026-12-11 (DECISIONS 89):** Gate 5b cut to the core: G5b-6b (with fix2c) → G5b-8 (with fix3) → owner review.
+5c/6c0/6c become Gate 6 carry items C6-1..3. **Next: G5b-6b.**
 
 G5b-ci1 done 2026-12-11 (verifier, main session): the pjm5 golden failure was last-ulp float noise (≤ 7.1e-15 rel) in
 `price_setter.csv`, `price_setter_loop.csv`, ptdf `angles.csv`; no tie/setter change, objective/dispatch/LMPs byte-identical.
