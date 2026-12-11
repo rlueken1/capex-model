@@ -714,3 +714,8 @@
     in the same session, without reading the fix diff (builder ≠ verifier kept by role, not by session). The PM no longer splits
     such findings into fix / test / read-results items (Gate 5b's fix1/fix2a/2b/2c pattern). New features keep separate builder
     and verifier items. CLAUDE.md updated on `main` and `gate-5b`.
+91. **Owner, 2026-12-11 (live): read Actions results inside Actions.** The cloud workspace cannot download Actions artifacts (proxy
+    blocks `*.blob.core.windows.net`; G5b-6b finding F5b-6b-1), so of "allow the host / summarize in Actions / review with 2 of 6
+    cases" the owner chose summarize in Actions: new `gate5b-summary.yml` (workflow_dispatch, on `main` and `gate-5b`) downloads the
+    stored `gate5b-expansion` artifacts in Actions, runs the verifier's read-only §7 scripts (`scripts/gate5b/g5b6b_q.py`,
+    `g5b6b_nconv.py`, `assemble_roots.py`) and commits small text results to `reports/gate5b-data/`. No solves in it.
