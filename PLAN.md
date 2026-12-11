@@ -1,6 +1,6 @@
 # PLAN
 
-STATUS: IN_PROGRESS
+STATUS: AWAITING_OWNER_REVIEW
 CURRENT GATE: 6 (rep-period peak-shoulder remedy + GenX cross-check) — criteria to be drafted (G6-0) and approved by the owner; branch `gate-6` (from `gate-5b`)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
 GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
@@ -64,7 +64,7 @@ Scope (DECISIONS 93): (A) **peak-shoulder remedy first** — the Gate 5b failure
 (C) carry list C6-1..C6-9 (review §6). Until (A) passes, X(n) results answer price-body and total-cost questions only (DECISIONS 93(3)).
 Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90); every feature has a switch,
 ablation identity test and complexity-ledger row.
-- [~] G6-0 Formulation lead (claimed 2026-12-11T18:41:51Z) [Opus], branch `gate-6`, ≤ 1 subagent: **first** read the C6-4 full-year runs (FY at n = 16 and 24, Actions run
+- [x] G6-0 Formulation lead [Opus], branch `gate-6`, ≤ 1 subagent: **first** read the C6-4 full-year runs (FY at n = 16 and 24, Actions run
   id in "Next"; when done, dispatch `gate5b-summary.yml` on `gate-6` with `runs` = that id + `48288057156 48217635751` and read
   `reports/gate5b-data/`); add their Q16/Q17 rows to `reports/gate-5b-evidence.md` Part 2 as an addendum. **Then** draft
   `docs/gates/gate-6.md`: (A) the peak-shoulder block (review §4 (a): force top-k net-load blocks and/or fit period weights to the net-LDC
@@ -72,6 +72,7 @@ ablation identity test and complexity-ledger row.
   to Q3), with the Gate 5b numbers as the baseline; (B) GenX 3-zone cross-check criteria; (C) which of C6-1..C6-9 are gate criteria vs
   reported; work items G6-1… with role/model/case; owner yes/no questions. → STATUS: AWAITING_OWNER_REVIEW (criteria approval).
   If the FY run is not done, draft without it and mark the addendum pending.
+  **Done 2026-12-11:** addendum in `reports/gate-5b-evidence.md` (summary run 48850199380); draft `docs/gates/gate-6.md` (14 owner questions §9).
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -84,6 +85,13 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-11 G6-0 done:** `docs/gates/gate-6.md` drafted; STATUS: AWAITING_OWNER_REVIEW (criteria approval, §9 questions 1–14).
+C6-4 read: n = 24 passes Q16 on all five judged cases (0.25–0.59%); n = 16 does not help `_x`/`_ret`/`_hgas` (~3% regret);
+Q17 as written fails everywhere; proposed Q17r (scaled to Q3) passes n = 24 on 3/5. **Next: owner approves gate-6.md; then G6-1
+(F-0.7 spec, formulation lead Opus).** Proposed items G6-1..G6-11 are in gate-6.md §7; PM writes them here after approval.
+Prep meanwhile: P30, P31.
+
 
 **Owner live 2026-12-11 (DECISIONS 93):** Gate 5b approved as "done with documented failure"; merged into `main` (f27a7a0); `gate-6`
 created from `gate-5b`. C6-4 dispatched: `gate5b-expansion.yml` `part=fy` at n_star = 16 and 24 on `gate-6`: n=16 run 48784472764, n=24 run 48784499039 (each FY job up to ~2 h). Gate 5b

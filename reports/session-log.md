@@ -619,3 +619,8 @@ judged cases (CT under-built), Q16 fails 4/5, Q17 (USE) fails 5/5. n*=12 not sup
 (DECISIONS 92); `reports/gate-5b-review.md`: LP correct, n=12 build accuracy FAILED (Q3 4/5, Q16 4/5, Q17 5/5; near-peak hours lost).
 Recommend close as recorded failure + fix as first Gate 6 feature. STATUS: AWAITING_OWNER_REVIEW; owner questions 1–16 in the review.
 2026-12-11 owner live: "proceed" = yes to all review recommendations (DECISIONS 93). Gate 5b DONE with documented failure; merged to main (f27a7a0); gate-6 created; G6-0 criteria draft is next; C6-4 FY n=16/24 dispatched.
+2026-12-11 G6-0 (scheduled; main Opus as formulation lead, no subagent) on `gate-6`: C6-4 FY n=16/24 runs read via gate5b-summary
+run 48850199380 → evidence addendum: n=24 passes Q16 on 5/5 judged cases, n=16 no help on `_x`/`_ret`/`_hgas`, Q17 fails everywhere.
+Drafted `docs/gates/gate-6.md`: `ts.shoulder` A1 (top-H net-load hour coverage → forced w=1 blocks, inside n_periods, default off),
+A2 weight fit contingent; Q16 formula, Q17r = USE excess ≤ ΔK_Q3·h*; GenX 3-zone run in Actions on shared 72-h periods; C6 triage.
+No tests run (docs only; no src/capex or cases change). STATUS: AWAITING_OWNER_REVIEW — owner to answer gate-6.md §9 (14 questions).
