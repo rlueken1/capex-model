@@ -125,7 +125,7 @@ linear (DECISIONS 77).
   builder. One DECISIONS line. Case `cases/pjm5bus`. Fast pytest + CI green.
 **Re-plan (owner live 2026-12-11, DECISIONS 89): cut Gate 5b to the core.** Two items left: 6b (folds in fix2c) → 8 (folds in fix3).
 5c, 6c0 and 6c move to Gate 6 as carry-forward items (below), not gate-5b blockers. No new LP feature; builds stay linear (DECISIONS 77).
-- [ ] G5b-6b Verifier [Sonnet], branch `gate-5b` (data on Actions: `xn` 48288057156, `x0`/`fy`/solver/scaling 48217635751, `slow`
+- [~] G5b-6b Verifier [Sonnet], branch `gate-5b` (data on Actions: `xn` 48288057156, `x0`/`fy`/solver/scaling 48217635751, `slow` (claimed 2026-12-11T08:50:06Z)
   48682633444): **first** (was fix2c) read the `gate5b-slow-*` junit/log artifacts of 48682633444 and append the pass/fail table to
   evidence part 1b (a failure → finding for G5b-8). **Then** §7 Q2–Q19 per X-family case and n = 8/12/16/24 vs X0/FY; n\* recommendation;
   Q17 `green_cp` warning (d97) judged; evidence part 2. Q3 judged against the X0 **point** build; techs whose X0 build is non-unique
