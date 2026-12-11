@@ -724,3 +724,14 @@
     the §4 order (e.g. `T5b_vres` 24 h CAPACITY_RENT(pv) → TIE_AT_BOUND(store)), not "from UNEXPLAINED only"; prices never change.
     (2) gate-5b §5 I5: "every unordered table" (`periods` row order is chronology). (3) §8.10a gains the DECISIONS 88 value rule
     for the three derived price-setter files.
+93. **Owner, 2026-12-11 (live): Gate 5b approved as "done with documented failure" — "proceed" on the review's recommendations**
+    (`reports/gate-5b-review.md` §7, all as recommended). (1) §11 q1–4, 8, 9 yes; q5 no: Q3, Q16, Q17 at n = 12 stay recorded as
+    **FAIL**, no n\* adopted, 12 stays a provisional default; q6 not judged, solver default kept until C6-3; q7 ledger rows and
+    scoreboard baselines deferred to Gate 6. (2) q10 yes: merge `gate-5b` → `main`, Gate 5b DONE with the documented failure (owner
+    accepts the departure from "simpler model passes first", DECISIONS 26, because the LP is proven correct and the failure is a
+    time-aggregation limit that needs a feature). (3) q11 yes: until C6-5 passes, X(n) results answer price-body and total-cost
+    questions only — no build MW, adequacy, scarcity-revenue or storage-value conclusions. (4) q12 yes: the peak-shoulder remedy
+    (review §4 option (a), linear) is the **first feature block of Gate 6**, required before Gate 7. (5) q13 yes: FY at n = 16 and 24
+    on Actions (C6-4, dispatched in this session). (6) q14 no: n\* not moved to 24. (7) q15 yes: Q17 reworked in the Gate 6 criteria;
+    Gate 5b verdict stays FAIL. (8) q16 yes: with `ra.prm` (Gate 7) keep a PRM-off X-family regression. (9) Gate 6 = remedy block +
+    GenX cross-check + carry list C6-1..C6-9; branch `gate-6` from `gate-5b`; its criteria are drafted first (G6-0) and need owner approval.

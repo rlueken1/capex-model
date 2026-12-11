@@ -1,7 +1,8 @@
 # PLAN
 
-STATUS: AWAITING_OWNER_REVIEW
-CURRENT GATE: 5b (Capacity expansion validation + performance) — criteria approved 2026-12-01 (DECISIONS 79, `docs/gates/gate-5b.md`); branch `gate-5b` (from `gate-5`)
+STATUS: IN_PROGRESS
+CURRENT GATE: 6 (rep-period peak-shoulder remedy + GenX cross-check) — criteria to be drafted (G6-0) and approved by the owner; branch `gate-6` (from `gate-5b`)
+GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
 GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
 GATE 4: approved by owner 2026-11-28 (DECISIONS 61, 62); merged into `main` 2026-11-28 on owner instruction (live session)
 GATE 3: approved by owner 2026-11-27 (DECISIONS 54); merged into `main` 2026-11-27 (8ba64d2) on owner instruction (live session)
