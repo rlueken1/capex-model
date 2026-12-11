@@ -1,0 +1,75 @@
+# G5b-6b (owner 2026-12-11, DECISIONS 91): the cloud workspace cannot download Actions artifacts (blob host blocked), so this
+# workflow reads the stored gate5b-expansion artifacts inside Actions, runs the verifier's read-only section-7 analysis
+# (scripts/gate5b/g5b6b_q.py, g5b6b_nconv.py) and commits the small text results to reports/gate5b-data/ on the dispatched branch.
+# No solve runs here. Dispatch: gh api -X POST repos/<o>/<r>/actions/workflows/gate5b-summary.yml/dispatches -f ref=gate-5b
+name: gate5b-summary
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "gate5b-expansion run ids, highest priority first (space-separated)"
+        default: "48288057156 48217635751"
+      cases:
+        description: "X-family cases (space-separated)"
+        default: "rts_gmlc_x rts_gmlc_x_hgas rts_gmlc_x_ret rts_gmlc_x_lcstor rts_gmlc_x_green rts_gmlc_x_green_cp"
+      n_star:
+        default: "12"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  summarize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Download artifacts (per-case first, then the merged gate5b-all)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          srcs=""
+          for r in ${{ inputs.runs }}; do
+            d="$RUNNER_TEMP/a/$r"; mkdir -p "$d"
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$d/per" -p 'gate5b-x0-*' -p 'gate5b-xn-*' -p 'gate5b-fy-*' || echo "run $r: per-case download failed"
+            srcs="$srcs $d/per"
+          done
+          for r in ${{ inputs.runs }}; do
+            d="$RUNNER_TEMP/a/$r"
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$d/all" -n gate5b-all || echo "run $r: gate5b-all download failed"
+            srcs="$srcs $d/all"
+          done
+          echo "SRCS=$srcs" >> "$GITHUB_ENV"
+          du -sh "$RUNNER_TEMP/a" || true
+      - name: Assemble run roots
+        run: python scripts/gate5b/assemble_roots.py "$RUNNER_TEMP/roots" $SRCS | tee "$RUNNER_TEMP/inventory.txt"
+      - name: Section-7 analysis per case
+        run: |
+          mkdir -p reports/gate5b-data
+          {
+            echo "# gate5b-summary — runs: ${{ inputs.runs }}; workflow run $GITHUB_RUN_ID; commit $GITHUB_SHA"
+            echo; echo '## Inventory'; echo '```'; cat "$RUNNER_TEMP/inventory.txt"; echo '```'
+          } > reports/gate5b-data/inventory.md
+          for c in ${{ inputs.cases }}; do
+            { python scripts/gate5b/g5b6b_q.py "$c" "$RUNNER_TEMP/roots/$c" --nstar ${{ inputs.n_star }} 2>&1 || echo "EXIT $?"
+              echo; echo "## n-convergence (information only)"
+              python scripts/gate5b/g5b6b_nconv.py "$c" "$RUNNER_TEMP/roots/$c" 2>&1 || echo "EXIT $?"
+            } > "reports/gate5b-data/$c.q.txt"
+            tail -n 5 "reports/gate5b-data/$c.q.txt"
+          done
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/gate5b-data
+          git commit -m "gate5b-summary: section-7 results from runs ${{ inputs.runs }} (workflow run $GITHUB_RUN_ID)" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1
