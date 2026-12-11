@@ -600,5 +600,5 @@ No tests run (no src/capex change). Needs owner: nothing blocking. Report: `repo
 
 2026-12-11 G5b-7-fix2b (main session Opus, scheduled; verifier subagent Sonnet) on `gate-5b`: slow X(12) tests written — certs for `_ret`/`_lcstor` (16) and
 new `test_invariance_x12.py` (24: I1, I2, I3, I5, I7, P1, P3, P5 on `_x`/`_hgas`/`_lcstor`; P5 reported). Smoke n=4 one case per call: all pass.
-Fast tier 1354 pass, 2 known pjm5 golden fails; check_markers OK. `part=slow` dispatched on `gate-5b` (fix2c reads it). No src/capex/case change → no export.
+Fast tier 1354 pass, 2 known pjm5 golden fails; check_markers OK. `part=slow` dispatched on `gate-5b`, run 48682633444 (fix2c reads it). No src/capex/case change → no export.
 Finding for G5b-7-fix3: §5 I5 "every table" must exclude `periods` (chronology order). No follow-on (session > 40 min). Next: G5b-ci1, then G5b-5c.

@@ -164,7 +164,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 G5b-7-fix2b done 2026-12-11 (verifier Sonnet): `test_certs.py` gains X(12) `slow` params for `_ret`, `_lcstor` (16 tests); new
 `tests/gate5b/test_invariance_x12.py` (24 `slow` tests: I1, I2, I3×2, I5, I7, P1, P3, P5 on `_x`, `_hgas`, `_lcstor`; P5 reported only).
 Smoke at `CAPEX_SLOW_N=4`, one case per call: all pass (P5 direction holds on all three). Fast tier 1354 pass, 2 known pjm5 golden fails.
-`part=slow` dispatched on `gate-5b` → G5b-7-fix2c reads it. Est. `_lcstor` job ~90 min at X(12) (workflow timeout 300 min, ok).
+`part=slow` dispatched on `gate-5b` (run 48682633444) → G5b-7-fix2c reads it. Est. `_lcstor` job ~90 min at X(12) (workflow timeout 300 min, ok).
 **For formulation lead (G5b-7-fix3, spec wording):** §5 I5 "rows of every table shuffled" cannot hold for `periods` in clustered runs
 (row order = chronology → `DataError ts.source_not_full_year`); test shuffles every other table; reword to "every unordered table".
 Verifier choices: I7 on the in-memory Case (as I6); P1 scales capex+FOM together; X(12)-scaled tolerances in P3/I2. **Next: G5b-ci1 (follow-on eligible), then G5b-5c.**
