@@ -611,3 +611,7 @@ Fast tier 1357 pass, 0 fail (first fully green local run since the golden broke)
 scope, plan grew ~12 → ~20 items, timed-out build-range runs, one item/session. Owner chose "cut to the core" (DECISIONS 89): G5b-6b
 (+fix2c) → G5b-8 (+fix3) → review; 5c/6c0/6c → Gate 6 carry C6-1..3. PLAN.md, gate-5b.md note, dashboard updated. Next: G5b-6b.
 2026-12-11 owner live: DECISIONS 90 — a non-feature finding is fixed and tested in one session (verifier subagent writes tests from spec); CLAUDE.md updated on main and gate-5b.
+2026-12-11 G5b-6b (owner live "run them now"; main Opus + verifier subagent Sonnet) on `gate-5b`: artifacts unreadable from the workspace
+(blob host blocked) → owner chose new `gate5b-summary.yml` (DECISIONS 91, main + gate-5b), run 48751358762 committed reports/gate5b-data/.
+Slow run 48682633444: 66/66 pass. Part 2: X(12) cost within 1% of X0 (Q2 pass) and prices pass (Q15/Q18), but Q3 builds fail on 5 of 5
+judged cases (CT under-built), Q16 fails 4/5, Q17 (USE) fails 5/5. n*=12 not supported; owner decides at review. No src/capex/case change.

@@ -125,7 +125,7 @@ linear (DECISIONS 77).
   builder. One DECISIONS line. Case `cases/pjm5bus`. Fast pytest + CI green.
 **Re-plan (owner live 2026-12-11, DECISIONS 89): cut Gate 5b to the core.** Two items left: 6b (folds in fix2c) → 8 (folds in fix3).
 5c, 6c0 and 6c move to Gate 6 as carry-forward items (below), not gate-5b blockers. No new LP feature; builds stay linear (DECISIONS 77).
-- [~] G5b-6b Verifier [Sonnet], branch `gate-5b` (data on Actions: `xn` 48288057156, `x0`/`fy`/solver/scaling 48217635751, `slow` (claimed 2026-12-11T08:50:06Z)
+- [x] G5b-6b Verifier [Sonnet], branch `gate-5b` (data on Actions: `xn` 48288057156, `x0`/`fy`/solver/scaling 48217635751, `slow`
   48682633444): **first** (was fix2c) read the `gate5b-slow-*` junit/log artifacts of 48682633444 and append the pass/fail table to
   evidence part 1b (a failure → finding for G5b-8). **Then** §7 Q2–Q19 per X-family case and n = 8/12/16/24 vs X0/FY; n\* recommendation;
   Q17 `green_cp` warning (d97) judged; evidence part 2. Q3 judged against the X0 **point** build; techs whose X0 build is non-unique
@@ -155,6 +155,12 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+G5b-6b done 2026-12-11 (owner live "run them now"; verifier subagent Sonnet; data via new `gate5b-summary.yml`, DECISIONS 91):
+slow run 66/66 pass. **X(12) does not reproduce X0 builds:** Q2 (cost) passes on all cases (≤ 0.92%), Q15/Q18 (prices) pass, but Q3 fails
+on `_x`/`_ret` (gas_ct −14%), `_hgas` (CT −35%, PV/wind off), `_green` (PV −63%); full-year dispatch of the X(12) fleet costs 2–6% more
+(Q16 > 1%) and has 5–13× X0's unserved energy (Q17) — firm capacity under-built. No n ≤ 24 passes all; n* = 12 not supported. Findings
+F5b-6b-1..11 in evidence Part 2. **Next: G5b-8 review.**
 
 **Owner live 2026-12-11 (DECISIONS 89):** Gate 5b cut to the core: G5b-6b (with fix2c) → G5b-8 (with fix3) → owner review.
 5c/6c0/6c become Gate 6 carry items C6-1..3. **Next: G5b-6b.**
