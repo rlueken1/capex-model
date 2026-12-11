@@ -131,7 +131,7 @@ linear (DECISIONS 77).
   Q17 `green_cp` warning (d97) judged; evidence part 2. Q3 judged against the X0 **point** build; techs whose X0 build is non-unique
   (where `build_range.csv` exists) are flagged "range pending (Gate 6 carry C6-1)", not failed; `_lcstor` vs X0 → "X0 lost, Gate 6 carry".
   Download only the artifacts needed. One session; if it runs long, the fix2c table + Q2/Q3 at n = 12 come first. Cases: X-family.
-- [ ] G5b-8 Formulation lead [Opus] (main session) + markets reviewer [Opus] (1 subagent), branch `gate-5b`: **first** (was fix3) reword
+- [~] G5b-8 Formulation lead [Opus] (main session) + markets reviewer [Opus] (1 subagent), branch `gate-5b`: **first** (was fix3) reword (claimed 2026-12-11T09:12:28Z)
   formulation §4 amendment 1 to match the class order (`T5b_vres`: 24 h CAPACITY_RENT(pv) → TIE_AT_BOUND(store), pinned in
   `tests/gate5b/test_fix2a.py`), §5 I5 to "every unordered table", and fold DECISIONS 88 into §8.10a; one DECISIONS line. **Then**, as PM,
   `reports/gate-5b-review.md`: build plausibility, a short §8 runtime table from data already on Actions (no new runs), the Gate 6 carry
