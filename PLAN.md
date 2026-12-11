@@ -95,4 +95,4 @@ Prep meanwhile: P30, P31.
 
 **Owner live 2026-12-11 (DECISIONS 93):** Gate 5b approved as "done with documented failure"; merged into `main` (f27a7a0); `gate-6`
 created from `gate-5b`. C6-4 dispatched: `gate5b-expansion.yml` `part=fy` at n_star = 16 and 24 on `gate-6`: n=16 run 48784472764, n=24 run 48784499039 (each FY job up to ~2 h). Gate 5b
-items and notes archived in `reports/plan-archive.md`. **Next: G6-0 (Gate 6 criteria draft, formulation lead Opus).**
+items and notes archived in `reports/plan-archive.md`. (G6-0 done, see above.)
