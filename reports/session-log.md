@@ -624,3 +624,4 @@ run 48850199380 → evidence addendum: n=24 passes Q16 on 5/5 judged cases, n=16
 Drafted `docs/gates/gate-6.md`: `ts.shoulder` A1 (top-H net-load hour coverage → forced w=1 blocks, inside n_periods, default off),
 A2 weight fit contingent; Q16 formula, Q17r = USE excess ≤ ΔK_Q3·h*; GenX 3-zone run in Actions on shared 72-h periods; C6 triage.
 No tests run (docs only; no src/capex or cases change). STATUS: AWAITING_OWNER_REVIEW — owner to answer gate-6.md §9 (14 questions).
+2026-12-11 owner reply (same session): "Yes" to all 14 gate-6.md §9 questions → DECISIONS 94; gate-6.md frozen; STATUS IN_PROGRESS; items G6-1..G6-11 written to PLAN.md. Next: G6-1.

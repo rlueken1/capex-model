@@ -1,7 +1,7 @@
 # PLAN
 
-STATUS: AWAITING_OWNER_REVIEW
-CURRENT GATE: 6 (rep-period peak-shoulder remedy + GenX cross-check) — criteria to be drafted (G6-0) and approved by the owner; branch `gate-6` (from `gate-5b`)
+STATUS: IN_PROGRESS
+CURRENT GATE: 6 (rep-period peak-shoulder remedy + GenX cross-check) — criteria approved 2026-12-11 (DECISIONS 94, `docs/gates/gate-6.md`); branch `gate-6` (from `gate-5b`)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
 GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
 GATE 4: approved by owner 2026-11-28 (DECISIONS 61, 62); merged into `main` 2026-11-28 on owner instruction (live session)
@@ -74,6 +74,23 @@ ablation identity test and complexity-ledger row.
   If the FY run is not done, draft without it and mark the addendum pending.
   **Done 2026-12-11:** addendum in `reports/gate-5b-evidence.md` (summary run 48850199380); draft `docs/gates/gate-6.md` (14 owner questions §9).
 
+- [ ] G6-1 Formulation lead [Opus], branch `gate-6`: F-0.7 spec patch — formulation §7.1.3a `ts.shoulder` A1 (gate-6.md §2), A2 sketched
+  as contingent, A1–A10 contract, toy T6s, Q16/Q17r text in benchmarks.md; DECISIONS entry.
+- [ ] G6-2 Verifier [Sonnet], branch `gate-6`: tests from F-0.7 only (T6s, greedy rule, `k=0` identity byte-identical on X-family and
+  Gate 5 C(n*), w = 1 / no rescale, Σw identity; Q17r in `scripts/gate5b/g5b6b_q.py`); strict xfail until the code exists.
+- [ ] G6-3 Builder [Sonnet], branch `gate-6`: `ts.shoulder` A1 in `src/capex/`, outputs (`periods_meta.json`, `nl_tail_err_h`), workflow
+  switch inputs in `gate5b-expansion.yml`; fast tier green; dashboard refresh.
+- [ ] G6-4 Verifier [Sonnet], branch `gate-6`, Actions: tuning sweep k ∈ {2,4,6} × N ∈ {12,16} on `_x`, `_green_cp` (X(N)+FY(N)) →
+  formulation lead freezes (N, k) in DECISIONS → judged runs on all X-family cases + summary; `reports/gate-6-evidence.md` part A.
+  (G6-4b contingent: A2 spec → tests → build → judge, only if A1 fails at N = 12 and 16.)
+- [ ] G6-5 Builder [Sonnet], branch `gate-6` (C6-1): build-range speed-up; then Actions X0r for judged cases and `_lcstor` X0.
+- [ ] G6-6 Fix item [Sonnet] + verifier subagent, branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values; DECISIONS 90).
+- [ ] G6-7 Data lead [Sonnet], branch `gate-6` (B): `cases/genx_3zone`, `scripts/convert_genx.py`, `genx-crosscheck.yml` (GenX pinned, matched options).
+- [ ] G6-8 Verifier [Sonnet], branch `gate-6` (B): comparison script, evidence part B, differences explained.
+- [ ] G6-9 Verifier [Sonnet], branch `gate-6` (C6-9, C6-2, C6-3 tables): negative control, `_hgas` gas burn, `rep`/`tr` certificates, baselines, ledgers.
+- [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md`.
+- [ ] G6-11 PM + markets reviewer [Opus], branch `gate-6`: `reports/gate-6-review.md`, decision list gate-6.md §8 → AWAITING_OWNER_REVIEW.
+
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
 no changes to `src/capex/`, no gate branch edits except ticking these boxes and the session log.
@@ -85,6 +102,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**Owner 2026-12-11: gate-6.md approved (DECISIONS 94). Next: G6-1 (F-0.7 spec, formulation lead Opus).**
 
 **2026-12-11 G6-0 done:** `docs/gates/gate-6.md` drafted; STATUS: AWAITING_OWNER_REVIEW (criteria approval, §9 questions 1–14).
 C6-4 read: n = 24 passes Q16 on all five judged cases (0.25–0.59%); n = 16 does not help `_x`/`_ret`/`_hgas` (~3% regret);

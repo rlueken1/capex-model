@@ -735,3 +735,12 @@
     on Actions (C6-4, dispatched in this session). (6) q14 no: n\* not moved to 24. (7) q15 yes: Q17 reworked in the Gate 6 criteria;
     Gate 5b verdict stays FAIL. (8) q16 yes: with `ra.prm` (Gate 7) keep a PRM-off X-family regression. (9) Gate 6 = remedy block +
     GenX cross-check + carry list C6-1..C6-9; branch `gate-6` from `gate-5b`; its criteria are drafted first (G6-0) and need owner approval.
+94. **Owner, 2026-12-11 (live, reply to the G6-0 run): Gate 6 criteria approved — "Yes" to all 14 questions of `docs/gates/gate-6.md` §9**
+    (all as recommended). `gate-6.md` is frozen. (1) Remedy A1 `ts.shoulder` (top-H net-load hour coverage → forced w = 1 blocks, inside
+    `ts.n_periods`, default off) first; weight fit A2 only if A1 fails at N = 12 and 16. (2) H = 100; k tuned on `_x` + `_green_cp`
+    from {2, 4, 6} at N ∈ {12, 16}, frozen here in DECISIONS before judged runs. (3) Pass bar §3 incl. Q16 on the X0 basis and the new
+    **Q17r** ($USE_{FY}-USE_{X0}\le\Delta K\,h^*$), which replaces Q17 as the judged adequacy test from Gate 6 on (Gate 5b's FAIL stands);
+    `_hgas` renewable Q3 rows judged only against an X0 build range. (4) If A1 and A2 fail: report, owner chooses; no tolerance edits.
+    (5) Cost bar ≤ 1.2× baseline at equal N and ≤ 0.6× X(24). (6) GenX run itself (pinned release, Julia + HiGHS) in a GitHub Actions
+    workflow, inputs as data only, compared on shared 72-h periods with matched options; tolerances from benchmarks.md plus energy by
+    tech-zone ≤ 1% of annual load. (7) Carry classification §5. (8) Work order A → C6-1 → C6-3/C6-8 fix → B → C6-9 → trace → review.

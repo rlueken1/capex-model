@@ -1,7 +1,7 @@
 # Gate 6 — Peak-shoulder remedy + GenX cross-check + Gate 5b carry: exit criteria
 
-Status: **DRAFT (G6-0, 2026-12-11) — awaiting owner approval (§9).** Not frozen until approved; once approved, criteria do not
-move (docs/gates/README.md). Branch `gate-6` (from `gate-5b`, DECISIONS 93). Spec base: F-0.6 (DECISIONS 81, 85, 92); the
+Status: **APPROVED by owner 2026-12-11 (DECISIONS 94, all 14 §9 questions yes). Frozen** — criteria do not move
+(docs/gates/README.md). Drafted in G6-0. Branch `gate-6` (from `gate-5b`, DECISIONS 93). Spec base: F-0.6 (DECISIONS 81, 85, 92); the
 remedy lands as **F-0.7** (G6-1). Tags: **[P]** proposed tolerance, owner confirms; **[D]** derived here; **[A]** assumed.
 All cases are internal test data with stylised `assumed / low` costs (DECISIONS 26, 34). Builds stay linear (DECISIONS 77).
 
