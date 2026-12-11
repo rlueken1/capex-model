@@ -27,6 +27,7 @@ from gate4_fullyear import summary
 
 REPO = Path(__file__).resolve().parents[1]
 F05 = "F-0.5"
+F06 = "F-0.6"                                   # G5b-4a: F-0.6 cases stay F-0.6 when staged
 WINDOW = ("p063", "p064", "p065", "p066", "p067")          # Gate 4 PLEXOS reference window
 FULL = {"ts.mode": "full_blocks"}
 BASE = {"R0": ("rts_gmlc", {**FULL, "storage.inter_period": "all"}),
@@ -42,7 +43,8 @@ def _pin(path: Path) -> str:
 
 def stage_variant(case: str, label: str, switches: dict, dest: Path, window: tuple[str, ...] = (),
                   fixed_fleet: pd.DataFrame | None = None) -> Path:
-    """Copy `cases/<case>` to dest/<label> as an F-0.5 case with extra `switches`. Tables stay where they are (absolute paths,
+    """Copy `cases/<case>` to dest/<label> as an F-0.5 case (an F-0.6 case keeps F-0.6, so its build certificates are written)
+    with extra `switches`. Tables stay where they are (absolute paths,
     original pins); a table that is windowed or edited is rewritten into the variant dir and re-pinned."""
     src = REPO / "cases" / case
     cfg = yaml.safe_load((src / "case.yaml").read_text())
@@ -52,7 +54,8 @@ def stage_variant(case: str, label: str, switches: dict, dest: Path, window: tup
     for entry in src.iterdir():
         if entry.name != "case.yaml":
             (dst / entry.name).symlink_to(entry.resolve())
-    cfg.update(case_id=f"{case}_{label}", formulation_version=F05)
+    version = cfg.get("formulation_version") if cfg.get("formulation_version") == F06 else F05
+    cfg.update(case_id=f"{case}_{label}", formulation_version=version)
     cfg["switches"] = {**(cfg.get("switches") or {}), **switches}
     for key, spec in cfg["tables"].items():
         file = (src / spec["file"]).resolve()
@@ -91,6 +94,8 @@ def fix_fleet(resources: pd.DataFrame, capacity: pd.DataFrame) -> pd.DataFrame:
     new_mw = resources["resource_id"].map(built["new_mw"]).fillna(0.0)
     new_mwh = resources["resource_id"].map(built["new_mwh"]).fillna(0.0)
     out = resources[~cand | (new_mw > 0)].copy()
+    sized = [c for c in ("k0_mw", "e0_mwh", "xmax_mw", "xmax_mwh") if c in out.columns]
+    out[sized] = out[sized].astype(float)      # integer toy columns would reject the float writes below (pandas 3)
     made = out["status"] == "candidate"
     out.loc[made, "k0_mw"] = new_mw[out.index[made]]
     storage = made & (out["type"] == "ST")

@@ -1,9 +1,10 @@
 case_id: rts_gmlc_x
 description: 'RTS-GMLC expansion variant: full fleet (3 zones, incl. CSP and storage)
   + stylised candidates (gas CT/CC, wind, PV, 4-h battery, 100-h LDES) per zone, load
-  x 1.15, full year 2020 as 122 blocks of 72 h; Gate 5 X0/X(n)'
+  x 1.15 plus a flat 2,500 MW block, small coal/oil steam units retired (P15 stress
+  design), full year 2020 as 122 blocks of 72 h; Gate 5 X0/X(n)'
 schema_version: S-0.1
-formulation_version: F-0.4
+formulation_version: F-0.6
 base_dollar_year: 2024
 model_year: 2020
 dt_h: 1.0
@@ -27,13 +28,13 @@ tables:
     sha256: 5bedf0333fc85a0d76ffa6244ef10db0ba7bd6ed97f2188d2d46ed48e4c8cb26
   load:
     file: load.csv
-    sha256: ac0086c31aced47c4105e121be28dd8ed8179467968cb2b62538f7fc4295e3b3
+    sha256: acc9766f6d7d32141b92a5caff5905c40b5ff398e956487cf94bb6dde1b09ad6
   load_meta:
     file: load_meta.csv
-    sha256: 52c8de14142c669eca7e0e13091ae49d1b9854fd66a46c432e3e801b67ba2356
+    sha256: bbe7be2066f54fe0a1cfa9fd1e04b662ced0d5a96a2b70c20d17366a20e15c2c
   resources:
     file: resources.csv
-    sha256: 79793fa3c5226f5c466a1032dd33d55b6bb8a1281837316a787bd4d2b9f78ca2
+    sha256: 06566919a64db088fee877a8d3ecb4855864f3e1902c44cd15966ad925b502ce
   finance:
     file: finance.csv
     sha256: 3cdaca5aedff81715eec140d90b2819e6a3b687cf388c8ba414eea351382cfc9

@@ -32,6 +32,16 @@ def run_meta(run_dir: Path) -> dict:
             "curve_basis": "fullyear" if mode == "full_blocks" else "weighted_rep"}
 
 
+def gate_meta(gate: str, reference_dir: Path | None) -> dict:
+    """Forward note A (benchmarks section 8): the gate that wrote the rows and, for rows scored against another model run,
+    that run's `run_id` (`ref_source_id`) and fingerprint (`ref_vintage`)."""
+    meta = {"gate": gate}
+    if reference_dir is not None:
+        ref = json.loads((reference_dir / "run.json").read_text())
+        meta |= {"ref_source_id": ref["run_id"], "ref_vintage": ref["fingerprint"]}
+    return meta
+
+
 class Rows:
     """Row collector with the fixed per-run columns filled in; every metric row is `baseline` (no target is enforced yet)."""
 

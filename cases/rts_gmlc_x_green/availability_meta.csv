@@ -1,0 +1,6 @@
+resource_id,profile_year,weather_year,source_id,vintage,retrieved,method,confidence,basis,est_level
+x_r1_wind,2020,,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,derived,medium,"derived: capacity-weighted mean availability of the 1 existing wind unit(s) in r1 (713.5 MW), hour by hour (candidate sited on the existing zone profile)",1
+x_r1_solar_pv,2020,,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,derived,medium,"derived: capacity-weighted mean availability of the 10 existing solar_pv unit(s) in r1 (404.0 MW), hour by hour (candidate sited on the existing zone profile)",1
+x_r2_solar_pv,2020,,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,derived,medium,"derived: capacity-weighted mean availability of the 1 existing solar_pv unit(s) in r2 (125.1 MW), hour by hour (candidate sited on the existing zone profile)",1
+x_r3_wind,2020,,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,derived,medium,"derived: capacity-weighted mean availability of the 3 existing wind unit(s) in r3 (1794.4 MW), hour by hour (candidate sited on the existing zone profile)",1
+x_r3_solar_pv,2020,,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,derived,medium,"derived: capacity-weighted mean availability of the 14 existing solar_pv unit(s) in r3 (1025.4 MW), hour by hour (candidate sited on the existing zone profile)",1

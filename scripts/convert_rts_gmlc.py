@@ -189,7 +189,7 @@ TABLE_ORDER = ["periods", "zones", "links", "load", "load_meta", "resources", "f
 
 
 def write_case(out: Path, case_id: str, description: str, owned: dict, shared: dict, switches: dict, cells: list, assumptions: pd.DataFrame,
-               finance_default: str = "rts_unused") -> None:
+               finance_default: str = "rts_unused", formulation_version: str = "F-0.4") -> None:
     """Write one case directory. owned = {table: (filename, df)} written here; shared = {table: relative path of an already generated file in
     another case dir} (listed in the manifest with its sha256, like the shared deflator). `sources` always points at data/common/sources.csv
     (no sha256, DECISIONS 40); there is no case-local registry (K4)."""
@@ -207,7 +207,7 @@ def write_case(out: Path, case_id: str, description: str, owned: dict, shared: d
             tables[name] = {"file": shared[name], "sha256": sha256((out / shared[name]).resolve())}
     tables["sources"] = {"file": "../../data/common/sources.csv"}
     tables["deflator"] = {"file": "../../data/common/deflator.csv", "sha256": sha256(REPO / "data/common/deflator.csv")}
-    manifest = {"case_id": case_id, "description": description, "schema_version": "S-0.1", "formulation_version": "F-0.4",
+    manifest = {"case_id": case_id, "description": description, "schema_version": "S-0.1", "formulation_version": formulation_version,
                 "base_dollar_year": BASE_YEAR, "model_year": MODEL_YEAR, "dt_h": 1.0, "voll_usd_mwh": 10000, "voll_dollar_year": 2024,
                 "finance_default": finance_default, "seed": 0, "solver": {"name": "highs"}, "switches": dict(switches),
                 "audit_profile": "standard", "tables": tables}
@@ -217,7 +217,13 @@ def write_case(out: Path, case_id: str, description: str, owned: dict, shared: d
 # ---------------------------------------------------------------------------------------------- rts_gmlc_x (expansion variant)
 XSRC = "rts_gmlc_x_assumed"
 X_VINTAGE = "G5-3 stylised"
-X_LOAD_FACTOR = 1.15           # DECISIONS 63(5): new firm capacity must be needed (peak 8192 -> 9421 MW vs ~8.1 GW firm incl. oil)
+X_LOAD_FACTOR = 1.15           # DECISIONS 63(5) shape growth (kept); P15 adds a flat large-load block (X_FLAT_MW) and retirements below
+X_FLAT_MW = 2500.0             # P15: flat (100 % load factor) large-load block, e.g. data centres, split over zones by mean load
+# P15 retirements (DECISIONS 73(2)/76/77): units absent from rts_gmlc_x (rows, provenance cells and availability dropped). RTS-GMLC publishes no
+# unit ages, so the selection is a design choice (assumed): the oldest-class and least efficient fossil steam units, by size class and heat rate.
+X_RETIRE_HR_COAL = 10.9        # retire coal steam units with incremental heat rate above this (MMBtu/MWh)
+X_RETIRE_TECHS_ALL = ("oil_st",)   # all oil steam (U12 class)
+X_RETIRE_COAL_SMALL_MW = 155.0  # retire all coal steam units below the 350 MW class (U76 and U155)
 X_WACC = 0.07                  # real; same placeholder as the RTS finance row (assumed)
 X_LIFE = {"gas_ct": 30, "gas_cc": 30, "wind": 30, "solar_pv": 30, "battery_4h": 15, "ldes_100h": 20}
 # Stylised 2024$ candidate parameters: (capex $/MW, FOM $/MW-yr, VOM $/MWh, HR MMBtu/MWh); storage: (capex P $/MW, capex E $/MWh,
@@ -250,7 +256,16 @@ def write_x_case(out_x: Path, out_base: Path, resources: pd.DataFrame, availabil
     PV where it has existing utility PV, on the capacity-weighted existing zone profile), load x 1.15. Shares periods, zones, links, fuel tables
     with rts_gmlc (same relative-path manifest rule as the _px variants)."""
     zones = sorted(resources["zone"].unique())
-    pcell = lambda basis, conf="low", method="assumed", **kw: prov(basis, method=method, confidence=conf, source_id=XSRC, vintage=X_VINTAGE, **kw)  # noqa: E731
+    retire = resources[resources["tech"].isin(X_RETIRE_TECHS_ALL)
+                       | ((resources["tech"] == "coal") & ((resources["k0_mw"] <= X_RETIRE_COAL_SMALL_MW)
+                                                           | (resources["heat_rate_mmbtu_mwh"] > X_RETIRE_HR_COAL)))]
+    retire_ids = set(retire["resource_id"])
+    ret_mw = float(retire["k0_mw"].sum())
+    resources = resources[~resources["resource_id"].isin(retire_ids)].reset_index(drop=True)
+    availability = availability[~availability["resource_id"].isin(retire_ids)]
+    availability_meta = availability_meta[~availability_meta["resource_id"].isin(retire_ids)]
+    cells = [c for c in cells if not (c["table"] in ("resources", "availability_meta") and c["row_key"] in retire_ids)]
+    pcell = lambda basis, conf="low", method="assumed", **kw: prov(basis, method=method, confidence=conf, **{"source_id": XSRC, "vintage": X_VINTAGE, **kw})  # noqa: E731
     xcells: list[dict] = []
     new_res, new_av, new_avm = [], [], []
     ex = resources[resources["status"] == "existing"]
@@ -305,10 +320,14 @@ def write_x_case(out_x: Path, out_base: Path, resources: pd.DataFrame, availabil
     xav = pd.concat([availability] + new_av, ignore_index=True)
     xavm = pd.concat([availability_meta, pd.DataFrame(new_avm)], ignore_index=True)
     xload = load.copy()
-    xload["demand_mw"] = np.round(xload["demand_mw"] * X_LOAD_FACTOR, 4)
+    zmean = load.groupby("zone")["demand_mw"].mean()
+    xload["demand_mw"] = np.round(xload["demand_mw"] * X_LOAD_FACTOR + xload["zone"].map(X_FLAT_MW * zmean / zmean.sum()), 4)
     xlm = load_meta.copy()
-    for k, v in pcell(f"assumed: rts_gmlc load x {X_LOAD_FACTOR} (DECISIONS 63(5)) so that new firm capacity is needed; gross load, RTPV remains supply "
-                      "(net_of_btm false)").items():
+    for k, v in pcell(f"assumed (P15 stress design): rts_gmlc load x {X_LOAD_FACTOR} (DECISIONS 63(5)) plus a flat {X_FLAT_MW:.0f} MW large-load block "
+                      "(data-centre-like, 100 % load factor) split over zones by mean load, so new firm capacity and energy are needed; peak growth about "
+                      "+45 % and energy growth about +70 % against the published RTS load, i.e. the order of magnitude of the PJM 2025 load forecast "
+                      "(Jan 2025, data-centre driven) over a 15-20 year horizon; value not looked up here (recalled, low confidence). Gross load, RTPV "
+                      "remains supply (net_of_btm false)", vintage="P15 stress").items():
         xlm[k] = v
     xfin = pd.DataFrame([dict(finance_class="x_simple_crf", mode="simple_crf", wacc_real_frac=X_WACC,
                               **pcell(f"assumed: real WACC {X_WACC:.0%} for every candidate (simple CRF, no tech-specific PFF); ATB-style WACC/PFF "
@@ -316,7 +335,21 @@ def write_x_case(out_x: Path, out_base: Path, resources: pd.DataFrame, availabil
     cells_x = list(cells) + xcells
     X_NOTES = [
         dict(id="X1", parameter="load_factor", applies_to="load", value=X_LOAD_FACTOR, method="assumed", est_level="", confidence="low",
-             source_id=XSRC, status="used", basis="DECISIONS 63(5): peak 8,192 MW x 1.15 = 9,421 MW exceeds the ~8.1 GW thermal fleet incl. oil, so firm builds are needed"),
+             source_id=XSRC, status="used", basis="DECISIONS 63(5) shape growth x1.15 kept; P15 adds the flat block X7"),
+        dict(id="X7", parameter="flat_large_load_mw", applies_to="load", value=X_FLAT_MW, method="assumed", est_level="", confidence="low",
+             source_id=XSRC, status="used",
+             basis="P15 (DECISIONS 73(2)/76/77): flat 100 %-load-factor block split over zones by mean load; design choice. Rationale: PJM's 2025 long-term "
+                   "forecast attributes most growth to data-centre-type flat load, which adds energy (not only peak) and is what makes baseload-type "
+                   "candidates (CC) pay. Magnitude is the order of PJM's forecast scaled to the RTS system, recalled not looked up (low confidence)"),
+        dict(id="X8", parameter="retirements", applies_to=f"{len(retire_ids)} existing units, {ret_mw:.0f} MW", value="removed from the case", method="assumed",
+             est_level="", confidence="low", source_id=XSRC, status="used",
+             basis=f"P15: all oil steam (U12 class), all coal steam below the 350 MW class (U76, U155): ids {', '.join(sorted(retire_ids))}. RTS-GMLC "
+                   "publishes no unit ages; selection by size class (smallest steam units are the oldest class in the RTS-96 lineage) and fuel, "
+                   "mirroring the direction of EIA-860 planned coal/steam retirements and PJM deactivation notices (not looked up). Design choice"),
+        dict(id="X9", parameter="fuel_prices", applies_to="gas hub", value="unchanged (rts_gas 3.89 $/MMBtu)", method="observed", est_level="",
+             confidence="medium", source_id=SRC, status="used",
+             basis="P15 left the shared RTS fuel table untouched; at this gas price wind/PV candidates stay about 30 % short of their annualised cost "
+                   "(reports/p15-rts-gmlc-x-redesign.md); a gas-price sensitivity needs a case-local fuel table (not done)"),
         dict(id="X2", parameter="candidate_costs", applies_to="17 candidates", value="stylised 2024$", method="assumed", est_level="", confidence="low",
              source_id=XSRC, status="used", basis="NREL ATB data could not be fetched (no network; not cached in repo): order-of-magnitude values from ATB 2024 / "
                   "AEO2025 / Sepulveda 2021 as named per cell in provenance_cells.csv. ATB level-4 values replace them later (needs the ATB file)"),
@@ -338,9 +371,9 @@ def write_x_case(out_x: Path, out_base: Path, resources: pd.DataFrame, availabil
     rel = "../rts_gmlc/"
     shared = {k: rel + FILES[k] for k in ("periods", "zones", "links", "fuel_map", "fuel_prices", "fuel_prices_meta")}
     write_case(out_x, "rts_gmlc_x", "RTS-GMLC expansion variant: full fleet (3 zones, incl. CSP and storage) + stylised candidates (gas CT/CC, wind, PV, "
-               "4-h battery, 100-h LDES) per zone, load x 1.15, full year 2020 as 122 blocks of 72 h; Gate 5 X0/X(n)",
-               owned, shared, {}, cells_x, xnotes, finance_default="x_simple_crf")
-    (out_x / "README.md").write_text(X_README.format(n=len(new_res), factor=X_LOAD_FACTOR))
+               "4-h battery, 100-h LDES) per zone, load x 1.15 plus a flat 2,500 MW block, small coal/oil steam units retired (P15 stress design), full year 2020 as 122 blocks of 72 h; Gate 5 X0/X(n)",
+               owned, shared, {}, cells_x, xnotes, finance_default="x_simple_crf", formulation_version="F-0.6")
+    (out_x / "README.md").write_text(X_README.format(n=len(new_res), factor=X_LOAD_FACTOR, flat=X_FLAT_MW, nret=len(retire_ids), retmw=ret_mw))
 
 
 X_README = """# cases/rts_gmlc_x -- RTS-GMLC expansion variant (Gate 5, G5-3)
@@ -353,13 +386,18 @@ internal use only (DECISIONS 34).
   gas CT, gas CC, 4-h battery, 100-h LDES (`long_duration = true`) in each zone r1-r3; wind in r1 and r3 and utility PV in r1-r3
   (r2 has no existing wind: no r2 wind candidate). Wind/PV candidates use the capacity-weighted hourly profile of the
   existing units of that tech in the zone ("existing zone profiles"). All `xmax = inf` (build limits are Gate 10).
-- **Load:** `rts_gmlc` load x {factor} (DECISIONS 63(5)); `net_of_btm = false` (gross load, RTPV is a resource).
+- **Load (P15 redesign):** `rts_gmlc` load x {factor} (DECISIONS 63(5)) plus a flat {flat:.0f} MW large-load block split over zones by
+  mean load (assumed X7; peak about 11.9 GW vs 8.2 GW published); `net_of_btm = false` (gross load, RTPV is a resource).
+- **Retirements (P15, assumed X8):** {nret} existing units ({retmw:.0f} MW: all oil steam, all coal steam below 350 MW) are removed, ids in
+  `assumptions.csv` X8. The retained fleet is otherwise identical to `rts_gmlc`. Reason: before P15 the case built nothing (peak 9.4 GW,
+  max LMP $33.8/MWh, no scarcity). The redesign is a stress case, not a forecast: values are design choices (method assumed, confidence low).
+- **Gas price unchanged** ($3.89/MMBtu, shared RTS table): wind and PV candidates do not pay at this price; the case builds gas CC and CT.
 - **Costs: NOT NREL ATB.** ATB data is not in the repo and the workspace has no network. Candidate costs are stylised
   `assumed` / confidence `low` values of ATB-2024 / AEO2025 / Sepulveda-2021 order of magnitude (basis per cell in
   `provenance_cells.csv`, source_id `rts_gmlc_x_assumed`, vintage `G5-3 stylised`). Real WACC 7 % (simple CRF) for all.
   ATB level-4 values replace them once the ATB file is available (Needs owner). Every result on this case is illustrative.
-- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.4 as written; the ts.* switches come with F-0.5).
-- Assumptions register: `assumptions.csv` (X1-X6 are new). Shares periods, zones, links and fuel tables with `rts_gmlc`.
+- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.6, a superset of F-0.5 and F-0.4: ts.* switches and build certificates).
+- Assumptions register: `assumptions.csv` (X1-X9 are new). Shares periods, zones, links and fuel tables with `rts_gmlc`.
 """
 
 

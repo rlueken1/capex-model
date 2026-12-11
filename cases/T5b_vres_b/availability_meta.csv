@@ -1,0 +1,2 @@
+resource_id,profile_year,weather_year,source_id,vintage,retrieved,method,confidence,basis
+pv,2025,,toy_spec,F-0.6,2026-12-01,assumed,low,"docs/gates/gate-5b.md section 3; docs/formulation.md section 10 T5b; sun hours 7-18 of each 24 h day"

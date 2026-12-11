@@ -557,7 +557,13 @@ def test_no_vendored_case_violates_the_btm_rule_and_rts_cases_are_gross_load(cd)
     if cd.name.startswith("rts_gmlc"):
         assert not lm["net_of_btm"].any()
         if res_file.exists():
-            assert (pd.read_csv(res_file)["tech"] == "solar_rtpv").any()
+            rs = pd.read_csv(res_file)
+            # Gate 5b (gate-5b.md section 2, `_green`/`_green_cp`): greenfield X-family cases have no existing resources at all
+            # (candidates only), hence no rooftop PV by design; the "RTPV is a resource" half of the rule applies to cases
+            # that carry an existing fleet.
+            greenfield = bool((rs["status"] == "candidate").all())
+            if not greenfield:
+                assert (rs["tech"] == "solar_rtpv").any()
 
 
 def test_rts_gmlc_loads_with_rtpv_resources_and_net_of_btm_false():

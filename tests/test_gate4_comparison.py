@@ -280,7 +280,7 @@ VARIANT = {"R4-Z": "alltx", "R4-C": "notx", "R4-N": "alltx", "R4-NS": "alltx"}
 # targets and has no "explained gap" marker; the UC/reserves gap is a Gate 4 review item (G4-8), not a waiver. The measured values
 # fail, so test_c1_* and test_g1_* FAIL (thresholds untouched). C0, C2 and G2 are asserted in their own tests so that they are not
 # hidden behind the C1/G1 failures.
-@pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
+@pytest.mark.parametrize("name", ["R4-Z", "R4-C", pytest.param("R4-N", marks=pytest.mark.ci)])
 def test_c0_c2_judged_on_run_outputs(rts_run, name, record_property):
     r = rts_run(name)
     cm = rc.c_metrics(rc.z_our(r.t, r.case), VARIANT[name], r.case)
@@ -299,7 +299,7 @@ UC_GAP = pytest.mark.xfail(strict=True, reason="DECISIONS 61: explained UC gap")
 
 
 @UC_GAP
-@pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
+@pytest.mark.parametrize("name", ["R4-Z", "R4-C", pytest.param("R4-N", marks=pytest.mark.ci)])
 def test_c1_like_for_like_cost_gap_within_5pct(rts_run, name, record_property):
     """C1 [P] (gate-4.md section 5): (C^PX_our - Z^our) / C^PX_our <= 5%. Judged as measured; fails when UC/Pmin cost is large."""
     r = rts_run(name)
@@ -309,7 +309,7 @@ def test_c1_like_for_like_cost_gap_within_5pct(rts_run, name, record_property):
 
 
 @UC_GAP
-@pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
+@pytest.mark.parametrize("name", ["R4-Z", "R4-C", pytest.param("R4-N", marks=pytest.mark.ci)])
 def test_g1_generation_share_by_tech(rts_run, name, record_property):
     """G1 [P] (gate-4.md section 5): abs share error <= 3 pp per tech, nuclear <= 0.5 pp. Judged as measured."""
     r = rts_run(name)
@@ -328,7 +328,7 @@ def test_g1_generation_share_by_tech(rts_run, name, record_property):
 PIN = {"c1_pp": (7.1, 0.5), "coal": (8.4, 0.5), "gas_cc": (-10.3, 0.5)}
 
 
-@pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
+@pytest.mark.parametrize("name", ["R4-Z", "R4-C", pytest.param("R4-N", marks=pytest.mark.ci)])
 def test_c1_g1_regression_pin(rts_run, name, record_property):
     r = rts_run(name)
     cm = rc.c_metrics(rc.z_our(r.t, r.case), VARIANT[name], r.case)
@@ -343,14 +343,14 @@ def test_c1_g1_regression_pin(rts_run, name, record_property):
     assert not bad, f"regression pin {name} moved (value, (centre, band)): {bad}"
 
 
-@pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
+@pytest.mark.parametrize("name", ["R4-Z", "R4-C", pytest.param("R4-N", marks=pytest.mark.ci)])
 def test_g2_unserved_zero_curtailment_reported(rts_run, name, record_property):
     r = rts_run(name)
     assert rc.g2_unserved_mwh(r.t) == 0.0                                                      # G2: reference serves all load
     record_property(f"{name}.G2.curtailment_mwh", float(rc.curtailment_report(r.t).sum()))     # reported
 
 
-@pytest.mark.parametrize("name", ["R4-Z", "R4-C", "R4-N"])
+@pytest.mark.parametrize("name", ["R4-Z", "R4-C", pytest.param("R4-N", marks=pytest.mark.ci)])
 def test_l1_l2_reported_on_run_outputs(rts_run, name, record_property):
     """Reported, not judged (label: expected gap: UC/reserves/fixed hydro+RTPV). Asserts only that the report is complete."""
     r = rts_run(name)
@@ -414,7 +414,7 @@ def test_health_zonal_runs(rts_run, name):
     assert (ps["primary_class"] != "UNEXPLAINED").all()
 
 
-@pytest.mark.parametrize("name", ["R4-N", "R4-NS"])
+@pytest.mark.parametrize("name", [pytest.param("R4-N", marks=pytest.mark.ci), pytest.param("R4-NS", marks=pytest.mark.ci)])
 def test_health_nodal_dcpf_runs(rts_run, name):
     r = rts_run(name)
     ps = _assert_health(r, dcpf=True)
@@ -426,6 +426,7 @@ def test_health_nodal_dcpf_runs(rts_run, name):
         assert (sto["residual"].abs() <= tol).all()                                              # they pass their price check
 
 
+@pytest.mark.ci
 def test_nodal_dcpf_equivalent_runs_have_one_dc_link_in_flows(rts_run):
     r = rts_run("R4-N")
     fl = r.t["flows"]

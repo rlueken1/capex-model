@@ -8,10 +8,15 @@ internal use only (DECISIONS 34).
   gas CT, gas CC, 4-h battery, 100-h LDES (`long_duration = true`) in each zone r1-r3; wind in r1 and r3 and utility PV in r1-r3
   (r2 has no existing wind: no r2 wind candidate). Wind/PV candidates use the capacity-weighted hourly profile of the
   existing units of that tech in the zone ("existing zone profiles"). All `xmax = inf` (build limits are Gate 10).
-- **Load:** `rts_gmlc` load x 1.15 (DECISIONS 63(5)); `net_of_btm = false` (gross load, RTPV is a resource).
+- **Load (P15 redesign):** `rts_gmlc` load x 1.15 (DECISIONS 63(5)) plus a flat 2500 MW large-load block split over zones by
+  mean load (assumed X7; peak about 11.9 GW vs 8.2 GW published); `net_of_btm = false` (gross load, RTPV is a resource).
+- **Retirements (P15, assumed X8):** 21 existing units (1701 MW: all oil steam, all coal steam below 350 MW) are removed, ids in
+  `assumptions.csv` X8. The retained fleet is otherwise identical to `rts_gmlc`. Reason: before P15 the case built nothing (peak 9.4 GW,
+  max LMP $33.8/MWh, no scarcity). The redesign is a stress case, not a forecast: values are design choices (method assumed, confidence low).
+- **Gas price unchanged** ($3.89/MMBtu, shared RTS table): wind and PV candidates do not pay at this price; the case builds gas CC and CT.
 - **Costs: NOT NREL ATB.** ATB data is not in the repo and the workspace has no network. Candidate costs are stylised
   `assumed` / confidence `low` values of ATB-2024 / AEO2025 / Sepulveda-2021 order of magnitude (basis per cell in
   `provenance_cells.csv`, source_id `rts_gmlc_x_assumed`, vintage `G5-3 stylised`). Real WACC 7 % (simple CRF) for all.
   ATB level-4 values replace them once the ATB file is available (Needs owner). Every result on this case is illustrative.
-- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.4 as written; the ts.* switches come with F-0.5).
-- Assumptions register: `assumptions.csv` (X1-X6 are new). Shares periods, zones, links and fuel tables with `rts_gmlc`.
+- **Time/format:** identical to `rts_gmlc` (122 weight-1 blocks, formulation F-0.6, a superset of F-0.5 and F-0.4: ts.* switches and build certificates).
+- Assumptions register: `assumptions.csv` (X1-X9 are new). Shares periods, zones, links and fuel tables with `rts_gmlc`.

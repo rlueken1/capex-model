@@ -1,0 +1,87 @@
+## rts_gmlc_x_hgas
+Q3g: PASS (sum x_X0 = 3,270.0 MW; techs >= 2%: ['gas_cc', 'gas_ct', 'solar_pv']); Z_X0 = 2,476,849,278.70
+
+### X(8)  Z = 2,489,165,155.00
+Q2 = 4.972e-03 (limit 0.02) PASS
+                   x        x0     diff    limit     ok  x0_total_share  range_pending
+battery_4h     0.000     0.000    0.000   65.400   True           0.000          False
+coal           0.000     0.000    0.000   65.400   True           0.000          False
+csp            0.000     0.000    0.000   65.400   True           0.000          False
+gas_cc      2424.935  2418.477    6.458  241.848   True           0.740          False
+gas_ct       369.295   754.447  385.152   75.445  False           0.231          False
+hydro          0.000     0.000    0.000   65.400   True           0.000          False
+ldes_100h      0.000     0.000    0.000   65.400   True           0.000          False
+nuclear        0.000     0.000    0.000   65.400   True           0.000          False
+oil_ct         0.000     0.000    0.000   65.400   True           0.000          False
+solar_pv     664.178    97.066  567.112   65.400  False           0.030          False
+solar_rtpv     0.000     0.000    0.000   65.400   True           0.000          False
+storage        0.000     0.000    0.000   65.400   True           0.000          False
+wind           0.000     0.000    0.000   65.400   True           0.000          False
+
+### X(12)  Z = 2,463,140,303.88
+Q2 = 5.535e-03 (limit 0.02) PASS
+                   x        x0     diff    limit     ok  x0_total_share  range_pending
+battery_4h     0.000     0.000    0.000   65.400   True           0.000          False
+coal           0.000     0.000    0.000   65.400   True           0.000          False
+csp            0.000     0.000    0.000   65.400   True           0.000          False
+gas_cc      2270.530  2418.477  147.948  241.848   True           0.740          False
+gas_ct       487.007   754.447  267.440   75.445  False           0.231          False
+hydro          0.000     0.000    0.000   65.400   True           0.000          False
+ldes_100h      0.000     0.000    0.000   65.400   True           0.000          False
+nuclear        0.000     0.000    0.000   65.400   True           0.000          False
+oil_ct         0.000     0.000    0.000   65.400   True           0.000          False
+solar_pv     706.530    97.066  609.464   65.400  False           0.030          False
+solar_rtpv     0.000     0.000    0.000   65.400   True           0.000          False
+storage        0.000     0.000    0.000   65.400   True           0.000          False
+wind         317.607     0.000  317.607   65.400  False           0.000          False
+Q15 = 0.003437 (limit 0.05) PASS; full W1/mean = 0.2914
+Q16 (Z_FY on X0 basis = 2,530,352,609.46; raw FY total 2,069,045,666.31) = 2.160e-02 (limit 0.01, >= 0 by C8) FAIL
+Q17 USE_FY = 10,858.3166 MWh vs limit 1,163.4891 (USE_X0 878.5800, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 50, X0 11
+Q18 q05 err = 0 $/MWh (0 x mean 66.037; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.004583 (info)
+
+### X(16)  Z = 2,460,949,555.53
+Q2 = 6.419e-03 (limit 0.02) PASS
+                   x        x0     diff    limit     ok  x0_total_share  range_pending
+battery_4h     0.000     0.000    0.000   65.400   True           0.000          False
+coal           0.000     0.000    0.000   65.400   True           0.000          False
+csp            0.000     0.000    0.000   65.400   True           0.000          False
+gas_cc      2306.408  2418.477  112.070  241.848   True           0.740          False
+gas_ct       459.654   754.447  294.793   75.445  False           0.231          False
+hydro          0.000     0.000    0.000   65.400   True           0.000          False
+ldes_100h      0.000     0.000    0.000   65.400   True           0.000          False
+nuclear        0.000     0.000    0.000   65.400   True           0.000          False
+oil_ct         0.000     0.000    0.000   65.400   True           0.000          False
+solar_pv     416.940    97.066  319.874   65.400  False           0.030          False
+solar_rtpv     0.000     0.000    0.000   65.400   True           0.000          False
+storage        0.000     0.000    0.000   65.400   True           0.000          False
+wind         258.891     0.000  258.891   65.400  False           0.000          False
+
+### X(24)  Z = 2,475,266,172.26
+Q2 = 6.392e-04 (limit 0.02) PASS
+                   x        x0     diff    limit     ok  x0_total_share  range_pending
+battery_4h     0.000     0.000    0.000   65.400   True           0.000          False
+coal           0.000     0.000    0.000   65.400   True           0.000          False
+csp            0.000     0.000    0.000   65.400   True           0.000          False
+gas_cc      2407.336  2418.477   11.142  241.848   True           0.740          False
+gas_ct       616.232   754.447  138.215   75.445  False           0.231          False
+hydro          0.000     0.000    0.000   65.400   True           0.000          False
+ldes_100h      0.000     0.000    0.000   65.400   True           0.000          False
+nuclear        0.000     0.000    0.000   65.400   True           0.000          False
+oil_ct         0.000     0.000    0.000   65.400   True           0.000          False
+solar_pv     200.858    97.066  103.792   65.400  False           0.030          False
+solar_rtpv     0.000     0.000    0.000   65.400   True           0.000          False
+storage        0.000     0.000    0.000   65.400   True           0.000          False
+wind           0.000     0.000    0.000   65.400   True           0.000          False
+
+## n-convergence (information only)
+## rts_gmlc_x_hgas: new MW by tech
+                 8       12      16      24
+resource_id                                
+gas_cc       2424.9  2270.5  2306.4  2407.3
+gas_ct        369.3   487.0   459.7   616.2
+solar_pv      664.2   706.5   416.9   200.9
+wind            0.0   317.6   258.9     0.0
+Z: X8 2,489,165,155, X12 2,463,140,304, X16 2,460,949,556, X24 2,475,266,172
+X(8) vs X(24) Q3-rule: outside: gas_ct 247>64; solar_pv 463>64; |dZ|/Z = 0.562%
+X(12) vs X(24) Q3-rule: outside: gas_ct 129>64; solar_pv 506>64; wind 318>64; |dZ|/Z = 0.490%
+X(16) vs X(24) Q3-rule: outside: gas_ct 157>64; solar_pv 216>64; wind 259>64; |dZ|/Z = 0.578%

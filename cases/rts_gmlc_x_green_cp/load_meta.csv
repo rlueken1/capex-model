@@ -1,0 +1,2 @@
+zone,net_of_btm,year,source_id,vintage,retrieved,method,confidence,basis,est_level
+rts,False,2020,rts_gmlc_x_assumed,G5b-2b,2026-12-01,derived,low,"derived: sum of the three zone loads of rts_gmlc_x (load x 1.15 + 2,500 MW flat block; gross, copper plate)",1

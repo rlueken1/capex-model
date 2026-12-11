@@ -177,7 +177,7 @@ def _loops(sv: Solved, eco: Economics, rep: NetworkReport, local: list[_Class], 
 def _merge(island: _Class, local: _Class, congested: np.ndarray) -> _Class:
     """Island rule in uncongested island-hours, bus-local rule (island := {n}) in congested ones."""
     return _Class(island.name, np.where(congested, local.cond, island.cond), np.where(congested, local.ok, island.ok),
-                  np.where(congested[:, None], local.setters, island.setters), island.kind)
+                  np.where(congested[:, None], local.setters, island.setters), island.kind, island.cost)
 
 
 def _loop_class(loops: dict[tuple[int, int, int], LoopRow], pi: np.ndarray, tol_pi: np.ndarray) -> _Class:

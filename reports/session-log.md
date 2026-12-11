@@ -498,3 +498,123 @@ Next: P12 (gate-4.md draft).
   Wrote Gate 5b items G5b-1…G5b-8 (split to 13 one-session items; claimable once `gate-5b` exists) and 16 prep items P17–P32 on `prep`
   (toys, X-family cases, verifier drafts, xcheck LP, perf baseline, provenance clean-up, workflow draft); 8 claimable now. Dashboard dry-run:
   19 cases fresh, no export. No tests run (no build work). Needs owner: may Gate 5b start from prep drafts? rec yes. reports/scrum-2026-12-01.md.
+- 2026-12-01 G5-11 (owner, live reply in the scrum session; PM Opus executed): yes to all 11 Gate 5 decisions (DECISIONS 80). `gate-5` merged into `main`
+  (e963086; only conflict gate5-fullyear.yml n_star default 16 → 12, took gate-5's); Gate 5 DONE; `gate-5b` created from `gate-5` with
+  `docs/gates/gate-5b.md` from `prep`. STATUS: IN_PROGRESS. No tests run (no code change). Next: G5b-1 (Opus); prep P17–P32 in parallel.
+- 2026-12-01 G5b-1 (formulation lead, Opus main session, no subagents; owner live session "proceed"): spec F-0.6 — formulation §3.1 build
+  certificates C1–C9 (`build_cert.csv`, health family `build`), `audit.build_range`, L1; §4 solver-option rule (presolve-off S2 is the baseline;
+  gate-5b §8 "S1 default" label read accordingly); §8 hooks 14–15 + M18–M22; §10 T5b toys + rule S; benchmarks G5b row; data-schema rows.
+  DECISIONS 81. LP unchanged; toys spot-checked by hand (Z of screen/arb/vres/2zone match). No tests run (spec only). Next: G5b-2a.
+- 2026-12-01 G5b-2a (data lead subagent Sonnet; main session Opus, scheduled): 7 T5b toy case dirs (F-0.5) match gate-5b §3 (54/54,
+  scripts/check_t5b_toys.py); P15 rts_gmlc_x + converter + sources row taken from prep (X(12) Z_inv 398.07 M$/yr, CC 975 + CT 1,873 MW;
+  rts_gmlc* byte-identical). pytest 1029 pass / 2 known pjm5 Py3.13 fails / 6 skip / 31 xfail. Needs owner: T5b_vres has 30 UNEXPLAINED
+  price-setter hours (storage at build bounds; classifier gap) — add a class? rec yes. Next: G5b-2b.
+- 2026-12-01 G5b-2b (data lead subagent Sonnet; main session Opus, scheduled burst): 12 X-family cases via scripts/make_x_family.py
+  (hgas 7.00 $/MMBtu builds PV 707 + wind 318 MW; lcstor needed -60% capex for a 112 MW battery; ret replacement 1.00; green_cp = rule S
+  to 1e-15; nodal X(12) >45 min locally, size only). pytest 1033 pass / 3 fail (2 known pjm5 + btm-rule test on green_cp, verifier to
+  exempt in G5b-3) / 6 skip / 31 xfail. Dashboard: 8 new cases uploaded. Needs owner: nodal Actions-only, 80 MB repo growth. Next: G5b-3.
+- 2026-12-02 P29 (builder role, main session Opus, scheduled burst; G5b-3 claimed by another run): prep `9c9d6d8`
+  scripts/perf_probe.py + reports/drafts/perf-baseline-5b.md. rts_gmlc_x X(4..48) S2 solve 9-359 s, b=1.37 (1.84 for n>=12, flag);
+  build <=0.1 s; RSS <=1.27 GB; presolve-on 3.05x faster at X12. Finding: zonal build split differs by solver at equal objective
+  (tech totals unique). No tests run (no src/capex change); dashboard results not refreshed (prep). Next: P31 / G5b-3.
+
+2026-12-01 G5b-3 (verifier subagent, Sonnet; scheduled burst run) on `gate-5b`: `tests/gate5b/` + `tests/xcheck/` (307 new tests, 23 slow behind `CAPEX_RUN_SLOW=1`).
+All T5b toys match gate-5b §3; certificates C1–C6/C9 recomputed pass; rule S exact on `green_cp`; independent LP agrees (Z 1e-6) on T1–T4, toys, X(12) X-family.
+pytest 1289 pass / 2 known pjm5 fails / 29 skip / 60 xfail; slow 23/23 pass; marker checker passes. No src/capex or cases change → no dashboard export.
+Needs owner: Q17 warning on `green_cp` (X(12) USE 7,313 vs X0 2,422 MWh), I6/M21 in-memory only, slow suite in dispatch workflow. Next: G5b-4a.
+
+2026-12-02 G5b-4a (main session Opus as coordinator; builder subagent Sonnet, verifier subagent Sonnet for pin edits; scheduled burst run) on `gate-5b`:
+`src/capex/audit/build_cert.py` + `build_cert.csv`/`build_cert_summary.csv`/`build` health family (C1–C7, C9, L1), L1 ModelError, loader F-0.6,
+FORMULATION_VERSION F-0.6, T5b + X-family cases → F-0.6. rts_gmlc_x X(12): CC 975 MW r1, CT 755 r1 + 1,118 r3; all certificates pass (C6 5.5e-16).
+pytest fast 1311 pass / 2 known pjm5 fail / 29 skip / 39 xfail. DECISIONS 82 builder choices; 3 flagged by verifier for G5b-7 spec trace. Next: G5b-4b.
+
+2026-12-02 G5b-4b (main session Opus as coordinator; builder subagent Sonnet, verifier subagent Sonnet for marker/test edits; scheduled burst run) on `gate-5b`:
+`src/capex/audit/build_range.py` + switch `audit.build_range` (off/on/tech list) → `build_range.csv`, `build.range_solve`; off-switch byte-identical on T1–T4, pjm5, C(12).
+Verifier: independent ranges agree on all 7 T5b toys; strict xfail removed; 2 identity tests added. pytest fast 1325 pass / 2 known pjm5 fail / 29 skip / 32 xfail; markers OK.
+Not on in `rts_gmlc_x`: aux LP 223–415 s at X(12) vs 28 s main (DECISIONS 83). Next: G5b-4c.
+Dashboard: export 8ad1ad6, 10 datasets repointed. T5b_vres still missing on the tab: run fails health with 30 UNEXPLAINED price-setter hours (pre-existing; for G5b-6a/G5b-7).
+
+2026-12-03 G5b-4c (main session Opus as coordinator; builder subagent Sonnet, verifier subagent Sonnet; scheduled Thu run; took over stale 2026-12-02 claim) on `gate-5b`:
+F-0.6 `solver.options` allow-list (DataError otherwise), timing records (`valid=false`, basis checks `skipped: no basis`), run.json performance record
+(`machine`, `stage_s`, `iterations` map, `stage_rss_mb`; new `capex/perf.py`), ledger columns, scoreboard `gate`/`ref_source_id`/`ref_vintage` (opt-in). DECISIONS 84.
+Defaults byte-identical (T1, T3a, T5b_screen, pjm5bus). pytest fast 1352 pass (27 new) / 2 known pjm5 fail / 29 skip / 32 xfail; markers OK.
+Needs owner: none blocking; performance-ledger.md hand tables break `read_ledger` (pre-existing) — fix before G5b-6c. Next: G5b-5.
+
+2026-12-04 G5b-5 (main session Opus as coordinator; builder subagent Sonnet; scheduled run) on `gate-5b`:
+`.github/workflows/gate5b-expansion.yml` (dispatch-only: X0 judged cases, X(n) re-sweep 8/12/16/24, FY(12), scaling 21 configs, solver matrix S1–S5),
+`scripts/gate5b_run.py` driver, CI job `gate5b-light` (toys 35 pass/1 xfail, certs 16 pass, `_ret` X(12) run; ~2 min local). actionlint clean.
+No src/capex or cases change → no dashboard export. Findings: `_lcstor` X(12) ~215 s locally (> 60 s target); §8 S1 "presolve on (default)" wording vs formulation default off.
+Needs owner: copy workflow to `main` and dispatch on `gate-5b` (>100 jobs; check Actions minutes). Next: G5b-6a.
+
+2026-12-04 PM scrum (main session Opus, scheduled Fri 6:45pm ET) on `gate-5b`: G5b-6a claim (18:43Z) stale — run hit usage limit,
+no commit; released and split into G5b-6a1/6a2; G5b-7 moved ahead of G5b-6b (6b/6c wait for the owner's Actions dispatch, d100).
+Results check: re-solved code-stale `rts_gmlc_px`/`_px_cp` (no change); `T5b_vres` still fails health (d94). 10 datasets repointed.
+No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow). Report: `reports/scrum-2026-12-04.md`. Next: G5b-6a1.
+
+2026-12-05 G5b-6a1 (main session Opus as coordinator; verifier subagent Sonnet; scheduled run) on `gate-5b`:
+`reports/gate-5b-evidence.md` part 1a — §3 toys 7/7 (44/44 quantities in tol), §4 C1–C9 pass on all 8 cases, §5 I1–I7/P1–P5 pass on the toys,
+rule S matches on `green_cp` (X0, X(8/12/16/24)); C8 regret +0.642% (<1%). pytest fast gate5b+xcheck: 313 pass / 23 skip (slow) / 1 xfail (T5b_vres health) / 0 fail.
+Findings: F5b-1a-1 `T5b_vres` 30 UNEXPLAINED price-setter hours (d94, blocks health criterion until answered); P5 direction miss on `T5b_arb` (50→45 MW at load ×1.1, non-blocking);
+`green_cp` breakeven 1,888.7 h (spec) vs 1,889.74 h (data) → G5b-7 trace. No src/capex or cases change → no dashboard export. Needs owner: d100, d94. Next: G5b-6a2.
+
+2026-12-06 G5b-6a2 (main session Opus as coordinator; verifier subagent Sonnet; scheduled run) on `gate-5b`:
+`reports/gate-5b-evidence.md` part 1b — X(12) of `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`: C1–C7, C9 pass on all four; health no fail (1 `ts.fit` warn each), 0 UNEXPLAINED hours.
+Slow pytest (CAPEX_RUN_SLOW=1, one case per call): 23 pass / 0 fail; xcheck Z agrees ≤1e-15 rel, prices ≤7e-10 $/MWh (ad hoc). Builds: `_x` gas only 2,848 MW; `_hgas` adds wind 318 + PV 707; `_lcstor` battery_4h 112 MW.
+Findings (non-blocking, for G5b-7): per-zone build split non-unique (F5b-1b-2); no cert tests for `_ret`/`_lcstor` (F5b-1b-4); X(12) I/P battery partial (F5b-1b-5); `_lcstor` 169 s solve (reported only).
+No src/capex or cases change → no dashboard export. Needs owner: d100, d94. Next: G5b-7.
+
+2026-12-06 G5b-7 (formulation lead, Opus, main session, no subagents; scheduled run) on `gate-5b`:
+`reports/gate-5b-spec-trace.md` — F-0.6 certificate/range/L1/solver-option/perf/scoreboard code matches the spec; C6 re-checked on `pjm5bus` as F-0.6 (dcpf).
+F-0.6 amendment 1 (DECISIONS 85): storage at a power bound joins TIE_AT_BOUND / CAPACITY_RENT — all 30 `T5b_vres` UNEXPLAINED hours are a store at P with π = v/η (d94);
+clarifications ratify DECISIONS 82–84; data-schema: F-0.6 accepts every F-0.3/4/5 input. `fix_fleet` int TypeError reproduced. Fast gate5b+xcheck: 313 pass / 23 skip / 1 xfail / 0 fail.
+No src/capex or cases change → no dashboard export. Fix items G5b-7-fix1/-fix2 added. Needs owner: d100 (Actions dispatch), R-1 [yes]. Next: G5b-7-fix1.
+
+2026-12-06 PM scrum (main session Opus, scheduled) on `gate-5b`: G5b-7-fix2 split into 7-fix2a (fast) / 7-fix2b (slow X(12));
+new G5b-6c0 (Haiku) moves ledger hand tables so `read_ledger` parses. Order 7-fix1 → 2a → 2b → 6c0 → 6b → 6c → 8. Gate ~62%.
+Results check: `T5b_vres` re-solved, still fails health (30 UNEXPLAINED; fix1 queued); all else fresh, no upload. CI green 576859a.
+No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow), R-1. Report: `reports/scrum-2026-12-06.md`. Next: G5b-7-fix1.
+
+2026-12-07 G5b-7-fix1 (main session Opus, scheduled; builder subagent Sonnet) on `gate-5b`: storage at its power bound joins
+`TIE_AT_BOUND`/`CAPACITY_RENT` (F-0.6 only); `T5b_vres` UNEXPLAINED 30 → 0, health pass; `fix_fleet` float cast; unknown build-range tech → `DataError` at load.
+Tests: gate5b+xcheck fast 272 pass, 1 strict-xfail XPASS (`T5b_vres`, expected until fix2a); rest fast 1039 pass, 2 fail (`test_g4_pjm5_golden[angle|ptdf]`, pre-existing on parent commit).
+Byte-identical: T1/T2a/T3a/T4/pjm5bus/T6_forced. Dashboard export done; `rts_gmlc_px_cp` still stale (budget), next session catches up. Next: G5b-7-fix2a.
+
+2026-12-07 PM scrum (main session Opus, scheduled) on `gate-5b`: queue unchanged (7-fix2a → 2b → 6c0 → 6b → 6c → 8); fallback to prep P30/P31 if d100 still open after 6c0. Gate ~65%.
+CI red on 683357c only from the expected `T5b_vres` strict-xfail XPASS (fix2a clears it); pjm5 golden passes on CI.
+Results check: `rts_gmlc_px_cp` code-stale → re-solved (unchanged); 10 datasets uploaded + repointed; no health fail on any case; unserved energy in X-family by design (d97).
+No tests run (no src/capex change). Needs owner: d100 (copy + dispatch workflow), d94–d99, d101. Report: `reports/scrum-2026-12-07.md`. Next: G5b-7-fix2a.
+
+2026-12-08 G5b-7-fix2a (main session Opus, scheduled; verifier subagent Sonnet) on `gate-5b`: new `tests/gate5b/test_fix2a.py` (12 tests: storage tie/rent
+classification + F-0.5 identity, `fix_fleet` int `k0_mw`, unknown `build_range` tech → `DataError` pre-solve); dropped `T5b_vres` strict xfail. Result ok.
+Tests: 12/12 new pass; fast suite 1365 pass, 2 fail (known workspace-only pjm5 golden angle/ptdf), 31 xfail. CI expected green.
+Finding for formulation lead: §4 amendment 1 "from UNEXPLAINED only" wording is narrower than the class order (24 T5b_vres hours CAPACITY_RENT→TIE_AT_BOUND).
+No src/capex or case change → no results refresh. Needs owner: d100 still open. Next: G5b-7-fix2b.
+2026-12-09 owner live (same session): d100 yes (full run) — workflow copied to main 96ec042, dispatched run 48217635751 on gate-5b; d94–d99, d101 yes per recs (DECISIONS 86).
+2026-12-09 owner live (same session): DECISIONS 87 — test tiers (fast ~4 min local / ci / slow only in Actions part=slow), follow-on item rule, scrums Wed+Sun, PLAN archived (61→21 KB), blocking questions pushed at once. Fast suite 1354 pass, 2 known fails, 245 s.
+2026-12-09 (same session, later): full Actions run 48217635751 failed in the build-range parts (aux LPs ~70x main solve; xn/X0-range jobs timed out); X0 timed, fy, solver, scaling (non-nodal) OK; nodal n=4 health fail. Added workflow input xn_ranges (default off), re-dispatched part=xn without ranges; new item G5b-5c (build_range speed-up).
+
+2026-12-09 PM scrum (main session Opus, scheduled Wed) on `gate-5b`: xn re-run 48288057156 green → G5b-6b unblocked (Q3/`_lcstor` X0 wait for 5c).
+CI `test` red on 2a4159b only from `test_g4_pjm5_golden[angle|ptdf]` (no code change, same highspy) → machine-dependent golden; new G5b-ci1. New G5b-7-fix3 (spec wording, fix2a finding).
+Order: 7-fix2b (+ci1) → 5c (+6c0) → 7-fix2c → 6b → 6c → 7-fix3 → 8. Gate ~70%. Results check: all 34 cases fresh, no re-solve/upload; no health fail on the tab; unserved energy in X-family by design (d97).
+No tests run (no src/capex change). Needs owner: nothing blocking. Report: `reports/scrum-2026-12-09.md`. Next: G5b-7-fix2b.
+
+2026-12-11 G5b-7-fix2b (main session Opus, scheduled; verifier subagent Sonnet) on `gate-5b`: slow X(12) tests written — certs for `_ret`/`_lcstor` (16) and
+new `test_invariance_x12.py` (24: I1, I2, I3, I5, I7, P1, P3, P5 on `_x`/`_hgas`/`_lcstor`; P5 reported). Smoke n=4 one case per call: all pass.
+Fast tier 1354 pass, 2 known pjm5 golden fails; check_markers OK. `part=slow` dispatched on `gate-5b`, run 48682633444 (fix2c reads it). No src/capex/case change → no export.
+Finding for G5b-7-fix3: §5 I5 "every table" must exclude `periods` (chronology order). No follow-on (session > 40 min). Next: G5b-ci1, then G5b-5c.
+2026-12-11 G5b-ci1 (main session Opus as verifier, scheduled, no subagents) on `gate-5b`: pjm5 Gate-3 golden failure diagnosed as last-ulp
+float noise (≤ 7.1e-15 rel) in `price_setter.csv`, `price_setter_loop.csv`, ptdf `angles.csv`; no tie/setter change, objective/dispatch/LMPs
+byte-identical → not a bug. `test_g4_pjm5_golden.py` compares those 3 files by value at 1e-9 (DECISIONS 88), bytes elsewhere; non-vacuity test.
+Fast tier 1357 pass, 0 fail (first fully green local run since the golden broke). No src/capex/case change → no export. No follow-on
+(next item G5b-5c is a builder `src/capex/` item). Next: G5b-5c.
+2026-12-11 owner live (same session, after G5b-ci1): owner asked why Gate 5b is stalling; diagnosis = validation gate with open-ended
+scope, plan grew ~12 → ~20 items, timed-out build-range runs, one item/session. Owner chose "cut to the core" (DECISIONS 89): G5b-6b
+(+fix2c) → G5b-8 (+fix3) → review; 5c/6c0/6c → Gate 6 carry C6-1..3. PLAN.md, gate-5b.md note, dashboard updated. Next: G5b-6b.
+2026-12-11 owner live: DECISIONS 90 — a non-feature finding is fixed and tested in one session (verifier subagent writes tests from spec); CLAUDE.md updated on main and gate-5b.
+2026-12-11 G5b-6b (owner live "run them now"; main Opus + verifier subagent Sonnet) on `gate-5b`: artifacts unreadable from the workspace
+(blob host blocked) → owner chose new `gate5b-summary.yml` (DECISIONS 91, main + gate-5b), run 48751358762 committed reports/gate5b-data/.
+Slow run 48682633444: 66/66 pass. Part 2: X(12) cost within 1% of X0 (Q2 pass) and prices pass (Q15/Q18), but Q3 builds fail on 5 of 5
+judged cases (CT under-built), Q16 fails 4/5, Q17 (USE) fails 5/5. n*=12 not supported; owner decides at review. No src/capex/case change.
+2026-12-11 G5b-8 (owner live; main Opus as formulation lead + PM, markets reviewer subagent Opus) on `gate-5b`: spec wording fixes
+(DECISIONS 92); `reports/gate-5b-review.md`: LP correct, n=12 build accuracy FAILED (Q3 4/5, Q16 4/5, Q17 5/5; near-peak hours lost).
+Recommend close as recorded failure + fix as first Gate 6 feature. STATUS: AWAITING_OWNER_REVIEW; owner questions 1–16 in the review.

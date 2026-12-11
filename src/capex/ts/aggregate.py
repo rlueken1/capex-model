@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .. import F05_FORMULATION
+from .. import F05_FORMULATIONS
 from ..errors import DataError
 from . import forced as forced_mod
 from .config import TsConfig, read_config
@@ -154,9 +154,9 @@ def _clustered(tables, cfg, year, src, space, fleet) -> Applied:
 def apply(tables: dict[str, pd.DataFrame], manifest: dict, year: int, n_days: int, zones: list[str]) -> Applied | None:
     """Aggregate the source tables as the case's `ts.*` switches say. None for a case below F-0.5 (nothing written)."""
     has_remainder = bool((tables["periods"]["rep_kind"] == REMAINDER).any())
-    if manifest["formulation_version"] != F05_FORMULATION:
+    if manifest["formulation_version"] not in F05_FORMULATIONS:
         if has_remainder:
-            raise DataError(f"periods: rep_kind = remainder is an F-0.5 input: requires formulation_version {F05_FORMULATION}")
+            raise DataError(f"periods: rep_kind = remainder is an F-0.5 input: requires formulation_version in {F05_FORMULATIONS}")
         return None
     cfg = read_config(manifest)
     if not (cfg.clustered or has_remainder):

@@ -1,0 +1,2 @@
+zone,net_of_btm,year,source_id,vintage,retrieved,method,basis,confidence
+A,False,2025,toy_spec,F-0.6,2026-12-01,assumed,docs/gates/gate-5b.md section 3; docs/formulation.md section 10 T5b,low

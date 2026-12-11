@@ -1,0 +1,4 @@
+resource_id,zone,type,tech,status,k0_mw,xmax_mw,mc_override_usd_mwh,cfix_override_usd_mw_yr,dollar_year,source_id,vintage,retrieved,method,basis,confidence,e0_mwh,xmax_mwh,vom_usd_mwh,eta_c_frac,eta_d_frac,selfdis_frac_h,cfix_e_override_usd_mwh_yr,dur_min_h,dur_max_h
+a_base,A,TH,a_base,candidate,0,inf,20,100000,2024,toy_spec,F-0.6,2026-12-01,assumed,docs/gates/gate-5b.md section 3; docs/formulation.md section 10 T5b,low,,,,,,,,,
+b_base,B,TH,b_base,candidate,0,inf,30,100000,2024,toy_spec,F-0.6,2026-12-01,assumed,docs/gates/gate-5b.md section 3; docs/formulation.md section 10 T5b,low,,,,,,,,,
+b_peak,B,TH,b_peak,candidate,0,inf,80,40000,2024,toy_spec,F-0.6,2026-12-01,assumed,docs/gates/gate-5b.md section 3; docs/formulation.md section 10 T5b,low,,,,,,,,,

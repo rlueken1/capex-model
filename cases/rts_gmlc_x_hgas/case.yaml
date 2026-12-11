@@ -1,0 +1,58 @@
+case_id: rts_gmlc_x_hgas
+description: rts_gmlc_x with a case-local high gas price (rts_gas hub, [A] knob frozen
+  in assumptions.csv HG1); Gate 5b X-family
+schema_version: S-0.1
+formulation_version: F-0.6
+base_dollar_year: 2024
+model_year: 2020
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: x_simple_crf
+seed: 0
+solver:
+  name: highs
+switches: {}
+audit_profile: standard
+tables:
+  periods:
+    file: ../rts_gmlc/periods.csv
+    sha256: 4ebc36301416c251009fcd2f1e80c0283849fe02b04e5c7ffaef1814a15d39d7
+  zones:
+    file: ../rts_gmlc/zones.csv
+    sha256: 84b30d637a84d17d4c5a35836048b707ef70637b53ed4061bdd160c0b27374a3
+  links:
+    file: ../rts_gmlc/links.csv
+    sha256: 5bedf0333fc85a0d76ffa6244ef10db0ba7bd6ed97f2188d2d46ed48e4c8cb26
+  load:
+    file: ../rts_gmlc_x/load.csv
+    sha256: acc9766f6d7d32141b92a5caff5905c40b5ff398e956487cf94bb6dde1b09ad6
+  load_meta:
+    file: ../rts_gmlc_x/load_meta.csv
+    sha256: bbe7be2066f54fe0a1cfa9fd1e04b662ced0d5a96a2b70c20d17366a20e15c2c
+  resources:
+    file: resources.csv
+    sha256: ea33690a0a6c1570e259e3d5614eb690212a48f96c42cbebe8a777cf398740f7
+  finance:
+    file: ../rts_gmlc_x/finance.csv
+    sha256: 3cdaca5aedff81715eec140d90b2819e6a3b687cf388c8ba414eea351382cfc9
+  availability:
+    file: ../rts_gmlc_x/availability.csv.gz
+    sha256: a6785493d1a7e4b84b60390b921171409692686ece994009af560c734587043b
+  availability_meta:
+    file: ../rts_gmlc_x/availability_meta.csv
+    sha256: d016611e5c59e8f3782f23ada91dc52f06c7d169ec19f9334475c4f1f2aea5be
+  fuel_map:
+    file: ../rts_gmlc/fuel_map.csv
+    sha256: 31133261760d6d0afaab43e56e15eb538b0d2ead22327643481a4940d4a616d2
+  fuel_prices:
+    file: fuel_prices.csv
+    sha256: f9cfef7e16fa89b0671ae74341b106f5e5130f64beae081872e7b3ba5ffdd55c
+  fuel_prices_meta:
+    file: fuel_prices_meta.csv
+    sha256: 8c0432945ea17555f6219c2657073eff7fc28850c9f1da510b762f41f3d5ed0b
+  sources:
+    file: ../../data/common/sources.csv
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f

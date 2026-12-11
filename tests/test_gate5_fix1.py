@@ -78,6 +78,7 @@ def test_f51_soc_chron_8760_rows_selfmade_case(tmp_path):
     assert _health_status(out, "storage.link_recompute") == {"pass"}
 
 
+@pytest.mark.ci
 def test_f51_soc_chron_8760_rows_builder_case_T6_365day_ld(tmp_path):
     assert CASE_LD.is_dir(), "cases/T6_365day_ld missing (builder deliverable)"
     cfg = yaml.safe_load((CASE_LD / "case.yaml").read_text())

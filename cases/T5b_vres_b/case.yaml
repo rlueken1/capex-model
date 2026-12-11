@@ -1,0 +1,45 @@
+case_id: T5b_vres_b
+description: "T5b VRE + storage, C^E=15000 (variant b: no storage)"
+schema_version: S-0.1
+formulation_version: F-0.6
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches: {}
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: 5100864760b460ef436e2acc11d618ddc165518e2063b2acd24be714ec177a56
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: 676e4361225492c12106df485499d0f68ecd63bcddc102fdd837d3cb2586c959
+  resources:
+    file: resources.csv
+    sha256: 82604f941ece1d3839817795da902371c9be0758d00d42ef930b4160c448a6e1
+  finance:
+    file: finance.csv
+    sha256: f48a3711a2844fa49436b009f8faf65f018576e6249be5143874090cfb36f58d
+  availability:
+    file: availability.csv
+    sha256: a96ce88c0b5af7d57d11dbbb0a99b96fba87ddb975788279995068fb4fcb47db
+  availability_meta:
+    file: availability_meta.csv
+    sha256: f095714562f43f2c674ca378fb8defc09b02e96a3dd49fee384f00995b1db238
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

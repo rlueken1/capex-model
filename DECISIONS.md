@@ -600,3 +600,138 @@
     amendment 1 accepted. (7) Gate 5 signed off knowing Q3/Q15 are vacuous; markets items and forward notes (A)–(E) feed Gate 5b.
     (8) G5-11 executed in this live session: `gate-5` merged into `main`, Gate 5 DONE, `gate-5b` created from `gate-5` carrying
     `docs/gates/gate-5b.md` from `prep`.
+81. **G5b-1 spec F-0.6 (formulation lead, Opus, 2026-12-01; owner live session asked to proceed).** Audit and tooling only;
+    the LP is unchanged. (1) formulation §3.1: certificates C1–C7, C9 on every case declaring `F-0.6` (`build_cert.csv`,
+    `build_cert_summary.csv`, health family `build`), cost side recomputed by the audit's own annuity code (no `capex.econ`
+    import), rent side from unscaled duals × case availability; C8 is a cross-run verifier check. (2) C6 money closure gains
+    the term $\sum_{at\_max}(R-C)X^{max}$ (rent of a candidate held at its build limit), missing from gate-5b.md §4's wording;
+    it is zero unless a build limit binds (P4 caps one). (3) Switch `audit.build_range` (off | on | tech list), audit-only,
+    two auxiliary LPs per tech group with $c^\top x\le Z^*(1+10^{-6})$ after the audit; absent ⇒ byte-identical. (4) L1: any
+    integer column is a `ModelError` before the solve (DECISIONS 77); `build.linear` health row on F-0.6 runs. (5) §4 solver
+    options: F-0.6 cases accept a fixed option list; runs without a basis (IPM without crossover, PDLP) are timing records
+    (`valid=false`, basis-dependent checks skipped). **Reading of gate-5b §8:** it labels S1 (presolve on) "default", but
+    the model default is presolve off (DECISIONS 25), so S2 is the baseline and S1 a candidate change under the §8 rule —
+    frozen criteria not edited. (6) §8 hook 14 (+ M18–M22) and hook 15 performance record in `run.json` (non-canonical) and
+    ledger columns. (7) §10 T5b toys (variants as `_b` case dirs) and rule S. (8) benchmarks.md G5b row (Q16–Q19) and the
+    forward-note-A rule for `ref_source_id`/`gate`; data-schema rows for the new outputs. Version: `capex.FORMULATION_VERSION`
+    becomes F-0.6 in G5b-4a, with the verifier updating the version pins in the same commit (as G5-8c); fingerprints of all
+    runs change once, canonical outputs of every F-0.5-and-earlier case stay byte-identical (A10).
+82. **G5b-4a builder choices (builder, Sonnet, 2026-12-02; spec-silent points only).** (1) C1 solver side: the highspy 1.16
+    binding of `getDualObjectiveValue` takes an out-parameter and returns only a status, so the adapter reads
+    `info.primal_dual_objective_error` (HiGHS's own relative primal–dual objective gap) into `Solution.objective_gap`;
+    `build_cert_summary.csv` carries it as `c1_rel_gap_solver` next to `c1_rel_gap_duals` (check 2); `build.dual_objective`
+    judges the larger. An adapter without it (scipy) leaves `None` and the row says `info: ... not exposed`. §3.1 C1 reworded
+    in the same change. (2) Columns with duration rows but unequal bounds (xP, xE separate) cannot be judged on R − C (the
+    duration duals carry rent between P and E): C2/C3 use the effective rent R − (duration terms) = C − `s_recomp` (equal to R
+    for generators, the combined column and storage without duration rows); `rent` stays the raw R^P / R^E. `rel_gap` is
+    |R_eff − C|/C for `interior` and the signed violation margin for `at_zero` (R_eff − C)/C and `at_max` (C − R_eff)/C, so a
+    positive margin above 1e-6 fails C3. (3) C9 adds the primal duration leg (xE − δ̄ xP ≤ 0, δ̲ xP − xE ≤ 0, relative to
+    max(1, xE)) to `build.reduced_cost`, since dropping the `st_dur_*` rows (M22) is invisible to the dual recompute. (4) The
+    at-max C6 term is written −s_recomp·X^max = (R_eff − C)X^max. (5) π in C5/C6 is the audit's economic price (`eco.pi`,
+    unscaled duals), so the PTDF form needs no new access path. (6) `LP.integrality` (default `None` = all continuous) exists so
+    L1 is testable: any non-zero entry is a `ModelError` in both adapters before the solve; the HiGHS adapter passes no
+    integrality vector and records the vector the model held (`Solution.integrality`) for `build.linear`. (7) Loader: F-0.6
+    joins every F-0.3/F-0.4/F-0.5 gate (`F05_FORMULATIONS`); `rts_gmlc_x` (P15) and the whole X-family and T5b toys declare
+    F-0.6 (generators `convert_rts_gmlc.py`, `make_x_family.py`, `make_t5b_cases.py` updated). (8) Summary terms: `c1_*`,
+    `c6_*` (money, Z^LP, existing, at-max, congestion, blackout, residual, relative residual), `c7_*`.
+83. **G5b-4b builder choices (builder + verifier, Sonnet, 2026-12-02; spec-silent points only).** (1) YAML 1.1 reads bare
+    `on`/`off` as booleans, so `audit.build_range` accepts `true`/`false` as `on`/`off`; any other non-list value is a
+    `DataError`; `on` or a list needs F-0.6; a listed tech with no candidate column is a `ModelError`. (2) The auxiliary solves
+    run inside `run_audit` after every main hook (not after `write_outputs`) so `build.range_solve` lands in `health.csv`; main
+    tables are unchanged, `health.csv`/`health_report.md` gain that one row only when the key is set. (3) Cost cap row is
+    `c'x ≤ Z + ε|Z|` (valid for negative Z). (4) `unique` uses Σx* over all candidate MW columns (gen `x` + storage `xP`) whatever
+    techs are listed; NaN width ⇒ `unique=False`. (5) `z_star` is unscaled Z^LP in $/yr; `status_*` carry the adapter string
+    (`Optimal`), the verifier compares case-insensitively. (6) Not switched on in `cases/rts_gmlc_x`: one auxiliary LP took
+    223–415 s at X(12) (main solve 28 s, ~8–15×, likely the dense cost-cap row) and the case runs at X0 (~1,483 s main solve),
+    so an export with the key would take hours. Ranges on X(n*) are run by G5b-6a as the spec says; aux-LP cost goes to the
+    G5b-6c runtime study. At X(12), `battery_4h` MW range was [0, 0.017] — effectively unique at zero.
+84. **G5b-4c builder choices (builder, Sonnet, 2026-12-03; spec-silent points only).** (1) Option validation: only the keys of
+    `solver.options` are checked against the §4 list (the outer `name` is not), only on `F-0.6` cases; defaults such as `random_seed`
+    still merge in and enter the fingerprint, so a case may not set `random_seed` itself. (2) Timing record: `valid=false` is the
+    fingerprint's `valid` flag (so the fingerprint string ends `-INVALID`); the skipped rows are `basis_valid`, `price_setter.basis`,
+    `comp_slack`, `zero_profit`, `build.zero_profit_data` (C2), `build.bound_rent` (C3), `build.reduced_cost` (C9), written with status
+    `skipped`, NaN value and detail `skipped: no basis`; `dual_sign`, `revenue_identity`, `storage_reduced_costs`, C5 and C6 still run.
+    (3) `stage_s.solve` is the adapter's own timer around `Highs.run()` (as `solve_time_s`), not a second clock. `presolve`/`crossover`:
+    the HiGHS 1.16 log has no timer lines, so presolve is the time stamp (whole seconds) of the last presolve-pass line and crossover is
+    the IPX `Runtime` minus the time of the last interior-point iteration; null where absent. The adapter now runs with
+    `output_flag` on, console off, log to a temp file (results unchanged). (4) `ts` is timed inside `load_case` (`Case.ts_seconds`) and
+    subtracted from `load`; `write` times the output tables only (run.json cannot time its own write); `stage_rss_mb` has `load`, `build`,
+    `solve`, `audit`, `write`. (5) `run.json` `iterations` is now the map `{simplex, ipm, crossover}`; `conditioning.json` keeps its
+    integer (simplex + ipm). (6) Ledger: new columns appended after `ratio` (`machine`, `load s`, `ts s`, `build s`, `presolve s`,
+    `crossover s`, iteration counts, `presolve`, `threads`, RSS after load/build/solve); `audit`/`write` times are not measured by the
+    ledger (it does not audit). Old rows read back with empty cells. The committed `reports/performance-ledger.md` has hand-added
+    tables below the main one that `read_ledger` cannot parse (pre-existing), so `ledger` cannot rewrite that file until they are moved.
+    (7) Scoreboard: `scoreboard.run(..., gate=)` sets `gate` and, with a `reference_dir`, `ref_source_id` and `ref_vintage` from that
+    run's `run.json`; no `gate` keeps every existing caller's rows byte-identical (the `gate` column existed, always empty).
+85. **G5b-7 spec trace (formulation lead, Opus, 2026-12-06; `reports/gate-5b-spec-trace.md`).** (1) No blocker in the F-0.6
+    code: C1–C7, C9, L1, `audit.build_range`, §4 solver options, hooks 14/15 and scoreboard note A implement the spec; C6 checked
+    independently on `pjm5bus` re-declared F-0.6 (dcpf congestion rent, residual 1e-16 rel). (2) F-0.6 amendment 1 (a): storage at
+    its power bound joins `TIE_AT_BOUND` and the `CAPACITY_RENT` at-cap set (never the "with room" set), F-0.6 cases only (A10);
+    no new class. All 30 `T5b_vres` UNEXPLAINED hours are a store at P with π = v/η^d exactly, so this answers the technical
+    part of owner question d94 (recommendation yes; the owner may still veto at the G5b-8 review). (3) Amendment 1 (b)–(d):
+    clarifications ratifying DECISIONS 82(2)–(5), 83(1)–(3), 83(5), 84(1)–(4) (effective rent, C3 on the dual point, C9 primal
+    leg, C6 at-max term, cap row Z+ε|Z|, aux-solve placement, per-tech-over-zones range scope, status strings `Optimal`,
+    timing-record rows, hook-15 clocks), rule S breakevens from case data (1,889.74 h on `green_cp`), data-schema: F-0.6
+    accepts every F-0.3/4/5 input. The S1-presolve carry needed no text (DECISIONS 81(5)). (4) Fix items: G5b-7-fix1 builder
+    (storage price-setter, `fix_fleet` int TypeError, unknown build-range tech → `DataError` at load; case `T5b_vres`),
+    G5b-7-fix2 verifier (tests for those, plus F5b-1b-4 `_ret`/`_lcstor` certificate params and F5b-1b-5 remaining X(12) I/P).
+    (5) Recommendation R-1 (owner): if G5b-6c shows build-range LPs too slow, allow an exact optimal-face formulation
+    (complementary slackness with the solved dual) in place of the dense cost row. No evidence number changes.
+86. **Owner, 2026-12-09 (live, in the G5b-7-fix2a session): d100 and the open Gate 5b questions.** (1) d100 yes, full run:
+    `gate5b-expansion.yml` copied to `main` (96ec042) and dispatched on `gate-5b` with `part=all`
+    (run 48217635751). G5b-6b/6c read its `gate5b-all` artifact. (2) Yes to the recommendation on d94 (no new class; storage joins
+    TIE_AT_BOUND/CAPACITY_RENT per DECISIONS 85), d95 (`_nodal` Actions only), d96 (keep cases committed until the workflow
+    generates rep/tr/nodal), d97 (judge `green_cp` Q17 in G5b-6b), d98 (I6/M21 on the in-memory case), d99 (slow suite only in
+    the dispatch workflow, not blocking CI), d101 (optimal-face build-range LPs allowed only if G5b-6c shows them too slow; R-1).
+87. **Owner, 2026-12-09 (live): run efficiency and test restructure** ("restructure the tests to avoid long solves"; yes to four
+    process changes). (1) Test tiers in `tests/conftest.py`: unmarked = fast (every session, ~4 min on the 2-core workspace, was
+    ~7 min); `ci` (~10–60 s each: R4-N/R4-NS nodal RTS runs, T5g dcpf, T6 365-day, M11, xcheck `green_cp`) skipped locally, run in
+    GitHub CI (CI=true) or with `CAPEX_RUN_CI=1`; `slow` (X(12) X-family) never runs in a session — only in `gate5b-expansion.yml`
+    `part=slow`, one job per case (`CAPEX_SLOW_CASE`), junit + log as artifacts. Sessions may dispatch `part=slow` themselves.
+    `CAPEX_SLOW_N=4` lets a verifier smoke a slow test locally (X(12) value pins then may fail). No test assertion or threshold
+    changed; only where tests run. (2) A session may do one small follow-on item (CLAUDE.md rule; < 40 min used, [Haiku]/[Sonnet],
+    no owner/Actions wait, no new `src/capex/` feature). (3) PM scrum from 4/week to Wed + Sun 6:45pm ET. (4) Finished items and old
+    notes moved to `reports/plan-archive.md` (PLAN.md 61 KB → ~21 KB). (5) A question that blocks the next gate item is pushed to
+    the owner in the same session. (6) G5b-7-fix2b re-scoped (write + smoke + dispatch); G5b-7-fix2c added (read results).
+    CLAUDE.md and `gate5b-expansion.yml` updated on `main` and `gate-5b`.
+88. **Verifier, 2026-12-11 (G5b-ci1): `pjm5bus` Gate-3 golden compared by value in three derived files.** Diffing current
+    `cases/pjm5bus` (angle, ptdf; highspy 1.16.0) against `tests/golden/gate3/pjm5bus` found no tie or setter change: objective,
+    dispatch, flows and `zone_hourly` LMPs are byte-identical; only numeric cells of `price_setter.csv`, `price_setter_loop.csv`
+    and (ptdf) `angles.csv` differ, by last-ulp noise (max 7.1e-15 rel; every class, setter id, flag and island cell equal).
+    `tests/test_g4_pjm5_golden.py` now compares those three files by value (header, rows and non-numeric cells exact, numbers
+    abs-or-rel 1e-9) and keeps 8.10a bytes for every other file; a non-vacuity test shows a 1e-6 price move, a setter-id or
+    class change and a dropped row still fail. Not a bug, no code change. Test-side only; the formulation lead may fold it into
+    §8.10a wording at G5b-7-fix3.
+89. **Owner, 2026-12-11 (live): finish Gate 5b on the core question.** Asked why Gate 5b had run 10 days (15 items done, plan
+    grew from ~12 to ~20 items through fix splits, timed-out build-range runs and one-item-per-session pacing), the owner chose
+    "cut to the core": (1) remaining gate items are G5b-6b (folding in G5b-7-fix2c) and G5b-8 (folding in G5b-7-fix3 spec wording).
+    (2) G5b-5c (build-range speed-up), G5b-6c0 (ledger hand tables) and G5b-6c (full §8 runtime study) move to Gate 6 as carry
+    items C6-1..C6-3; gate-5b §8 is reported in the review from data already on Actions, not judged. (3) Q3 is judged against the
+    X0 point build; non-unique X0 techs are flagged "range pending (C6-1)", `_lcstor` vs X0 is a carry. (4) A folded item counts
+    as part of its host item's deliverable (not a second item under DECISIONS 87). Gate criteria otherwise unchanged.
+90. **Owner, 2026-12-11 (live): one session per finding.** A finding that adds no new feature (bug fix, spec wording, test flake,
+    data/provenance fix) is one item: the main session fixes it and a verifier subagent writes the judging tests from the spec
+    in the same session, without reading the fix diff (builder ≠ verifier kept by role, not by session). The PM no longer splits
+    such findings into fix / test / read-results items (Gate 5b's fix1/fix2a/2b/2c pattern). New features keep separate builder
+    and verifier items. CLAUDE.md updated on `main` and `gate-5b`.
+91. **Owner, 2026-12-11 (live): read Actions results inside Actions.** The cloud workspace cannot download Actions artifacts (proxy
+    blocks `*.blob.core.windows.net`; G5b-6b finding F5b-6b-1), so of "allow the host / summarize in Actions / review with 2 of 6
+    cases" the owner chose summarize in Actions: new `gate5b-summary.yml` (workflow_dispatch, on `main` and `gate-5b`) downloads the
+    stored `gate5b-expansion` artifacts in Actions, runs the verifier's read-only §7 scripts (`scripts/gate5b/g5b6b_q.py`,
+    `g5b6b_nconv.py`, `assemble_roots.py`) and commits small text results to `reports/gate5b-data/`. No solves in it.
+92. **Formulation lead, 2026-12-11 (G5b-8, was G5b-7-fix3; owner live "run them now"): spec wording only, no LP or code change.**
+    (1) Formulation §4 F-0.6 amendment 1: shares may move to the newly matched store class wherever it precedes the old class in
+    the §4 order (e.g. `T5b_vres` 24 h CAPACITY_RENT(pv) → TIE_AT_BOUND(store)), not "from UNEXPLAINED only"; prices never change.
+    (2) gate-5b §5 I5: "every unordered table" (`periods` row order is chronology). (3) §8.10a gains the DECISIONS 88 value rule
+    for the three derived price-setter files.
+93. **Owner, 2026-12-11 (live): Gate 5b approved as "done with documented failure" — "proceed" on the review's recommendations**
+    (`reports/gate-5b-review.md` §7, all as recommended). (1) §11 q1–4, 8, 9 yes; q5 no: Q3, Q16, Q17 at n = 12 stay recorded as
+    **FAIL**, no n\* adopted, 12 stays a provisional default; q6 not judged, solver default kept until C6-3; q7 ledger rows and
+    scoreboard baselines deferred to Gate 6. (2) q10 yes: merge `gate-5b` → `main`, Gate 5b DONE with the documented failure (owner
+    accepts the departure from "simpler model passes first", DECISIONS 26, because the LP is proven correct and the failure is a
+    time-aggregation limit that needs a feature). (3) q11 yes: until C6-5 passes, X(n) results answer price-body and total-cost
+    questions only — no build MW, adequacy, scarcity-revenue or storage-value conclusions. (4) q12 yes: the peak-shoulder remedy
+    (review §4 option (a), linear) is the **first feature block of Gate 6**, required before Gate 7. (5) q13 yes: FY at n = 16 and 24
+    on Actions (C6-4, dispatched in this session). (6) q14 no: n\* not moved to 24. (7) q15 yes: Q17 reworked in the Gate 6 criteria;
+    Gate 5b verdict stays FAIL. (8) q16 yes: with `ra.prm` (Gate 7) keep a PRM-off X-family regression. (9) Gate 6 = remedy block +
+    GenX cross-check + carry list C6-1..C6-9; branch `gate-6` from `gate-5b`; its criteria are drafted first (G6-0) and need owner approval.

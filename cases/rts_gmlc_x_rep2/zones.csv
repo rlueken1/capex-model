@@ -1,0 +1,7 @@
+zone_id,name,rto,source_id,vintage,retrieved,method,confidence,basis
+r1_c1,RTS-GMLC region 1 (Area 1) (copy 1 of 2),RTS-GMLC,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,high,published test-system value: bus.csv Area membership (3 areas = zones)
+r2_c1,RTS-GMLC region 2 (Area 2) (copy 1 of 2),RTS-GMLC,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,high,published test-system value: bus.csv Area membership (3 areas = zones)
+r3_c1,RTS-GMLC region 3 (Area 3) (copy 1 of 2),RTS-GMLC,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,high,published test-system value: bus.csv Area membership (3 areas = zones)
+r1_c2,RTS-GMLC region 1 (Area 1) (copy 2 of 2),RTS-GMLC,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,high,published test-system value: bus.csv Area membership (3 areas = zones)
+r2_c2,RTS-GMLC region 2 (Area 2) (copy 2 of 2),RTS-GMLC,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,high,published test-system value: bus.csv Area membership (3 areas = zones)
+r3_c2,RTS-GMLC region 3 (Area 3) (copy 2 of 2),RTS-GMLC,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,high,published test-system value: bus.csv Area membership (3 areas = zones)

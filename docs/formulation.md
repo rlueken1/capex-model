@@ -1,8 +1,25 @@
 # Formulation spec — capex-model
 
-Version: **F-0.5** (Gate 5, G5-1 W-spec, 2026-11-28, DECISIONS 64; F-0.4 was G4-1, DECISIONS 56–57; F-0.3 was G3-1,
-DECISIONS 48; F-0.2 was the Gate 0 patch W3, 2026-11-22; F-0.1 was W1).
-Status: draft for owner review (Gate 5 criteria approved, DECISIONS 63; this text is judged at the Gate 5 review).
+Version: **F-0.6** (Gate 5b, G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
+56–57; F-0.3 was G3-1, DECISIONS 48; F-0.2 was the Gate 0 patch W3, 2026-11-22; F-0.1 was W1).
+Status: F-0.5 + amendment 1 accepted at the Gate 5 sign-off (DECISIONS 80); the F-0.6 additions are judged at the Gate 5b
+review (criteria `docs/gates/gate-5b.md`, approved DECISIONS 79).
+F-0.6 changes (DECISIONS 81; gate-5b.md §4, §3, §8, §9): **audit and tooling only — the LP is unchanged** (no new variable,
+row, bound or objective term; builds stay continuous, DECISIONS 77). (1) §3.1 **build certificates** C1–C7, C9 on every
+F-0.6 run (`build_cert.csv`, health family `build`; C8 is a cross-run evidence check), recomputed from case data with the
+audit's own annuity code; (2) §3.1 **build ranges** — audit-only switch `audit.build_range` (default off, auxiliary LPs
+after the audit, `build_range.csv`); (3) §3.1 **L1 linearity** (no integer column in any LP); (4) §4 solver-option rule for
+the Gate 5b solver matrix (runs without a basis are timing records); (5) §8 hooks 14 (build) and 15 (performance record:
+machine, stage times and peak RSS, iterations) and mutation hooks M18–M22; (6) §10 expansion toys `T5b_*` and rule S. Every
+F-0.5 input is valid in an F-0.6 case. Cases declaring F-0.5 or earlier are untouched: their LP and every canonical output
+stay byte-identical (A10); only the run fingerprint changes once, because it carries the code's version (as at F-0.5,
+DECISIONS 64(8)).
+**F-0.6 amendment 1** (G5b-7 spec trace, DECISIONS 85, `reports/gate-5b-spec-trace.md`; LP unchanged, version string stays
+F-0.6): (a) §4 storage at a power bound joins `TIE_AT_BOUND` and the `CAPACITY_RENT` at-cap set in F-0.6 cases (code follows
+in G5b-7-fix1; closes the 30 `T5b_vres` UNEXPLAINED hours, owner question d94); (b) §3.1 clarifications ratifying the G5b-4
+builder choices (DECISIONS 82–84): effective rent, C3 on the dual point, C9 primal leg, C6 at-max term, build-range cap row,
+auxiliary-solve placement, status strings; (c) §4 timing-record and hook-15 clock wording; (d) §10 rule S breakevens from
+case data. Earlier versions untouched (A10).
 F-0.5 changes (DECISIONS 64; gate-5.md §1, §7, §8; drafts `docs/drafts/gate5-rep-periods-spec.md` and
 `docs/drafts/architecture-spec.md` §A, §C): (1) new §0 **feature-block contract** A1–A10 with the accepted deviations
 (F4-8 for `tx.dc_links`; `storage.inter_period` default `flagged`); (2) §7.1 **representative periods** in full — blocks,
@@ -71,14 +88,14 @@ Contents
 0. Feature-block contract (F-0.5)
 1. Conventions
 2. Gate 1 toy model (full spec)
-3. Dual interpretations and verifier checks
+3. Dual interpretations and verifier checks (§3.1 build certificates, build ranges, linearity — F-0.6)
 4. Price-setter algorithm
 5. Dollar-year, real terms, single annualization function
 6. Scaling plan and numerical conditioning check
 7. Gate 5–16 extensions (§7.1, §7.2, §7.4a full spec)
 8. Audit hooks
 9. Known accuracy risks / open questions
-10. Known-answer toy cases (T1–T4)
+10. Known-answer toy cases (T1–T4; T5b expansion toys and rule S — F-0.6)
 
 ---
 
@@ -383,6 +400,83 @@ the conditioning rows); under an explicit `exact` the suffix is `; audit_profile
 byte-identical to F-0.3. The key enters the fingerprint config only when present (absent stays absent, §7.4a.9), so
 T1–T4 and `pjm5` keep their outputs; it is an F-0.4 input (requires `formulation_version: F-0.4`, §7.4a.9).
 
+### 3.1 Build certificates, build ranges and linearity (F-0.6; gate-5b.md §4, §9; DECISIONS 77, 79, 81)
+Checks 1–8 show that the solved LP is self-consistent. A self-consistent LP passes zero-profit by construction, so the
+certificates recompute **both sides from case data** (the principle of check 8): the cost side $C^{data}_r$ from
+`resources.csv`/`finance.csv` (or `cfix_override`) with the audit's **own** annuity code — the §5.2 formulas re-coded in
+`capex.audit.build_cert`, which never imports `capex.econ` — and the rent side from unscaled duals times availability
+$A_{r,p,t}$ read from the case's period tables (after `ts` aggregation and rescale, §7.1.6), never from matrix
+coefficients. Emitted for every case declaring `formulation_version: F-0.6`; absent for earlier versions (A10).
+
+**Columns judged.** Every candidate column: $x_r$ ($r\in\mathcal R^{TH}\cup\mathcal R^{VRE}$, unit \$/MW-yr), and for
+candidate storage $x^P_r$ (\$/MW-yr) and $x^E_r$ (\$/MWh-yr) separately, or — when $\underline\delta_r=\overline\delta_r=\delta$
+— the combined column $x^P_r+\delta x^E_r$ in \$/MW-yr (check 5's combined test). Status from the unscaled primal, with
+$\epsilon_x=10^{-3}$ MW (MWh): `at_zero` $x\le\epsilon_x$; `at_max` $x\ge X^{max}-\epsilon_x$; `interior` otherwise.
+Rents: $R_r=\sum_pw_p\sum_tA_{r,p,t}\rho_{r,p,t}$ (gen); $R^P_r$, $R^E_r$ per §3 (linked storage: $R^E_r=\sum_j\rho^E_{r,j}$
+from `st_link_hi`, §7.2).
+
+| Id | Certificate | Rule | Pass |
+|---|---|---|---|
+| C1 | strong duality (check 2) **and** the solver's own dual objective | $\lvert Z^{dual}_{solver}-Z^{primal}\rvert/\lvert Z\rvert$, both on the LP objective (no $Z^0$); the solver's own gap: HiGHS `info.primal_dual_objective_error` (relative, so no unscaling; the highspy binding of `getDualObjectiveValue` returns no value). An adapter that exposes none writes `info: not exposed` | rel $\le10^{-7}$ |
+| C2 | zero-profit, interior | $\lvert R-C^{data}\rvert/C^{data}$ per judged column | $\le10^{-6}$ `exact`; $\le10^{-5}$ `standard` |
+| C3 | rent vs cost at a bound | `at_zero`: $R\le C^{data}(1+10^{-6})$; `at_max`: $R\ge C^{data}(1-10^{-6})$; storage at $P=E=0$ is dual-degenerate (check 7): the interval is tested, never a point | as stated |
+| C4 | cost recompute | $\lvert C^{data}-C^{LP}\rvert/C^{data}$, $C^{LP}$ = the column's objective coefficient unscaled by $k_C$ and the column scale (§6.1) | rel $\le10^{-9}$ |
+| C5 | revenue identity (check 6) from case data | per candidate: $\sum_pw_p\sum_t(\pi-MC^{data})g = R\,K$; storage $\sum w[\pi(d-c)-VOM\,d]=R^PP+R^EE$; $MC^{data}=HR\,\phi+VOM$ from case tables | rel $\le10^{-6}$ of $\max(1,\lvert R\,K\rvert)$ |
+| C6 | money closure (Schweppe et al. 1988) | $\sum_{z,p,t}w_p\pi D = Z^{LP} + \sum_{r\,exist}(R_rK^0_r + R^P_rP^0_r+R^E_rE^0_r) + \sum_{r\,\text{at\_max}}(R_r-C^{data}_r)X^{max}_r + CR + BR$; $CR=\sum w\sum_l\mu f$ (congestion rent, §7.4a.5 under `dcpf`), $BR=\sum w(\pi-\text{VOLL})u$ (blackout rent, nonzero only where $u=D$); each term written to `build_cert_summary.csv` | rel $\le10^{-7}$ |
+| C7 | solver status and infeasibility | status `Optimal`; HiGHS `max_primal_infeasibility`, `max_dual_infeasibility` (scaled, the units the tolerances act on, §6.2) recorded | $\le10^{-7}$ each |
+| C8 | full-chronology dominance (cross-run; verifier evidence, not a health row) | $Z_{FY(n^*)}\ge Z_{X0}(1-10^{-7})$ | no violation |
+| C9 | reduced-cost recompute | $s^{recomp}=C^{data}-R$ (storage: check 5's formulas with the duration duals) vs the solver's column dual $s^{solver}$ unscaled | abs $\le10^{-6}C^{data}$ |
+
+**Output `build_cert.csv`** (one row per judged column): `resource_id`, `zone`, `tech`, `column` (`x`\|`xP`\|`xE`\|`xP+dxE`),
+`x`, `x_max`, `status`, `c_data`, `c_lp`, `rent`, `s_solver`, `s_recomp`, `rel_gap` (C2 interior, else C3 margin), `pass`
+(all of C2/C3/C4/C9 for the row). **`build_cert_summary.csv`**: one row per run-level term of C1, C6, C7 (`term`, `value`,
+`unit`). **Health rows** (family `build`; hard fail): `build.dual_objective` (C1), `build.zero_profit_data` (C2),
+`build.bound_rent` (C3), `build.cost_recompute` (C4), `build.revenue_identity_data` (C5), `build.money_closure` (C6),
+`build.solver_infeas` (C7), `build.reduced_cost` (C9), `build.linear` (L1). A run with no candidate column writes the
+column-level rows as `pass` with detail `no candidates`.
+
+**L1 linearity (DECISIONS 77).** Every LP handed to a solver has no integer column: the adapter passes no integrality
+vector, and `build.linear` checks the HiGHS model's `integrality_` is empty (or all continuous) on every F-0.6 run. Any
+integer or binary column anywhere is a `ModelError` raised before the solve, whatever the case version.
+
+**Build ranges — switch `audit.build_range`** (F-0.6 input; values `off` (default, key absent) \| `on` \| a non-empty list
+of tech names; audit-only, not a feature block, so no complexity-ledger row). Where builds are non-unique (e.g. P15
+batteries at 0 with zero reduced cost), compare ranges, not points. After the main audit, per tech group $k$ (`resources.tech`;
+all techs with a candidate column under `on`, the listed ones otherwise; storage gets a `mw` and a `mwh` group), solve two
+auxiliary LPs on the same constraints: $\min$ and $\max\sum_{r\in k}x_r$ subject to one added row
+$c^\top x\le Z^{LP*}(1+\varepsilon)$, $\varepsilon=10^{-6}$ (LP objective, scaled units, no $Z^0$). Same solver and options; the
+main run's outputs are written before, and never changed by, the auxiliary solves. **Output `build_range.csv`**: `tech`,
+`measure` (`mw`\|`mwh`), `x_star`, `x_min`, `x_max`, `width`, `unique` (width $\le10^{-3}\sum_r x^*_r$ over all candidate
+MW), `status_min`, `status_max`, `z_star`, `eps`. A non-optimal auxiliary status writes NaN bounds and the health row
+`build.range_solve` (warn). The key enters the fingerprint config only when present (absent stays absent, §7.4a.9), so with
+it absent every output is byte-identical to the same case without it. Use (gate-5b §4): toys and X(n\*) of each X-family
+case; on X0 only for techs failing Q3.
+
+**F-0.6 amendment 1 — §3.1 clarifications (G5b-7, DECISIONS 85; ratify DECISIONS 82–83, code already conforms unless noted).**
+1. *Effective rent.* For candidate storage judged as separate `xP`/`xE` columns with a one-sided or unequal duration bound,
+   the duration duals carry rent between power and energy, so C2/C3 judge the **effective rent** $R^{eff}=C^{data}-s^{recomp}$
+   (check 5's formulas with the `st_dur_*` duals); $R^{eff}=R$ for generators, the combined column and storage without
+   duration rows. Column `rent` stays the raw $R^P$ / $R^E$. `rel_gap` is $\lvert R^{eff}-C\rvert/C$ (`interior`),
+   $(R^{eff}-C)/C$ (`at_zero`) and $(C-R^{eff})/C$ (`at_max`), so a positive margin above $10^{-6}$ fails C3.
+2. *C3 on the solver's dual point.* "The interval is tested, never a point" means no **unique** rent is asserted. Testing the
+   solver's own dual point is sufficient and exact: at an optimal basis the reduced cost is dual-feasible ($s\ge-tol$), so the
+   point passes whenever the interval condition holds, and a failure means the dual is not optimal.
+3. *C9 primal leg.* `build.reduced_cost` also checks $x^E-\overline\delta x^P\le0$ and $\underline\delta x^P-x^E\le0$ on the
+   primal (relative to $\max(1,x^E)$), because dropping the `st_dur_*` rows (M22) leaves the dual recompute consistent.
+4. *C6 at-max term* is written $-s^{recomp}X^{max}=(R^{eff}-C)X^{max}$; π in C5/C6 is the audit's unscaled economic price.
+5. *Build-range cap row* is $c^\top x\le Z^{*}+\varepsilon\lvert Z^{*}\rvert$ (valid for $Z^*<0$). The auxiliary solves run
+   inside the audit after every main hook and before any output is written; the main canonical tables are identical with
+   and without the key, except that `health.csv`/`health_report.md` gain the one row `build.range_solve`. YAML `true`/`false`
+   read as `on`/`off`. A listed tech with no candidate column is a `DataError` **at load** (code follows in G5b-7-fix1; it is a
+   `ModelError` after the solve today, which wastes an X0 solve).
+6. *Scope of a range.* A range is per tech **over all zones**. It does not bound per-zone placement, which is degenerate when
+   candidate costs are equal across zones and the network does not bind on price (F5b-1b-2: equal zone prices, tech totals
+   unique, zone split 685–1,125 MW apart between two optimal solvers). Per tech-zone builds are reported, never judged as
+   points; the gate-5b §6 per tech-zone comparison uses the verifier's own per tech-zone range.
+7. *Status strings.* Written statuses (`run.json` `status`, C7, `status_min`/`status_max`) are the adapter's values `Optimal`,
+   `Infeasible`, `Unbounded`, `Primal infeasible or unbounded`, `Other`; the upper-case names of §7.4a.7's status map
+   (`OPTIMAL`, …) name the same map entries. No other spelling is valid.
+
 ---
 
 ## 4. Price-setter algorithm
@@ -393,6 +487,20 @@ Run on every solve, per $(z,p,t)$, using unscaled primal and economic duals. Req
 returned; with it on, T3a's Peaker reduced cost reads 0 instead of 40,500); if IPM is chosen, `run_crossover=on` is mandatory. The
 adapter reports `basis_valid`; audit rejects a solution without a valid basis (IPM without
 crossover makes every unit look marginal). Solver choice and options enter the fingerprint (§8.10).
+**Solver options (F-0.6, gate-5b.md §8 solver matrix).** `case.yaml` `solver: {name, options}` merges `options` over
+the defaults above (dual simplex, presolve off, crossover on, `parallel` off, 1 thread); every option enters the
+fingerprint. An F-0.6 case may set only `solver`, `simplex_strategy`, `presolve`, `run_crossover`, `parallel`, `threads`,
+`ipm_optimality_tolerance`, `primal_feasibility_tolerance`, `dual_feasibility_tolerance` (any other key is a `DataError`;
+earlier versions keep the pass-through). **Reading of gate-5b §8:** its matrix labels S1 "dual simplex, presolve on
+(default)", but the model default is presolve **off** (above; DECISIONS 25). So S2 (presolve off) is the current default
+and the baseline of the solver matrix and the scaling runs; S1 (presolve on) is a candidate change judged by the §8 rule
+(≥ 1.5× on every run, C1–C9 pass, UNEXPLAINED = 0, builds inside the default's ranges) and adopted only by the owner. A run that ends without a valid basis (IPM with
+`run_crossover=off`, `solver=pdlp`) is a **timing record**: `run.json` `valid=false`; balance, strong duality, C1, C4, C7
+and conditioning run; basis-dependent checks (price-setter, CS, C2/C3/C9, zero-profit) write `skipped: no basis`; never
+judged against build or price tolerances. (Amendment 1, DECISIONS 84(1)–(2) ratified: the skipped rows are `basis_valid`,
+`price_setter.basis`, `comp_slack`, `zero_profit`, C2, C3, C9, status `skipped`, NaN value; `dual_sign`,
+`revenue_identity`, `storage_reduced_costs`, C5 and C6 still run and are reported, never judged, on a timing record. Only the
+keys of `solver.options` are validated; `random_seed` is a fixed default, not a case option.)
 
 Tolerances: $tol_q = \max(10^{-3}\text{ MW}, 10^{-6} K_r)$; $tol_\pi = \max(0.01\ \$/\text{MWh}, 10^{-5}|\pi|)$.
 "Interior" means strictly inside bounds by more than $tol_q$.
@@ -432,6 +540,27 @@ Reason: on a real fleet almost every unit is at cap in a scarcity hour, so attri
 to all of $S$ would count nuclear and coal as price-setters in the marginal-fuel shares. The
 class's condition and price check are unchanged. Units attributed outside zone $z$ get
 the flag `IMPORT` plus the list of binding links on the island boundary (`CONGESTED`).
+
+**Storage at a power bound (F-0.6 amendment 1, DECISIONS 85; F-0.6 cases only, earlier versions unchanged by A10).**
+`STORAGE_DIS`/`STORAGE_CH` need `st_pwr` slack, and `TIE_AT_BOUND`/`CAPACITY_RENT` read only generators, so a store that
+discharges at its full power $P_r=P^0_r+x^P_r$ in a price-setting hour matched no class (`T5b_vres`: 30 of 72 hours, each
+with $d=P$ and $\pi=v/\eta^d$ exactly — a tie, not an error; finding F5b-1a-1). Define the storage costs
+$k^{dis}_{r,p,t}=VOM_r+v_{r,p,t}/\eta^d_r$ and $k^{ch}_{r,p,t}=\eta^c_r v_{r,p,t}$ and "at power bound"
+$c+d\ge P_r-tol_q$ ($tol_q$ on $P_r$). Then, in an F-0.6 case:
+- `TIE_AT_BOUND` also matches storage $r$ at power bound with $d>tol_q$ and $\lvert\pi-k^{dis}\rvert\le tol_\pi$ (setter
+  cost $k^{dis}$), or with $c>tol_q$ and $\lvert\pi-k^{ch}\rvert\le tol_\pi$ (setter cost $k^{ch}$).
+- `CAPACITY_RENT`: storage at power bound with $d>tol_q$ is **at cap** with cost $k^{dis}$ and power rent
+  $\rho^P_{r,p,t}=\pi-k^{dis}$ (the stationarity of $d$ with `st_pwr` binding). It enters `lo` ($\max$ cost at cap), the
+  rent set $S$ when $\rho^P>tol_\pi$, and the setters by rule 1 when $x^P_r$ is interior (`INVESTMENT_MARGIN`), else by rule 2
+  with its cost $k^{dis}$. Storage never counts as a resource **with room**: an idle or part-loaded store is bounded by its
+  state of charge, not by spare capacity, so it neither violates the class condition nor enters `hi`.
+- Pools: generators first, then storage, each in `resources.csv` order (List cells). `setter_tech`/`setter_fuel` of a store
+  are its `tech` and `storage`, as for `STORAGE_DIS`.
+No new class and no change to the class order; A8 unchanged ("no hourly class"). Expected effect: `T5b_vres` UNEXPLAINED
+30 → 0 with unchanged prices; other F-0.6 cases with storage may list a store in `all_classes`/`setter_ids` of hours that
+already matched, and an hour's `primary_class` may change wherever the newly matched store class comes earlier in the §4
+class order than the class it had before — e.g. on `T5b_vres` 24 hours move `CAPACITY_RENT`(pv) → `TIE_AT_BOUND`(store)
+besides the 30 `UNEXPLAINED` hours (G5b-8 wording fix, DECISIONS 92; pinned by `tests/gate5b/test_fix2a.py`). Prices never change.
 
 **Step 2 — unexplained.** If no class matches, or the matched class fails its price check,
 the zone-hour is `UNEXPLAINED`. Health check: count of `UNEXPLAINED` must be 0.
@@ -1284,6 +1413,10 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
     T3a/T4 between machines with identical Python, package and solver versions; nothing else differed. $10^{-12}$ is
     three orders below the tightest health tolerance ($10^{-9}$) and four above the observed noise. If any other field or
     file ever differs across machines, that is a finding for the formulation lead, not a reason to widen this rule.
+    **Derived price-setter files** (DECISIONS 88, folded in by DECISIONS 92): in `price_setter.csv`, `price_setter_loop.csv`
+    and `angles.csv` (ptdf recomputes angles from flows) the numeric cells are compared at abs-or-rel $10^{-9}$, because they
+    are recomputed from duals/flows with the same BLAS-order noise (observed ≤ 7.1e-15 rel, `pjm5bus`); header, row set, row
+    order and every non-numeric cell (classes, setter ids, flags, island ids) stay exact. Every other file stays byte-identical.
 11. **Assumptions book** (from data layer): provenance mix by parameter, dollar-year conversions, annualization table.
    Starts with the run header of data-sources.md "Assumptions book format" item 1 (run_id and fingerprint equal to
    `run.json`, case, base dollar year); for a case with no input cell whose `method` is observed, derived or estimated,
@@ -1321,6 +1454,28 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
    reduced by 1; M14 one `st_link_hi` row dropped; M15 one period's data taken from the wrong block; M17 `pdc.csv`/W1
    computed with unweighted hours. Each must make at least one check (or T6h) fail.
 
+14. **Build certificates and ranges (F-0.6, §3.1).** `build_cert.csv`, `build_cert_summary.csv`, the `build` health
+   family (C1–C7, C9, L1) on every F-0.6 run; `build_range.csv` and `build.range_solve` only with `audit.build_range`.
+   **Mutation hooks (verifier tests, gate-5b.md §9.5)** — each must make at least one listed check fail:
+   | Id | Hook | Mutation (LP only, case data untouched) | Must fail |
+   |---|---|---|---|
+   | M18 | wrap the objective-vector assembly in `capex.model` | one candidate's $C^{fix}$ × 1.01 | `build.cost_recompute` (C4) |
+   | M19 | same | annuity at the nominal WACC $i$ instead of the real $r$ for one finance class | `build.cost_recompute` (C4) |
+   | M20 | wrap the `gen_max` coefficient assembly | one candidate VRE's $A_{r,p,t}$ set to 1 in every hour | `build.zero_profit_data` (C2) or `build.revenue_identity_data` (C5) |
+   | M21 | same as M18 | $Z^{inv}$ coefficients × $\sum_pw_p/(D_y/3)$ (annual vs weighted bookkeeping) | invariance I6 (verifier test), and C4 |
+   | M22 | wrap the row builder | drop the `st_dur_*` rows of one candidate storage (`T5b_vres` variant with a duration bound) | `build.reduced_cost` (C9) |
+15. **Performance record (F-0.6; gate-5b.md §8; DECISIONS 44(d), 47).** Every run writes to `run.json` (non-canonical, never
+   in the fingerprint): `machine` (`nproc`, CPU model from `/proc/cpuinfo`, `MemTotal` MB, OS image, Python and HiGHS
+   versions, `threads`), `stage_s` (`load`, `ts`, `build`, `solve` = HiGHS `run_time`, `presolve` and `crossover` from the
+   log where reported, `audit`, `write`), `iterations` (`simplex`, `ipm`, `crossover`), `stage_rss_mb` (`VmHWM` read after each
+   stage; `iterations` is a map and replaces the earlier integer; `presolve` is the time of the last presolve pass in the HiGHS log (1 s
+   resolution), `crossover` the IPX runtime minus its last interior-point iteration time, both null where the log shows none).
+   `python -m capex ledger` writes these as performance-ledger columns (`machine`, stage times, iterations, method,
+   presolve, crossover, threads, per-stage peak RSS) next to the existing ones. Reading `VmHWM` on a non-Linux host writes
+   NaN, never an error. (Amendment 1, DECISIONS 84(3)–(4) ratified: `solve` is the adapter's own wall clock around
+   `Highs.run()`, the same value as `solve_time_s`, not HiGHS `run_time`; `ts` is timed inside `load_case` and subtracted from
+   `load`; `write` times the output tables only; `stage_rss_mb` has `load`, `build`, `solve`, `audit`, `write`.)
+
 ---
 
 ## 9. Known accuracy risks / open questions (owner)
@@ -1347,6 +1502,11 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
   conservative. R9 3-day blocks blur weekday/weekend (`onpeak_mismatch_share`) and weekly pumped-hydro cycles.
   R10 prices at capacity non-unique before Gate 9 (midpoint + envelopes, upper tail `baseline`). R11 one weather year
   (Pfenninger 2017). R12 no thermal outages in features until Gate 14.
+- **Gate 5b risks (F-0.6, §3.1, §10):** E1 energy-only pricing: CT and part of CC revenue come from ~12 weighted VOLL hours
+  in $w=1$ forced peak periods, so CT builds track peak-period selection, not $n$ (gate-5b §7). E2 builds are sensitive to
+  the stylised `assumed/low` costs and to VOLL until ATB costs and PRM/ORDC (Gates 7, 9). E3 interior builds make prices
+  `INVESTMENT_MARGIN`/non-unique in degenerate hours; compare build ranges and envelopes, not points. E4 certificates trust
+  the case tables as data: a wrong `finance.csv` passes C2/C4 consistently (that is a data-provenance question, not an LP one).
 
 ---
 
@@ -1399,6 +1559,40 @@ link A→B $F^+=F^-=50$. **Answer:** $f=50$ (at `flow_ub`), $g_A=100$, $g_B=50$;
 two islands, B's setter `MARGINAL_UNIT` G_B, A's G_A; congestion rent $= w\cdot72\cdot50\cdot30 = 13\,140\,000$ $/yr;
 $Z = 39\,420\,000$.
 
+### T5b — expansion toys (F-0.6; gate-5b.md §3, approved DECISIONS 79)
+Full derivations are in gate-5b.md §3 (values reproduced by an independent `scipy.optimize.linprog(highs)` script); the
+answers are restated here as the spec the code is judged against. Conventions as above (one period, 72 h, $w=365/3$,
+$A=1$ except PV, $\sigma=0$, VOM 0, $Z^0=0$), `audit_profile: exact`, `cfix_override` costs; `formulation_version: F-0.6`
+(declared F-0.5 until the code implements F-0.6; the answers do not depend on it, only the certificates do).
+Variant (b) of each toy is its own case directory with suffix `_b`. Tolerances: $Z$ and builds rel $10^{-7}$; block-average
+prices abs $10^{-4}$ \$/MWh; hourly prices only where unique. Every interior candidate passes C2 ($R=C$ exactly). (The Gate 5
+id "T5b" for blocked seasonal storage, gate-5.md §3, is unrelated; Gate 5b toys always carry a suffix.)
+
+| Case | Data | Answer |
+|---|---|---|
+| `T5b_screen` | demand 1 h @230, 5 h @200, 18 h @160, 24 h @120, 24 h @80 MW; candidates Base 300k \$/MW-yr MC 10, Mid 150k MC 30, Peak 80k MC 70; VOLL 500 | Base 80, Mid 80, Peak 40 MW; USE 30 MW in the 230-MW hour; $Z=60\,589\,000$; block prices 500 (unique, `VOLL`), 115.5068, 48.6301, 30 (unique, Mid interior), 21.3699 |
+| `T5b_arb` | demand 36 h @50, 36 h @150; existing G1 100 MW MC 20, G2 200 MW MC 60; candidate storage $\eta^c=\eta^d=0.9$, $C^P=10\,000$, $C^E=1\,000$, no duration bound | $x^P=50$, $x^E=1\,620$; $Z=22\,136\,600$; high-hour $\pi=60$; low-hour mean $\pi=38.9196$ |
+| `T5b_arb_b` | as `T5b_arb`, $C^E=4\,000$ | $x=0$; $Z=26\,280\,000$; rent ≤ cost (C3); breakeven $C^{E*}=3\,557.65$ |
+| `T5b_vres` | demand 100 MW flat; PV $A=1$ in hours 7–18 of each day else 0, $C=40\,000$; existing gas 200 MW MC 50; storage $\eta=1$, $C^P=20\,000$, $C^E=5\,000$ | PV 200 MW, storage 100 MW / 1 200 MWh, gas 0; $Z=16\,000\,000$; mean $\pi_{day}=9.1324$, $\pi_{night}=27.3973$ |
+| `T5b_vres_b` | as `T5b_vres`, $C^E=15\,000$ | PV 100 MW, storage 0; $Z=25\,900\,000$; $\pi_{night}=50$; breakeven $C^{E*}=13\,250$ |
+| `T5b_2zone` | A: demand 50 flat; B: 100 MW for 66 h, 160 MW for 6 h; candidates A_base 100k MC 20, B_base 100k MC 30, B_peak 40k MC 80; VOLL 10 000; link A–B 60 MW | A_base 110, B_base 40, B_peak 60 MW; flow 60 all hours; $Z=50\,688\,000$; $\bar\pi_A=31.4155$, B off-peak 32.9265, B peak 134.7945; $\sum_{p,t}w\mu=87\,600$ \$/MW-yr |
+| `T5b_2zone_b` | as `T5b_2zone`, link 200 MW | A_base 150, B_base 0, B_peak 60 MW; $Z=47\,184\,000$; $\sum w\mu=0$; $Z_a-Z_b=3\,504\,000=40\times87\,600$ |
+
+M22 uses a `T5b_vres` variant with a duration bound (verifier fixture, not a case directory).
+
+### Rule S — screening curve on the weighted load-duration curve (`rts_gmlc_x_green_cp`; verifier's own code)
+For a single node with no existing units and only thermal candidates (no storage, no VRE), the LP separates by hour, so
+the optimum follows the screening curve (Stoft 2002, ch. 3). Sort the run's own modelled hours by load and give each hour
+its weight $w_p$ to form the weighted load-duration curve $L(\tau)$ ($\tau$ = weighted hours per year). For candidates sorted
+by rising MC with fixed costs $C_1>C_2>\dots$, the breakeven duration between $i$ and $i+1$ is
+$\tau_i=(C_i-C_{i+1})/(MC_{i+1}-MC_i)$ and between the last and USE $\tau_n=C_n/(\text{VOLL}-MC_n)$. Builds: $x_1=L(\tau_1)$,
+$x_i=L(\tau_i)-L(\tau_{i-1})$, USE above $L(\tau_n)$. Judged on X0 and every X(n), each against **its own** weighted curve
+(rel $10^{-6}$). A level whose duration lies within 0.5 h of a breakeven is flagged non-unique and compared by $Z$ only.
+For `rts_gmlc_x` costs (CC/CT, gate-5b §2): $\tau_{CC/CT}=1\,888.7$ h, $\tau_{CT/USE}=13.03$ h.
+(Amendment 1: these figures use the rounded gas price 3.89 \$/MMBtu and are illustrations, not tolerances. Rule S computes
+every breakeven from the run's own case data — `rts_gmlc_x_green_cp` carries 3.88722 \$/MMBtu, MC 27.8782 / 43.3173 \$/MWh,
+so $\tau_{CC/CT}=1\,889.74$ h; F5b-1a-4.)
+
 ### References
 - Kotzur, L., Markewitz, P., Robinius, M., Stolten, D. (2018a). Impact of different time series aggregation methods on optimal energy system design. *Renewable Energy* 117.
 - Kotzur, L., Markewitz, P., Robinius, M., Stolten, D. (2018b). Time series aggregation for energy system design: modeling seasonal storage. *Applied Energy* 213.
@@ -1422,4 +1616,6 @@ $Z = 39\,420\,000$.
 - Li, F., Bo, R. (2010). Small test systems for power system economic studies. *IEEE PES General Meeting* (PJM 5-bus).
 - Zimmerman, R.D., Murillo-Sánchez, C.E., Thomas, R.J. (2011). MATPOWER: steady-state operations, planning, and analysis tools for power systems research and education. *IEEE Trans. Power Syst.* 26(1) (DC lines as paired injections, `toggle_dcline`; verify).
 - Brown, T., Hörsch, J., Schlachtberger, D. (2018). PyPSA: Python for Power System Analysis. *J. Open Research Software* 6(1) (`Link` vs `Line`).
+- Stoft, S. (2002). *Power System Economics.* IEEE Press / Wiley (ch. 3, screening curves).
+- Bertsimas, D., Tsitsiklis, J.N. (1997). *Introduction to Linear Optimization.* Athena Scientific (§5.4, dependence on the cost vector).
 - Barrows, C. et al. (2020). The IEEE Reliability Test System: a proposed 2019 update. *IEEE Trans. Power Syst.* 35(1) (RTS-GMLC fuel curves; verify).

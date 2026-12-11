@@ -1,0 +1,44 @@
+## rts_gmlc_x_green_cp
+Q3g: PASS (sum x_X0 = 11,508.9 MW; techs >= 2%: ['gas_cc', 'gas_ct']); Z_X0 = 3,610,930,868.37
+  tech measure    x_star       x_min       x_max  unique
+gas_cc      mw 8121.9561 8100.739198 8143.970646   False
+gas_ct      mw 3386.9362 3364.921654 3408.163062   False
+
+### X(8)  Z = 3,579,608,501.63
+Q2 = 8.674e-03 (limit 0.02) PASS
+               x        x0     diff    limit    ok  x0_total_share  range_pending
+gas_cc  8031.807  8121.956   90.149  812.196  True           0.706           True
+gas_ct  3225.699  3386.936  161.237  338.694  True           0.294           True
+
+### X(12)  Z = 3,581,917,349.58
+Q2 = 8.035e-03 (limit 0.02) PASS
+               x        x0     diff    limit    ok  x0_total_share  range_pending
+gas_cc  8106.693  8121.956   15.263  812.196  True           0.706           True
+gas_ct  3205.620  3386.936  181.316  338.694  True           0.294           True
+Q15 = 0.0004157 (limit 0.05) PASS; full W1/mean = 0.3497
+Q16 (Z_FY on X0 basis = 3,634,127,585.73; raw FY total 2,253,036,565.73) = 6.424e-03 (limit 0.01, >= 0 by C8) PASS
+Q17 USE_FY = 7,313.3941 MWh vs limit 3,092.6012 (USE_X0 2,421.8696, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 34, X0 13
+Q18 q05 err = 0 $/MWh (0 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.0001134 (info)
+
+### X(16)  Z = 3,599,422,934.62
+Q2 = 3.187e-03 (limit 0.02) PASS
+               x        x0     diff    limit    ok  x0_total_share  range_pending
+gas_cc  8100.679  8121.956   21.277  812.196  True           0.706           True
+gas_ct  3167.575  3386.936  219.361  338.694  True           0.294           True
+
+### X(24)  Z = 3,599,121,792.29
+Q2 = 3.270e-03 (limit 0.02) PASS
+               x        x0     diff    limit    ok  x0_total_share  range_pending
+gas_cc  8140.456  8121.956   18.500  812.196  True           0.706           True
+gas_ct  3247.743  3386.936  139.193  338.694  True           0.294           True
+
+## n-convergence (information only)
+## rts_gmlc_x_green_cp: new MW by tech
+                 8       12      16      24
+resource_id                                
+gas_cc       8031.8  8106.7  8100.7  8140.5
+gas_ct       3225.7  3205.6  3167.6  3247.7
+Z: X8 3,579,608,502, X12 3,581,917,350, X16 3,599,422,935, X24 3,599,121,792
+X(8) vs X(24) Q3-rule: all within; |dZ|/Z = 0.542%
+X(12) vs X(24) Q3-rule: all within; |dZ|/Z = 0.478%
+X(16) vs X(24) Q3-rule: all within; |dZ|/Z = 0.008%

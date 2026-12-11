@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import calendar
 import hashlib
+import time
 import warnings
 from dataclasses import dataclass, field, fields
 from datetime import date
@@ -12,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, SCHEMA_VERSION, econ, network
+from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATION, SCHEMA_VERSION, econ, network
 from . import ts as tsmod
 from .config import NetworkTolerances, Tolerances
 from .errors import DataError
@@ -56,7 +57,9 @@ REQUIRED_TABLES = ["periods", "load", "load_meta", "zones", "resources", "financ
 NULLABLE = {"links": ["ntc_fwd_mw", "ntc_rev_mw"]}      # blank rating = unlimited (data-schema 3.2)
 TX_MODELS = ("transport", "dcpf")
 DCPF_FORMS = ("angle", "ptdf")
-SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling") + tsmod.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
+F06_SOLVER_OPTIONS = ("solver", "simplex_strategy", "presolve", "run_crossover", "parallel", "threads",
+                      "ipm_optimality_tolerance", "primal_feasibility_tolerance", "dual_feasibility_tolerance")
+SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
 DC_LINK_MODES = ("controllable", "exclude")
 LINK_TYPES = ("ac", "dc")
 AUDIT_PROFILES = ("exact", "standard")
@@ -147,6 +150,7 @@ class Case:
     excluded_links: tuple[str, ...] = ()     # dc rows dropped by tx.dc_links = exclude
     resolved_provenance: pd.DataFrame = field(default_factory=pd.DataFrame)    # one row per value cell (data-schema 0)
     ts: tsmod.TsRecord | None = None            # F-0.5 cases: the aggregation record (formulation 7.1); None below F-0.5
+    ts_seconds: float = 0.0                     # wall time of the aggregation inside the load (performance record, non-canonical)
     block_map: pd.DataFrame | None = None    # F-0.5 cases: block_map.csv (data-schema 2.2)
     phi: dict[str, np.ndarray] = field(default_factory=dict)    # phi_{f,p,t} by hub, base-year $/MMBtu (data copy audit)
 
@@ -183,8 +187,18 @@ def read_manifest(case_dir: Path) -> dict:
         raise DataError("dt_h must be 1.0 (formulation 1.1)")
     check_network_switches(manifest)
     check_audit_profile(manifest)
+    check_solver_options(manifest)
     tsmod.read_config(manifest)
     return manifest
+
+
+def check_solver_options(manifest: dict) -> None:
+    """`solver.options` of an F-0.6 case may set only the keys of formulation 4 "Solver options"; earlier versions pass through."""
+    if manifest["formulation_version"] != F06_FORMULATION:
+        return
+    unknown = sorted(set((manifest.get("solver") or {}).get("options") or {}) - set(F06_SOLVER_OPTIONS))
+    if unknown:
+        raise DataError(f"solver option {unknown[0]!r} is not allowed (F-0.6 keys: {F06_SOLVER_OPTIONS})")
 
 
 def check_audit_profile(manifest: dict) -> None:
@@ -211,6 +225,7 @@ def check_network_switches(manifest: dict) -> None:
             raise DataError("switch tx.ref_bus names no zone; omit the key for the default")
     if not isinstance(switches.get("scaling", True), bool):
         raise DataError(f"switch scaling must be true or false, got {switches['scaling']!r}")
+    check_build_range_switch(switches, manifest["formulation_version"])
     model, form = switches.get("tx.model", "transport"), switches.get("tx.dcpf_form", "angle")
     if model not in TX_MODELS:
         raise DataError(f"switch tx.model must be one of {TX_MODELS}, got {model!r}")
@@ -225,6 +240,35 @@ def check_network_switches(manifest: dict) -> None:
             raise DataError("switch tx.dc_links is a sub-switch of tx.model = dcpf")
         if manifest["formulation_version"] not in F04_FORMULATIONS:
             raise DataError(f"switch tx.dc_links requires formulation_version in {F04_FORMULATIONS}")
+
+
+def build_range_mode(value) -> bool | tuple[str, ...]:
+    """`audit.build_range` (formulation 3.1): False = off, True = on, else the tuple of listed techs. YAML 1.1 reads an
+    unquoted `on`/`off` as a boolean, so booleans are accepted as the same words."""
+    if value is None or value is False or value == "off":
+        return False
+    if value is True or value == "on":
+        return True
+    if isinstance(value, (list, tuple)) and value and all(isinstance(t, str) and t for t in value):
+        return tuple(value)
+    raise DataError(f"switch audit.build_range must be off, on or a non-empty list of tech names, got {value!r}")
+
+
+def check_build_range_switch(switches: dict, formulation_version: str) -> None:
+    if "audit.build_range" in switches and build_range_mode(switches["audit.build_range"]) \
+            and formulation_version != F06_FORMULATION:
+        raise DataError(f"switch audit.build_range requires formulation_version {F06_FORMULATION}")
+
+
+def check_build_range_techs(case: "Case") -> None:
+    """A tech named by `audit.build_range` must have a candidate column (formulation 3.1 item 5): a DataError at load."""
+    mode = build_range_mode(case.switches.get("audit.build_range"))
+    if mode is False or mode is True:
+        return
+    known = set(case.gen.tech[case.gen.status == "candidate"]) | set(case.storage.tech[case.storage.status == "candidate"])
+    unknown = sorted(set(mode) - known)
+    if unknown:
+        raise DataError(f"switch audit.build_range names tech(s) without a candidate column: {unknown}")
 
 
 def read_tolerances(manifest: dict, dcpf: bool) -> Tolerances:
@@ -721,7 +765,9 @@ def load_case(case_dir: str | Path) -> Case:
     res = tables["resources"]
     fuel_map = set(tables["fuel_map"]["fuel"]) if "fuel_map" in tables else set()
     check_resources(res, set(zones), set(tables["finance"]["finance_class"]), fuel_map)
+    t_ts = time.perf_counter()
     applied = tsmod.apply(tables, manifest, year, days_in_year(year), zones)
+    ts_seconds = time.perf_counter() - t_ts
     used = applied.tables if applied else tables           # the tables the LP is built from (source tables: fingerprint input)
     w = check_periods(used, year)
     periods = list(used["periods"]["period_id"])
@@ -748,7 +794,8 @@ def load_case(case_dir: str | Path) -> Case:
         solver_config=manifest.get("solver", {}), seed=int(manifest.get("seed", 0)), config=manifest, tables=tables,
         annualization=ann, conversions=conv, n_avail_zeroed=n_zeroed, audit_profile=manifest.get("audit_profile"),
         excluded_links=excluded, resolved_provenance=resolve_provenance(tables, case_dir, excluded),
-        ts=applied.record if applied else None, block_map=applied.block_map if applied else None, phi=phi)
+        ts=applied.record if applied else None, ts_seconds=ts_seconds, block_map=applied.block_map if applied else None, phi=phi)
+    check_build_range_techs(case)
     if case.dcpf:
         check_network(case)
     return case

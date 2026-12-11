@@ -5,7 +5,7 @@ import datetime as dt
 import math
 from dataclasses import dataclass
 
-from .. import F05_FORMULATION
+from .. import F05_FORMULATIONS
 from ..errors import DataError
 
 GROUPS = ("load", "wind", "solar", "net_load", "fuel")
@@ -109,8 +109,8 @@ def read_config(manifest: dict) -> TsConfig:
     """Validate every `ts.*` / `storage.inter_period` key of the manifest and return the resolved config."""
     switches = manifest.get("switches") or {}
     given = [k for k in switches if k in SWITCH_KEYS]
-    if given and manifest["formulation_version"] != F05_FORMULATION:
-        raise DataError(f"switch {given[0]!r} is an F-0.5 input: requires formulation_version {F05_FORMULATION}")
+    if given and manifest["formulation_version"] not in F05_FORMULATIONS:
+        raise DataError(f"switch {given[0]!r} is an F-0.5 input: requires formulation_version in {F05_FORMULATIONS}")
     if switches.get(INTER_PERIOD, "flagged") not in INTER_PERIOD_VALUES:
         raise DataError(f"switch {INTER_PERIOD} must be one of {INTER_PERIOD_VALUES}, got {switches[INTER_PERIOD]!r}")
     mode = switches.get("ts.mode", "full_blocks")
