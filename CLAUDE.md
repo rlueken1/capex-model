@@ -45,6 +45,11 @@ Dashboard writes: on a version conflict, re-read and retry once.
   `STATUS: AWAITING_OWNER_REVIEW` and write the review summary.
 - **Builder ≠ verifier.** Tests that judge a feature are written by the verifier role
   from the spec, not by the builder of that feature.
+- **Fix in one session** (owner, DECISIONS 90): a finding from a trace, review or failing test that adds no new feature
+  (bug fix, spec wording, test flake, data/provenance fix) is ONE item: the main session fixes it (builder or formulation
+  lead role) and a verifier subagent [Sonnet] writes the judging tests from the spec in the same session, without reading
+  the fix diff. Do not split such a finding into separate fix / test / read-results items. New features keep separate
+  builder and verifier items.
 - **Spec first.** Code implements `docs/formulation.md`. If code needs to differ, change
   the spec in the same commit and log it in DECISIONS.md.
 - **Work on branch `gate-N`** (e.g. `gate-0`, `gate-1`). `main` holds only owner-approved work.
