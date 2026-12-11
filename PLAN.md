@@ -112,11 +112,11 @@ solver/scaling from 48217635751). CI `test` went red on 2a4159b from `test_g4_pj
 highspy 1.16.0 as the green fdb90d0 run → machine-dependent golden; new G5b-ci1. Fix2a's spec-wording finding gets its own small item
 G5b-7-fix3. Order: 7-fix2b (+ follow-on ci1) → 5c (+ follow-on 6c0) → 7-fix2c → 6b → 6c → 7-fix3 → 8. No new LP feature; builds stay
 linear (DECISIONS 77).
-- [~] G5b-7-fix2b Verifier [Sonnet], branch `gate-5b`, no subagents: **write** the slow tests (marker `slow`) —
+- [x] G5b-7-fix2b Verifier [Sonnet], branch `gate-5b`, no subagents: **write** the slow tests (marker `slow`) —
   F5b-1b-4 `_ret`, `_lcstor` X(12) in `test_certs.py`; F5b-1b-5 I1, I2, I3, I5, I7, P1, P3, P5 at X(12) of `_x`, `_hgas`, `_lcstor`
   (P5 reported, not judged). **No X(12) solve in the session (DECISIONS 87):** smoke each with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`
   (one case per call), push, dispatch `gate5b-expansion.yml` `part=slow` on `gate-5b`, and stop. No `src/capex/` or case change.
-  Cases: `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`. (claimed 2026-12-10T23:41Z)
+  Cases: `rts_gmlc_x`, `_hgas`, `_ret`, `_lcstor`.
 - [ ] G5b-ci1 Verifier [Sonnet], branch `gate-5b`, no subagents (follow-on eligible; no `src/capex/` change): make
   `tests/test_g4_pjm5_golden.py` machine-independent. It fails in the workspace always and on CI run 48288034727 (2a4159b; workflow-only
   diff, highspy 1.16.0 as on green 48219993382): `angle/price_setter.csv` and `ptdf/angles.csv` bytes differ. Diff the two files against
@@ -160,6 +160,14 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+G5b-7-fix2b done 2026-12-11 (verifier Sonnet): `test_certs.py` gains X(12) `slow` params for `_ret`, `_lcstor` (16 tests); new
+`tests/gate5b/test_invariance_x12.py` (24 `slow` tests: I1, I2, I3×2, I5, I7, P1, P3, P5 on `_x`, `_hgas`, `_lcstor`; P5 reported only).
+Smoke at `CAPEX_SLOW_N=4`, one case per call: all pass (P5 direction holds on all three). Fast tier 1354 pass, 2 known pjm5 golden fails.
+`part=slow` dispatched on `gate-5b` → G5b-7-fix2c reads it. Est. `_lcstor` job ~90 min at X(12) (workflow timeout 300 min, ok).
+**For formulation lead (G5b-7-fix3, spec wording):** §5 I5 "rows of every table shuffled" cannot hold for `periods` in clustered runs
+(row order = chronology → `DataError ts.source_not_full_year`); test shuffles every other table; reword to "every unordered table".
+Verifier choices: I7 on the in-memory Case (as I6); P1 scales capex+FOM together; X(12)-scaled tolerances in P3/I2. **Next: G5b-ci1 (follow-on eligible), then G5b-5c.**
 
 **Scrum 2026-12-09 (PM):** no work session on Wednesdays; xn re-run 48288057156 green
 (24 jobs, `gate5b-all` 50 MB) → 6b unblocked. CI red on 2a4159b only from the machine-dependent pjm5 golden (new G5b-ci1). Results check:

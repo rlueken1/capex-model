@@ -597,3 +597,8 @@ No src/capex or case change → no results refresh. Needs owner: d100 still open
 CI `test` red on 2a4159b only from `test_g4_pjm5_golden[angle|ptdf]` (no code change, same highspy) → machine-dependent golden; new G5b-ci1. New G5b-7-fix3 (spec wording, fix2a finding).
 Order: 7-fix2b (+ci1) → 5c (+6c0) → 7-fix2c → 6b → 6c → 7-fix3 → 8. Gate ~70%. Results check: all 34 cases fresh, no re-solve/upload; no health fail on the tab; unserved energy in X-family by design (d97).
 No tests run (no src/capex change). Needs owner: nothing blocking. Report: `reports/scrum-2026-12-09.md`. Next: G5b-7-fix2b.
+
+2026-12-11 G5b-7-fix2b (main session Opus, scheduled; verifier subagent Sonnet) on `gate-5b`: slow X(12) tests written — certs for `_ret`/`_lcstor` (16) and
+new `test_invariance_x12.py` (24: I1, I2, I3, I5, I7, P1, P3, P5 on `_x`/`_hgas`/`_lcstor`; P5 reported). Smoke n=4 one case per call: all pass.
+Fast tier 1354 pass, 2 known pjm5 golden fails; check_markers OK. `part=slow` dispatched on `gate-5b` (fix2c reads it). No src/capex/case change → no export.
+Finding for G5b-7-fix3: §5 I5 "every table" must exclude `periods` (chronology order). No follow-on (session > 40 min). Next: G5b-ci1, then G5b-5c.

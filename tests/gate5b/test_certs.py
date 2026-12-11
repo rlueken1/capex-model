@@ -12,7 +12,9 @@ import g5blib as g
 EXACT, STANDARD = 1e-6, 1e-5
 RUNS = [(n, "toy") for n in g.TOYS] + [("rts_gmlc_x_green_cp", "x0"), ("rts_gmlc_x_green_cp", "x12"),
                                        pytest.param(("rts_gmlc_x", "x12"), marks=pytest.mark.slow, id="rts_gmlc_x-x12"),
-                                       pytest.param(("rts_gmlc_x_hgas", "x12"), marks=pytest.mark.slow, id="rts_gmlc_x_hgas-x12")]
+                                       pytest.param(("rts_gmlc_x_hgas", "x12"), marks=pytest.mark.slow, id="rts_gmlc_x_hgas-x12"),
+                                       pytest.param(("rts_gmlc_x_ret", "x12"), marks=pytest.mark.slow, id="rts_gmlc_x_ret-x12"),
+                                       pytest.param(("rts_gmlc_x_lcstor", "x12"), marks=pytest.mark.slow, id="rts_gmlc_x_lcstor-x12")]
 
 
 @pytest.fixture(scope="module")
