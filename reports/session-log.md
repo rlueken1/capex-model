@@ -618,3 +618,4 @@ judged cases (CT under-built), Q16 fails 4/5, Q17 (USE) fails 5/5. n*=12 not sup
 2026-12-11 G5b-8 (owner live; main Opus as formulation lead + PM, markets reviewer subagent Opus) on `gate-5b`: spec wording fixes
 (DECISIONS 92); `reports/gate-5b-review.md`: LP correct, n=12 build accuracy FAILED (Q3 4/5, Q16 4/5, Q17 5/5; near-peak hours lost).
 Recommend close as recorded failure + fix as first Gate 6 feature. STATUS: AWAITING_OWNER_REVIEW; owner questions 1–16 in the review.
+2026-12-11 owner live: "proceed" = yes to all review recommendations (DECISIONS 93). Gate 5b DONE with documented failure; merged to main (f27a7a0); gate-6 created; G6-0 criteria draft is next; C6-4 FY n=16/24 dispatched.
