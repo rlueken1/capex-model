@@ -76,7 +76,7 @@ ablation identity test and complexity-ledger row.
 
 - [x] G6-1 Formulation lead [Opus], branch `gate-6`: F-0.7 spec patch — formulation §7.1.3a `ts.shoulder` A1 (gate-6.md §2), A2 sketched
   as contingent, A1–A10 contract, toy T6s, Q16/Q17r text in benchmarks.md; DECISIONS entry.
-- [ ] G6-2 Verifier [Sonnet], branch `gate-6`: tests from F-0.7 only (T6s, greedy rule, `k=0` identity byte-identical on X-family and
+- [~] G6-2 Verifier [Sonnet], branch `gate-6` (claimed 2026-12-12T17:41Z): tests from F-0.7 only (T6s, greedy rule, `k=0` identity byte-identical on X-family and
   Gate 5 C(n*), w = 1 / no rescale, Σw identity; Q17r in `scripts/gate5b/g5b6b_q.py`); strict xfail until the code exists.
 - [ ] G6-3 Builder [Sonnet], branch `gate-6`: `ts.shoulder` A1 in `src/capex/`, outputs (`periods_meta.json`, `nl_tail_err_h`), workflow
   switch inputs in `gate5b-expansion.yml`; fast tier green; dashboard refresh.
