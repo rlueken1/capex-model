@@ -629,3 +629,7 @@ No tests run (docs only; no src/capex or cases change). STATUS: AWAITING_OWNER_R
 §7.1.3a `ts.shoulder` (top-H net-load hour coverage → forced w=1 blocks inside n_periods; k default 0), contract row, fit metric
 `nl_tail_err_h@<r>`, health check `ts.shoulder`, M23/M24, toy T6s (+ tie variant), versioning (F-0.7 keys; k=0 identical to F-0.6),
 A2 sketched as contingent; benchmarks G6 row (Q16 formula, Q17r); data-schema notes; DECISIONS 95. Docs only, no tests run. Next: G6-2.
+2026-12-12 G6-2 (scheduled; verifier subagent Sonnet, spec only) on `gate-6`: `tests/test_g6_shoulder.py`, `tests/g6lib.py` (T6s/T6s-b
+reference, greedy rule, validation, k=0 identity on X-family X(4) + rts_gmlc, w=1/no rescale, Σw, nl_tail_err_h, M23/M24), Q17r in
+`scripts/gate5b/g5b6b_q.py`. Result: g6 file 25 passed / 19 strict xfail (G6-3) / 15 ci-slow skipped; fast tier 1382 passed, 0 failed.
+8 spec ambiguities listed in PLAN "Next" (non-blocking). No src/capex or cases change → no results refresh. Next: G6-3.

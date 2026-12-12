@@ -76,7 +76,7 @@ ablation identity test and complexity-ledger row.
 
 - [x] G6-1 Formulation lead [Opus], branch `gate-6`: F-0.7 spec patch — formulation §7.1.3a `ts.shoulder` A1 (gate-6.md §2), A2 sketched
   as contingent, A1–A10 contract, toy T6s, Q16/Q17r text in benchmarks.md; DECISIONS entry.
-- [~] G6-2 Verifier [Sonnet], branch `gate-6` (claimed 2026-12-12T17:41Z): tests from F-0.7 only (T6s, greedy rule, `k=0` identity byte-identical on X-family and
+- [x] G6-2 Verifier [Sonnet], branch `gate-6`: tests from F-0.7 only (T6s, greedy rule, `k=0` identity byte-identical on X-family and
   Gate 5 C(n*), w = 1 / no rescale, Σw identity; Q17r in `scripts/gate5b/g5b6b_q.py`); strict xfail until the code exists.
 - [ ] G6-3 Builder [Sonnet], branch `gate-6`: `ts.shoulder` A1 in `src/capex/`, outputs (`periods_meta.json`, `nl_tail_err_h`), workflow
   switch inputs in `gate5b-expansion.yml`; fast tier green; dashboard refresh.
@@ -102,6 +102,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-12 G6-2 done (scheduled): `tests/test_g6_shoulder.py` + `tests/g6lib.py` (25 pass, 19 strict xfail until G6-3, 15 ci/slow), Q17r in `g5b6b_q.py`. Spec ambiguities for the G6-3 builder / G6-10 trace: `periods_meta.shoulder` key names, M23/M24 hook (emulated via `capex.run.load_case` wrap), `ts.shoulder_short` location, Q17r C^fix_pk from outputs, X-family six = `_x,_ret,_hgas,_green,_green_cp,_lcstor`, C(n*) = `rts_gmlc`. Next: G6-3 (builder, Sonnet).**
 
 **2026-12-12 G6-1 done (owner live "start it now"): formulation F-0.7 `ts.shoulder` §7.1.3a, T6s, M23–M24 (DECISIONS 95). Next: G6-2 (verifier tests from F-0.7, Sonnet).**
 
