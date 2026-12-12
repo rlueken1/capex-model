@@ -74,7 +74,7 @@ ablation identity test and complexity-ledger row.
   If the FY run is not done, draft without it and mark the addendum pending.
   **Done 2026-12-11:** addendum in `reports/gate-5b-evidence.md` (summary run 48850199380); draft `docs/gates/gate-6.md` (14 owner questions §9).
 
-- [ ] G6-1 Formulation lead [Opus], branch `gate-6`: F-0.7 spec patch — formulation §7.1.3a `ts.shoulder` A1 (gate-6.md §2), A2 sketched
+- [~] G6-1 Formulation lead (claimed 2026-12-12T03:06:00Z) [Opus], branch `gate-6`: F-0.7 spec patch — formulation §7.1.3a `ts.shoulder` A1 (gate-6.md §2), A2 sketched
   as contingent, A1–A10 contract, toy T6s, Q16/Q17r text in benchmarks.md; DECISIONS entry.
 - [ ] G6-2 Verifier [Sonnet], branch `gate-6`: tests from F-0.7 only (T6s, greedy rule, `k=0` identity byte-identical on X-family and
   Gate 5 C(n*), w = 1 / no rescale, Σw identity; Q17r in `scripts/gate5b/g5b6b_q.py`); strict xfail until the code exists.
