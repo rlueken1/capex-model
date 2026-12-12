@@ -625,3 +625,7 @@ Drafted `docs/gates/gate-6.md`: `ts.shoulder` A1 (top-H net-load hour coverage �
 A2 weight fit contingent; Q16 formula, Q17r = USE excess ≤ ΔK_Q3·h*; GenX 3-zone run in Actions on shared 72-h periods; C6 triage.
 No tests run (docs only; no src/capex or cases change). STATUS: AWAITING_OWNER_REVIEW — owner to answer gate-6.md §9 (14 questions).
 2026-12-11 owner reply (same session): "Yes" to all 14 gate-6.md §9 questions → DECISIONS 94; gate-6.md frozen; STATUS IN_PROGRESS; items G6-1..G6-11 written to PLAN.md. Next: G6-1.
+2026-12-12 G6-1 (owner live "start it now", same session; main Opus as formulation lead, no subagent) on `gate-6`: formulation F-0.7 —
+§7.1.3a `ts.shoulder` (top-H net-load hour coverage → forced w=1 blocks inside n_periods; k default 0), contract row, fit metric
+`nl_tail_err_h@<r>`, health check `ts.shoulder`, M23/M24, toy T6s (+ tie variant), versioning (F-0.7 keys; k=0 identical to F-0.6),
+A2 sketched as contingent; benchmarks G6 row (Q16 formula, Q17r); data-schema notes; DECISIONS 95. Docs only, no tests run. Next: G6-2.

@@ -744,3 +744,15 @@
     (5) Cost bar ≤ 1.2× baseline at equal N and ≤ 0.6× X(24). (6) GenX run itself (pinned release, Julia + HiGHS) in a GitHub Actions
     workflow, inputs as data only, compared on shared 72-h periods with matched options; tolerances from benchmarks.md plus energy by
     tech-zone ≤ 1% of annual load. (7) Carry classification §5. (8) Work order A → C6-1 → C6-3/C6-8 fix → B → C6-9 → trace → review.
+95. **G6-1 (formulation lead, 2026-12-12; owner live "start it now"): formulation F-0.7 — `ts.shoulder` peak-shoulder periods**
+    (gate-6.md §2 A1, DECISIONS 94). (1) New §7.1.3a: top-$H$ system net-load hours over full blocks ($H$ = `ts.shoulder.hours`,
+    default 100, ties by $(j,h)$); unforced blocks with uncovered top hours sorted by (count desc, block max NL desc, block id asc),
+    first $k$ = `ts.shoulder.k` become forced periods (`forced_reason = shoulder`, $w=1$, no rescale), counted inside
+    `ts.n_periods`; info `ts.shoulder_short` when fewer qualify. Default $k=0$ = off. (2) Versioning: `ts.shoulder.*` require case
+    `formulation_version: F-0.7` (superset of F-0.6); $k=0$ is A10-identical to F-0.6. The six judged X-family cases are bumped to
+    F-0.7 in G6-3 (version line only), with that identity as a test. (3) Outputs only with $k>0$ (keeps A10 byte-identity):
+    `ts_fit.csv` metric `nl_tail_err_h@<r>`, $r\in\{1,13,50,100,H\}$; `periods_meta.json` `shoulder` object. (4) Health check
+    `ts.shoulder` (recompute selection from the source case, hard fail); mutations M23 (select by max NL), M24 (shoulder rescaled).
+    (5) Toy T6s (selection, coverage, tie rule, exact weighted year). (6) A2 weight fit sketched only (contingent on A1 failing;
+    must first resolve `ts.weights`/block-map consistency). (7) benchmarks.md row G6 with the Q16 X0-basis formula and Q17r.
+    Known limit recorded: on greenfield cases NL = load (K0 = 0), as risk R1.

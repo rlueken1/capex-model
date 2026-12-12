@@ -74,7 +74,7 @@ ablation identity test and complexity-ledger row.
   If the FY run is not done, draft without it and mark the addendum pending.
   **Done 2026-12-11:** addendum in `reports/gate-5b-evidence.md` (summary run 48850199380); draft `docs/gates/gate-6.md` (14 owner questions §9).
 
-- [~] G6-1 Formulation lead (claimed 2026-12-12T03:06:00Z) [Opus], branch `gate-6`: F-0.7 spec patch — formulation §7.1.3a `ts.shoulder` A1 (gate-6.md §2), A2 sketched
+- [x] G6-1 Formulation lead [Opus], branch `gate-6`: F-0.7 spec patch — formulation §7.1.3a `ts.shoulder` A1 (gate-6.md §2), A2 sketched
   as contingent, A1–A10 contract, toy T6s, Q16/Q17r text in benchmarks.md; DECISIONS entry.
 - [ ] G6-2 Verifier [Sonnet], branch `gate-6`: tests from F-0.7 only (T6s, greedy rule, `k=0` identity byte-identical on X-family and
   Gate 5 C(n*), w = 1 / no rescale, Σw identity; Q17r in `scripts/gate5b/g5b6b_q.py`); strict xfail until the code exists.
@@ -103,7 +103,9 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 ## Next
 
-**Owner 2026-12-11: gate-6.md approved (DECISIONS 94). Next: G6-1 (F-0.7 spec, formulation lead Opus).**
+**2026-12-12 G6-1 done (owner live "start it now"): formulation F-0.7 `ts.shoulder` §7.1.3a, T6s, M23–M24 (DECISIONS 95). Next: G6-2 (verifier tests from F-0.7, Sonnet).**
+
+**Owner 2026-12-11: gate-6.md approved (DECISIONS 94).**
 
 **2026-12-11 G6-0 done:** `docs/gates/gate-6.md` drafted; STATUS: AWAITING_OWNER_REVIEW (criteria approval, §9 questions 1–14).
 C6-4 read: n = 24 passes Q16 on all five judged cases (0.25–0.59%); n = 16 does not help `_x`/`_ret`/`_hgas` (~3% regret);

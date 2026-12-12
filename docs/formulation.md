@@ -1,9 +1,18 @@
 # Formulation spec — capex-model
 
-Version: **F-0.6** (Gate 5b, G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
+Version: **F-0.7** (Gate 6, G6-1, 2026-12-12, DECISIONS 95; F-0.6 was G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
 56–57; F-0.3 was G3-1, DECISIONS 48; F-0.2 was the Gate 0 patch W3, 2026-11-22; F-0.1 was W1).
 Status: F-0.5 + amendment 1 accepted at the Gate 5 sign-off (DECISIONS 80); the F-0.6 additions are judged at the Gate 5b
 review (criteria `docs/gates/gate-5b.md`, approved DECISIONS 79).
+F-0.7 changes (DECISIONS 95; gate-6.md §2–§3, approved DECISIONS 94): **one data-transform block, the LP form is unchanged**
+(no new variable, row, bound or objective term; builds stay continuous, DECISIONS 77). (1) §7.1.3a **peak-shoulder periods**
+`ts.shoulder` (A1): the $H$ highest system net-load hours are covered greedily by up to $k$ extra forced blocks ($w=1$,
+`forced_reason = shoulder`), counted inside `ts.n_periods`; switch `ts.shoulder.k` default 0 = off; A2 (tail weight fit) is
+sketched as contingent, not part of F-0.7. (2) §7.1.8 fit metric `nl_tail_err_h`; §7.1.9 `periods_meta.json` shoulder entry
+(both only with $k>0$). (3) §8 hook 13: health check `ts.shoulder`, mutation hooks M23–M24. (4) §10 toy T6s. (5) §0 contract
+row for the block. (6) Versioning (§7.1.11): `ts.shoulder.*` keys require case `formulation_version: F-0.7`; F-0.7 is a superset
+of F-0.6, and an F-0.7 case with $k=0$ has the LP and every canonical output of the same case declared F-0.6 (A10). Cases
+declaring F-0.6 or earlier are untouched; only the fingerprint changes once (code version, as DECISIONS 64(8)).
 F-0.6 changes (DECISIONS 81; gate-5b.md §4, §3, §8, §9): **audit and tooling only — the LP is unchanged** (no new variable,
 row, bound or objective term; builds stay continuous, DECISIONS 77). (1) §3.1 **build certificates** C1–C7, C9 on every
 F-0.6 run (`build_cert.csv`, health family `build`; C8 is a cross-run evidence check), recomputed from case data with the
@@ -151,6 +160,18 @@ Gate 3/4 code is refactored into this shape only if A10 stays green; it is not r
 | A8 | no hourly class; classes unchanged (weights enter only through $\pi=y/w_p$ and the $w_p$-weighted shares) | no hourly class; `STORAGE_DIS`/`STORAGE_CH` use the linked $v=-y/w_p$; §7.4a.7 S2 rows take the same $v$ |
 | A9 | hook 13; outputs data-schema §5; mutations M12, M13′, M15, M17 | hook 6 additions; `storage_link.csv`; mutations M11, M14 |
 | A10 | `full_blocks` = Gate 4 behaviour; T6a (`clustered`, $n=J$, forced off) byte-identity | `off` (and `flagged` with no flagged resource) = Gate 4 LP; T5d |
+
+**Gate 6 block against the contract** (F-0.7; the G6-10 spec trace checks code against this list):
+| Item | `ts.shoulder` (§7.1.3a) |
+|---|---|
+| A1 | `ts.shoulder.k` (int ≥ 0, default 0 = off), sub-key `ts.shoulder.hours` (int ≥ 1, default 100); valid only with `ts.mode = clustered`; `ts.shoulder.hours` with $k=0$ is a `DataError` (sub-switch rule); F-0.7 inputs |
+| A2 | no new input table; reads what §7.1.3 reads (system load, VRE availability, $K^0$) |
+| A3–A5 | none (data transform before the LP; shoulder periods are ordinary forced periods) |
+| A6 | §3 conversions with $w_p=1$ for shoulder periods (as every forced period, $\pi=y$) |
+| A7 | `ts.shoulder` (recompute $T^*$, the greedy selection, $k_{eff}$ and coverage from the source case; §8 hook 13); `ts.weights`, `ts.assignment`, `ts.data_copy` cover $w=1$, self-mapping and no rescale |
+| A8 | no hourly class; classes unchanged (shoulder periods only change which hours are modelled) |
+| A9 | hook 13 additions (`periods_meta.json` `shoulder`, `ts_fit.csv` `nl_tail_err_h`, `periods.csv` reason `shoulder`); mutations M23, M24 |
+| A10 | $k=0$: `periods.csv`, `block_map.csv`, LP fingerprint and every canonical output byte-identical to the same case at F-0.6 / Gate 5b (version and git fields masked) on every X-family case, C(n\*) and T6a–i |
 
 ---
 
@@ -774,6 +795,38 @@ Example: Winter Storm Elliott (2022-12-23..25, days 357–359) spans blocks 119 
 (it represents only itself), is never rescaled (§7.1.6) and never receives the remainder (tsam "append"-type extreme
 periods, not "new cluster centre", which inflates the extreme's weight; Kotzur et al. 2018a; tsam docs — verify names).
 
+#### 7.1.3a Peak-shoulder periods — `ts.shoulder.*` (F-0.7; gate-6.md §2 A1, DECISIONS 94, 95)
+Why: on the energy-only X-family the peaker is paid by the ~13 weighted hours of highest net load; X(12) kept the single peak
+block exact ($w=1$) but averaged the rest of the top of the net-load duration curve into medoids, so it under-built CT by ~14%
+(gate-5b-review §1). This step keeps the blocks that hold those hours as forced periods, so the top-$H$ hours are modelled exactly.
+Runs after §7.1.3 (the forced set $\mathcal F$ incl. `events`) and before §7.1.4, only if $k=$ `ts.shoulder.k` $>0$.
+1. **Hours.** System net load $NL_{j,h}=\sum_zNL_{z,j,h}$ over **full blocks** $j\in\mathcal J$, $h=1..72$ (§7.1.2 definition: existing
+   fleet $K^0$; the remainder block is excluded, as in §7.1.3). Order all $J\cdot72$ hours by $NL$ descending, ties by
+   $(j,h)$ ascending; $T^*$ = the first $H$ = `ts.shoulder.hours` hours ($H>J\cdot72$ is a `DataError`). $L^*=NL$ of the
+   $H$-th hour (reported).
+2. **Covered.** $c_j=|T^*\cap\{(j,h)\}|$. Hours of $T^*$ in blocks already in $\mathcal F$ are covered.
+3. **Greedy.** For $i=1..k$: among $j\in\mathcal J\setminus\mathcal F$ with $c_j>0$, pick the largest $c_j$; tie → larger
+   $\max_hNL_{j,h}$; tie → smaller $j$. Add $j$ to $\mathcal F$ with `forced_reason = shoulder`. If no block with $c_j>0$ is left,
+   stop and emit info `ts.shoulder_short` (value $k_{eff}<k$). Since $c_j$ of an unselected block never changes (blocks are
+   disjoint), the greedy order is simply: unforced blocks with $c_j>0$ sorted by $(-c_j,-\max_hNL_{j,h},j)$, first $k$ taken.
+4. **Weights and budget.** Shoulder blocks are forced periods under the §7.1.3 weight rule ($w_p=1$ exactly, never rescaled,
+   never take the remainder). $n_F=|\mathcal F|$ includes them, so $k_c=$ `ts.n_periods` $-n_F$; `ts.too_many_forced` and the
+   pool-size `DataError` of §7.1.3 apply unchanged. A block already forced for another reason is never a shoulder block, so
+   `forced_reason` is never joined with `shoulder`.
+5. **Coverage** $=\big(\sum_{j\in\mathcal F}c_j\big)/H$ (all forced blocks, incl. peak/event ones), in $[0,1]$.
+Deterministic (no seed); selection is preprocessing, no MILP (DECISIONS 77); periods are then ordered by representative
+block index as §7.1.5, so shoulder periods interleave with medoids by date.
+Known limits: (L1) $NL$ uses the existing fleet, so on greenfield cases (`_green`, `_green_cp`, $K^0=0$) $T^*$ is the top of
+**load**, not of the built fleet's net load (same as risk R1); (L2) only full 3-day blocks are kept, so each shoulder period also
+brings 71 non-top hours at $w=1$ — the medoid weights still carry the rest of the year, and §7.1.6 rescales non-forced periods
+to the remaining energy; (L3) the hours $H+1\dots$ stay averaged.
+
+**A2 — tail weight fit (contingent; not in F-0.7).** Built only if A1 fails gate-6.md §3 at $N=12$ and 16 (DECISIONS 94(1)).
+Sketch: refit non-forced weights by a small LP, $\min\sum_\ell\lvert\sum_pw_pc_{p,\ell}-H_\ell\rvert$ over levels $\ell$ (the $T^*$ levels
+and a decile grid), $c_{p,\ell}=|\{t:NL_{p,t}\ge\ell\}|$, $H_\ell$ actual hours, s.t. $\sum w=D_y/3$, forced $w=1$, $w_p\ge1$,
+$\lvert w_p-w^0_p\rvert\le0.5\,w^0_p$. It breaks $w_p=\sum_{\mathrm{rep}(j)=p}\omega_j$ (`ts.weights`), so its spec patch must first define
+how `block_map` chronology, §7.2 linking and the C4 day counts use refit weights.
+
 #### 7.1.4 Clustering — `ts.method = ward_medoid` (only value)
 Pool $\mathcal J\setminus\mathcal F$, rows of $X$. Agglomerative hierarchical clustering with Ward's criterion (Ward 1963),
 cut at $k_c$ clusters; representative = medoid.
@@ -843,13 +896,15 @@ distribution = values $q_{p,t}$ (after rescale) with weight $w_p$; actual = all 
 | `dc_nrmse` | RMSE of the two quantile functions at $u=0.005,0.015,\dots,0.995$ / mean$\lvert q\rvert$ |
 | `ramp_dc_w1_rel` | `dc_w1_rel` of 1-h ramps $q_t-q_{t-1}$, $t=2..72$ (system net load; reported) |
 | `profile_nrmse` | $\sqrt{\sum_j\omega_j\sum_h(q_{j,h}-\hat q_{j,h})^2/\sum_j\omega_jh_j}$ / mean$\lvert q\rvert$ |
+| `nl_tail_err_h` | (F-0.7, only with `ts.shoulder.k` $>0$; system net load only) for rank $r\in\{1,13,50,100,H\}$ (distinct, $\le H_y$): level $L_r$ = $r$-th largest actual hourly value over all $H_y$ hours; value $=\sum_pw_p|\{t:NL_{p,t}\ge L_r\}|-|\{\text{actual hours}\ge L_r\}|$ (weighted model hours minus actual hours, h/yr; post-rescale model data); one row per $r$, series `system_net_load`, metric `nl_tail_err_h@<r>` (the `series,metric,value` schema is unchanged) |
 | `corr_max_abs` | max over series pairs of $\lvert\rho^{model}-\rho^{actual}\rvert$, Pearson, model $w_p$-weighted; hourly series of this table (fuel at daily resolution, paired with daily means) |
 
 #### 7.1.9 Outputs
 `periods.csv` (data-schema §2.1 incl. `forced_reason`, `cluster_size_blocks`), `block_map.csv` (§2.2: `block_j`,
 `block_start_date`, `period_id`, `weight_fraction` $=\omega_j$, `hours` $=h_j$), `ts_fit.csv`, `ts_rescale.csv`,
 `periods_meta.json` (config, feature columns and dropped series, $\mu,s$ per series, $\zeta$, forced selections with their
-values, merge history as a linkage table from $|\text{pool}|$ down to $k_c$, its SHA-256). Written for every F-0.5 case
+values (F-0.7 with $k>0$: a `shoulder` object — $H$, $L^*$, $k$, $k_{eff}$, coverage, and per shoulder block $j$, $c_j$,
+$\max_hNL_{j,h}$), merge history as a linkage table from $|\text{pool}|$ down to $k_c$, its SHA-256). Written for every F-0.5 case
 (`full_blocks`: trivial map, no fit/rescale files); never for an earlier-version case (§7.1.11).
 
 #### 7.1.10 Weighted rep-period price sample, PDC, monthly and daily metrics (architecture-spec §C, DECISIONS 45, 63(11))
@@ -906,7 +961,11 @@ period selection (C6 below). One function, `capex.scoreboard`, computes every me
 | `ts.forced.events`, `ts.forced.fuel_hub` | list of `{name,start,end}` ([]), hub id (auto) | [] |
 | `ts.rescale.{load,vre,fuel}` | bool (true) | false |
 | `storage.inter_period` | `off` \| `flagged` \| `all` (`flagged`) | `off` |
-Every key above is an **F-0.5 input**: it requires case `formulation_version: F-0.5` (`DataError` otherwise, naming the
+| `ts.shoulder.k` | int ≥ 0 (0) — F-0.7, §7.1.3a | 0 |
+| `ts.shoulder.hours` | int ≥ 1 (100); valid only with `ts.shoulder.k` > 0 — F-0.7 | – |
+**F-0.7:** the two `ts.shoulder.*` keys require case `formulation_version: F-0.7` (`DataError` otherwise, naming the key); F-0.7
+is a superset of F-0.6 and F-0.5. With $k=0$ (or the keys absent) an F-0.7 case is A10-identical to the same case at F-0.6.
+Every other key above is an **F-0.5 input**: it requires case `formulation_version: F-0.5` (`DataError` otherwise, naming the
 key), as are `rep_kind = remainder` rows. `ts.*` sub-keys other than `ts.mode` are a `DataError` unless
 `ts.mode = clustered`. With `ts.mode` absent or `full_blocks` and no linked storage, the LP and every canonical output
 of an F-0.5 case equal those of the same case declared F-0.4, apart from the hook-13 files (§7.1.9) and the `ts` family
@@ -1453,6 +1512,12 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
    only; M12 two `block_map` rows swapped after the solve; M13′ one forced period given $w=2$ with another cluster's weight
    reduced by 1; M14 one `st_link_hi` row dropped; M15 one period's data taken from the wrong block; M17 `pdc.csv`/W1
    computed with unweighted hours. Each must make at least one check (or T6h) fail.
+   **F-0.7 (`ts.shoulder`, §7.1.3a):** health check `ts.shoulder` (family `ts`, only with $k>0$, hard fail): from the **source case**
+   data, recompute $NL$, $T^*$, $c_j$, the greedy list and $k_{eff}$; the periods with reason `shoulder` must be exactly that list,
+   each $w_p=1$ (tol $10^{-9}$), `rep_kind = forced`, mapped only to itself in `block_map`; coverage equal within $10^{-12}$. Info
+   `ts.shoulder_short` when $k_{eff}<k$. Mutation hooks (gate-6.md §3; verifier tests): **M23** selection by largest $\max_hNL$
+   instead of largest $c_j$ (code only) — must fail `ts.shoulder` on T6s; **M24** shoulder periods treated as non-forced in
+   §7.1.6 (rescaled) — must fail `ts.data_copy` on a case with $s_q\ne1$ (e.g. `rts_gmlc_x` at $N=12$, $k=4$).
 
 14. **Build certificates and ranges (F-0.6, §3.1).** `build_cert.csv`, `build_cert_summary.csv`, the `build` health
    family (C1–C7, C9, L1) on every F-0.6 run; `build_range.csv` and `build.range_solve` only with `audit.build_range`.
@@ -1579,6 +1644,22 @@ id "T5b" for blocked seasonal storage, gate-5.md §3, is unrelated; Gate 5b toys
 | `T5b_2zone_b` | as `T5b_2zone`, link 200 MW | A_base 150, B_base 0, B_peak 60 MW; $Z=47\,184\,000$; $\sum w\mu=0$; $Z_a-Z_b=3\,504\,000=40\times87\,600$ |
 
 M22 uses a `T5b_vres` variant with a duration bound (verifier fixture, not a case directory).
+
+### T6s — peak-shoulder selection (F-0.7, §7.1.3a; verifier's own code, no LP value judged)
+Full-year source case, one zone, $D_y=366$ ($J=122$, no remainder), no VRE (so $NL$ = load, wind/solar groups absent), one
+existing thermal and USE so the LP is feasible; constant fuel price (fuel group dropped, `max_fuel_price` skipped); `min_vre`
+skipped (no VRE). Load 100 MW in every hour except (block $j$, hours $h$, MW): (50, 40, 200); (60, 37–41, 180); (61, 37–39, 170);
+(70, 37–40, 175); (80, 37–38, 190). `ts.mode = clustered`, `ts.shoulder.hours` $=12$.
+- $T^*$: 200 (b50, 1 h), 190 (b80, 2 h), 180 (b60, 5 h), 175 (b70, 4 h) = 12 h; $L^*=175$. $\mathcal F$ before shoulder = {b50}
+  (`peak_load|peak_net_load`), covering 1 h. Uncovered $c$: b60 5, b70 4, b80 2 (b61 not in $T^*$).
+- $k=2$: shoulder {b60, b70}, coverage 10/12. $k=3$: {b60, b70, b80}, coverage 1. $k=4$: same three, $k_{eff}=3$, info
+  `ts.shoulder_short`. With `ts.n_periods` = 6 and $k=3$: $n_F=4$, $k_c=2$ → clusters {117 flat blocks} (medoid b1, $w=117$) and
+  {b61} ($w=1$); every $s_q=1$, so the weighted model equals the actual year: `nl_tail_err_h` = 0 at every rank and system load
+  `dc_w1_rel` = 0. `ts.n_periods` = 4, $k=3$ → `ts.too_many_forced`.
+- **T6s-b (tie):** as above but (70, 37–41, 180) and `ts.shoulder.hours` $=13$: $T^*$ = 200, 190×2, 180×10 (all of b60 and b70),
+  $L^*=180$; $c$: b60 5, b70 5, b80 2 → tie on $c$ and on $\max NL$ (180) → $k=1$ picks b60 (smaller $j$), $k=2$ adds b70.
+- **M23** (select by $\max NL$): $k=1$ picks b80 instead of b60 → `ts.shoulder` must fail.
+- **Identity:** $k=0$ → `periods.csv`, `block_map.csv` equal the F-0.6 run of the same case byte for byte.
 
 ### Rule S — screening curve on the weighted load-duration curve (`rts_gmlc_x_green_cp`; verifier's own code)
 For a single node with no existing units and only thermal candidates (no storage, no VRE), the LP separates by hour, so
