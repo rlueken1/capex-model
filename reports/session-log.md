@@ -633,3 +633,10 @@ A2 sketched as contingent; benchmarks G6 row (Q16 formula, Q17r); data-schema no
 reference, greedy rule, validation, k=0 identity on X-family X(4) + rts_gmlc, w=1/no rescale, Σw, nl_tail_err_h, M23/M24), Q17r in
 `scripts/gate5b/g5b6b_q.py`. Result: g6 file 25 passed / 19 strict xfail (G6-3) / 15 ci-slow skipped; fast tier 1382 passed, 0 failed.
 8 spec ambiguities listed in PLAN "Next" (non-blocking). No src/capex or cases change → no results refresh. Next: G6-3.
+2026-12-12 G6-3 (scheduled; main session as builder, verifier subagent Sonnet for the comparator finding) on `gate-6`: `ts.shoulder` A1
+per formulation 7.1.3a — `src/capex/ts/shoulder.py` (top-H NL hours, greedy by c_j / max NL / j), F-0.7 key gating in `ts/config.py`,
+shoulder picks as forced w=1 periods, `nl_tail_err_h@<r>` in `ts_fit.csv`, `periods_meta.shoulder`, health `ts.shoulder` (+ info
+`ts.shoulder_short`, also checks the shoulder period's NL data so M23 fails); FORMULATION_VERSION F-0.7 (F-0.6 rules now "F-0.6 or F-0.7");
+six judged X cases bumped to F-0.7; workflow inputs `shoulder_k`, `shoulder_hours`. Version-constant tests (g3_fix3, health_fingerprint)
+bumped to F-0.7 as the spec says. Fast tier 1401 passed after fixes (g6 file 44 pass / 15 ci-slow skipped; 2 ci identity tests pass).
+Next: G6-4 tuning sweep on Actions.

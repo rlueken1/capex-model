@@ -78,7 +78,7 @@ ablation identity test and complexity-ledger row.
   as contingent, A1–A10 contract, toy T6s, Q16/Q17r text in benchmarks.md; DECISIONS entry.
 - [x] G6-2 Verifier [Sonnet], branch `gate-6`: tests from F-0.7 only (T6s, greedy rule, `k=0` identity byte-identical on X-family and
   Gate 5 C(n*), w = 1 / no rescale, Σw identity; Q17r in `scripts/gate5b/g5b6b_q.py`); strict xfail until the code exists.
-- [~] G6-3 Builder [Sonnet], branch `gate-6`: `ts.shoulder` A1 in `src/capex/`, outputs (`periods_meta.json`, `nl_tail_err_h`), workflow (claimed 2026-12-13T01:42Z)
+- [x] G6-3 Builder [Sonnet], branch `gate-6`: `ts.shoulder` A1 in `src/capex/`, outputs (`periods_meta.json`, `nl_tail_err_h`), workflow
   switch inputs in `gate5b-expansion.yml`; fast tier green; dashboard refresh.
 - [ ] G6-4 Verifier [Sonnet], branch `gate-6`, Actions: tuning sweep k ∈ {2,4,6} × N ∈ {12,16} on `_x`, `_green_cp` (X(N)+FY(N)) →
   formulation lead freezes (N, k) in DECISIONS → judged runs on all X-family cases + summary; `reports/gate-6-evidence.md` part A.
@@ -102,6 +102,14 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-12 G6-3 done (scheduled): `ts.shoulder` A1 built (`src/capex/ts/shoulder.py`, config F-0.7 gating, health check `ts.shoulder` +
+info `ts.shoulder_short`, `nl_tail_err_h@<r>`, `periods_meta.shoulder`); code version F-0.7; six judged X-family cases bumped to F-0.7;
+`gate5b-expansion.yml` inputs `shoulder_k` (comma list, matrix dim for xn/fy; labels/artifacts get `.k<k>`/`-k<k>` only for k > 0) and
+`shoulder_hours`. G6-2 xfails lifted; verifier subagent fixed the k=0 identity comparator (nested version masking). Load-only smoke at N=12:
+`_x` k=2/4/6 coverage 0.44/0.60/0.71, `_green_cp` 0.38/0.57/0.74. Next: G6-4 — dispatch `gate5b-expansion.yml` on `gate-6` with
+`part=xn`, `cases=rts_gmlc_x,rts_gmlc_x_green_cp`, `n_values=12,16`, `shoulder_k=2,4,6`, then `part=fy` per N (n_star=12 and 16) with the same k list.
+Complexity-ledger row for `ts.shoulder` still to write (G6-4 evidence).**
 
 **2026-12-12 G6-2 done (scheduled): `tests/test_g6_shoulder.py` + `tests/g6lib.py` (25 pass, 19 strict xfail until G6-3, 15 ci/slow), Q17r in `g5b6b_q.py`. Spec ambiguities for the G6-3 builder / G6-10 trace: `periods_meta.shoulder` key names, M23/M24 hook (emulated via `capex.run.load_case` wrap), `ts.shoulder_short` location, Q17r C^fix_pk from outputs, X-family six = `_x,_ret,_hgas,_green,_green_cp,_lcstor`, C(n*) = `rts_gmlc`. Next: G6-3 (builder, Sonnet).**
 
