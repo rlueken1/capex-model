@@ -756,3 +756,13 @@
     (5) Toy T6s (selection, coverage, tie rule, exact weighted year). (6) A2 weight fit sketched only (contingent on A1 failing;
     must first resolve `ts.weights`/block-map consistency). (7) benchmarks.md row G6 with the Q16 X0-basis formula and Q17r.
     Known limit recorded: on greenfield cases NL = load (K0 = 0), as risk R1.
+96. **G6-4 freeze (formulation lead, 2026-12-13, scheduled): `ts.shoulder` frozen at N = 12, k = 2 (H = 100)** per gate-6.md §3.1
+    (smallest (N, k) passing on the tuning cases). Tuning sweep on `gate-6` (fy runs 49142115434 N=12, 49142117416 N=16; xn run
+    49142113471; summary run 49142930846 → `reports/gate5b-data/<case>.k<k>.q.txt`; X0 from Gate 5b runs 48217635751/48288057156).
+    At (12, 2): `_x` Q2 0.54%, Q3 pass (CC Δ10/100 MW, CT Δ70/217 MW), Q15 0.0013, Q16 0.24% (baseline 3.37% F), Q17r ratio 0.51
+    (USE_FY 2,362 vs baseline 10,744 MWh), Q18 pass; `_green_cp` Q2 0.20%, Q3 pass, Q16 0.08% (baseline 0.64%), Q17r 0.27 (USE_FY
+    3,618 vs baseline 7,313 MWh), Q18 pass. (12, 4) fails Q3 on `_x` (CC Δ107 > 100 MW); k = 4 and 6 bring Q16 to ~1e-4 and USE_FY to
+    USE_X0 on both cases, so k = 2 is the smallest pass, not the best fit — recorded so the judged runs are read against that margin.
+    No tolerance or case change. Judged runs: all X-family cases at (12, 2) (gate-6.md §3.2). Sequencing note: the judged `fy` run
+    49143232862 was dispatched at 17:52Z, minutes before this entry was committed; the choice was fixed from the tuning table first
+    and the run's inputs are exactly (12, 2), so nothing was chosen after seeing judged results.
