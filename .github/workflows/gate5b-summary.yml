@@ -14,6 +14,9 @@ on:
         default: "rts_gmlc_x rts_gmlc_x_hgas rts_gmlc_x_ret rts_gmlc_x_lcstor rts_gmlc_x_green rts_gmlc_x_green_cp"
       n_star:
         default: "12"
+      shoulder_k:
+        description: "G6-4: ts.shoulder k values to analyse (space-separated; 0 = Gate 5b labels, output <case>.q.txt; k > 0 -> <case>.k<k>.q.txt)"
+        default: "0"
 permissions:
   contents: write
   actions: read
@@ -46,28 +49,37 @@ jobs:
           done
           echo "SRCS=$srcs" >> "$GITHUB_ENV"
           du -sh "$RUNNER_TEMP/a" || true
-      - name: Assemble run roots
-        run: python scripts/gate5b/assemble_roots.py "$RUNNER_TEMP/roots" $SRCS | tee "$RUNNER_TEMP/inventory.txt"
-      - name: Section-7 analysis per case
+      - name: Assemble run roots (one root per shoulder k)
+        run: |
+          for k in ${{ inputs.shoulder_k }}; do
+            echo "### k = $k" >> "$RUNNER_TEMP/inventory.txt"
+            python scripts/gate5b/assemble_roots.py --k "$k" "$RUNNER_TEMP/roots/k$k" $SRCS | tee -a "$RUNNER_TEMP/inventory.txt" || echo "k=$k: no run folders"
+          done
+      - name: Section-7 analysis per case and k
         run: |
           mkdir -p reports/gate5b-data
           {
-            echo "# gate5b-summary — runs: ${{ inputs.runs }}; workflow run $GITHUB_RUN_ID; commit $GITHUB_SHA"
+            echo "# gate5b-summary — runs: ${{ inputs.runs }}; shoulder k: ${{ inputs.shoulder_k }}; workflow run $GITHUB_RUN_ID; commit $GITHUB_SHA"
             echo; echo '## Inventory'; echo '```'; cat "$RUNNER_TEMP/inventory.txt"; echo '```'
           } > reports/gate5b-data/inventory.md
-          for c in ${{ inputs.cases }}; do
-            { python scripts/gate5b/g5b6b_q.py "$c" "$RUNNER_TEMP/roots/$c" --nstar ${{ inputs.n_star }} 2>&1 || echo "EXIT $?"
-              echo; echo "## n-convergence (information only)"
-              python scripts/gate5b/g5b6b_nconv.py "$c" "$RUNNER_TEMP/roots/$c" 2>&1 || echo "EXIT $?"
-            } > "reports/gate5b-data/$c.q.txt"
-            tail -n 5 "reports/gate5b-data/$c.q.txt"
+          for k in ${{ inputs.shoulder_k }}; do
+            sfx=""; [ "$k" != "0" ] && sfx=".k$k"
+            for c in ${{ inputs.cases }}; do
+              out="reports/gate5b-data/$c$sfx.q.txt"
+              { echo "# shoulder k = $k"
+                python scripts/gate5b/g5b6b_q.py "$c" "$RUNNER_TEMP/roots/k$k/$c" --nstar ${{ inputs.n_star }} 2>&1 || echo "EXIT $?"
+                echo; echo "## n-convergence (information only)"
+                python scripts/gate5b/g5b6b_nconv.py "$c" "$RUNNER_TEMP/roots/k$k/$c" 2>&1 || echo "EXIT $?"
+              } > "$out"
+              tail -n 5 "$out"
+            done
           done
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/gate5b-data
-          git commit -m "gate5b-summary: section-7 results from runs ${{ inputs.runs }} (workflow run $GITHUB_RUN_ID)" || exit 0
+          git commit -m "gate5b-summary: section-7 results from runs ${{ inputs.runs }} k=${{ inputs.shoulder_k }} (workflow run $GITHUB_RUN_ID)" || exit 0
           for i in 1 2 3; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 10
