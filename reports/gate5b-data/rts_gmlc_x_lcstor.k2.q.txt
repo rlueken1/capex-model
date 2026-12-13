@@ -1,0 +1,21 @@
+# shoulder k = 2
+## rts_gmlc_x_lcstor
+X0: not available -> Q2, Q3, Q3g, Q16, Q17, Q17r, Q18 not judged
+
+X(8): not available
+
+### X(12)  Z = 1,679,759,682.50
+Q15 = 0.002707 (limit 0.05) PASS; full W1/mean = 0.03145
+
+X(16): not available
+
+X(24): not available
+
+## n-convergence (information only)
+## rts_gmlc_x_lcstor: new MW by tech
+                 12
+resource_id        
+battery_4h    343.9
+gas_cc        926.3
+gas_ct       1902.9
+Z: X12 1,679,759,683

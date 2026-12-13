@@ -18,23 +18,14 @@ Q17 (old, reported) USE_FY = 3,617.6028 MWh vs limit 3,092.6012 (USE_X0 2,421.86
 Q17r (JUDGED) USE_FY - USE_X0 = 1,195.7332 MWh vs dK*h* = 338.69 MW x 13.033 h = 4,414.0878 MWh (pk = gas_ct, x_pk 3,386.9 MW, sum x 11,508.9 MW, MC 43.32, Cfix 129,762 $/MW-yr; ratio 0.271) PASS; old Q17 above is reported only
 Q18 q05 err = 0 $/MWh (0 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 5.67e-05 (info)
 
-### X(16)  Z = 3,604,364,344.10
-Q2 = 1.819e-03 (limit 0.02) PASS
-               x        x0    diff    limit    ok  x0_total_share  range_pending
-gas_cc  8107.133  8121.956  14.823  812.196  True           0.706           True
-gas_ct  3333.020  3386.936  53.916  338.694  True           0.294           True
-Q15 = 0.0004791 (limit 0.05) PASS; full W1/mean = 0.155
-Q16 (Z_FY on X0 basis = 3,613,918,468.56; raw FY total 2,219,424,007.82) = 8.274e-04 (limit 0.01, >= 0 by C8) PASS
-Q17 (old, reported) USE_FY = 3,617.6028 MWh vs limit 3,092.6012 (USE_X0 2,421.8696, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 21, X0 13
-Q17r (JUDGED) USE_FY - USE_X0 = 1,195.7332 MWh vs dK*h* = 338.69 MW x 13.033 h = 4,414.0878 MWh (pk = gas_ct, x_pk 3,386.9 MW, sum x 11,508.9 MW, MC 43.32, Cfix 129,762 $/MW-yr; ratio 0.271) PASS; old Q17 above is reported only
-Q18 q05 err = 0 $/MWh (0 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 5.67e-05 (info)
+X(16): not available
 
 X(24): not available
 
 ## n-convergence (information only)
 ## rts_gmlc_x_green_cp: new MW by tech
-                 12      16
-resource_id                
-gas_cc       8098.1  8107.1
-gas_ct       3342.0  3333.0
-Z: X12 3,603,798,787, X16 3,604,364,344
+                 12
+resource_id        
+gas_cc       8098.1
+gas_ct       3342.0
+Z: X12 3,603,798,787
