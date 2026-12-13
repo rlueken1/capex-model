@@ -80,7 +80,7 @@ ablation identity test and complexity-ledger row.
   Gate 5 C(n*), w = 1 / no rescale, Σw identity; Q17r in `scripts/gate5b/g5b6b_q.py`); strict xfail until the code exists.
 - [x] G6-3 Builder [Sonnet], branch `gate-6`: `ts.shoulder` A1 in `src/capex/`, outputs (`periods_meta.json`, `nl_tail_err_h`), workflow
   switch inputs in `gate5b-expansion.yml`; fast tier green; dashboard refresh.
-- [ ] G6-4 Verifier [Sonnet], branch `gate-6`, Actions: tuning sweep k ∈ {2,4,6} × N ∈ {12,16} on `_x`, `_green_cp` (X(N)+FY(N)) →
+- [~] G6-4 Verifier [Sonnet], branch `gate-6`, Actions: tuning sweep k ∈ {2,4,6} × N ∈ {12,16} on `_x`, `_green_cp` (X(N)+FY(N)) → (claimed 2026-12-13T17:42Z)
   formulation lead freezes (N, k) in DECISIONS → judged runs on all X-family cases + summary; `reports/gate-6-evidence.md` part A.
   (G6-4b contingent: A2 spec → tests → build → judge, only if A1 fails at N = 12 and 16.)
 - [ ] G6-5 Builder [Sonnet], branch `gate-6` (C6-1): build-range speed-up; then Actions X0r for judged cases and `_lcstor` X0.
