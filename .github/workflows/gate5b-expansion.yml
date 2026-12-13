@@ -46,6 +46,16 @@ on:
         required: true
         type: string
         default: "rts_gmlc_x,rts_gmlc_x_hgas,rts_gmlc_x_ret,rts_gmlc_x_lcstor"
+      shoulder_k:
+        description: "ts.shoulder.k values for xn and fy (F-0.7, formulation 7.1.3a; 0 = off), comma separated, e.g. 2,4,6 (G6-4)"
+        required: true
+        type: string
+        default: "0"
+      shoulder_hours:
+        description: "ts.shoulder.hours H (used only where k > 0; DECISIONS 94: 100)"
+        required: true
+        type: string
+        default: "100"
       xn_ranges:
         description: "part=xn: also compute build ranges at each X(n) (aux LPs; ~70x the main solve at X(8) on Actions, 2026-12-09)"
         required: true
@@ -72,6 +82,7 @@ jobs:
       cases: ${{ steps.lists.outputs.cases }}
       n_values: ${{ steps.lists.outputs.n_values }}
       slow_cases: ${{ steps.lists.outputs.slow_cases }}
+      k_values: ${{ steps.lists.outputs.k_values }}
     steps:
       - name: JSON lists from the comma-separated inputs
         id: lists
@@ -79,6 +90,7 @@ jobs:
           CASES: ${{ inputs.cases }}
           N_VALUES: ${{ inputs.n_values }}
           SLOW_CASES: ${{ inputs.slow_cases }}
+          K_VALUES: ${{ inputs.shoulder_k }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
@@ -87,6 +99,7 @@ jobs:
           print("cases=" + json.dumps(items("CASES")))
           print("n_values=" + json.dumps([int(x) for x in items("N_VALUES")]))
           print("slow_cases=" + json.dumps(items("SLOW_CASES")))
+          print("k_values=" + json.dumps([int(x) for x in items("K_VALUES")]))
           PY
 
   x0:
@@ -138,6 +151,11 @@ jobs:
       matrix:
         case: ${{ fromJSON(needs.setup.outputs.cases) }}
         n: ${{ fromJSON(needs.setup.outputs.n_values) }}
+        k: ${{ fromJSON(needs.setup.outputs.k_values) }}
+    env:
+      # ts.shoulder (F-0.7): switches and label/artifact suffix only when k > 0, so k = 0 runs keep the Gate 5b names
+      SH: ${{ matrix.k > 0 && format('--switch ts.shoulder.k={0} --switch ts.shoulder.hours={1}', matrix.k, inputs.shoulder_hours) || '' }}
+      SFX: ${{ matrix.k > 0 && format('.k{0}', matrix.k) || '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -154,8 +172,8 @@ jobs:
         env:
           RANGES: ${{ inputs.xn_ranges && 'on' || 'off' }}
         run: |
-          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "xn.${{ matrix.case }}.X${{ matrix.n }}" --out "$RUNNER_TEMP/out" \
-            $CLUSTER --switch ts.n_periods=${{ matrix.n }} --switch audit.build_range=$RANGES
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "xn.${{ matrix.case }}.X${{ matrix.n }}$SFX" --out "$RUNNER_TEMP/out" \
+            $CLUSTER --switch ts.n_periods=${{ matrix.n }} --switch audit.build_range=$RANGES $SH
       - name: Step summary
         if: always()
         run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -163,7 +181,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gate5b-xn-${{ matrix.case }}-${{ matrix.n }}
+          name: gate5b-xn-${{ matrix.case }}-${{ matrix.n }}${{ matrix.k > 0 && format('-k{0}', matrix.k) || '' }}
           path: ${{ runner.temp }}/out
           retention-days: 30
 
@@ -176,6 +194,10 @@ jobs:
       fail-fast: false
       matrix:
         case: ${{ fromJSON(needs.setup.outputs.cases) }}
+        k: ${{ fromJSON(needs.setup.outputs.k_values) }}
+    env:
+      SH: ${{ matrix.k > 0 && format('--switch ts.shoulder.k={0} --switch ts.shoulder.hours={1}', matrix.k, inputs.shoulder_hours) || '' }}
+      SFX: ${{ matrix.k > 0 && format('.k{0}', matrix.k) || '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -190,12 +212,12 @@ jobs:
         run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
       - name: X(n*)
         run: |
-          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.X${{ inputs.n_star }}" --out "$RUNNER_TEMP/out" \
-            $CLUSTER --switch ts.n_periods=${{ inputs.n_star }}
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.X${{ inputs.n_star }}$SFX" --out "$RUNNER_TEMP/out" \
+            $CLUSTER --switch ts.n_periods=${{ inputs.n_star }} $SH
       - name: FY(n*) (X(n*) builds fixed, full_blocks, inter_period=all)
         run: |
-          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.FY${{ inputs.n_star }}" --out "$RUNNER_TEMP/out" \
-            $FULL --fixed-fleet "$RUNNER_TEMP/out/fy.${{ matrix.case }}.X${{ inputs.n_star }}"
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.FY${{ inputs.n_star }}$SFX" --out "$RUNNER_TEMP/out" \
+            $FULL --fixed-fleet "$RUNNER_TEMP/out/fy.${{ matrix.case }}.X${{ inputs.n_star }}$SFX"
       - name: Step summary
         if: always()
         run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -203,7 +225,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gate5b-fy-${{ matrix.case }}
+          name: gate5b-fy-${{ matrix.case }}${{ matrix.k > 0 && format('-k{0}', matrix.k) || '' }}
           path: ${{ runner.temp }}/out
           retention-days: 30
 

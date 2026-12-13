@@ -1,4 +1,5 @@
-"""Hook 13 health checks for the time-series aggregation (formulation 8.13): `ts.weights`, `ts.assignment`, `ts.data_copy`, `ts.fit`."""
+"""Hook 13 health checks for the time-series aggregation (formulation 8.13): `ts.weights`, `ts.assignment`, `ts.data_copy`, `ts.fit`
+and (F-0.7, `ts.shoulder.k` > 0) `ts.shoulder` with the info `ts.shoulder_short`."""
 from __future__ import annotations
 
 import numpy as np
@@ -6,6 +7,7 @@ import numpy as np
 from .. import econ
 from ..data import AVAIL_ZERO_BELOW, Case, days_in_year, read_deflator
 from ..ts.features import DAILY
+from ..ts import shoulder as shoulder_mod
 from ..ts.profiles import copy_blocks
 from ..ts.source import DAY_H, Fleet, Source, read_fleet, read_source
 from .solved import Solved
@@ -109,8 +111,53 @@ def fit_check(case: Case) -> dict:
     return _row("ts.fit", "warn" if over else "pass", len(over), 0, "; ".join(over) or "within warn thresholds")
 
 
+def _system_nl(demand: np.ndarray, avail: np.ndarray, k0: np.ndarray) -> np.ndarray:
+    """(P, 72) system net load from period demand (Z, P, 72) and VRE availability (R_vre, P, 72)."""
+    return demand.sum(axis=0) - np.tensordot(k0, avail, axes=(0, 0))
+
+
+def shoulder_checks(case: Case) -> list[dict]:
+    """`ts.shoulder` (7.1.3a, 8.13): recompute T*, c_j, the greedy list, k_eff and coverage from the source case; the periods
+    with reason `shoulder` must be exactly that list, forced, w = 1, mapped only to themselves in `block_map`, and carry the
+    source block's system net load unscaled. Value = number of violations. Info `ts.shoulder_short` when k_eff < k."""
+    cfg, per = case.ts.config, case.ts.periods
+    src, fleet = read_source(case.tables, days_in_year(case.model_year), list(case.zones)), read_fleet(case.tables)
+    reasons = per["forced_reason"].fillna("").astype(str).to_numpy()
+    is_sh = reasons == shoulder_mod.REASON
+    other = {int(j) for j, r in zip(case.ts.rep_block, reasons) if r and r != shoulder_mod.REASON}
+    sh = shoulder_mod.select(shoulder_mod.system_net_load(src, fleet), other, cfg.shoulder_hours, cfg.shoulder_k)
+    got = sorted(int(j) for j in case.ts.rep_block[is_sh])
+    bad = int(got != sorted(sh.blocks))
+    pids = np.asarray(list(case.periods))[is_sh]
+    w = np.asarray(case.w, float)[is_sh]
+    bad += int((np.abs(w - 1.0) > TOL_WEIGHT).sum()) + int((per["rep_kind"].to_numpy()[is_sh] != "forced").sum())
+    bm = case.block_map
+    bad += sum(list(bm.loc[bm["period_id"] == p, "block_j"]) != [int(j) + 1] for p, j in zip(pids, case.ts.rep_block[is_sh]))
+    vre = [list(case.gen.ids).index(r) for r in fleet.vre_ids]
+    p_idx = np.flatnonzero(is_sh)
+    pre = copy_blocks(src, case.ts.rep_block[p_idx])
+    want_av = pre.avail[[src.avail_ids.index(r) for r in fleet.vre_ids]]
+    want_av = np.where(want_av < AVAIL_ZERO_BELOW, 0.0, want_av)
+    want = _system_nl(pre.demand, want_av, fleet.vre_k0)
+    have = _system_nl(case.demand[:, p_idx], case.gen.avail[vre][:, p_idx], fleet.vre_k0)
+    data_dev = _worst(have, want)
+    bad += int(data_dev > TOL_COPY)
+    meta = case.ts.meta.get("shoulder", {})
+    cov_dev = abs(float(meta.get("coverage", np.nan)) - sh.coverage)
+    bad += int(not cov_dev <= TOL_COPY)
+    rows = [_hard("ts.shoulder", bad, 0, f"{bad} violations: shoulder blocks {[j + 1 for j in got]} vs recomputed "
+                  f"{sorted(j + 1 for j in sh.blocks)}, H {sh.hours}, L* {sh.l_star:.6g}, k {sh.k}, k_eff {sh.k_eff}, "
+                  f"coverage {sh.coverage:.6g} (|diff| {cov_dev:.3g}), net-load copy {data_dev:.3g}")]
+    if sh.k_eff < sh.k:
+        rows.append(_row(shoulder_mod.SHORT, "pass", sh.k_eff, sh.k, f"info: k_eff = {sh.k_eff} < k = {sh.k} "
+                         "(fewer unforced blocks hold top-H net-load hours)"))
+    return rows
+
+
 def ts_checks(sv: Solved) -> list[dict]:
-    """The F-0.5 `ts` health family for a case carrying an aggregation record."""
+    """The F-0.5 `ts` health family for a case carrying an aggregation record (+ `ts.shoulder` with k > 0, F-0.7)."""
     case = sv.case
     checks = [weights_check(case), assignment_check(case), data_copy_check(case)]
+    if case.ts.config.shoulder_k > 0:
+        checks += shoulder_checks(case)
     return checks + [fit_check(case)] if case.ts.fit is not None else checks

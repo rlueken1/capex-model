@@ -6,7 +6,7 @@ Usage:  python scripts/make_x_family.py [--only hgas,lcstor,...] [--gas-price 7.
 Reads cases/rts_gmlc, cases/rts_gmlc_x and cases/rts_gmlc_nodal (never writes to them) and writes
 cases/rts_gmlc_x_{hgas,lcstor,ret,green,green_cp,nodal,rep2,rep4,rep7,tr2,tr4,tr8}. Deterministic (no randomness, no network);
 rerunning reproduces every file byte for byte, sha256 pins included. Case files go through convert_rts_gmlc.write_case, then
-case.yaml is stamped `formulation_version: F-0.6` (build certificates, G5b-4a). All build decisions stay linear (DECISIONS 77).
+case.yaml is stamped `formulation_version: F-0.6` (build certificates, G5b-4a); the judged six are F-0.7 (`ts.shoulder`, DECISIONS 95(2)). All build decisions stay linear (DECISIONS 77).
 Every new cell carries source_id / vintage / method / basis / confidence (docs/data-sources.md); the [A] knobs are recorded in each
 case's assumptions.csv together with the screen that fixed them.
 """
@@ -105,11 +105,14 @@ def cells_of(df: pd.DataFrame, drop_keys=(), table="resources") -> list:
     return [r for r in recs if not (r["table"] == table and r["row_key"] in set(drop_keys))]
 
 
+JUDGED_F07 = ("rts_gmlc_x_ret", "rts_gmlc_x_hgas", "rts_gmlc_x_green", "rts_gmlc_x_green_cp", "rts_gmlc_x_lcstor")   # DECISIONS 95(2)
+
+
 def emit(cid: str, desc: str, owned: dict, shared: dict, switches: dict, cells: list, notes: pd.DataFrame, readme: str) -> Path:
     out = CASES / cid
     C.write_case(out, cid, desc, owned, shared, switches, cells, notes, finance_default="x_simple_crf")
     cfg = yaml.safe_load((out / "case.yaml").read_text())
-    cfg["formulation_version"] = "F-0.6"
+    cfg["formulation_version"] = "F-0.7" if cid in JUDGED_F07 else "F-0.6"
     (out / "case.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
     (out / "README.md").write_text(readme)
     print(f"wrote {cid}")

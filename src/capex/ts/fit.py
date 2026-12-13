@@ -117,9 +117,25 @@ def _pair(actual: np.ndarray, model: np.ndarray, daily: bool) -> tuple[np.ndarra
     return actual.reshape(-1, DAY_H).mean(axis=1), model.reshape(model.shape[0], -1, DAY_H).mean(axis=2)
 
 
-def fit_report(src: Source, fleet: Fleet, plan: Plan, w: np.ndarray, pre: PeriodData, post: PeriodData) -> pd.DataFrame:
+TAIL_RANKS = (1, 13, 50, 100)
+
+
+def nl_tail_rows(actual: np.ndarray, model: np.ndarray, w: np.ndarray, hours: int) -> list[tuple[str, str, float]]:
+    """`nl_tail_err_h@<r>` (F-0.7) for r in {1, 13, 50, 100, H} (distinct, <= H_y): weighted model hours with NL >= L_r minus
+    actual hours >= L_r, L_r = r-th largest actual hourly value; model = post-rescale (P, 72) with weight w_p."""
+    desc = np.sort(actual)[::-1]
+    rows = []
+    for r in sorted({*TAIL_RANKS, hours} & set(range(1, actual.size + 1))):
+        level = desc[r - 1]
+        value = float((w * (model >= level).sum(axis=1)).sum()) - float((actual >= level).sum())
+        rows.append((RAMP_SERIES, f"nl_tail_err_h@{r}", value))
+    return rows
+
+
+def fit_report(src: Source, fleet: Fleet, plan: Plan, w: np.ndarray, pre: PeriodData, post: PeriodData,
+               shoulder_hours: int | None = None) -> pd.DataFrame:
     """One row per (series, metric): energy_err_pre, peak_err, trough_err, dc_w1_rel, dc_nrmse, profile_nrmse, ramp_dc_w1_rel
-    (system net load only) and the global corr_max_abs."""
+    (system net load only), `nl_tail_err_h@<r>` (only with `ts.shoulder.k` > 0: `shoulder_hours` = H) and the global corr_max_abs."""
     actual = series_set(src, fleet, src.demand, src.avail, src.daily(src.phi))
     model = series_set(src, fleet, post.demand, post.avail, post.phi[:, :, ::DAY_H])
     model_pre = series_set(src, fleet, pre.demand, pre.avail, pre.phi[:, :, ::DAY_H])
@@ -132,5 +148,7 @@ def fit_report(src: Source, fleet: Fleet, plan: Plan, w: np.ndarray, pre: Period
         if name == RAMP_SERIES:
             metrics["ramp_dc_w1_rel"] = _ramp_w1(src, a, m, w)
         rows += [(name, k, v) for k, v in metrics.items()]
+    if shoulder_hours is not None:
+        rows += nl_tail_rows(actual[RAMP_SERIES], model[RAMP_SERIES].reshape(plan.n_periods, -1), w, shoulder_hours)
     rows.append(("corr", "corr_max_abs", corr_max_abs(actual, {k: v.reshape(plan.n_periods, -1) for k, v in model.items()}, w)))
     return pd.DataFrame(rows, columns=COLUMNS)

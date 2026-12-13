@@ -31,7 +31,7 @@ import g6lib as L
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gate5b"))
 REPO = Path(__file__).resolve().parents[1]
-XFAIL = pytest.mark.xfail(strict=True, reason="Gate 6, G6-3: ts.shoulder not built")
+XFAIL = lambda f: f                                           # G6-3 built ts.shoulder: the strict xfail markers are lifted
 CLUSTERED = {"ts.mode": "clustered"}
 H_Y = 8784                                                    # 2020, 366 d
 
@@ -387,8 +387,24 @@ def _mask_json(o):
     return o
 
 
+_NEST_MASK = re.compile(r"version|git|dirty", re.I)
+
+
+def _strip_nested(o):
+    """Spec A10 / section 7.1.11: "version and git fields masked" and "only the fingerprint changes once (code version)": the case manifest
+    kept verbatim in components['config'] carries `formulation_version` (F-0.6 vs F-0.7), so version/git keys are masked at any depth.
+    Also (7.1.11 "With k = 0 (or the keys absent) an F-0.7 case is A10-identical"): a `ts.shoulder.*` switch explicitly at its off value 0
+    is the same input as the key being absent, so it is dropped. Any other config difference (e.g. ts.n_periods) is kept."""
+    if isinstance(o, dict):
+        return {k: _strip_nested(v) for k, v in o.items()
+                if not _NEST_MASK.search(str(k)) and not (str(k).startswith("ts.shoulder.") and v == 0 and not isinstance(v, bool))}
+    if isinstance(o, list):
+        return [_strip_nested(v) for v in o]
+    return o
+
+
 def _components(fp):
-    return {k: v for k, v in fp.components.items() if not _MASK.search(str(k))}
+    return _strip_nested({k: v for k, v in fp.components.items() if not _MASK.search(str(k))})
 
 
 def _same_outputs(a: Path, b: Path, fa=None, fb=None) -> list[str]:
@@ -423,6 +439,8 @@ def test_identity_comparator_is_deterministic_on_f06_t6s(tmp_path_factory):
     assert _same_outputs(r1[3], root / "o", r1[2], fp2) == []
     r3 = _t6s(tmp_path_factory, 5, version="F-0.6", tag="ctl_c")
     assert _same_outputs(r1[3], r3[3], r1[2], r3[2]) != []
+    # non-vacuity: the components comparison itself (not only CSVs) sees a real LP-relevant config difference (ts.n_periods 6 vs 5)
+    assert _components(r1[2]) != _components(r3[2])
 
 
 @XFAIL

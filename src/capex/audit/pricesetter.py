@@ -9,7 +9,7 @@ import pandas as pd
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
-from .. import F06_FORMULATION
+from .. import F06_FORMULATIONS
 from .duals import Economics
 from .solved import Solved
 
@@ -171,7 +171,7 @@ def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) ->
     invest = (x > tq[:, 0, 0]) & (x < gen.xmax - tq[:, 0, 0])
     tie_gen, kind, rent_cost, tie_cost = inisl_g & near_mc & (present & ~interior)[None], "gen", mc_b, None
     tie = _gen_class("TIE_AT_BOUND", present & ~interior, np.ones_like(near_mc), inisl_g & near_mc)
-    if case.formulation_version == F06_FORMULATION:       # storage at its power bound joins both classes (formulation 4)
+    if case.formulation_version in F06_FORMULATIONS:       # storage at its power bound joins both classes (formulation 4)
         sb = _storage_bound(sv, eco, isl, tol_pi)
         kind, n_g = "resource", len(gen.ids)
         cand = np.concatenate([tie_gen, sb.tie], axis=1)

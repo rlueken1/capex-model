@@ -12,6 +12,7 @@ import pandas as pd
 from .. import F05_FORMULATIONS
 from ..errors import DataError
 from . import forced as forced_mod
+from . import shoulder as shoulder_mod
 from .config import TsConfig, read_config
 from .features import FeatureSpace, feature_space
 from .fit import fit_report
@@ -68,9 +69,11 @@ def _block_map(year: int, src: Source, ids: list[str], plan: Plan) -> pd.DataFra
                          "hours": [T_BLOCK] * src.n_blocks + [src.h_r] * bool(src.r_days)})
 
 
-def _meta(cfg: TsConfig, year: int, src: Source, space: FeatureSpace, plan: Plan, infos: list[dict]) -> dict:
+def _meta(cfg: TsConfig, year: int, src: Source, space: FeatureSpace, plan: Plan, infos: list[dict],
+          shoulder: shoulder_mod.Shoulder | None = None) -> dict:
     merges = [list(m) for m in plan.merges]
-    return {
+    extra = {"shoulder": shoulder.as_dict()} if shoulder is not None else {}
+    return {**extra,
         "aggregation_version": AGGREGATION_VERSION, "seed": "none", "config": cfg.as_dict(), "year": year,
         "n_blocks": src.n_blocks, "remainder_days": src.r_days,
         "features": [{"group": s.group, "key": s.key, "mu": s.mu, "sd": s.sd, "zeta": z, "columns": s.n_g}
@@ -131,8 +134,23 @@ def _full_blocks(tables, cfg, year, src, space) -> Applied:
     return Applied({**_filtered(tables, src.period_ids[-1]), "periods": periods}, rec, _block_map(year, src, ids, plan))
 
 
+def _with_shoulder(src: Source, fleet, cfg: TsConfig, picks: list[forced_mod.Pick], infos: list[dict]
+                   ) -> shoulder_mod.Shoulder | None:
+    """7.1.3a after 7.1.3: append the shoulder blocks to `picks` (and the short-of-k info to `infos`); None when k = 0."""
+    if cfg.shoulder_k == 0:
+        return None
+    sh = shoulder_mod.select(shoulder_mod.system_net_load(src, fleet), {p.block for p in picks}, cfg.shoulder_hours,
+                             cfg.shoulder_k)
+    picks += [forced_mod.Pick(j, shoulder_mod.REASON, float(sh.c[j])) for j in sh.blocks]
+    if sh.k_eff < sh.k:
+        infos.append({"code": shoulder_mod.SHORT, "k": sh.k, "k_eff": sh.k_eff,
+                      "why": "fewer unforced blocks hold top-H net-load hours than ts.shoulder.k"})
+    return sh
+
+
 def _clustered(tables, cfg, year, src, space, fleet) -> Applied:
     picks, infos = forced_mod.select(src, fleet, cfg, space, year)
+    sh = _with_shoulder(src, fleet, cfg, picks, infos)
     plan = cluster_plan(src, space, cfg, picks)
     w = weights(src, plan)
     pre = copy_blocks(src, plan.rep_block)
@@ -146,8 +164,8 @@ def _clustered(tables, cfg, year, src, space, fleet) -> Applied:
         out["availability"] = _long("resource_id", src.avail_ids, ids, post.avail, "availability_frac")
     if "fuel_prices" in tables:
         out["fuel_prices"] = _long("fuel_hub", src.hubs, ids, post.phi, "price_usd_mmbtu")
-    rec = TsRecord(cfg, periods, plan.rep_block, rescale_df, fit_report(src, fleet, plan, w, pre, post),
-                   _meta(cfg, year, src, space, plan, infos))
+    fit = fit_report(src, fleet, plan, w, pre, post, cfg.shoulder_hours if sh is not None else None)
+    rec = TsRecord(cfg, periods, plan.rep_block, rescale_df, fit, _meta(cfg, year, src, space, plan, infos, sh))
     return Applied(out, rec, _block_map(year, src, ids, plan))
 
 

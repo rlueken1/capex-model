@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATION, SCHEMA_VERSION, econ, network
+from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, network
 from . import ts as tsmod
 from .config import NetworkTolerances, Tolerances
 from .errors import DataError
@@ -194,7 +194,7 @@ def read_manifest(case_dir: Path) -> dict:
 
 def check_solver_options(manifest: dict) -> None:
     """`solver.options` of an F-0.6 case may set only the keys of formulation 4 "Solver options"; earlier versions pass through."""
-    if manifest["formulation_version"] != F06_FORMULATION:
+    if manifest["formulation_version"] not in F06_FORMULATIONS:
         return
     unknown = sorted(set((manifest.get("solver") or {}).get("options") or {}) - set(F06_SOLVER_OPTIONS))
     if unknown:
@@ -256,8 +256,8 @@ def build_range_mode(value) -> bool | tuple[str, ...]:
 
 def check_build_range_switch(switches: dict, formulation_version: str) -> None:
     if "audit.build_range" in switches and build_range_mode(switches["audit.build_range"]) \
-            and formulation_version != F06_FORMULATION:
-        raise DataError(f"switch audit.build_range requires formulation_version {F06_FORMULATION}")
+            and formulation_version not in F06_FORMULATIONS:
+        raise DataError(f"switch audit.build_range requires formulation_version in {F06_FORMULATIONS}")
 
 
 def check_build_range_techs(case: "Case") -> None:

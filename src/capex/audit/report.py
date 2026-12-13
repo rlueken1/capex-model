@@ -6,7 +6,7 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 import pandas as pd
 
-from .. import F06_FORMULATION, storage_link
+from .. import F06_FORMULATIONS, storage_link
 from ..data import build_range_mode
 from . import conditioning as cond
 from . import duals, economics
@@ -72,7 +72,7 @@ def _main_audit(sv: Solved) -> Audit:
         curtail_unserved=economics.curtailment_unserved(sv),
         price_setter=_setter(sv, eco, net), network=net,
         link=link_report(sv, eco, link) if link else None,
-        build_cert=build_certificates(sv, eco, duality) if sv.case.formulation_version == F06_FORMULATION else None)
+        build_cert=build_certificates(sv, eco, duality) if sv.case.formulation_version in F06_FORMULATIONS else None)
 
 
 def _check(check_id: str, family: str, value: float, tolerance: float, detail: str = "") -> dict:
@@ -177,7 +177,7 @@ NO_BASIS_SKIPPED = ("basis_valid", "price_setter.basis", "comp_slack", "zero_pro
 
 def _skip_without_basis(sv: Solved, checks: pd.DataFrame) -> pd.DataFrame:
     """F-0.6 run without a valid basis (IPM without crossover, PDLP): the basis-dependent rows read `skipped: no basis`."""
-    if sv.sol.basis_valid or sv.case.formulation_version != F06_FORMULATION:
+    if sv.sol.basis_valid or sv.case.formulation_version not in F06_FORMULATIONS:
         return checks
     rows = checks["check_id"].isin(NO_BASIS_SKIPPED)
     checks.loc[rows, ["status", "value", "tolerance", "detail"]] = ["skipped", np.nan, np.nan, "skipped: no basis"]
