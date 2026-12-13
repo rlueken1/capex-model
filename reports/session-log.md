@@ -640,3 +640,8 @@ shoulder picks as forced w=1 periods, `nl_tail_err_h@<r>` in `ts_fit.csv`, `peri
 six judged X cases bumped to F-0.7; workflow inputs `shoulder_k`, `shoulder_hours`. Version-constant tests (g3_fix3, health_fingerprint)
 bumped to F-0.7 as the spec says. Fast tier 1401 passed after fixes (g6 file 44 pass / 15 ci-slow skipped; 2 ci identity tests pass).
 Next: G6-4 tuning sweep on Actions.
+2026-12-13 G6-4 (scheduled; main session as verifier + formulation lead for the freeze, no subagent) on `gate-6`: Actions sweep k∈{2,4,6}×N∈{12,16}
+on `_x`/`_green_cp` → freeze (12, 2) (DECISIONS 96) → judged fy run 49143232862 on all six. Q16 passes 5/5 (worst 0.25%, baseline 3/5);
+`_x`, `_ret`, `_green`, `_green_cp` pass all rows; `_hgas` FAILS Q3 CT (589 vs 754 MW), Q17r 2.34×, cost 3×; `_lcstor` Q15 only (no X0).
+Diagnostics: k=4 fixes `_hgas`; (16,4) passes accuracy on all three cases run. Tooling: summary workflow k-aware + test; fast tier 1403 passed.
+Needs owner (blocking re-judge): re-freeze at (16, 4) [recommended] vs A2. No src/capex or cases change → no results refresh.

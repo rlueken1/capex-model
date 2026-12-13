@@ -80,9 +80,10 @@ ablation identity test and complexity-ledger row.
   Gate 5 C(n*), w = 1 / no rescale, Σw identity; Q17r in `scripts/gate5b/g5b6b_q.py`); strict xfail until the code exists.
 - [x] G6-3 Builder [Sonnet], branch `gate-6`: `ts.shoulder` A1 in `src/capex/`, outputs (`periods_meta.json`, `nl_tail_err_h`), workflow
   switch inputs in `gate5b-expansion.yml`; fast tier green; dashboard refresh.
-- [~] G6-4 Verifier [Sonnet], branch `gate-6`, Actions: tuning sweep k ∈ {2,4,6} × N ∈ {12,16} on `_x`, `_green_cp` (X(N)+FY(N)) → (claimed 2026-12-13T17:42Z)
+- [x] G6-4 Verifier [Sonnet], branch `gate-6`, Actions: tuning sweep k ∈ {2,4,6} × N ∈ {12,16} on `_x`, `_green_cp` (X(N)+FY(N)) →
   formulation lead freezes (N, k) in DECISIONS → judged runs on all X-family cases + summary; `reports/gate-6-evidence.md` part A.
   (G6-4b contingent: A2 spec → tests → build → judge, only if A1 fails at N = 12 and 16.)
+  **Done 2026-12-13: Part A FAILS as judged at frozen (12, 2) on `_hgas` (Q3 CT, Q17r, cost); 4/5 pass. Owner question below.**
 - [ ] G6-5 Builder [Sonnet], branch `gate-6` (C6-1): build-range speed-up; then Actions X0r for judged cases and `_lcstor` X0.
 - [ ] G6-6 Fix item [Sonnet] + verifier subagent, branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values; DECISIONS 90).
 - [ ] G6-7 Data lead [Sonnet], branch `gate-6` (B): `cases/genx_3zone`, `scripts/convert_genx.py`, `genx-crosscheck.yml` (GenX pinned, matched options).
@@ -102,6 +103,15 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**Needs owner (blocking G6-4b / Part A re-judge; `reports/gate-6-evidence.md` A.5):** A1 frozen at (N, k) = (12, 2) (DECISIONS 96)
+passes `_x`, `_ret`, `_green`, `_green_cp` but fails `_hgas` (Q3 CT 589 vs 754 MW, Q17r 2.34×, solve 3×). Diagnostics: k = 4 fixes every
+`_hgas` accuracy row; (16, 4) is the only pair passing accuracy on `_x`, `_green_cp`, `_hgas`; `_hgas` cost fails at every k > 0.
+Options (a) owner re-freezes at (16, 4) and all six are re-judged [recommended]; (b) keep FAIL and build A2 (G6-4b); (c) (a) then A2 if needed.
+
+**2026-12-13 G6-4 done (scheduled):** sweep + freeze (DECISIONS 96) + judged runs + evidence Part A (A.1–A.5). Summary workflow is now
+k-aware (`shoulder_k` input → `reports/gate5b-data/<case>.k<k>.q.txt`). Still to read for Part A: Rule S on `_green_cp`, C1–C9/L1/UNEXPLAINED
+with the feature on, complexity-ledger row `ts.shoulder`. Next gate item: G6-5 (C6-1 build-range speed-up), independent of the owner answer.
 
 **2026-12-12 G6-3 done (scheduled): `ts.shoulder` A1 built (`src/capex/ts/shoulder.py`, config F-0.7 gating, health check `ts.shoulder` +
 info `ts.shoulder_short`, `nl_tail_err_h@<r>`, `periods_meta.shoulder`); code version F-0.7; six judged X-family cases bumped to F-0.7;
