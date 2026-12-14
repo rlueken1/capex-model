@@ -57,12 +57,12 @@ on:
         type: string
         default: "100"
       xn_ranges:
-        description: "part=xn: also compute build ranges at each X(n) (aux LPs; ~70x the main solve at X(8) on Actions, 2026-12-09)"
+        description: "part=xn: also compute build ranges at each X(n) (aux LPs, warm-started since G6-5; were ~70x the main solve at X(8))"
         required: true
         type: boolean
         default: false
       x0_ranges:
-        description: "Also run X0 with audit.build_range=on (auxiliary LPs, 8-15x the main solve at X(12))"
+        description: "Also run X0 with audit.build_range=on (auxiliary LPs, warm-started and capped since G6-5, DECISIONS 97)"
         required: true
         type: boolean
         default: true

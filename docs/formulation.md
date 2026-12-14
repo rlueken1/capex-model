@@ -498,6 +498,24 @@ case; on X0 only for techs failing Q3.
    `Infeasible`, `Unbounded`, `Primal infeasible or unbounded`, `Other`; the upper-case names of §7.4a.7's status map
    (`OPTIMAL`, …) name the same map entries. No other spelling is valid.
 
+**F-0.7 amendment 1 — build-range solve route (G6-5, C6-1, DECISIONS 97; audit-only, no LP, output-schema or version change).**
+The auxiliary LPs, their cap row, $\varepsilon$, the groups (one per tech and measure, summed over all zones; item 6 above) and
+`build_range.csv` are unchanged. Only how the extremes are reached changes ("same solver and options" above is replaced by 1–3):
+1. *Bound-implied extremes.* $x^*$ lies on the capped face, so when every column of group $k$ sits at its lower bound
+   ($|x^*_r-\underline x_r|\le10^{-9}\max(1,|\underline x_r|)$, scaled units) $x^{min}_k=\sum_r\underline x_r$ exactly, and the
+   same with upper bounds for $x^{max}_k$. That extreme is written without a solve, status `Optimal`.
+2. *Warm start.* The remaining extremes are solved in order (groups sorted by (tech, measure), min before max) on **one**
+   HiGHS instance holding the capped LP: only the objective changes between solves. When the main solve left a valid basis,
+   the first solve starts from it (cap row basic) and each later one from the previous optimal basis, by **primal simplex**
+   (`simplex_strategy=4`, presolve off; the case's other options kept); without a valid basis each solve uses the case options.
+   Adapters other than HiGHS solve each extreme cold (route of item 5 above).
+3. *Cap.* Each auxiliary solve has HiGHS `time_limit` $=\max(30\text{ s},\,2\,t_{main})$ ($t_{main}$ = main solve seconds). A capped
+   solve ends `Other`: NaN bound, health `build.range_solve` warn with "at the time limit" counted in its detail (the recorded
+   time-out of gate-6.md §5 C6-1; Q3 is then a point test for that tech).
+`build.range_solve` detail: "*g* group(s), 2 extremes each: *a* solved, *b* bound-implied, *c* at the time limit[; non-optimal:
+tech/measure, …]". Every extreme of an LP-optimal face is unique as a value, so ranges agree with the cold route within solver
+tolerance; the vertex reached may differ (not an output).
+
 ---
 
 ## 4. Price-setter algorithm

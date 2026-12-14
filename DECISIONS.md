@@ -766,3 +766,15 @@
     No tolerance or case change. Judged runs: all X-family cases at (12, 2) (gate-6.md §3.2). Sequencing note: the judged `fy` run
     49143232862 was dispatched at 17:52Z, minutes before this entry was committed; the choice was fixed from the tuning table first
     and the run's inputs are exactly (12, 2), so nothing was chosen after seeing judged results.
+97. **G6-5 build-range speed-up (builder, 2026-12-13, scheduled; C6-1): formulation F-0.7 amendment 1, §3.1 — audit-only,
+    no LP, schema or version change.** (1) Bound-implied extremes (x\* at the group's summed column bound) are written without
+    a solve. (2) The rest run on one HiGHS instance holding the capped LP, warm-started from the main basis and then from each
+    previous optimum by primal simplex (presolve off); "same solver and options" no longer holds for the aux solves.
+    (3) Each aux solve is capped at `time_limit` = max(30 s, 2 × main solve); a capped extreme is NaN / `Other` / warn, counted
+    in the `build.range_solve` detail (the recorded time-out of gate-6 C6-1). (4) The item's "one LP per tech, not per
+    tech-zone" needed no code: ranges were already one pair per (tech, measure) over all zones (F-0.6 amdt 1 item 6); per
+    tech-zone ranges stay the verifier's own. Measured on `rts_gmlc_x` X(4) (local, 2 vCPU): audit 697 s → 5.7 s with main
+    solve 10.0 s (aux < 0.6× main; target ≤ 5×), ranges equal to the cold route within 5e-8 MW, canonical tables
+    byte-identical; `T5b_vres_b` within 1e-11. Verifier tests `tests/test_g6_build_range.py` (written from the spec only).
+    Spec-silent points noted by the verifier for G6-10: `unique` is False when a bound is NaN; `assumptions.md` also differs
+    with the key (not in the F-0.6 amdt 1 item 5 list); a zero time limit ends `Other` at once (HiGHS behaviour).

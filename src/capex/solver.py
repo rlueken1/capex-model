@@ -6,7 +6,7 @@ import re
 import tempfile
 import time
 from enum import StrEnum
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from importlib.metadata import version
 from pathlib import Path
 from typing import Protocol
@@ -61,6 +61,7 @@ class Solution:
     crossover_iterations: int = 0
     presolve_s: float | None = None                 # from the HiGHS log where it reports them, else None
     crossover_s: float | None = None
+    basis: object | None = field(default=None, repr=False, compare=False)   # HiGHS basis when valid (build-range warm start)
 
     @property
     def optimal(self) -> bool:
@@ -129,15 +130,7 @@ class HighsSolver:
     def solve(self, lp: LP) -> Solution:
         import highspy
         require_linear(lp)
-        inf = highspy.kHighsInf
-        model = highspy.HighsLp()
-        model.num_col_, model.num_row_ = lp.n_cols, lp.n_rows
-        model.col_cost_ = lp.c
-        model.col_lower_, model.col_upper_ = np.nan_to_num(lp.col_lo, neginf=-inf), np.nan_to_num(lp.col_hi, posinf=inf)
-        model.row_lower_, model.row_upper_ = np.nan_to_num(lp.row_lo, neginf=-inf), np.nan_to_num(lp.row_hi, posinf=inf)
-        csc = sp.csc_matrix(lp.a)
-        model.a_matrix_.format_ = highspy.MatrixFormat.kColwise
-        model.a_matrix_.start_, model.a_matrix_.index_, model.a_matrix_.value_ = csc.indptr, csc.indices, csc.data
+        model = _highs_lp(lp)
         h = highspy.Highs()
         with tempfile.TemporaryDirectory() as tmp:
             log_path = Path(tmp) / "highs.log"
@@ -151,11 +144,12 @@ class HighsSolver:
             log = log_path.read_text() if log_path.exists() else ""
         info, sol = h.getInfo(), h.getSolution()
         status = HIGHS_STATUS.get(h.getModelStatus(), SolveStatus.OTHER)
+        basis_valid = info.basis_validity == highspy.BasisValidity.kBasisValidityValid
         return Solution(
             x=np.array(sol.col_value), row_dual=np.array(sol.row_dual), col_dual=np.array(sol.col_dual),
             row_activity=np.array(sol.row_value), objective=float(info.objective_function_value), status=status,
             iterations=int(info.simplex_iteration_count + info.ipm_iteration_count),
-            basis_valid=info.basis_validity == highspy.BasisValidity.kBasisValidityValid,
+            basis_valid=basis_valid,
             crossover_ran=info.crossover_iteration_count > 0, solver_name=self.name, solver_version=h.version(),
             options=dict(self.options), solve_time_s=elapsed, objective_gap=float(info.primal_dual_objective_error),
             max_primal_infeasibility=float(info.max_primal_infeasibility),
@@ -163,7 +157,64 @@ class HighsSolver:
             integrality=tuple(int(v) for v in h.getLp().integrality_),
             simplex_iterations=int(info.simplex_iteration_count), ipm_iterations=int(info.ipm_iteration_count),
             crossover_iterations=int(info.crossover_iteration_count), presolve_s=presolve_seconds(log),
-            crossover_s=crossover_seconds(log))
+            crossover_s=crossover_seconds(log), basis=h.getBasis() if basis_valid else None)
+
+    def extremes(self, lp: LP, objectives: list[np.ndarray], basis: object | None, time_limit_s: float) -> list[Extreme]:
+        """Solve `lp` once per objective vector in turn on one HiGHS instance (formulation 3.1 build ranges, F-0.7 amdt).
+        With `basis` (the main solve's, extended by one basic row per row `lp` has beyond it) every solve warm-starts
+        by primal simplex from the previous optimal basis, presolve off; without it each runs on the case options.
+        Each solve is capped at `time_limit_s`; a capped solve ends `Other`."""
+        import highspy
+        require_linear(lp)
+        h = highspy.Highs()
+        options = {**self.options, "time_limit": float(time_limit_s)}
+        if basis is not None:
+            options.update(solver="simplex", simplex_strategy=4, presolve="off")
+        for key, value in {"output_flag": False, **options}.items():
+            h.setOptionValue(key, value)
+        h.passModel(_highs_lp(replace(lp, c=np.zeros(lp.n_cols))))
+        if basis is not None:
+            warm = highspy.HighsBasis()
+            warm.col_status = list(basis.col_status)
+            warm.row_status = list(basis.row_status) + [highspy.HighsBasisStatus.kBasic] * (lp.n_rows - len(basis.row_status))
+            warm.valid = True
+            if h.setBasis(warm) != highspy.HighsStatus.kOk:
+                raise SolverError("build range: the main basis does not fit the capped LP")
+        out, prev = [], np.zeros(lp.n_cols)
+        for c in objectives:
+            changed = np.flatnonzero(c != prev).astype(np.int32)
+            h.changeColsCost(len(changed), changed, c[changed])
+            prev = c
+            t0 = time.perf_counter()
+            h.run()
+            elapsed = time.perf_counter() - t0
+            status = HIGHS_STATUS.get(h.getModelStatus(), SolveStatus.OTHER)
+            value = float(h.getInfo().objective_function_value) if status is SolveStatus.OPTIMAL else np.nan
+            out.append(Extreme(value, status, elapsed, h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit))
+        return out
+
+
+@dataclass(frozen=True)
+class Extreme:
+    """One auxiliary build-range solve: objective value (scaled LP units; NaN unless optimal), status, seconds, capped."""
+    objective: float
+    status: SolveStatus
+    seconds: float
+    time_limit: bool
+
+
+def _highs_lp(lp: LP):
+    import highspy
+    inf = highspy.kHighsInf
+    model = highspy.HighsLp()
+    model.num_col_, model.num_row_ = lp.n_cols, lp.n_rows
+    model.col_cost_ = lp.c
+    model.col_lower_, model.col_upper_ = np.nan_to_num(lp.col_lo, neginf=-inf), np.nan_to_num(lp.col_hi, posinf=inf)
+    model.row_lower_, model.row_upper_ = np.nan_to_num(lp.row_lo, neginf=-inf), np.nan_to_num(lp.row_hi, posinf=inf)
+    csc = sp.csc_matrix(lp.a)
+    model.a_matrix_.format_ = highspy.MatrixFormat.kColwise
+    model.a_matrix_.start_, model.a_matrix_.index_, model.a_matrix_.value_ = csc.indptr, csc.indices, csc.data
+    return model
 
 
 class ScipyHighsSolver:
