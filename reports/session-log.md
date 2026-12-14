@@ -649,3 +649,8 @@ Needs owner (blocking re-judge): re-freeze at (16, 4) [recommended] vs A2. No sr
 needs d110, placed after G6-9 so the queue doesn't stall; adds `cases/rts_gmlc_x_shoulder`); each item names its cases. Results check:
 3 code-stale Gate 5 cases re-solved, unchanged, 34/34 fresh, no health fail; USE in X-family cases by design. `reports/scrum-2026-12-13.md`.
 No tests run (planning only). Needs owner: d110 (re-freeze (16, 4) vs A2).
+2026-12-13 G6-5 (scheduled; main session as builder, verifier subagent Sonnet wrote tests from the spec) on `gate-6`: build-range aux LPs
+warm-started (primal simplex from the main basis, one HiGHS instance), bound-implied extremes skipped, each capped at max(30 s, 2× main);
+spec F-0.7 amdt 1 + DECISIONS 97. `rts_gmlc_x` X(4): audit 697 s → 5.7 s (main solve 10 s), ranges equal within 5e-8 MW, tables identical.
+Tests: fast tier 1414 passed; new `tests/test_g6_build_range.py` 11 pass + 1 ci. Dispatched x0+X0r on six X-family cases: run 49195210269.
+Results tab refreshed (code-stale). Needs owner: d110 still open (not blocking G6-6..G6-9).

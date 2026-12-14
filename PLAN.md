@@ -87,11 +87,12 @@ ablation identity test and complexity-ledger row.
 Re-planned by the PM scrum 2026-12-13 (`reports/scrum-2026-12-13.md`). Order unchanged except the Part A re-judge (G6-4r), which
 waits for the owner's answer (d110) and sits after G6-9 so the queue never stalls on it; if the owner answers earlier, G6-4r still runs
 in this order (gate items stay strictly in order). Every item names the cases it runs or adds.
-- [~] G6-5 Builder [Sonnet], branch `gate-6` (C6-1, criterion): build-range speed-up — warm-start the aux range LPs from the main (claimed 2026-12-14T01:41Z)
+- [x] G6-5 Builder [Sonnet], branch `gate-6` (C6-1, criterion): build-range speed-up — warm-start the aux range LPs from the main
   solve's basis and cap them (one LP per candidate tech, not per tech-zone, unless the tech is non-unique); measure on `cases/T5b_vres_b`
   (known non-unique range) and `rts_gmlc_x` X(4) in the fast tier, target aux ≤ 5× main solve. Then dispatch `gate5b-expansion.yml`
   `part=x0` (with build ranges on) for `_x,_ret,_hgas,_green,_green_cp,_lcstor`; record run ids in "Next". No LP change (ranges are
   post-solve). Dashboard refresh if `src/capex/` changes.
+  **Done 2026-12-13: warm-started + capped aux LPs (F-0.7 amdt 1, DECISIONS 97); `_x` X(4) audit 697 s → 5.7 s (main 10 s); X0r run 49195210269.**
 - [ ] G6-6 Fix item [Sonnet] builder + verifier subagent, branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values lost under
   xunit2; DECISIONS 90): reproduce the `_nodal` n = 4 failing check from the Actions artefact (case `cases/rts_gmlc_x_nodal`), fix,
   verifier writes the judging test from the spec; P5 values written to the slow-run junit artefact. One session.
@@ -122,6 +123,12 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-13 G6-5 done (scheduled):** build ranges warm-start from the main basis by primal simplex on one HiGHS instance, skip
+bound-implied extremes, cap each aux solve at max(30 s, 2× main) (formulation F-0.7 amdt 1, DECISIONS 97). `rts_gmlc_x` X(4): audit
+697 s → 5.7 s, ranges equal within 5e-8 MW. Dispatched `gate5b-expansion.yml` `part=x0`, `x0_ranges=true` on all six X-family cases:
+**run 49195210269** (X0 + X0r incl. `_lcstor`). A later session (G6-9 / G6-4r) reads it via `gate5b-summary.yml`; if X0r timed out in
+a job, record it as the C6-1 time-out. Next gate item: G6-6.
 
 **2026-12-13 PM scrum:** items re-planned (G6-4r moved after G6-9; cases named per item). Results tab: 3 code-stale
 Gate 5 cases (`rts_gmlc`, `_px`, `_px_cp`) refreshed. d110 still open. Next gate item: G6-5.
