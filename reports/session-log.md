@@ -645,3 +645,7 @@ on `_x`/`_green_cp` → freeze (12, 2) (DECISIONS 96) → judged fy run 49143232
 `_x`, `_ret`, `_green`, `_green_cp` pass all rows; `_hgas` FAILS Q3 CT (589 vs 754 MW), Q17r 2.34×, cost 3×; `_lcstor` Q15 only (no X0).
 Diagnostics: k=4 fixes `_hgas`; (16,4) passes accuracy on all three cases run. Tooling: summary workflow k-aware + test; fast tier 1403 passed.
 Needs owner (blocking re-judge): re-freeze at (16, 4) [recommended] vs A2. No src/capex or cases change → no results refresh.
+2026-12-13 PM scrum (scheduled; main session as PM, no subagent) on `gate-6`: re-planned G6-5..G6-11 + new G6-4r (Part A re-judge,
+needs d110, placed after G6-9 so the queue doesn't stall; adds `cases/rts_gmlc_x_shoulder`); each item names its cases. Results check:
+3 code-stale Gate 5 cases re-solved, unchanged, 34/34 fresh, no health fail; USE in X-family cases by design. `reports/scrum-2026-12-13.md`.
+No tests run (planning only). Needs owner: d110 (re-freeze (16, 4) vs A2).

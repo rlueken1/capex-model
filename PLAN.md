@@ -84,12 +84,31 @@ ablation identity test and complexity-ledger row.
   formulation lead freezes (N, k) in DECISIONS → judged runs on all X-family cases + summary; `reports/gate-6-evidence.md` part A.
   (G6-4b contingent: A2 spec → tests → build → judge, only if A1 fails at N = 12 and 16.)
   **Done 2026-12-13: Part A FAILS as judged at frozen (12, 2) on `_hgas` (Q3 CT, Q17r, cost); 4/5 pass. Owner question below.**
-- [ ] G6-5 Builder [Sonnet], branch `gate-6` (C6-1): build-range speed-up; then Actions X0r for judged cases and `_lcstor` X0.
-- [ ] G6-6 Fix item [Sonnet] + verifier subagent, branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values; DECISIONS 90).
-- [ ] G6-7 Data lead [Sonnet], branch `gate-6` (B): `cases/genx_3zone`, `scripts/convert_genx.py`, `genx-crosscheck.yml` (GenX pinned, matched options).
-- [ ] G6-8 Verifier [Sonnet], branch `gate-6` (B): comparison script, evidence part B, differences explained.
-- [ ] G6-9 Verifier [Sonnet], branch `gate-6` (C6-9, C6-2, C6-3 tables): negative control, `_hgas` gas burn, `rep`/`tr` certificates, baselines, ledgers.
-- [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md`.
+Re-planned by the PM scrum 2026-12-13 (`reports/scrum-2026-12-13.md`). Order unchanged except the Part A re-judge (G6-4r), which
+waits for the owner's answer (d110) and sits after G6-9 so the queue never stalls on it; if the owner answers earlier, G6-4r still runs
+in this order (gate items stay strictly in order). Every item names the cases it runs or adds.
+- [ ] G6-5 Builder [Sonnet], branch `gate-6` (C6-1, criterion): build-range speed-up — warm-start the aux range LPs from the main
+  solve's basis and cap them (one LP per candidate tech, not per tech-zone, unless the tech is non-unique); measure on `cases/T5b_vres_b`
+  (known non-unique range) and `rts_gmlc_x` X(4) in the fast tier, target aux ≤ 5× main solve. Then dispatch `gate5b-expansion.yml`
+  `part=x0` (with build ranges on) for `_x,_ret,_hgas,_green,_green_cp,_lcstor`; record run ids in "Next". No LP change (ranges are
+  post-solve). Dashboard refresh if `src/capex/` changes.
+- [ ] G6-6 Fix item [Sonnet] builder + verifier subagent, branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values lost under
+  xunit2; DECISIONS 90): reproduce the `_nodal` n = 4 failing check from the Actions artefact (case `cases/rts_gmlc_x_nodal`), fix,
+  verifier writes the judging test from the spec; P5 values written to the slow-run junit artefact. One session.
+- [ ] G6-7 Data lead [Sonnet], branch `gate-6` (B): `scripts/convert_genx.py` → new case `cases/genx_3zone` (GenX `1_three_zones`,
+  pinned tag + commit, licence recorded, provenance `observed`), `genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, matched options of
+  gate-6.md §4; N as a workflow input so a re-freeze needs no edit); our side solves `cases/genx_3zone` in the fast tier (case on the tab).
+- [ ] G6-8 Verifier [Sonnet], branch `gate-6` (B): dispatch `genx-crosscheck.yml`, comparison script (objective, capacity per tech-zone,
+  mean zonal price, energy), `reports/gate-6-evidence.md` Part B with every difference explained; case `cases/genx_3zone`.
+- [ ] G6-9 Verifier [Sonnet], branch `gate-6` (C6-9, C6-2, C6-3 tables): pre-P15 negative control Z^inv = 0, `_hgas` gas burn ≤ base,
+  `rep`/`tr` certificates (cases `rts_gmlc_x_rep{2,4,7}`, `_tr{2,4,8}` via Actions), ledger hand tables, §8 runtime tables. Scoreboard
+  baselines wait for G6-4r (written at the frozen (N, k)).
+- [ ] G6-4r Verifier [Sonnet], branch `gate-6` — **needs owner d110** (re-freeze (16, 4) vs A2): at the owner's choice, dispatch judged
+  `xn`+`fy` on all six X-family cases (`_lcstor` with its G6-5 X0), summary; read Rule S on `_green_cp`, C1–C9 / L1 / UNEXPLAINED with
+  the feature on (still unread from G6-4), complexity-ledger row `ts.shoulder`, X-family scoreboard baselines; add case
+  `cases/rts_gmlc_x_shoulder` (`_x` at the frozen (N, k)) so the tab shows the feature on; evidence A.6. If the owner picks A2, this
+  item becomes G6-4b1 spec (formulation lead, Opus) → b2 tests → b3 build → b4 judge, each its own session.
+- [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities).
 - [ ] G6-11 PM + markets reviewer [Opus], branch `gate-6`: `reports/gate-6-review.md`, decision list gate-6.md §8 → AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
@@ -103,6 +122,9 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-13 PM scrum:** items re-planned (G6-4r moved after G6-9; cases named per item). Results tab: 3 code-stale
+Gate 5 cases (`rts_gmlc`, `_px`, `_px_cp`) refreshed. d110 still open. Next gate item: G6-5.
 
 **Needs owner (blocking G6-4b / Part A re-judge; `reports/gate-6-evidence.md` A.5):** A1 frozen at (N, k) = (12, 2) (DECISIONS 96)
 passes `_x`, `_ret`, `_green`, `_green_cp` but fails `_hgas` (Q3 CT 589 vs 754 MW, Q17r 2.34×, solve 3×). Diagnostics: k = 4 fixes every
