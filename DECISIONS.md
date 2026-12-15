@@ -778,3 +778,9 @@
     byte-identical; `T5b_vres_b` within 1e-11. Verifier tests `tests/test_g6_build_range.py` (written from the spec only).
     Spec-silent points noted by the verifier for G6-10: `unique` is False when a bound is NaN; `assumptions.md` also differs
     with the key (not in the F-0.6 amdt 1 item 5 list); a zero time limit ends `Other` at once (HiGHS behaviour).
+98. **Owner, 2026-12-15 (live, reply to the 12-13 scrum): d110 — "I approve your recommendation."** (1) `ts.shoulder` A1 is
+    re-frozen at **N = 16, k = 4** (replaces the (12, 2) freeze of DECISIONS 96; owner override of gate-6.md §3.1 "smallest pair",
+    made with the judged (12, 2) results in view and recorded as such). (2) All six X-family cases are re-judged at (16, 4) by the
+    gate-6.md §3.2 rule (G6-4r); A2 is not built unless the re-judge fails. (3) The `_hgas` solve-time miss (§3.5 cost; fails at every
+    k > 0) is recorded as a finding for the G6-11 review, not a reason to change (N, k). No tolerance or case change.
+

@@ -85,14 +85,20 @@ ablation identity test and complexity-ledger row.
   (G6-4b contingent: A2 spec → tests → build → judge, only if A1 fails at N = 12 and 16.)
   **Done 2026-12-13: Part A FAILS as judged at frozen (12, 2) on `_hgas` (Q3 CT, Q17r, cost); 4/5 pass. Owner question below.**
 Re-planned by the PM scrum 2026-12-13 (`reports/scrum-2026-12-13.md`). Order unchanged except the Part A re-judge (G6-4r), which
-waits for the owner's answer (d110) and sits after G6-9 so the queue never stalls on it; if the owner answers earlier, G6-4r still runs
-in this order (gate items stay strictly in order). Every item names the cases it runs or adds.
+was placed after G6-9 while d110 was open; owner answered 2026-12-15 (DECISIONS 98), so it moves back to first (Part A first, DECISIONS 93). Every item names the cases it runs or adds.
 - [x] G6-5 Builder [Sonnet], branch `gate-6` (C6-1, criterion): build-range speed-up — warm-start the aux range LPs from the main
   solve's basis and cap them (one LP per candidate tech, not per tech-zone, unless the tech is non-unique); measure on `cases/T5b_vres_b`
   (known non-unique range) and `rts_gmlc_x` X(4) in the fast tier, target aux ≤ 5× main solve. Then dispatch `gate5b-expansion.yml`
   `part=x0` (with build ranges on) for `_x,_ret,_hgas,_green,_green_cp,_lcstor`; record run ids in "Next". No LP change (ranges are
   post-solve). Dashboard refresh if `src/capex/` changes.
   **Done 2026-12-13: warm-started + capped aux LPs (F-0.7 amdt 1, DECISIONS 97); `_x` X(4) audit 697 s → 5.7 s (main 10 s); X0r run 49195210269.**
+- [ ] G6-4r Verifier [Sonnet], branch `gate-6` (owner answered d110, DECISIONS 98: re-freeze **(N, k) = (16, 4)**): dispatch judged
+  `xn`+`fy` at n = 16, `shoulder_k = 4` on all six X-family cases, then `gate5b-summary.yml` with that run + X0/X0r run 49195210269;
+  judge §3.2 rows; read Rule S on `_green_cp`, C1–C9 / L1 / UNEXPLAINED with the feature on, complexity-ledger row `ts.shoulder`,
+  X-family scoreboard baselines at (16, 4); add case `cases/rts_gmlc_x_shoulder` (`_x` at (16, 4)) so the tab shows the feature on;
+  evidence A.6; `_hgas` cost miss recorded as a finding. **`_lcstor` X0 failed** in 49195210269 (job ran 3.85 h, failure): record it
+  as the C6-1 time-out; `_lcstor` is reported, not judged, unless a later run yields X0. If the re-judge fails, A2 follows as G6-4b1 spec
+  (formulation lead, Opus) → b2 tests → b3 build → b4 judge, each its own session.
 - [ ] G6-6 Fix item [Sonnet] builder + verifier subagent, branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values lost under
   xunit2; DECISIONS 90): reproduce the `_nodal` n = 4 failing check from the Actions artefact (case `cases/rts_gmlc_x_nodal`), fix,
   verifier writes the judging test from the spec; P5 values written to the slow-run junit artefact. One session.
@@ -104,11 +110,6 @@ in this order (gate items stay strictly in order). Every item names the cases it
 - [ ] G6-9 Verifier [Sonnet], branch `gate-6` (C6-9, C6-2, C6-3 tables): pre-P15 negative control Z^inv = 0, `_hgas` gas burn ≤ base,
   `rep`/`tr` certificates (cases `rts_gmlc_x_rep{2,4,7}`, `_tr{2,4,8}` via Actions), ledger hand tables, §8 runtime tables. Scoreboard
   baselines wait for G6-4r (written at the frozen (N, k)).
-- [ ] G6-4r Verifier [Sonnet], branch `gate-6` — **needs owner d110** (re-freeze (16, 4) vs A2): at the owner's choice, dispatch judged
-  `xn`+`fy` on all six X-family cases (`_lcstor` with its G6-5 X0), summary; read Rule S on `_green_cp`, C1–C9 / L1 / UNEXPLAINED with
-  the feature on (still unread from G6-4), complexity-ledger row `ts.shoulder`, X-family scoreboard baselines; add case
-  `cases/rts_gmlc_x_shoulder` (`_x` at the frozen (N, k)) so the tab shows the feature on; evidence A.6. If the owner picks A2, this
-  item becomes G6-4b1 spec (formulation lead, Opus) → b2 tests → b3 build → b4 judge, each its own session.
 - [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities).
 - [ ] G6-11 PM + markets reviewer [Opus], branch `gate-6`: `reports/gate-6-review.md`, decision list gate-6.md §8 → AWAITING_OWNER_REVIEW.
 
@@ -124,6 +125,9 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 ## Next
 
+**Owner live 2026-12-15: d110 approved (DECISIONS 98)** — re-freeze `ts.shoulder` at (16, 4), re-judge all six. G6-4r moved up to
+the next gate item (before G6-6). X0/X0r run 49195210269: five cases OK, `_lcstor` X0 failed (3.85 h) → recorded C6-1 time-out.
+
 **2026-12-13 G6-5 done (scheduled):** build ranges warm-start from the main basis by primal simplex on one HiGHS instance, skip
 bound-implied extremes, cap each aux solve at max(30 s, 2× main) (formulation F-0.7 amdt 1, DECISIONS 97). `rts_gmlc_x` X(4): audit
 697 s → 5.7 s, ranges equal within 5e-8 MW. Dispatched `gate5b-expansion.yml` `part=x0`, `x0_ranges=true` on all six X-family cases:
@@ -133,7 +137,7 @@ a job, record it as the C6-1 time-out. Next gate item: G6-6.
 **2026-12-13 PM scrum:** items re-planned (G6-4r moved after G6-9; cases named per item). Results tab: 3 code-stale
 Gate 5 cases (`rts_gmlc`, `_px`, `_px_cp`) refreshed. d110 still open. Next gate item: G6-5.
 
-**Needs owner (blocking G6-4b / Part A re-judge; `reports/gate-6-evidence.md` A.5):** A1 frozen at (N, k) = (12, 2) (DECISIONS 96)
+**Answered 2026-12-15 (DECISIONS 98, option (a)) — was: Needs owner (blocking G6-4b / Part A re-judge; `reports/gate-6-evidence.md` A.5):** A1 frozen at (N, k) = (12, 2) (DECISIONS 96)
 passes `_x`, `_ret`, `_green`, `_green_cp` but fails `_hgas` (Q3 CT 589 vs 754 MW, Q17r 2.34×, solve 3×). Diagnostics: k = 4 fixes every
 `_hgas` accuracy row; (16, 4) is the only pair passing accuracy on `_x`, `_green_cp`, `_hgas`; `_hgas` cost fails at every k > 0.
 Options (a) owner re-freezes at (16, 4) and all six are re-judged [recommended]; (b) keep FAIL and build A2 (G6-4b); (c) (a) then A2 if needed.

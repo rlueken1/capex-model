@@ -654,3 +654,4 @@ warm-started (primal simplex from the main basis, one HiGHS instance), bound-imp
 spec F-0.7 amdt 1 + DECISIONS 97. `rts_gmlc_x` X(4): audit 697 s → 5.7 s (main solve 10 s), ranges equal within 5e-8 MW, tables identical.
 Tests: fast tier 1414 passed; new `tests/test_g6_build_range.py` 11 pass + 1 ci. Dispatched x0+X0r on six X-family cases: run 49195210269.
 Results tab refreshed (code-stale). Needs owner: d110 still open (not blocking G6-6..G6-9).
+2026-12-15 owner live (reply to 12-13 scrum): d110 approved → DECISIONS 98, ts.shoulder re-frozen at (16, 4), re-judge all six; G6-4r moved to next gate item. X0 run 49195210269: `_lcstor` X0 failed (C6-1 time-out). Docs only, no tests.
