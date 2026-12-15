@@ -92,7 +92,7 @@ was placed after G6-9 while d110 was open; owner answered 2026-12-15 (DECISIONS 
   `part=x0` (with build ranges on) for `_x,_ret,_hgas,_green,_green_cp,_lcstor`; record run ids in "Next". No LP change (ranges are
   post-solve). Dashboard refresh if `src/capex/` changes.
   **Done 2026-12-13: warm-started + capped aux LPs (F-0.7 amdt 1, DECISIONS 97); `_x` X(4) audit 697 s → 5.7 s (main 10 s); X0r run 49195210269.**
-- [ ] G6-4r Verifier [Sonnet], branch `gate-6` (owner answered d110, DECISIONS 98: re-freeze **(N, k) = (16, 4)**): dispatch judged
+- [~] G6-4r Verifier [Sonnet], branch `gate-6` (owner answered d110, DECISIONS 98: re-freeze **(N, k) = (16, 4)**): (claimed 2026-12-15T23:42Z) dispatch judged
   `xn`+`fy` at n = 16, `shoulder_k = 4` on all six X-family cases, then `gate5b-summary.yml` with that run + X0/X0r run 49195210269;
   judge §3.2 rows; read Rule S on `_green_cp`, C1–C9 / L1 / UNEXPLAINED with the feature on, complexity-ledger row `ts.shoulder`,
   X-family scoreboard baselines at (16, 4); add case `cases/rts_gmlc_x_shoulder` (`_x` at (16, 4)) so the tab shows the feature on;
