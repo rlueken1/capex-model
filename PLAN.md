@@ -92,13 +92,15 @@ was placed after G6-9 while d110 was open; owner answered 2026-12-15 (DECISIONS 
   `part=x0` (with build ranges on) for `_x,_ret,_hgas,_green,_green_cp,_lcstor`; record run ids in "Next". No LP change (ranges are
   post-solve). Dashboard refresh if `src/capex/` changes.
   **Done 2026-12-13: warm-started + capped aux LPs (F-0.7 amdt 1, DECISIONS 97); `_x` X(4) audit 697 s → 5.7 s (main 10 s); X0r run 49195210269.**
-- [~] G6-4r Verifier [Sonnet], branch `gate-6` (owner answered d110, DECISIONS 98: re-freeze **(N, k) = (16, 4)**): (claimed 2026-12-15T23:42Z) dispatch judged
+- [x] G6-4r Verifier [Sonnet], branch `gate-6` (owner answered d110, DECISIONS 98: re-freeze **(N, k) = (16, 4)**): dispatch judged
   `xn`+`fy` at n = 16, `shoulder_k = 4` on all six X-family cases, then `gate5b-summary.yml` with that run + X0/X0r run 49195210269;
   judge §3.2 rows; read Rule S on `_green_cp`, C1–C9 / L1 / UNEXPLAINED with the feature on, complexity-ledger row `ts.shoulder`,
   X-family scoreboard baselines at (16, 4); add case `cases/rts_gmlc_x_shoulder` (`_x` at (16, 4)) so the tab shows the feature on;
   evidence A.6; `_hgas` cost miss recorded as a finding. **`_lcstor` X0 failed** in 49195210269 (job ran 3.85 h, failure): record it
   as the C6-1 time-out; `_lcstor` is reported, not judged, unless a later run yields X0. If the re-judge fails, A2 follows as G6-4b1 spec
   (formulation lead, Opus) → b2 tests → b3 build → b4 judge, each its own session.
+  **Done 2026-12-16: Part A PASSES at (16, 4) on all five X0-judgeable cases (Q2/Q3/Q15/Q16/Q17r/Q18, no regression, rule S, C1–C9/L1/UNEXPLAINED);
+  A2 not needed. `_hgas` cost 5.3× = finding F6-A-1. Evidence A.6; case `rts_gmlc_x_shoulder`.**
 - [ ] G6-6 Fix item [Sonnet] builder + verifier subagent, branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values lost under
   xunit2; DECISIONS 90): reproduce the `_nodal` n = 4 failing check from the Actions artefact (case `cases/rts_gmlc_x_nodal`), fix,
   verifier writes the judging test from the spec; P5 values written to the slow-run junit artefact. One session.
@@ -124,6 +126,12 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-16 G6-4r done (scheduled):** re-judge at (16, 4) — fy run 49676351384, xn 49676355053, summary 49679889848. All five
+X0-judgeable cases pass every accuracy row (worst Q16 0.0036%, `_hgas` CT 807 vs 754 MW within 75; USE_FY = USE_X0 within 14 MWh);
+rule S exact on `_green_cp`; C1–C9/L1/UNEXPLAINED clean on every run. Cost §3.5 fails on `_hgas` only (5.3×/2.9×; F6-A-1 for G6-11).
+`gate5b-summary.yml` now writes `<case>.k<k>.health.txt`. New case `cases/rts_gmlc_x_shoulder` on the results tab. Complexity-ledger
+row `ts.shoulder` written. Per-run scoreboard rows at (16, 4) left to G6-9. **Next gate item: G6-6** (`_nodal` n = 4 health fail + P5 junit fix).
 
 **Owner live 2026-12-15: d110 approved (DECISIONS 98)** — re-freeze `ts.shoulder` at (16, 4), re-judge all six. G6-4r moved up to
 the next gate item (before G6-6). X0/X0r run 49195210269: five cases OK, `_lcstor` X0 failed (3.85 h) → recorded C6-1 time-out.

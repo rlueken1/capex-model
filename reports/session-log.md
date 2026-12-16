@@ -655,3 +655,8 @@ spec F-0.7 amdt 1 + DECISIONS 97. `rts_gmlc_x` X(4): audit 697 s → 5.7 s (main
 Tests: fast tier 1414 passed; new `tests/test_g6_build_range.py` 11 pass + 1 ci. Dispatched x0+X0r on six X-family cases: run 49195210269.
 Results tab refreshed (code-stale). Needs owner: d110 still open (not blocking G6-6..G6-9).
 2026-12-15 owner live (reply to 12-13 scrum): d110 approved → DECISIONS 98, ts.shoulder re-frozen at (16, 4), re-judge all six; G6-4r moved to next gate item. X0 run 49195210269: `_lcstor` X0 failed (C6-1 time-out). Docs only, no tests.
+2026-12-15/16 G6-4r (scheduled; main session as verifier, no subagent) on `gate-6`: re-judge `ts.shoulder` at (16, 4) (DECISIONS 98).
+fy run 49676351384 + xn 49676355053 + summary 49679889848: Part A PASSES on all five X0-judgeable cases (Q2/Q3/Q15/Q16/Q17r/Q18; no
+regression; rule S exact; C1–C9/L1/UNEXPLAINED clean); `_lcstor` Q15 only. Cost fails on `_hgas` (5.3×) → finding F6-A-1. Added case
+`rts_gmlc_x_shoulder`, rule S test at (16,4), `health_digest.py` in gate5b-summary, ledger row; exporter reads a parent's resources table.
+Fast tier 1414 passed, 0 failed (+ new rule S test pass). Results tab refreshed. Needs owner: none.

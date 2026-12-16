@@ -96,3 +96,56 @@ Part A failed as judged at the frozen (12, 2). Options: **(a)** re-freeze at (16
 **(b)** keep (12, 2) as judged FAIL and build A2 (weight fit, G6-4b); **(c)** both: re-judge at (16, 4) now, A2 only if that fails.
 Recommendation: (a) — the rule's "smallest pass" picked a k the evidence now shows is too thin; k = 4 fixes every accuracy row.
 Remaining Part A reads (next session): Rule S on `_green_cp` and C1–C9 / L1 / UNEXPLAINED with the feature on; complexity-ledger row.
+
+### A.6 Re-judge at the re-frozen (N, k) = (16, 4) (DECISIONS 98; G6-4r, 2026-12-15/16, scheduled)
+
+Runs on `gate-6`: fy (X(16) + FY(16), k = 4, all six) **49676351384**; xn (X(16), k = 4, all six) **49676355053**; summary
+**49679889848** (runs `49676351384 49676355053 49195210269 …`, n_star 16, k 4) → `reports/gate5b-data/<case>.k4.q.txt` and the new
+`<case>.k4.health.txt` (per-run digest, `scripts/gate5b/health_digest.py`, added to `gate5b-summary.yml` this session).
+X0 = Gate 5b runs 48217635751/48288057156; X0r (build ranges) = run 49195210269. Baseline = gate-6.md §3 table, n = 16 column.
+
+| case | Q2 | Q3 (Δ / limit, MW) | Q15 | Q16 (baseline n=16) | Q17r: USE_FY − USE_X0 vs ΔK·h* (baseline ratio) | Q18 | verdict |
+|---|---|---|---|---|---|---|---|
+| `_x` | 0.25% P | P: CC 19.7/100.3, CT 19.6/217.0 | 0.0035 P | 0.0003% P (3.26% F) | 1.1 vs 2,825 MWh, ratio 0.000 P (2.82 F) | P | **PASS** |
+| `_ret` | 0.23% P | P: CC 19.9/170.3, CT 19.8/217.0 | 0.0032 P | 0.0006% P (3.08% F) | 1.1 vs 2,825, 0.000 P (2.86 F) | P | **PASS** |
+| `_hgas` | 0.39% P | P: CC 54.1/241.8, **CT 807.3 vs 754.4 (52.8/75.4)**, solar_pv 105.9 vs 97.1 (8.9/65.4) | 0.0020 P | 0.0013% P (2.42% F) | 14.4 vs 984, 0.015 P (6.25 F) | P | **PASS** |
+| `_green` | 0.016% P | P: CC 69.6/774.4, CT 70.5/307.0, PV 1.5/244.9 | 0.0045 P | 0.0036% P (0.35% P) | −1.5 vs 4,001, 0.000 P (0.80 P) | P | **PASS** |
+| `_green_cp` | 0.025% P | P: CC 3.8/812.2, CT 3.8/338.7 | 0.0002 P | ~0 P (0.91% P) | 0.0 vs 4,414, 0.000 P (1.30 F) | P | **PASS** |
+| `_lcstor` | — | — (no X0: C6-1 time-out, run 49195210269 X0 job failed after 3.85 h) | 0.0042 P | — | — | — | Q15 only; Q19 not judgeable (reported) |
+
+Q3 is judged against the X0 point build; X0r build ranges are non-unique for gas_cc/gas_ct/solar_pv/wind/ldes (`range_pending`)
+because each X0r capped 6 aux solves (`build.range_solve` warn, value 6: the C6-1 time-out record), so the point test used here is
+the stricter one. `_hgas` solar_pv now passes even against the point value (it failed at (12, 2) by +344 MW).
+
+**No regression (§3.3):** every case's Q16 and Q17r ratio at N = 16 improve on its n = 16 baseline (USE_FY = USE_X0 within 14 MWh on
+all five); Q15/Q18 pass everywhere. **Rule S (§3.4):** exact on `_green_cp` X(16) k = 4 — own screening code on the run's own weighted
+LDC (new test `tests/gate5b/test_rule_s.py::test_rule_s_x16_with_shoulder_k4`): builds CC 8,118.14 / CT 3,390.75 MW equal to the curve
+within 1e-12, Z rel 7e-16 (CT breakeven within 0.5 h of an LDC step → flagged non-unique, judged by Z; builds agree anyway).
+**C1–C9, L1, UNEXPLAINED (§3.4):** from the health digests — every X(16) k = 4 and FY(16) k = 4 run (six cases, fy and xn jobs)
+has all 10 C-family rows pass, `build.linear` pass, `price_setter.unexplained` pass (value 0); the only non-pass check on any
+judged run is the known `ts.fit` pre-fit warn on X(N) (Gate 5b F5b-1b-3). No fail anywhere.
+
+**Cost (§3.5) [P], X(16) solve s, k = 4 vs k = 0 (single Actions samples; fy-job basis as in A.2, xn job as second sample):**
+
+| case | k=4 fy job | k=0 fy job (48784472764) | ratio | k=4 xn job vs k=0 xn (48288057156/48217635751) | 0.6 × X(24) (48784499039) | verdict |
+|---|---|---|---|---|---|---|
+| `_x` | 33.5 | 29.5 | 1.14 | 34.5 vs 30.2 (1.14) | 40.6 | P |
+| `_ret` | 31.2 | 27.0 | 1.16 | 38.6 vs 21.9 (1.76) | 35.2 | P on fy basis, xn sample F (noise) |
+| `_hgas` | **225.0** | 42.2 | **5.33** | **100.9 vs 34.8 (2.90)** | 49.4 | **F** (finding, DECISIONS 98(3)) |
+| `_green` | 7.9 | 10.7 | 0.74 | 8.1 vs 9.0 (0.90) | 8.8 | P |
+| `_green_cp` | 0.0 | 0.0 | — | 0.0 vs 0.0 | 0.0 | P |
+| `_lcstor` | 190.6 | 151.7 | **1.26** | 211.0 vs 225.1 (0.94) | 233.9 | F on fy basis, xn sample P (noise) |
+
+LP size is unchanged by the feature at equal N (shoulder blocks replace clustered ones inside `ts.n_periods`): `_x` X(16) 198,102 rows /
+198,764 cols / 571,411 nnz vs 569,926 nnz at k = 0 (+1,485, +0.26%); peak RSS 536 vs 535 MB. Single-sample timings on shared runners
+spread by up to ~2× for the same LP (`_x` X(12) k=0 27.3 s vs 14.6 s in two jobs), so only `_hgas` (both samples ≥ 2.9×) is a clear miss.
+
+**Verdict at (16, 4): Part A passes every accuracy row (§3.2), no-regression (§3.3) and rule S / certificates (§3.4) on all five
+X0-judgeable cases; A2 is not needed (DECISIONS 98(2)).** §3.5 cost fails on `_hgas` (5.3× / 2.9×), recorded as finding
+**F6-A-1** for the G6-11 review (owner ruled it is not a reason to change (N, k)); `_lcstor`/`_ret` cost is within timing noise and
+reported. `_lcstor` stays reported only (no X0). Dashboard: new case `cases/rts_gmlc_x_shoulder` (`_x` at (16, 4)) shows the
+feature on: built 3,173 MW (gas_ct 2,190, gas_cc 983 MW) = the X0 firm total; USE 912 MWh by design (X0 920 MWh).
+
+**X-family baselines at (16, 4)** (for G6-9 and later no-regression checks): the A.6 table above is the judged baseline row set at the
+frozen point (files `reports/gate5b-data/<case>.k4.q.txt`, commit of summary run 49679889848). Per-run `scoreboard.csv` rows are not
+pulled by `gate5b-summary.yml`; G6-9 adds them from the same run folders when it writes the scoreboard tables.

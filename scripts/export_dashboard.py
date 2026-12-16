@@ -136,7 +136,8 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
     cy = yaml.safe_load((REPO / "cases" / case / "case.yaml").read_text())
     rj = json.loads((run / "run.json").read_text())
     voll = num(cy.get("voll_usd_mwh"), 10000.0)
-    res_in = {r["resource_id"]: r for r in rd(REPO / "cases" / case / "resources.csv")}
+    res_file = (cy.get("tables") or {}).get("resources", {}).get("file", "resources.csv")  # a case may read a parent's table
+    res_in = {r["resource_id"]: r for r in rd((REPO / "cases" / case / res_file).resolve())}
     zh = rd(run / "zone_hourly.csv")
     ps = {(r["zone"], r["period_id"], r["t"]): r for r in rd(run / "price_setter.csv")}
     health = rd(run / "health.csv")
