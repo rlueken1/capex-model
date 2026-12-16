@@ -2,8 +2,8 @@
 ## rts_gmlc_x_green_cp
 Q3g: PASS (sum x_X0 = 11,508.9 MW; techs >= 2%: ['gas_cc', 'gas_ct']); Z_X0 = 3,610,930,868.37
   tech measure    x_star       x_min       x_max  unique
-gas_cc      mw 8121.9561 8100.739198 8143.970646   False
-gas_ct      mw 3386.9362 3364.921654 3408.163062   False
+gas_cc      mw 8121.9561 8100.739197 8143.970647   False
+gas_ct      mw 3386.9362 3364.921653 3408.163062   False
 
 X(8): not available
 

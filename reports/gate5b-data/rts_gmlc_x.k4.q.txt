@@ -1,6 +1,15 @@
 # shoulder k = 4
 ## rts_gmlc_x
 Q3g: PASS (sum x_X0 = 3,173.0 MW; techs >= 2%: ['gas_cc', 'gas_ct']); Z_X0 = 1,675,383,180.95
+      tech measure      x_star      x_min   x_max  unique
+battery_4h      mw    0.000000   0.000000 0.02003    True
+battery_4h     mwh    0.000000   0.000000 0.08012    True
+    gas_cc      mw 1002.960964 991.029784     NaN   False
+    gas_ct      mw 2170.046653        NaN     NaN   False
+ ldes_100h      mw    0.000000   0.000000     NaN   False
+ ldes_100h     mwh    0.000000   0.000000     NaN   False
+  solar_pv      mw    0.000000   0.000000     NaN   False
+      wind      mw    0.000000   0.000000     NaN   False
 
 X(8): not available
 
@@ -10,16 +19,16 @@ Q2 = 6.181e-03 (limit 0.02) PASS
 battery_4h     0.000     0.000    0.000   63.460   True           0.000          False
 coal           0.000     0.000    0.000   63.460   True           0.000          False
 csp            0.000     0.000    0.000   63.460   True           0.000          False
-gas_cc       895.632  1002.961  107.329  100.296  False           0.316          False
-gas_ct      2277.293  2170.047  107.246  217.005   True           0.684          False
+gas_cc       895.632  1002.961  107.329  100.296  False           0.316           True
+gas_ct      2277.293  2170.047  107.246  217.005   True           0.684           True
 hydro          0.000     0.000    0.000   63.460   True           0.000          False
-ldes_100h      0.000     0.000    0.000   63.460   True           0.000          False
+ldes_100h      0.000     0.000    0.000   63.460   True           0.000           True
 nuclear        0.000     0.000    0.000   63.460   True           0.000          False
 oil_ct         0.000     0.000    0.000   63.460   True           0.000          False
-solar_pv       0.000     0.000    0.000   63.460   True           0.000          False
+solar_pv       0.000     0.000    0.000   63.460   True           0.000           True
 solar_rtpv     0.000     0.000    0.000   63.460   True           0.000          False
 storage        0.000     0.000    0.000   63.460   True           0.000          False
-wind           0.000     0.000    0.000   63.460   True           0.000          False
+wind           0.000     0.000    0.000   63.460   True           0.000           True
 Q15 = 0.008016 (limit 0.05) PASS; full W1/mean = 0.021
 Q16 (Z_FY on X0 basis = 1,675,522,131.10; raw FY total 1,321,466,449.70) = 8.294e-05 (limit 0.01, >= 0 by C8) PASS
 Q17 (old, reported) USE_FY = 921.5563 MWh vs limit 1,215.8605 (USE_X0 920.4771, E_annual 65,264,169) PASS; USE weighted zone-hours FY 12, X0 11
@@ -32,16 +41,16 @@ Q2 = 2.472e-03 (limit 0.02) PASS
 battery_4h     0.000     0.000   0.000   63.460  True           0.000          False
 coal           0.000     0.000   0.000   63.460  True           0.000          False
 csp            0.000     0.000   0.000   63.460  True           0.000          False
-gas_cc       983.251  1002.961  19.710  100.296  True           0.316          False
-gas_ct      2189.674  2170.047  19.627  217.005  True           0.684          False
+gas_cc       983.251  1002.961  19.710  100.296  True           0.316           True
+gas_ct      2189.674  2170.047  19.627  217.005  True           0.684           True
 hydro          0.000     0.000   0.000   63.460  True           0.000          False
-ldes_100h      0.000     0.000   0.000   63.460  True           0.000          False
+ldes_100h      0.000     0.000   0.000   63.460  True           0.000           True
 nuclear        0.000     0.000   0.000   63.460  True           0.000          False
 oil_ct         0.000     0.000   0.000   63.460  True           0.000          False
-solar_pv       0.000     0.000   0.000   63.460  True           0.000          False
+solar_pv       0.000     0.000   0.000   63.460  True           0.000           True
 solar_rtpv     0.000     0.000   0.000   63.460  True           0.000          False
 storage        0.000     0.000   0.000   63.460  True           0.000          False
-wind           0.000     0.000   0.000   63.460  True           0.000          False
+wind           0.000     0.000   0.000   63.460  True           0.000           True
 Q15 = 0.00352 (limit 0.05) PASS; full W1/mean = 0.01649
 Q16 (Z_FY on X0 basis = 1,675,387,827.23; raw FY total 1,319,213,884.10) = 2.773e-06 (limit 0.01, >= 0 by C8) PASS
 Q17 (old, reported) USE_FY = 921.5563 MWh vs limit 1,215.8605 (USE_X0 920.4771, E_annual 65,264,169) PASS; USE weighted zone-hours FY 12, X0 11
