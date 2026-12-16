@@ -660,3 +660,7 @@ fy run 49676351384 + xn 49676355053 + summary 49679889848: Part A PASSES on all 
 regression; rule S exact; C1–C9/L1/UNEXPLAINED clean); `_lcstor` Q15 only. Cost fails on `_hgas` (5.3×) → finding F6-A-1. Added case
 `rts_gmlc_x_shoulder`, rule S test at (16,4), `health_digest.py` in gate5b-summary, ledger row; exporter reads a parent's resources table.
 Fast tier 1414 passed, 0 failed (+ new rule S test pass). Results tab refreshed. Needs owner: none.
+2026-12-16 PM scrum (scheduled; main session as PM, no subagent) on `gate-6`: progress vs gate-6.md ~60% (Part A passed at (16, 4);
+B not started; C6-3/C6-8/C6-9 open). Re-planned: G6-7 → 7a/7b, G6-9 → 9a/9b (new case `rts_gmlc_x_pre15`), order 6→7a→7b→9a→8→9b→10→11.
+Results check: 35/35 fresh, nothing re-solved; no health fail or zero-profit failure; USE in X-family cases by design.
+`reports/scrum-2026-12-16.md`. No tests run (planning only). Needs owner: nothing blocking (housekeeping d33, d36, old burst task).

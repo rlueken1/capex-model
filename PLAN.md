@@ -101,19 +101,31 @@ was placed after G6-9 while d110 was open; owner answered 2026-12-15 (DECISIONS 
   (formulation lead, Opus) → b2 tests → b3 build → b4 judge, each its own session.
   **Done 2026-12-16: Part A PASSES at (16, 4) on all five X0-judgeable cases (Q2/Q3/Q15/Q16/Q17r/Q18, no regression, rule S, C1–C9/L1/UNEXPLAINED);
   A2 not needed. `_hgas` cost 5.3× = finding F6-A-1. Evidence A.6; case `rts_gmlc_x_shoulder`.**
-- [ ] G6-6 Fix item [Sonnet] builder + verifier subagent, branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values lost under
-  xunit2; DECISIONS 90): reproduce the `_nodal` n = 4 failing check from the Actions artefact (case `cases/rts_gmlc_x_nodal`), fix,
-  verifier writes the judging test from the spec; P5 values written to the slow-run junit artefact. One session.
-- [ ] G6-7 Data lead [Sonnet], branch `gate-6` (B): `scripts/convert_genx.py` → new case `cases/genx_3zone` (GenX `1_three_zones`,
-  pinned tag + commit, licence recorded, provenance `observed`), `genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, matched options of
-  gate-6.md §4; N as a workflow input so a re-freeze needs no edit); our side solves `cases/genx_3zone` in the fast tier (case on the tab).
-- [ ] G6-8 Verifier [Sonnet], branch `gate-6` (B): dispatch `genx-crosscheck.yml`, comparison script (objective, capacity per tech-zone,
-  mean zonal price, energy), `reports/gate-6-evidence.md` Part B with every difference explained; case `cases/genx_3zone`.
-- [ ] G6-9 Verifier [Sonnet], branch `gate-6` (C6-9, C6-2, C6-3 tables): pre-P15 negative control Z^inv = 0, `_hgas` gas burn ≤ base,
-  `rep`/`tr` certificates (cases `rts_gmlc_x_rep{2,4,7}`, `_tr{2,4,8}` via Actions), ledger hand tables, §8 runtime tables. Scoreboard
-  baselines wait for G6-4r (written at the frozen (N, k)).
-- [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities).
-- [ ] G6-11 PM + markets reviewer [Opus], branch `gate-6`: `reports/gate-6-review.md`, decision list gate-6.md §8 → AWAITING_OWNER_REVIEW.
+Re-planned by the PM scrum 2026-12-16 (`reports/scrum-2026-12-16.md`): Part A passed, so the rest is (C) criteria, (B) GenX, then
+review. G6-7 and G6-9 split into one-session halves; order 6 → 7a → 7b → 9a → 8 → 9b → 10 → 11 so
+every Actions run (GenX, certificates) finishes before the item that reads it. Every item names its cases; builds stay linear (DECISIONS 77).
+- [ ] G6-6 Fix item [Sonnet] builder + verifier subagent [Sonnet], branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values lost
+  under xunit2; DECISIONS 90; both **criteria**): reproduce the `_nodal` n = 4 failing check from the Actions artefact (case
+  `cases/rts_gmlc_x_nodal`), fix, verifier writes the judging test from the spec without reading the fix diff; P5 values written to the
+  slow-run junit artefact (smoke with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`, dispatch `part=slow`, record the run id for G6-9b). One session.
+- [ ] G6-7a Data lead [Sonnet], branch `gate-6` (B): `scripts/convert_genx.py` → new case `cases/genx_3zone` (GenX `1_three_zones`, pinned
+  tag + commit, licence recorded, provenance `observed`; annualisation override flagged per gate-6.md §4); our side solves it in the fast
+  tier with a smoke test (case appears on the results tab; dashboard refresh). No `src/capex/` feature.
+- [ ] G6-7b Data lead [Sonnet], branch `gate-6` (B): `.github/workflows/genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, options matched
+  per gate-6.md §4, shared 72-h periods, N as a workflow input); dispatch once on `cases/genx_3zone`, record the run id in "Next".
+- [ ] G6-9a Verifier [Sonnet], branch `gate-6` (C6-9 **criteria**): pre-P15 negative control restored from git history as new case
+  `cases/rts_gmlc_x_pre15` (Z^inv = 0, every reduced cost ≥ 0; on the tab); `_hgas` gas burn ≤ base from G6-4r runs 49676351384/49676355053;
+  dispatch the `rep`/`tr` certificate runs on Actions (`rts_gmlc_x_rep{2,4,7}`, `_tr{2,4,8}`, run id in "Next"); evidence Part C
+  (first half). Placed before G6-8 so the GenX run has time to finish.
+- [ ] G6-8 Verifier [Sonnet], branch `gate-6` (B): read the G6-7b run; comparison script (objective, capacity per tech-zone, mean zonal
+  price, energy) on `cases/genx_3zone`; `reports/gate-6-evidence.md` Part B with every difference explained.
+- [ ] G6-9b Verifier [Sonnet], branch `gate-6` (`rep`/`tr` certificates read from the G6-9a run = **criterion**; the rest reported; no new
+  case): X-family scoreboard baselines at (16, 4) (`status=baseline`,
+  `gate=6`); C6-2 ledger hand tables; C6-3 §8 runtime tables; C6-7 `_hgas` n-instability and ranges from X0r run 49195210269; C6-1
+  `_lcstor` X0 time-out recorded; G6-6 P5 values. Evidence Part C complete.
+- [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7 amdt 1).
+- [ ] G6-11 PM + markets reviewer [Opus], branch `gate-6`: `reports/gate-6-review.md`, decision list gate-6.md §8 (incl. F6-A-1 `_hgas`
+  cost 5.3×, `ts.shoulder` default on/off, DECISIONS 93(3) lift) → STATUS: AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -126,6 +138,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-16 PM scrum:** G6-7 and G6-9 split (G6-7a/b, G6-9a/b); results tab 35/35 fresh, no health fail. **Next gate item: G6-6.**
 
 **2026-12-16 G6-4r done (scheduled):** re-judge at (16, 4) — fy run 49676351384, xn 49676355053, summary 49679889848. All five
 X0-judgeable cases pass every accuracy row (worst Q16 0.0036%, `_hgas` CT 807 vs 754 MW within 75; USE_FY = USE_X0 within 14 MWh);
