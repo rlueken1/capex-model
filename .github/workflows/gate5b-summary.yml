@@ -72,6 +72,7 @@ jobs:
                 python scripts/gate5b/g5b6b_nconv.py "$c" "$RUNNER_TEMP/roots/k$k/$c" 2>&1 || echo "EXIT $?"
               } > "$out"
               tail -n 5 "$out"
+              python -I scripts/gate5b/health_digest.py "$c" "$RUNNER_TEMP/roots/k$k/$c" > "reports/gate5b-data/$c$sfx.health.txt" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/$c$sfx.health.txt"
             done
           done
       - name: Commit results
