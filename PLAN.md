@@ -104,7 +104,7 @@ was placed after G6-9 while d110 was open; owner answered 2026-12-15 (DECISIONS 
 Re-planned by the PM scrum 2026-12-16 (`reports/scrum-2026-12-16.md`): Part A passed, so the rest is (C) criteria, (B) GenX, then
 review. G6-7 and G6-9 split into one-session halves; order 6 → 7a → 7b → 9a → 8 → 9b → 10 → 11 so
 every Actions run (GenX, certificates) finishes before the item that reads it. Every item names its cases; builds stay linear (DECISIONS 77).
-- [ ] G6-6 Fix item [Sonnet] builder + verifier subagent [Sonnet], branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values lost
+- [~] G6-6 Fix item [Sonnet] builder + verifier subagent [Sonnet], branch `gate-6` (C6-3 `_nodal` n = 4 health fail + C6-8 P5 values lost (claimed 2026-12-17T23:41Z)
   under xunit2; DECISIONS 90; both **criteria**): reproduce the `_nodal` n = 4 failing check from the Actions artefact (case
   `cases/rts_gmlc_x_nodal`), fix, verifier writes the judging test from the spec without reading the fix diff; P5 values written to the
   slow-run junit artefact (smoke with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`, dispatch `part=slow`, record the run id for G6-9b). One session.
