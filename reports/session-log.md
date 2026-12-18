@@ -668,3 +668,7 @@ Results check: 35/35 fresh, nothing re-solved; no health fail or zero-profit fai
 n = 4 health fail reproduced (local solve 322 s) = `congestion_rent` round-off on an uncongested hour (3.46e-7 vs 1e-7, denominator 1);
 denominator now gross terms (F-0.7 amdt 2, DECISIONS 99) → 5.7e-13. C6-8: xunit1 + `-rP` + P5 to job summary; slow run 50189432145.
 Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm5bus goldens' detail text refreshed. Needs owner: none.
+- 2026-12-18 (scheduled) G6-7a data lead [Sonnet]: `scripts/convert_genx.py` → `cases/genx_3zone` (GenX.jl v0.4.5 c1000b9, GPL-2.0, data only).
+  Ours 16×72 h: optimal, 4.63 B$/yr, gas CC 22.4 GW + ct wind 1.66 GW, 3 MWh USE; health 0 fail (ts.fit warn). Case-local sources.csv keeps
+  other cases fresh. Tests: new 9 pass; fast tier 1434 passed / 101 skipped / 29 xfailed, 0 failed. G6-7b must zero GenX Min_Power/ramps
+  (not expressible in our LP). Results tab: genx_3zone added; rts_gmlc_px/_px_cp still code-stale (pre-existing). Owner: nothing blocking.

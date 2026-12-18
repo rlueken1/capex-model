@@ -1,0 +1,2 @@
+finance_class,mode,wacc_real_frac,source_id,vintage,retrieved,method,confidence,basis
+genx_override_unused,simple_crf,0.07,genx_examples,G6-7a,2026-12-18,assumed,low,"PLACEHOLDER, NEVER USED: every candidate carries cfix_override_*, so annualisation (CRF) is bypassed and no WACC enters the objective; the loader needs a finance_default class (assumption G5)"

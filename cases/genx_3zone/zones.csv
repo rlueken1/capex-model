@@ -1,0 +1,4 @@
+zone_id,name,rto,source_id,vintage,retrieved,method,basis,confidence
+ma,MA (GenX zone z1),genx_example,genx_examples,genx@v0.4.5+c1000b9,2026-12-18,observed,"published test-system value: GenX example_systems/1_three_zones/system/Network.csv (zone rows: Network_zones; label only, no numeric value)",high
+ct,CT (GenX zone z2),genx_example,genx_examples,genx@v0.4.5+c1000b9,2026-12-18,observed,"published test-system value: GenX example_systems/1_three_zones/system/Network.csv (zone rows: Network_zones; label only, no numeric value)",high
+me,ME (GenX zone z3),genx_example,genx_examples,genx@v0.4.5+c1000b9,2026-12-18,observed,"published test-system value: GenX example_systems/1_three_zones/system/Network.csv (zone rows: Network_zones; label only, no numeric value)",high

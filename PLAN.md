@@ -110,9 +110,11 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   slow-run junit artefact (smoke with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`, dispatch `part=slow`, record the run id for G6-9b). One session.
   **Done 2026-12-17: `congestion_rent` round-off on an uncongested hour (3.46e-7 vs 1e-7, old denominator 1) → scaled by gross terms
   (F-0.7 amdt 2, DECISIONS 99; worst 5.7e-13); P5 junit kept (xunit1, `-rP`, job summary). Slow run 50189432145.**
-- [~] G6-7a (claimed 2026-12-18T06:42Z) Data lead [Sonnet], branch `gate-6` (B): `scripts/convert_genx.py` → new case `cases/genx_3zone` (GenX `1_three_zones`, pinned
+- [x] G6-7a Data lead [Sonnet], branch `gate-6` (B): `scripts/convert_genx.py` → new case `cases/genx_3zone` (GenX `1_three_zones`, pinned
   tag + commit, licence recorded, provenance `observed`; annualisation override flagged per gate-6.md §4); our side solves it in the fast
   tier with a smoke test (case appears on the results tab; dashboard refresh). No `src/capex/` feature.
+  **Done 2026-12-18: GenX.jl v0.4.5 (c1000b9), GPL-2.0, 10 greenfield candidates / 3 zones / 2 links; ours solves in 2 s (16×72 h): gas CC
+  22.4 GW + ct wind 1.66 GW, 4.63 B$/yr; GenX-side settings for G6-7b in `cases/genx_3zone/genx_matched_options.csv`.**
 - [ ] G6-7b Data lead [Sonnet], branch `gate-6` (B): `.github/workflows/genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, options matched
   per gate-6.md §4, shared 72-h periods, N as a workflow input); dispatch once on `cases/genx_3zone`, record the run id in "Next".
 - [ ] G6-9a Verifier [Sonnet], branch `gate-6` (C6-9 **criteria**): pre-P15 negative control restored from git history as new case
@@ -140,6 +142,17 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-18 G6-7a done (scheduled):** `scripts/convert_genx.py` → `cases/genx_3zone` (GenX.jl tag v0.4.5, commit c1000b9ce47d, tag object
+8c3d5a7; GPL-2.0 recorded; data only). Ours at 16 × 72 h: optimal 0.7 s, objective 4.6295 B$/yr; builds gas CC ma 15,767 / ct 6,361 / me 279 MW,
+ct wind 1,663 MW, no solar or batteries; 3 MWh USE (me, one hour); health 35 pass / 1 warn (`ts.fit`, 16-period fit) / 0 fail, UNEXPLAINED 0.
+Annualisation overridden by GenX Inv+FOM $/MW-yr (`cfix_override_*`, flagged). Not expressible here: GenX non-UC `Min_Power` and ramp
+limits (applied by GenX even with UCommit 0) — **G6-7b must set Min_Power 0 and ramps 1** in its GenX copy, plus every row of
+`cases/genx_3zone/genx_matched_options.csv` (UCommit 0, NetworkExpansion 0, losses 0, CO2Cap 0, MinCapReq 0, one NSE segment at 50,000,
+our 16 periods with Timesteps_per_Rep_Period 72). Source registry for this case is case-local (`cases/genx_3zone/sources.csv`) so the
+shared `data/common/sources.csv` stayed unchanged (it hashes into every case). Tests `tests/test_genx_3zone_case.py` (9, 3 s); fast tier
+1434 passed. Results tab: `genx_3zone` added; `rts_gmlc_px`, `_px_cp` still code-stale from before (not re-run: 5–7 min solves).
+**Next gate item: G6-7b.**
 
 **2026-12-17 G6-6 done (scheduled):** `_nodal` n = 4 health fail reproduced locally (solve 322 s): only `congestion_rent` failed,
 3.46e-7 > 1e-7 on uncongested hour p002 t18 (Σμf 4e-8 $/h, Σπ(−inj) −3.8e-7 from terms of 6.1e5 $/h) — round-off judged against
