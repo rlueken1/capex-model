@@ -1,0 +1,11 @@
+resource_id,existing_mw,new_mw,existing_mwh,new_mwh,at_xmax,x_reduced_cost_usd_mw_yr
+ma_natural_gas_combined_cycle,0.0,15766.999999999996,,,False,0.0
+ct_natural_gas_combined_cycle,0.0,6360.592534154804,,,False,0.0
+me_natural_gas_combined_cycle,0.0,278.99999999999966,,,False,0.0
+ma_solar_pv,0.0,0.0,,,False,49151.41643754014
+ct_onshore_wind,0.0,1662.4710242424917,,,False,0.0
+ct_solar_pv,0.0,0.0,,,False,49557.81887471927
+me_onshore_wind,0.0,-0.0,,,False,0.0
+ma_battery,0.0,-0.0,0.0,-0.0,False,0.0
+ct_battery,0.0,-0.0,0.0,-0.0,False,0.0
+me_battery,0.0,-0.0,0.0,-0.0,False,0.0

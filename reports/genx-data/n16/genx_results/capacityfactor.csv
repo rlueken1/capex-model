@@ -1,0 +1,11 @@
+Resource,Zone,AnnualSum,Capacity,CapacityFactor
+MA_natural_gas_combined_cycle,1,6.804455659850581e7,15767.0,0.49265195961933245
+CT_natural_gas_combined_cycle,2,4.329407371479068e7,6360.592534154801,0.7770102913076393
+ME_natural_gas_combined_cycle,3,4559.251944887061,278.9999999999999,0.0018654571712766823
+MA_solar_pv,1,0.0,0.0,0.0
+CT_onshore_wind,2,5.961416189845228e6,1662.4710242424958,0.4093466607161956
+CT_solar_pv,2,0.0,0.0,0.0
+ME_onshore_wind,3,0.0,0.0,0.0
+MA_battery,1,0.0,0.0,0.0
+CT_battery,2,0.0,0.0,0.0
+ME_battery,3,0.0,0.0,0.0
