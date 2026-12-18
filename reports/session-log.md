@@ -672,3 +672,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   Ours 16×72 h: optimal, 4.63 B$/yr, gas CC 22.4 GW + ct wind 1.66 GW, 3 MWh USE; health 0 fail (ts.fit warn). Case-local sources.csv keeps
   other cases fresh. Tests: new 9 pass; fast tier 1434 passed / 101 skipped / 29 xfailed, 0 failed. G6-7b must zero GenX Min_Power/ramps
   (not expressible in our LP). Results tab: genx_3zone added; rts_gmlc_px/_px_cp still code-stale (pre-existing). Owner: nothing blocking.
+- 2026-12-18 (scheduled) G6-7b data lead (main session, no subagent): `genx-crosscheck.yml` + `scripts/genx_crosscheck/` (GenX v0.4.5 pinned,
+  Julia 1.10, HiGHS; GenX reads OUR 16 × 72 h periods with matched options, Min_Power 0, ramps 1). Run 50364175543 (push-triggered, 6 min):
+  GenX OPTIMAL 4,629.53 M$ = ours to 10 digits, same builds; results committed to `reports/genx-data/n16/`. Fast tier 1434 passed, 0 failed.
+  No `src/capex/` or `cases/` change (no dashboard refresh). Owner: nothing blocking.

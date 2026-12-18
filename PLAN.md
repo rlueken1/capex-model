@@ -115,8 +115,10 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   tier with a smoke test (case appears on the results tab; dashboard refresh). No `src/capex/` feature.
   **Done 2026-12-18: GenX.jl v0.4.5 (c1000b9), GPL-2.0, 10 greenfield candidates / 3 zones / 2 links; ours solves in 2 s (16×72 h): gas CC
   22.4 GW + ct wind 1.66 GW, 4.63 B$/yr; GenX-side settings for G6-7b in `cases/genx_3zone/genx_matched_options.csv`.**
-- [~] G6-7b Data lead [Sonnet], branch `gate-6` (B): `.github/workflows/genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, options matched (claimed 2026-12-18T18:41Z)
+- [x] G6-7b Data lead [Sonnet], branch `gate-6` (B): `.github/workflows/genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, options matched
   per gate-6.md §4, shared 72-h periods, N as a workflow input); dispatch once on `cases/genx_3zone`, record the run id in "Next".
+  **Done 2026-12-18: run 50364175543 (push-triggered; GenX v0.4.5, Julia 1.10.14, HiGHS 1.29.1/jll 1.16.1) on our 16 × 72 h periods: OPTIMAL,
+  objective 4,629.532251 M$ = ours 4,629,532,250.8 $; builds equal to ours (CC 15,767/6,361/279, ct wind 1,662 MW). Results in `reports/genx-data/n16/`.**
 - [ ] G6-9a Verifier [Sonnet], branch `gate-6` (C6-9 **criteria**): pre-P15 negative control restored from git history as new case
   `cases/rts_gmlc_x_pre15` (Z^inv = 0, every reduced cost ≥ 0; on the tab); `_hgas` gas burn ≤ base from G6-4r runs 49676351384/49676355053;
   dispatch the `rep`/`tr` certificate runs on Actions (`rts_gmlc_x_rep{2,4,7}`, `_tr{2,4,8}`, run id in "Next"); evidence Part C
@@ -142,6 +144,16 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-18 G6-7b done (scheduled):** `.github/workflows/genx-crosscheck.yml` + `scripts/genx_crosscheck/` (`make_genx_case.py` writes the
+GenX case from the example with every `genx_matched_options.csv` row, Min_Power 0, ramps 1, losses 0, one NSE segment, HiGHS IPM+crossover
+at 1e-7, and OUR clustered periods/weights/series (rescaled, VRE < 1e-3 zeroed) as Rep_Periods = N, 72 h, Sub_Weights = w × 72; `run_genx.jl`;
+`summarize.py` commits `reports/genx-data/n<N>/`: summary.md, all GenX result CSVs, generated GenX inputs + manifest with sha256, our
+small outputs). Triggers: `workflow_dispatch` (input `n_periods`, default 16) and a push to `gate-6` touching the workflow or
+`scripts/genx_crosscheck/` (a new workflow cannot be dispatched before it is registered; now registered, id 459614917). **Reference run
+50364175543** (push): GenX OPTIMAL, objective 4,629.532251 M$ vs ours 4,629,532,250.8 $; NewCap equal to ours to the MW; NSE 3.24 MWh
+(me) as ours. GenX hourly outputs: `genx_results/{power,prices,flow,charge,storage,nse}.csv` (GenX prices = dual / omega, $/MWh).
+**Next gate item: G6-9a** (then G6-8 reads this run).
 
 **2026-12-18 G6-7a done (scheduled):** `scripts/convert_genx.py` → `cases/genx_3zone` (GenX.jl tag v0.4.5, commit c1000b9ce47d, tag object
 8c3d5a7; GPL-2.0 recorded; data only). Ours at 16 × 72 h: optimal 0.7 s, objective 4.6295 B$/yr; builds gas CC ma 15,767 / ct 6,361 / me 279 MW,
