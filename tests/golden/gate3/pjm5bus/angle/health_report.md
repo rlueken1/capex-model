@@ -30,6 +30,6 @@ Overall: **pass**
 | kvl.recompute | pass | 2.34479e-13 | 1e-06 | max |f - b(theta_o - theta_e)| MW, case b, theta from output angles |
 | ptdf.recompute | pass | 1.42109e-13 | 1e-06 | max |f - f_rc| MW, f_rc from B_red theta = inj (case b, solved inj) |
 | lmp.decomposition | pass | 1.42109e-14 | 1e-06 | max |pi - (lambda - sum_l H mu)| $/MWh, H from case data |
-| congestion_rent | pass | 3.64837e-16 | 1e-07 | max |sum pi (-inj) - sum mu f| / max(1, |sum mu f|) |
+| congestion_rent | pass | 3.64837e-16 | 1e-07 | max |sum pi (-inj) - sum mu f| / max(1, sum |pi inj|, sum |mu f|) |
 | dcpf.line_duals | pass | 0 | 1e-06 | mu != 0 only at a rating, mu sgn f >= 0 |
 | dcpf.islands | pass | 0 | 0 | 1 islands: i1 ref A |

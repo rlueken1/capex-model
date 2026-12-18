@@ -516,6 +516,13 @@ The auxiliary LPs, their cap row, $\varepsilon$, the groups (one per tech and me
 tech/measure, …]". Every extreme of an LP-optimal face is unique as a value, so ranges agree with the cold route within solver
 tolerance; the vertex reached may differ (not an output).
 
+**F-0.7 amendment 2 — `congestion_rent` scale (G6-6, C6-3, DECISIONS 99; audit-only, no LP, output-schema or version change).**
+The §7.4a.6 `congestion_rent` residual is divided by the gross size of the identity's terms in the rent component-hour,
+$\max(1,\sum_{n\in C}\lvert\pi\,\text{inj}\rvert,\sum_{l\in C}\lvert\mu f\rvert)$, instead of $\max(1,\lvert\sum\mu f\rvert)$. Reason:
+`rts_gmlc_x_nodal` X(4) (73 buses, dcpf) failed on an uncongested hour where $\sum\mu f=4\cdot10^{-8}$ \$/h and
+$\sum\pi(-\text{inj})=-3.8\cdot10^{-7}$ \$/h, a cancellation of terms totalling $6.1\cdot10^5$ \$/h (relative round-off $6\cdot10^{-13}$).
+Tolerance key and default (`congestion_rent_rel` = 1e-7) unchanged; a value can only fall, so no passing case changes status.
+
 ---
 
 ## 4. Price-setter algorithm
@@ -1170,7 +1177,7 @@ present only under `dcpf` (so the `tolerances` fingerprint component is unchange
 | `kvl.recompute` | $\max_{l\in\mathcal L^{AC},p,t}\lvert f - b_l^{case}(\theta_o-\theta_e)\rvert$ MW (DC links skipped), $\theta$ from output `angles` (angle form: LP $\theta$; PTDF form: recomputed, see `angles`) | audit profile (§3): `exact` ≤ `kvl_residual_mw` = 1e-6; `standard` warn > 1e-3, fail > 1e-1 |
 | `ptdf.recompute` | $\max_{l\in\mathcal L^{AC}}\lvert f - f^{rc}\rvert$ MW; $f^{rc}$: solve $B^i_{red}\theta=\text{inj}^{AC}$ (case $b$, solved inj **plus the solved DC flows at their end buses**, `numpy.linalg.solve`, no PTDF matrix), $f^{rc}_l=b_l(\theta_o-\theta_e)$ | as `kvl.recompute` |
 | `lmp.decomposition` | $\max_{n,p,t}\lvert \pi_n - (\lambda_{i(n)} - \sum_l H^{case}_{l,n}\mu_l)\rvert$ \$/MWh | ≤ `lmp_decomposition_usd_mwh` = 1e-6 |
-| `congestion_rent` | $\max_{C,p,t}\lvert\sum_{n\in C}\pi(-\text{inj})-\sum_{l\in C}\mu f\rvert / \max(1,\lvert\sum_{l\in C}\mu f\rvert)$ per **rent component** $C$-hour (F-0.4, §7.4a.12; $l$ over AC lines and DC links of $C$; with no DC link $C$ = island, amendment 2: residuals of two components must not cancel) | ≤ `congestion_rent_rel` = 1e-7 |
+| `congestion_rent` | $\max_{C,p,t}\lvert\sum_{n\in C}\pi(-\text{inj})-\sum_{l\in C}\mu f\rvert / \max(1,\sum_{n\in C}\lvert\pi\,\text{inj}\rvert,\sum_{l\in C}\lvert\mu f\rvert)$ per **rent component** $C$-hour (F-0.4, §7.4a.12; $l$ over AC lines and DC links of $C$; with no DC link $C$ = island, amendment 2: residuals of two components must not cancel; F-0.7 amdt 2, DECISIONS 99: the denominator is the gross size of the terms, so an uncongested hour, $\sum\mu f\approx0$, is judged against round-off of $\sum\lvert\pi\,\text{inj}\rvert$, not against 1 \$/h) | ≤ `congestion_rent_rel` = 1e-7 |
 | `dcpf.line_duals` | (F-0.4: AC lines and DC links; at a rating the sign is that of the active bound, $\mu\ge0$ forward, $\le0$ reverse) max of $\lvert\mu_l\rvert$ over line-hours with $\lvert f\rvert < F_l - $ `binding_slack` (all hours of unlimited lines) and of $\max(0,-\mu_l\,\mathrm{sgn} f_l)$ at a rating | ≤ `line_dual_usd_mwh` = 1e-6 |
 | `dcpf.islands` | count of violations: per island-hour exactly one **active** reference row — angle: a `ref_angle` row with lo = hi = 0 whose only nonzero is on $\theta_{n_0(i)}$, and $\lvert\theta_{n_0}\rvert\le10^{-9}$; PTDF: one `bal_sys` row with lo = hi $=\sum_{n\in i}D$; island count from case data. `detail` = e.g. `2 islands: i1 ref A; i2 ref C` | = 0 |
 | `price_setter.loop_alpha` (family `price_setter`) | max over `CONGESTION_LOOP` bus-hours with weights of $\max(\lvert\sum_m\alpha_{n,m}-1\rvert, \lvert\pi_n-\sum_m\alpha_{n,m}c_m\rvert)$ | ≤ `loop_alpha` = 1e-6 |

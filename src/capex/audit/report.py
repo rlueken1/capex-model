@@ -136,7 +136,7 @@ def _network_checks(sv: Solved, audit: Audit) -> list[dict]:
             _check("lmp.decomposition", "network", m["lmp"], tol.lmp_decomposition_usd_mwh,
                    "max |pi - (lambda - sum_l H mu)| $/MWh, H from case data"),
             _check("congestion_rent", "network", m["rent"], tol.congestion_rent_rel,
-                   "max |sum pi (-inj) - sum mu f| / max(1, |sum mu f|)"),
+                   "max |sum pi (-inj) - sum mu f| / max(1, sum |pi inj|, sum |mu f|)"),
             _check("dcpf.line_duals", "network", m["line_duals"], tol.line_dual_usd_mwh,
                    "mu != 0 only at a rating, mu sgn f >= 0"),
             _check("dcpf.islands", "network", rep.island_violations, 0, rep.island_detail)]

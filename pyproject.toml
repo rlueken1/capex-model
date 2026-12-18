@@ -18,3 +18,5 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 xfail_strict = true
+# C6-8 (G6-6): xunit1 keeps record_property values (P5 etc.) in the junit XML; xunit2 drops them with a warning.
+junit_family = "xunit1"

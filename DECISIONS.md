@@ -784,3 +784,14 @@
     gate-6.md §3.2 rule (G6-4r); A2 is not built unless the re-judge fails. (3) The `_hgas` solve-time miss (§3.5 cost; fails at every
     k > 0) is recorded as a finding for the G6-11 review, not a reason to change (N, k). No tolerance or case change.
 
+99. **G6-6 fix item (builder, 2026-12-17, scheduled; C6-3 `_nodal` health fail + C6-8; DECISIONS 90): formulation F-0.7
+    amendment 2 — audit-only, no LP, schema or version change.** (1) Root cause of the `rts_gmlc_x_nodal` n = 4 health fail
+    (Actions run 48217635751, reproduced locally: solve 322 s): `congestion_rent` = 3.46e-7 > 1e-7 on an uncongested hour
+    (p002 t18: Σμf = 3.8e-8 $/h, Σπ(−inj) = −3.8e-7 $/h from terms totalling 6.1e5 $/h) — round-off, judged against the old
+    denominator max(1, |Σμf|) = 1. 5 of 288 component-hours exceeded 1e-7; the run's other checks all passed (ts.fit warn only).
+    (2) Denominator is now max(1, Σ|π·inj|, Σ|μf|) per rent component-hour (formulation §7.4a.6 row + amendment 2 note);
+    worst residual on that run 5.7e-13. Tolerance 1e-7 kept; values can only fall, so no passing case changes status;
+    pjm5bus goldens' health value/detail text refreshed. (3) C6-8: `junit_family = "xunit1"` in pyproject (record_property
+    kept in the junit XML) and the `part=slow` job runs `pytest -rP` and copies the `P5 …` lines to the job summary, so P5
+    values are readable from the job log without the artifact (artifact blobs are not reachable from a session).
+    Verifier subagent wrote the judging tests from the spec without reading the fix diff.
