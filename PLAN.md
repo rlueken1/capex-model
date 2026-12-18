@@ -115,7 +115,7 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   tier with a smoke test (case appears on the results tab; dashboard refresh). No `src/capex/` feature.
   **Done 2026-12-18: GenX.jl v0.4.5 (c1000b9), GPL-2.0, 10 greenfield candidates / 3 zones / 2 links; ours solves in 2 s (16×72 h): gas CC
   22.4 GW + ct wind 1.66 GW, 4.63 B$/yr; GenX-side settings for G6-7b in `cases/genx_3zone/genx_matched_options.csv`.**
-- [ ] G6-7b Data lead [Sonnet], branch `gate-6` (B): `.github/workflows/genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, options matched
+- [~] G6-7b Data lead [Sonnet], branch `gate-6` (B): `.github/workflows/genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, options matched (claimed 2026-12-18T18:41Z)
   per gate-6.md §4, shared 72-h periods, N as a workflow input); dispatch once on `cases/genx_3zone`, record the run id in "Next".
 - [ ] G6-9a Verifier [Sonnet], branch `gate-6` (C6-9 **criteria**): pre-P15 negative control restored from git history as new case
   `cases/rts_gmlc_x_pre15` (Z^inv = 0, every reduced cost ≥ 0; on the tab); `_hgas` gas burn ≤ base from G6-4r runs 49676351384/49676355053;
