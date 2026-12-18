@@ -110,7 +110,7 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   slow-run junit artefact (smoke with `CAPEX_RUN_SLOW=1 CAPEX_SLOW_N=4`, dispatch `part=slow`, record the run id for G6-9b). One session.
   **Done 2026-12-17: `congestion_rent` round-off on an uncongested hour (3.46e-7 vs 1e-7, old denominator 1) → scaled by gross terms
   (F-0.7 amdt 2, DECISIONS 99; worst 5.7e-13); P5 junit kept (xunit1, `-rP`, job summary). Slow run 50189432145.**
-- [ ] G6-7a Data lead [Sonnet], branch `gate-6` (B): `scripts/convert_genx.py` → new case `cases/genx_3zone` (GenX `1_three_zones`, pinned
+- [~] G6-7a (claimed 2026-12-18T06:42Z) Data lead [Sonnet], branch `gate-6` (B): `scripts/convert_genx.py` → new case `cases/genx_3zone` (GenX `1_three_zones`, pinned
   tag + commit, licence recorded, provenance `observed`; annualisation override flagged per gate-6.md §4); our side solves it in the fast
   tier with a smoke test (case appears on the results tab; dashboard refresh). No `src/capex/` feature.
 - [ ] G6-7b Data lead [Sonnet], branch `gate-6` (B): `.github/workflows/genx-crosscheck.yml` (Julia + GenX pinned, HiGHS, options matched
