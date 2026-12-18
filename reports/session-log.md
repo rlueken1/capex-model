@@ -664,3 +664,7 @@ Fast tier 1414 passed, 0 failed (+ new rule S test pass). Results tab refreshed.
 B not started; C6-3/C6-8/C6-9 open). Re-planned: G6-7 → 7a/7b, G6-9 → 9a/9b (new case `rts_gmlc_x_pre15`), order 6→7a→7b→9a→8→9b→10→11.
 Results check: 35/35 fresh, nothing re-solved; no health fail or zero-profit failure; USE in X-family cases by design.
 `reports/scrum-2026-12-16.md`. No tests run (planning only). Needs owner: nothing blocking (housekeeping d33, d36, old burst task).
+2026-12-17 G6-6 (scheduled; main session as builder, verifier subagent Sonnet wrote tests from the spec) on `gate-6`: C6-3 `_nodal`
+n = 4 health fail reproduced (local solve 322 s) = `congestion_rent` round-off on an uncongested hour (3.46e-7 vs 1e-7, denominator 1);
+denominator now gross terms (F-0.7 amdt 2, DECISIONS 99) → 5.7e-13. C6-8: xunit1 + `-rP` + P5 to job summary; slow run 50189432145.
+Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm5bus goldens' detail text refreshed. Needs owner: none.
