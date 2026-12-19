@@ -119,7 +119,7 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   per gate-6.md §4, shared 72-h periods, N as a workflow input); dispatch once on `cases/genx_3zone`, record the run id in "Next".
   **Done 2026-12-18: run 50364175543 (push-triggered; GenX v0.4.5, Julia 1.10.14, HiGHS 1.29.1/jll 1.16.1) on our 16 × 72 h periods: OPTIMAL,
   objective 4,629.532251 M$ = ours 4,629,532,250.8 $; builds equal to ours (CC 15,767/6,361/279, ct wind 1,662 MW). Results in `reports/genx-data/n16/`.**
-- [ ] G6-9a Verifier [Sonnet], branch `gate-6` (C6-9 **criteria**): pre-P15 negative control restored from git history as new case
+- [~] G6-9a Verifier [Sonnet], branch `gate-6` (C6-9 **criteria**) (claimed 2026-12-19T17:41Z): pre-P15 negative control restored from git history as new case
   `cases/rts_gmlc_x_pre15` (Z^inv = 0, every reduced cost ≥ 0; on the tab); `_hgas` gas burn ≤ base from G6-4r runs 49676351384/49676355053;
   dispatch the `rep`/`tr` certificate runs on Actions (`rts_gmlc_x_rep{2,4,7}`, `_tr{2,4,8}`, run id in "Next"); evidence Part C
   (first half). Placed before G6-8 so the GenX run has time to finish.
