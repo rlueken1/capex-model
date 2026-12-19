@@ -149,3 +149,47 @@ feature on: built 3,173 MW (gas_ct 2,190, gas_cc 983 MW) = the X0 firm total; US
 **X-family baselines at (16, 4)** (for G6-9 and later no-regression checks): the A.6 table above is the judged baseline row set at the
 frozen point (files `reports/gate5b-data/<case>.k4.q.txt`, commit of summary run 49679889848). Per-run `scoreboard.csv` rows are not
 pulled by `gate5b-summary.yml`; G6-9 adds them from the same run folders when it writes the scoreboard tables.
+
+## Part C — carry items C6-1..C6-9 (gate-6.md §5)
+
+### C.1 First half (G6-9a, verifier, 2026-12-19, scheduled session) — C6-9 criteria
+
+**C6-9a Negative control (criterion; gate-5b.md §2): new case `cases/rts_gmlc_x_pre15`.** `rts_gmlc_x` inputs restored
+byte-identical from git `c1ccc5b` (G5-3, before P15): load × 1.15 without the 2,500 MW flat block, the 21 X8 steam units
+(1,701 MW) back in the fleet, same 17 candidates and costs; only `case_id`, `formulation_version: F-0.7` and table paths differ
+(assumption row N1). Fast tests `tests/test_g6_9a_pre15.py` prove the restore is exact (resources = today's + exactly the X8 ids;
+load = today's − a flat per-zone block summing to 2,500 MW; shared tables identical). Judged by `scripts/gate5b/g6_negctl.py`
+(N1 $Z^{inv}\le10^{-6}|Z|$, N2 every candidate x ≤ 1e-6, N3 rent ≤ cost (1+1e-6), N4 no health fail) and by the `ci` tests.
+
+| run | where | $Z^{inv}$ | built | min (cost − rent)/cost over 17 columns | health | verdict |
+|---|---|---|---|---|---|---|
+| X(12) | local (2 vCPU, solve 13.6 s; 166,998 × 167,369, nnz 482,925) | 0 $/yr (Z 536.0 M$/yr) | none | 0.0 (`x_r2_ldes_100h`) | warn (`ts.fit` only); C1–C9, L1, UNEXPLAINED pass | **PASS** |
+| X(12), X0 | Actions run **50520549589** (`part=cert`) | pending | | | | G6-9b reads |
+
+Note (information): `x_r2_ldes_100h` sits at zero with reduced cost exactly 0 (solver xP and xE reduced costs 0; rent = cost to
+1e-15) — a dual-degenerate tie, so the criterion "reduced cost ≥ 0" holds with equality there; every other candidate has margin
+≥ 11.7% (r1 battery). Gas CT rent is 0 (no scarcity hours at X(12)), gas CC rent 1,029 $/MW-yr (0.6% of cost). For G6-10 (spec
+trace): the negative control is a property of the solution found; with a zero-reduced-cost column an alternative optimum could
+build r2 LDES at equal Z. X0 will show whether the tie persists at full chronology.
+
+**C6-9b `_hgas` gas burn ≤ base (criterion; gate-5b.md §2, theorem P2 of §5).** `scripts/gate5b/g6_gas_burn.py`, run inside
+Actions by `gate5b-summary.yml` (run 50520551350 on G6-4r runs 49676351384 fy / 49676355053 xn and X0/X0r run 49195210269):
+burn = Σ_gas Σ_p w_p Σ_t g·HR (MMBtu/yr), HR = the LP's heat rate (equal in both cases; only the gas price differs, constant
+3.887 vs 7.00 $/MMBtu, so P2 applies exactly where the LP structure is equal). File `reports/gate5b-data/gas_burn.k4.txt`.
+
+| run (k = 4 where clustered) | base `rts_gmlc_x` MMBtu/yr | `_hgas` MMBtu/yr | ratio | same periods | verdict |
+|---|---|---|---|---|---|
+| **X0** (judged) | 265,430,924.5 | 250,174,827.6 | 0.9425 | yes | **PASS** |
+| X0r | 265,430,924.5 | 250,174,827.6 | 0.9425 | yes | PASS |
+| X(16) | 266,867,058.3 | 251,701,334.3 | 0.9432 | yes (fuel price is constant, clustering identical) | reported ≤ base |
+| FY(16) | 265,655,217.1 | 250,392,715.9 | 0.9425 | yes | reported ≤ base |
+
+The 2026-12-19 summary run also rewrote `<case>.k4.q.txt` / `.health.txt` from only the three runs it was given (dropping the
+FY12/X12 rows of the earlier tuning runs); those files were restored to the G6-4r version (summary run 49679889848) and the
+run's inventory kept as `reports/gate5b-data/gas_burn.k4.inventory.md`. No Q-number changed.
+
+**C6-9c `rep`/`tr` certificates (criterion; read in G6-9b).** New `gate5b-expansion.yml` `part=cert` (not part of `all`): one
+full solve each, outputs kept, of `rts_gmlc_x_rep{2,4,7}` and `_tr{2,4,8}` at X(12) plus `rts_gmlc_x_pre15` at X(12) and X0; each
+job prints `health_digest.py` (C1–C9, L1, UNEXPLAINED) and, for pre15, `g6_negctl.py` to its log and step summary.
+**Run 50520549589** (dispatched 17:59Z). G6-9b reads it by dispatching `gate5b-summary.yml` with `runs` = 50520549589 (new step
+writes `reports/gate5b-data/cert.health.txt`) or from the job logs.

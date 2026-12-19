@@ -1,6 +1,6 @@
 {
- "exported_at": "2026-12-18T06:58:11Z",
- "repo_commit": "9134542",
+ "exported_at": "2026-12-19T18:14:04Z",
+ "repo_commit": "36d280e",
  "branch": "gate-6",
  "code_hash": "be22bebe3419ae5e",
  "cases": {
@@ -139,7 +139,7 @@
   },
   "genx_3zone": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "9134542",
    "exported_at": "2026-12-18T06:58:11Z",
    "wall_s": 2.4
@@ -173,18 +173,18 @@
    "wall_s": 156.0
   },
   "rts_gmlc_px": {
-   "state": "stale: model code changed",
-   "note": "",
-   "commit": "abfe7e7",
-   "exported_at": "2026-12-15T23:56:35Z",
-   "wall_s": 316.1
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "36d280e",
+   "exported_at": "2026-12-19T18:08:28Z",
+   "wall_s": 228.8
   },
   "rts_gmlc_px_cp": {
-   "state": "stale: model code changed",
-   "note": "",
-   "commit": "abfe7e7",
-   "exported_at": "2026-12-16T00:04:06Z",
-   "wall_s": 446.2
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "36d280e",
+   "exported_at": "2026-12-19T18:14:04Z",
+   "wall_s": 331.9
   },
   "rts_gmlc_x": {
    "state": "fresh",
@@ -220,6 +220,13 @@
    "commit": "34d9af3",
    "exported_at": "2026-12-18T00:18:53Z",
    "wall_s": 151.3
+  },
+  "rts_gmlc_x_pre15": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "36d280e",
+   "exported_at": "2026-12-19T18:04:35Z",
+   "wall_s": 19.5
   },
   "rts_gmlc_x_rep2": {
    "state": "fresh",

@@ -119,10 +119,12 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   per gate-6.md §4, shared 72-h periods, N as a workflow input); dispatch once on `cases/genx_3zone`, record the run id in "Next".
   **Done 2026-12-18: run 50364175543 (push-triggered; GenX v0.4.5, Julia 1.10.14, HiGHS 1.29.1/jll 1.16.1) on our 16 × 72 h periods: OPTIMAL,
   objective 4,629.532251 M$ = ours 4,629,532,250.8 $; builds equal to ours (CC 15,767/6,361/279, ct wind 1,662 MW). Results in `reports/genx-data/n16/`.**
-- [~] G6-9a Verifier [Sonnet], branch `gate-6` (C6-9 **criteria**) (claimed 2026-12-19T17:41Z): pre-P15 negative control restored from git history as new case
+- [x] G6-9a Verifier [Sonnet], branch `gate-6` (C6-9 **criteria**): pre-P15 negative control restored from git history as new case
   `cases/rts_gmlc_x_pre15` (Z^inv = 0, every reduced cost ≥ 0; on the tab); `_hgas` gas burn ≤ base from G6-4r runs 49676351384/49676355053;
   dispatch the `rep`/`tr` certificate runs on Actions (`rts_gmlc_x_rep{2,4,7}`, `_tr{2,4,8}`, run id in "Next"); evidence Part C
   (first half). Placed before G6-8 so the GenX run has time to finish.
+  **Done 2026-12-19: `rts_gmlc_x_pre15` X(12) builds nothing (Z_inv 0, rent ≤ cost; r2 LDES a zero-reduced-cost tie); `_hgas` gas burn
+  X0 0.9425 × base PASS; `part=cert` run 50520549589 (rep/tr X(12) + pre15 X12/X0). Evidence C.1.**
 - [ ] G6-8 Verifier [Sonnet], branch `gate-6` (B): read the G6-7b run; comparison script (objective, capacity per tech-zone, mean zonal
   price, energy) on `cases/genx_3zone`; `reports/gate-6-evidence.md` Part B with every difference explained.
 - [ ] G6-9b Verifier [Sonnet], branch `gate-6` (`rep`/`tr` certificates read from the G6-9a run = **criterion**; the rest reported; no new
@@ -144,6 +146,16 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-19 G6-9a done (scheduled):** new case `cases/rts_gmlc_x_pre15` (git c1ccc5b inputs, F-0.7): X(12) local Z_inv = 0, all 17
+candidates at zero, rent ≤ cost (`x_r2_ldes_100h` reduced cost exactly 0 = dual-degenerate tie, noted for G6-10), health only `ts.fit`
+warn; tests `tests/test_g6_9a_pre15.py` (5 fast + 3 ci). `_hgas` gas burn via `scripts/gate5b/g6_gas_burn.py` inside `gate5b-summary.yml`
+(run 50520551350): X0 250.17 vs 265.43 M MMBtu (0.9425) PASS; X16/FY16 also ≤ base. New `gate5b-expansion.yml` `part=cert` dispatched:
+**run 50520549589** (rep2/4/7, tr2/4/8 at X(12), pre15 X(12) + X0; outputs kept). **G6-9b:** dispatch `gate5b-summary.yml` with
+`runs=50520549589` (+ the k4 runs if it should not overwrite the k4 files: pass `runs="49676351384 49676355053 49195210269 49144392439
+49142117416 49144389268 49142115434 48288057156 48217635751 50520549589"`, `shoulder_k=4`, `n_star=16`) → `reports/gate5b-data/cert.health.txt`;
+judge C1–C9/L1/UNEXPLAINED on rep/tr and N1–N4 on pre15 X0. Caution: a summary run with fewer runs rewrites the k4 q/health files
+with fewer rows (happened today; restored). **Next gate item: G6-8** (GenX comparison, run 50364175543).
 
 **2026-12-18 G6-7b done (scheduled):** `.github/workflows/genx-crosscheck.yml` + `scripts/genx_crosscheck/` (`make_genx_case.py` writes the
 GenX case from the example with every `genx_matched_options.csv` row, Min_Power 0, ramps 1, losses 0, one NSE segment, HiGHS IPM+crossover

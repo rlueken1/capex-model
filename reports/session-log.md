@@ -676,3 +676,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   Julia 1.10, HiGHS; GenX reads OUR 16 × 72 h periods with matched options, Min_Power 0, ramps 1). Run 50364175543 (push-triggered, 6 min):
   GenX OPTIMAL 4,629.53 M$ = ours to 10 digits, same builds; results committed to `reports/genx-data/n16/`. Fast tier 1434 passed, 0 failed.
   No `src/capex/` or `cases/` change (no dashboard refresh). Owner: nothing blocking.
+- 2026-12-19 (scheduled) G6-9a verifier (main session, no subagent) on `gate-6`: new case `cases/rts_gmlc_x_pre15` (pre-P15 inputs from git
+  c1ccc5b): X(12) builds nothing, Z_inv 0, rent ≤ cost on all 17 candidates (r2 LDES zero-reduced-cost tie noted) → negative control PASS at X(12).
+  `_hgas` gas burn X0 0.9425 × base → PASS (summary run 50520551350). `part=cert` run 50520549589 dispatched (rep/tr X(12), pre15 X(12)+X0) for G6-9b.
+  Tests: fast tier 1439 passed / 105 skipped / 29 xfailed, 0 failed; new 8 (incl. 3 ci) pass. Evidence Part C.1. Owner: nothing blocking.
