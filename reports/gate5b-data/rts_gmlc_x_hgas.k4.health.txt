@@ -1,6 +1,4 @@
 ## rts_gmlc_x_hgas — health digest
-FY12   health pass | checks pass 38 warn 0 fail 0 | solve 109.9 s | rows 1282830 cols 1309323 nnz 3593991
-       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
 FY16   health pass | checks pass 38 warn 0 fail 0 | solve 203.2 s | rows 1274046 cols 1300538 nnz 3567639
        C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
 X0     health pass | checks pass 38 warn 0 fail 0 | solve 2116.7 s | rows 1539774 cols 1513568 nnz 4405377
@@ -8,9 +6,6 @@ X0     health pass | checks pass 38 warn 0 fail 0 | solve 2116.7 s | rows 153977
 X0r    health warn | checks pass 38 warn 1 fail 0 | solve 2207.5 s | rows 1539774 cols 1513568 nnz 4405377
        C1-C9 rows 11 not-pass ['build.range_solve'] | L1 pass | UNEXPLAINED pass value 0.0
        warn build.range_solve value 6.0 tol 0.0
-X12    health warn | checks pass 39 warn 1 fail 0 | solve 54.7 s | rows 148854 cols 149204 nnz 430141
-       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
-       warn ts.fit value 52.0 tol 0.0
 X16    health warn | checks pass 39 warn 1 fail 0 | solve 225.0 s | rows 198102 cols 198764 nnz 571411
        C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
        warn ts.fit value 42.0 tol 0.0
