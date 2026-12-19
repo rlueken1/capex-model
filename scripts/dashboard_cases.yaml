@@ -38,6 +38,9 @@ overrides:
   rts_gmlc_x_green_cp:
     switches: {ts.mode: clustered, ts.n_periods: 12}
     why: X-family case (greenfield on one copper-plate zone, gas CC + CT (rule S known answer)); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
+  rts_gmlc_x_pre15:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: X-family negative control (pre-P15 inputs, must build nothing; G6-9a); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)
   rts_gmlc_x_rep2:
     switches: {ts.mode: clustered, ts.n_periods: 12}
     why: X-family case (2 copies of the 3 zones); the full-year build run is Actions-only (X0), the tab shows the Gate 5 default (12 representative 3-day periods)

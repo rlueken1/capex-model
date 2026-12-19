@@ -75,6 +75,27 @@ jobs:
               python -I scripts/gate5b/health_digest.py "$c" "$RUNNER_TEMP/roots/k$k/$c" > "reports/gate5b-data/$c$sfx.health.txt" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/$c$sfx.health.txt"
             done
           done
+      - name: G6-9a gas burn `_hgas` vs base (theorem P2, judged on X0) and cert-run digests (C6-9)
+        run: |
+          for k in ${{ inputs.shoulder_k }}; do
+            sfx=""; [ "$k" != "0" ] && sfx=".k$k"
+            python -I scripts/gate5b/g6_gas_burn.py "$RUNNER_TEMP/roots/k$k/rts_gmlc_x" "$RUNNER_TEMP/roots/k$k/rts_gmlc_x_hgas" \
+              > "reports/gate5b-data/gas_burn$sfx.txt" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/gas_burn$sfx.txt"
+            cat "reports/gate5b-data/gas_burn$sfx.txt"
+          done
+          out=reports/gate5b-data/cert.health.txt; : > "$out"
+          for r in ${{ inputs.runs }}; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/cert/$r" -p 'gate5b-cert-*' 2>/dev/null || continue
+            for d in "$RUNNER_TEMP/cert/$r"/*/; do
+              python -I scripts/gate5b/health_digest.py "cert (run $r)" "$d" >> "$out" 2>&1 || true
+              for n in "$d"cert.rts_gmlc_x_pre15.*/; do
+                [ -d "$n" ] && { python -I scripts/gate5b/g6_negctl.py "$n" >> "$out" 2>&1 || true; }
+              done
+            done
+          done
+          [ -s "$out" ] || rm -f "$out"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"

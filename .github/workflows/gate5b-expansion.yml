@@ -8,6 +8,9 @@
 #   solver  : S1..S5 and S1 with parallel on, on X(12) of rts_gmlc_x, _hgas, _lcstor, X(24) of rts_gmlc_x and rep7 X(12). Every
 #             config of one case runs in one job (same machine, comparable timings). Options go through the F-0.6 `solver.options`
 #             allow-list (DECISIONS 84); `threads` changes only across fresh processes. S5 (PDLP) is report only.
+#   cert    : G6-9a (gate-6.md section 5, C6-9): certificate runs C1-C9 / L1 / UNEXPLAINED on rep2/4/7 and tr2/4/8 at X(12) (one full
+#             solve each, outputs kept), and the pre-P15 negative control `rts_gmlc_x_pre15` at X(12) and X0 (Z_inv = 0, rent <= cost).
+#             Only with part=cert (not in `all`). The health digest and the negative-control check go to the job log and summary.
 #   collect : merges every gate5b-* artifact into one artifact, gate5b-all, and writes the step summary.
 # Every run is `python scripts/gate5b_run.py run ...`, which only calls `python -m capex run`; each record carries the machine block
 # (nproc, CPU model, MemTotal, OS image, Python, HiGHS, threads). Ledger and performance tables are artifacts, nothing is committed.
@@ -24,7 +27,7 @@ on:
         description: "Which part"
         required: true
         type: choice
-        options: [all, x0, xn, fy, scaling, solver, slow]
+        options: [all, x0, xn, fy, scaling, solver, slow, cert]
         default: all
       cases:
         description: "Judged X-family cases for x0, xn, fy (gate-5b.md section 7), comma separated"
@@ -382,8 +385,57 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 30
 
+  cert:
+    if: inputs.part == 'cert'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200      # rep7 X(12) is the long one (1.04M x 1.05M LP); pre-P15 X0 about 35 min as the X-family X0
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: rep2-X12,  case: rts_gmlc_x_rep2,  args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: rep4-X12,  case: rts_gmlc_x_rep4,  args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: rep7-X12,  case: rts_gmlc_x_rep7,  args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: tr2-X12,   case: rts_gmlc_x_tr2,   args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: tr4-X12,   case: rts_gmlc_x_tr4,   args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: tr8-X12,   case: rts_gmlc_x_tr8,   args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: pre15-X12, case: rts_gmlc_x_pre15, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: pre15-X0,  case: rts_gmlc_x_pre15, args: "--switch ts.mode=full_blocks --switch storage.inter_period=all" }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: Solve (one full solve, outputs kept)
+        timeout-minutes: 180
+        run: python scripts/gate5b_run.py run "${{ matrix.case }}" --label "cert.${{ matrix.case }}.${{ matrix.name }}" --out "$RUNNER_TEMP/out" ${{ matrix.args }}
+      - name: Health digest and negative control (job log + summary; G6-9b reads the log)
+        if: always()
+        run: |
+          python -I scripts/gate5b/health_digest.py "${{ matrix.case }}" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${{ matrix.case }}" = "rts_gmlc_x_pre15" ]; then
+            python -I scripts/gate5b/g6_negctl.py "$RUNNER_TEMP/out/cert.${{ matrix.case }}.${{ matrix.name }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-cert-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
   collect:
-    needs: [x0, xn, fy, scaling, solver, slow]
+    needs: [x0, xn, fy, scaling, solver, slow, cert]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
