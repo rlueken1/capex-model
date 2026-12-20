@@ -136,9 +136,20 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   **Done 2026-12-20: rep2/4/7 + tr2/4/8 X(12) certificates PASS (C1–C9, L1, UNEXPLAINED 0; run 50520549589); pre15 X0 negative control PASS;
   X-family baselines at (16, 4) in `reports/scoreboard/` (summary run 50658862342); C6-2 ledger parses; C6-3 tables `reports/gate6-data/c63-runtime.md`;
   C6-7, C6-8 (P5), `_lcstor` time-out recorded. Evidence C.2: every Part C criterion met.**
-- [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7 amdt 1).
-- [ ] G6-11 PM + markets reviewer [Opus], branch `gate-6`: `reports/gate-6-review.md`, decision list gate-6.md §8 (incl. F6-A-1 `_hgas`
-  cost 5.3×, `ts.shoulder` default on/off, DECISIONS 93(3) lift) → STATUS: AWAITING_OWNER_REVIEW.
+Re-planned by the PM scrum 2026-12-20 (`reports/scrum-2026-12-20.md`): A, B (judged) and C are met. One gap: the gate-6.md §4
+**native-TDR comparison** ("reported, not judged") was never run; added as G6-7c (Sonnet, Actions) so its run is done before G6-11
+reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds stay linear (DECISIONS 77).
+- [ ] G6-7c Data lead [Sonnet], branch `gate-6` (B, reported only; may be a follow-on after G6-10 per DECISIONS 87): add workflow input
+  `tdr=native` to `genx-crosscheck.yml` (GenX TDR on, its own rep periods of the example's default length, GenX's own weights; ours on
+  `cases/genx_3zone` with `ts.mode=clustered` at the same total hours), dispatch once, commit `reports/genx-data/tdr/summary.md`
+  (objective, builds per tech-zone, mean zonal price, energy) and a short "aggregation-method difference" note in evidence Part B.4.
+  No `cases/` or `src/capex/` change (no results refresh); no tolerance judged. If GenX TDR fails in Actions, record the failure and stop.
+- [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7
+  amdts 1–2, the gate-5b.md §8 "presolve on = default" vs code default off, zero-reduced-cost ties in `_pre15`); spec wording fixes only.
+- [ ] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8)
+  incl. F6-A-1 `_hgas` cost 5.3×, `ts.shoulder` default on at (16, 4) for X(n) runs, DECISIONS 93(3) lift, `_lcstor` X0 time-out and
+  candidate scaling b ≈ 3.4–3.6 (carry to Gate 7?), presolve default, RSS 4,059 MiB vs 4 GB runner, native-TDR result (G6-7c) →
+  STATUS: AWAITING_OWNER_REVIEW and push the decision list to Roger.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -151,6 +162,10 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-20 PM scrum (scheduled):** Gate 6 ~90%: Part A PASS (16, 4), Part B GenX PASS (exact), Part C every criterion met. Added
+G6-7c (native-TDR GenX run, reported only). Results tab 37/37 fresh, nothing re-solved, no health fail; USE only in X-family/T3a/T5b_screen
+cases by design. **Next gate item: G6-7c** (Sonnet), then G6-10 (Opus), G6-11 (review → AWAITING_OWNER_REVIEW, ~Dec 22).
 
 **2026-12-20 G6-9b done (scheduled):** Part C complete (`reports/gate-6-evidence.md` C.2). Criteria met: `rep`/`tr` certificates (6/6 pass,
 only `ts.fit` warn), pre15 X0 negative control (Z_inv 0, min margin 1.95e-15), C6-8 P5 values in slow-run logs, C6-1 `_lcstor` recorded

@@ -688,3 +688,6 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   6/6 PASS and pre15 X0 negative control PASS (run 50520549589); X-family scoreboard baselines at (16, 4) written via new summary step (run
   50658862342); C6-2 ledger parses (notes moved); C6-3 runtime tables; C6-7 `_hgas` instability gone with shoulder; P5 values read. Part C: all
   criteria met. Fast tier 1452 passed / 0 failed. No `src/capex/`/`cases/` change (no results refresh). Owner: nothing blocking (findings for G6-11).
+- 2026-12-20 PM scrum (scheduled; main session as PM, no subagent) on `gate-6`: Gate 6 ~90% — A PASS (16, 4), B GenX PASS (exact), C criteria
+  met. Gap: gate-6.md §4 native-TDR GenX comparison not run → new item G6-7c [Sonnet]; order 7c → 10 → 11. Results check 37/37 fresh, nothing
+  re-solved; no health fail / zero-profit failure; USE by design. `reports/scrum-2026-12-20.md`. No tests run. Needs owner: nothing blocking.
