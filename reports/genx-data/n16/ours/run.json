@@ -1,12 +1,12 @@
 {
-  "run_id": "98a146532e074e2c9646013f2e1e50b5",
-  "fingerprint": "d5b2e6bc4a92e4167888956d0e51a8fe51d7fe50de7a68c94ac5ac1bbcfbcd3f",
-  "fingerprint_sha256": "d5b2e6bc4a92e4167888956d0e51a8fe51d7fe50de7a68c94ac5ac1bbcfbcd3f",
+  "run_id": "2865923bf8be4c739565a994d0eedec8",
+  "fingerprint": "ed0a0346f568438ad0402b5d5cd9c4e41b9c0945bcb17827bb4798f2d0de0b0f",
+  "fingerprint_sha256": "ed0a0346f568438ad0402b5d5cd9c4e41b9c0945bcb17827bb4798f2d0de0b0f",
   "valid": true,
   "case_id": "genx_3zone",
   "formulation_version": "F-0.7",
   "schema_version": "S-0.1",
-  "git_commit": "30e43a3d24c7de5242feefbe4ae050af5d1c1e88",
+  "git_commit": "807efbf7fa2c2a491d7bea890af8cc7ef453d81b",
   "dirty_diff_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "solver": "highs",
   "solver_version": "1.16.0",
@@ -31,8 +31,8 @@
     "capex": "0.1.0"
   },
   "seed": 0,
-  "timestamp": "2026-12-18T18:50:55.183170+00:00",
-  "solve_time_s": 0.37658250600003385,
+  "timestamp": "2026-12-20T01:55:53.275325+00:00",
+  "solve_time_s": 0.5147172189999765,
   "rows": 21894,
   "cols": 24205,
   "nnz": 68919,
@@ -41,7 +41,7 @@
   "crossover_ran": false,
   "machine": {
     "nproc": 4,
-    "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
     "mem_total_mb": 15983,
     "os_image": "Ubuntu 24.04.5 LTS",
     "python": "3.12.16",
@@ -49,14 +49,14 @@
     "threads": 1
   },
   "stage_s": {
-    "load": 0.11241552800004229,
-    "ts": 0.06706077199999072,
-    "build": 0.0030440589999898293,
-    "solve": 0.37658250600003385,
+    "load": 0.15140207100006364,
+    "ts": 0.07566451099995675,
+    "build": 0.004495023000004039,
+    "solve": 0.5147172189999765,
     "presolve": null,
     "crossover": null,
-    "audit": 0.23017719300003137,
-    "write": 0.16529248900002358
+    "audit": 0.3041189990000248,
+    "write": 0.20363307799999575
   },
   "iterations": {
     "simplex": 19952,
@@ -64,11 +64,11 @@
     "crossover": 0
   },
   "stage_rss_mb": {
-    "load": 140.03125,
-    "build": 143.5546875,
-    "solve": 172.4453125,
-    "audit": 172.546875,
-    "write": 172.58984375
+    "load": 140.01953125,
+    "build": 143.28125,
+    "solve": 172.3125,
+    "audit": 172.3125,
+    "write": 172.3125
   },
   "z_total_usd_yr": 4629532250.809484,
   "z0_usd_yr": 0.0,

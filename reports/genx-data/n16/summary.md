@@ -1,4 +1,4 @@
-# GenX cross-check run (G6-7b) -- Actions run 50364175543, commit 30e43a3d24c7de5242feefbe4ae050af5d1c1e88
+# GenX cross-check run (G6-7b) -- Actions run 50567123509, commit 807efbf7fa2c2a491d7bea890af8cc7ef453d81b
 
 Matched options per docs/gates/gate-6.md section 4 and cases/genx_3zone/genx_matched_options.csv; GenX reads OUR
 periods and weights (genx_inputs/crosscheck_manifest.json). Numbers listed only; judged in G6-8.
@@ -6,7 +6,7 @@ periods and weights (genx_inputs/crosscheck_manifest.json). Numbers listed only;
 ## GenX run info
 ```
 julia 1.10.14
-wall_s 5.8 (includes model build and output writing)
+wall_s 6.7 (includes model build and output writing)
 JuMP 1.33.0
 HiGHS_jll 1.16.1+0
 HiGHS 1.29.1
@@ -18,7 +18,7 @@ MathOptInterface 1.56.1
 ### status.csv
 ```
  Status    Solve      Objval
-OPTIMAL 2.033063 4629.532251
+OPTIMAL 3.011563 4629.532251
 ```
 
 ### costs.csv
