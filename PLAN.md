@@ -125,8 +125,10 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   (first half). Placed before G6-8 so the GenX run has time to finish.
   **Done 2026-12-19: `rts_gmlc_x_pre15` X(12) builds nothing (Z_inv 0, rent ≤ cost; r2 LDES a zero-reduced-cost tie); `_hgas` gas burn
   X0 0.9425 × base PASS; `part=cert` run 50520549589 (rep/tr X(12) + pre15 X12/X0). Evidence C.1.**
-- [~] G6-8 Verifier [Sonnet], branch `gate-6` (B): read the G6-7b run; (claimed 2026-12-20T01:41Z) comparison script (objective, capacity per tech-zone, mean zonal
+- [x] G6-8 Verifier [Sonnet], branch `gate-6` (B): read the G6-7b run; comparison script (objective, capacity per tech-zone, mean zonal
   price, energy) on `cases/genx_3zone`; `reports/gate-6-evidence.md` Part B with every difference explained.
+  **Done 2026-12-19: Part B PASS — objective equal (4,629,532,250.8 $), all 10 builds within 4e-12 MW (build ranges tight, all unique),
+  annual mean zonal price equal (hourly to 2.4e-10 $/MWh), energy by tech-zone equal; cost components equal. `scripts/genx_crosscheck/compare.py`.**
 - [ ] G6-9b Verifier [Sonnet], branch `gate-6` (`rep`/`tr` certificates read from the G6-9a run = **criterion**; the rest reported; no new
   case): X-family scoreboard baselines at (16, 4) (`status=baseline`,
   `gate=6`); C6-2 ledger hand tables; C6-3 §8 runtime tables; C6-7 `_hgas` n-instability and ranges from X0r run 49195210269; C6-1
@@ -146,6 +148,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-19 G6-8 done (scheduled):** verifier subagent wrote `scripts/genx_crosscheck/compare.py` (solves ours with build ranges, compares to `reports/genx-data/n16/genx_results/`) → `reports/genx-data/n16/comparison.csv` (53 rows, 0 fail) and tests `tests/test_g6_8_genx_compare.py` (12, 5 s, incl. a perturbation test that must fail). Peak 23,770 MW, load 117.3 TWh: objective diff 1.5e-5 $; capacity max 4e-12 MW; prices MA/CT/ME 34.26/31.19/35.02 $/MWh time-weighted (40.75/37.65/42.09 load-weighted) equal; energy diff 9e-8 MWh. Caveat in Part B: GenX read our periods, demand, availability and fuel prices, so this validates formulation + assembly, not conversion or time aggregation; the native-TDR comparison (reported, not judged, gate-6.md §4) is not yet run — G6-9b/G6-11 to decide whether to dispatch it. Fast tier 1451 passed / 0 failed. **Next gate item: G6-9b.**
 
 **2026-12-19 G6-9a done (scheduled):** new case `cases/rts_gmlc_x_pre15` (git c1ccc5b inputs, F-0.7): X(12) local Z_inv = 0, all 17
 candidates at zero, rent ≤ cost (`x_r2_ldes_100h` reduced cost exactly 0 = dual-degenerate tie, noted for G6-10), health only `ts.fit`

@@ -680,3 +680,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   c1ccc5b): X(12) builds nothing, Z_inv 0, rent ≤ cost on all 17 candidates (r2 LDES zero-reduced-cost tie noted) → negative control PASS at X(12).
   `_hgas` gas burn X0 0.9425 × base → PASS (summary run 50520551350). `part=cert` run 50520549589 dispatched (rep/tr X(12), pre15 X(12)+X0) for G6-9b.
   Tests: fast tier 1439 passed / 105 skipped / 29 xfailed, 0 failed; new 8 (incl. 3 ci) pass. Evidence Part C.1. Owner: nothing blocking.
+- 2026-12-19 (scheduled) G6-8 verifier subagent [Sonnet] on `gate-6`: GenX 3-zone comparison (run 50364175543) → `scripts/genx_crosscheck/compare.py`,
+  `reports/genx-data/n16/comparison.csv`, evidence Part B: **PASS** — objective, capacity per tech-zone (and build ranges), annual mean zonal price,
+  energy by tech-zone all equal to solver precision; nothing unexplained. Caveat: shared periods/data, so conversion + TDR not validated.
+  Tests: 12 new pass; fast tier 1451 passed / 0 failed. No `src/capex/` or `cases/` change (no results-tab refresh). Owner: nothing blocking.

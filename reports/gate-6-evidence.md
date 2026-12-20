@@ -150,6 +150,50 @@ feature on: built 3,173 MW (gas_ct 2,190, gas_cc 983 MW) = the X0 firm total; US
 frozen point (files `reports/gate5b-data/<case>.k4.q.txt`, commit of summary run 49679889848). Per-run `scoreboard.csv` rows are not
 pulled by `gate5b-summary.yml`; G6-9 adds them from the same run folders when it writes the scoreboard tables.
 
+## Part B — GenX three-zone cross-check (G6-8, verifier, 2026-12-19, scheduled)
+
+**Runs and versions.** GenX reference: Actions run 50364175543 (workflow `genx-crosscheck.yml`, repo commit 30e43a3), GenX.jl v0.4.5
+(commit c1000b9), Julia 1.10.14, JuMP 1.33.0, HiGHS 1.29.1 (HiGHS_jll 1.16.1), IPM + crossover, tolerances 1e-7; GenX solve 2.0 s. Ours: `cases/genx_3zone`,
+F-0.7, HiGHS 1.16.0 (workspace re-solve with highspy 1.16.1 gives the same numbers), simplex, `audit.build_range = on` (about 5 s in total).
+Matched options (`cases/genx_3zone/genx_matched_options.csv`; manifest `genx_inputs/crosscheck_manifest.json`): same 16 x 72 h periods and
+weights (our `periods.csv` is identical to the committed `ours/periods.csv`; GenX hour weights equal our `weight_blocks` and sum to 8760),
+TDR off, cyclic storage within period, no UC / expansion / losses / policies / reserves / retirement, one NSE segment at VOLL 50 000, daily fuel prices,
+GenX's own `Inv_Cost + Fixed_OM` as annualised cost. Files: `scripts/genx_crosscheck/compare.py` (CLI; hour mapping t_genx -> (period, hour) from the
+manifest; resource map from `resources.x_genx_name`; zone 1/2/3 = ma/ct/me), `reports/genx-data/n16/comparison.csv` (53 rows: metric, location, ours,
+genx, diff, tolerance, status, note), `tests/test_g6_8_genx_compare.py` (12 tests, about 5 s, fast tier).
+
+**Results (system peak load 23 770 MW; annual load 117 304 609 MWh).**
+
+| Criterion (benchmarks.md / gate-6.md §4) | Tolerance | Ours | GenX | Difference | Status |
+|---|---|---|---|---|---|
+| Objective | rel 1e-3 (4.63e6 $) | 4 629 532 250.8 $/yr | 4 629 532 250.8 $/yr (status.csv Objval 4629.532251 M$) | 1.5e-5 $ (rel 3e-15) | PASS |
+| Capacity per tech-zone (10 resources) | 1% of peak = 237.7 MW | MA CC 15 767.0; CT CC 6 360.593; ME CC 279.0; CT wind 1 662.471; solar, ME wind, batteries 0 | identical | max 4.1e-12 MW | PASS (10 of 10) |
+| Non-unique techs vs our build range | GenX tech total inside range +/- 237.7 MW | gas_cc [22 406.2, 22 408.7], wind [1 659.9, 1 663.5], solar [0, 0.09], battery [0, 0.93] MW (all `unique`, all statuses Optimal) | gas_cc 22 406.59, wind 1 662.47, 0, 0 | inside every range | PASS |
+| Annual mean zonal price, time-weighted | rel 1e-2 | MA 34.2602, CT 31.1917, ME 35.0198 $/MWh | identical | <= 1.4e-14 $/MWh | PASS |
+| Annual mean zonal price, load-weighted | rel 1e-2 | MA 40.7505, CT 37.6464, ME 42.0896 $/MWh | identical | <= 2.1e-14 $/MWh | PASS |
+| Energy by tech-zone [P] | 1% of annual load = 1.173e6 MWh | MA CC 68.04 TWh, CT CC 43.29 TWh, ME CC 4 559 MWh, CT wind 5.96 TWh, others 0 | identical | max 9e-8 MWh | PASS (10 of 10 and total) |
+| Reported: cost components (cFix / cVar / cFuel / cNSE, $) | fail line 0.5% of objective = 2.31e7 | 1 927 235 740 / 396 734 677 / 2 305 399 588 / 162 246 | same | <= 4.3e-6 $ | PASS (our VOM/fuel split of `Z_var`: fuel-less resources are all VOM, gas VOM = resources.csv `vom_usd_mwh` x energy) |
+| Reported: NSE (ME) | 1% of load [P] | 3.2449 MWh (MA, CT 0) | 3.2449 MWh | 3e-12 MWh | PASS |
+| Reported: net annual flows | 1% of load | ma_ct -25.691 TWh, ma_me +11.242 TWh | same | <= 4e-9 MWh | PASS |
+
+Hourly check: all 3 x 1152 zone-hour prices agree to 2.4e-10 $/MWh (0 hours above 1e-6 relative), also per-link hourly flows through the annual sums. GenX
+`prices.csv` is dual/omega in $/MWh, already per MWh, and is compared hour by hour on our (period, hour) grid.
+
+**Differences larger than tolerance: none**, so there is nothing to explain line by line and the unexplained share of the objective is 0 (fail line 0.5%).
+Non-unique and degenerate builds: the CT CC (6 360.59 MW) versus CT wind (1 662.47 MW) split, and the zero builds (solar in MA and CT, ME wind, all three
+batteries; our reduced costs 49 151 and 49 558 $/MW-yr for solar, 0 for ME wind and batteries), coincide to 1e-11 MW in both models. Our build
+ranges are tight (gas_cc width 2.5 MW, wind 3.5 MW, solar and battery < 1 MW; all `unique`), so the comparison is a point comparison here, and no price
+degeneracy appears (no hour differs).
+
+**Reading and limits (for the owner).** (1) The agreement is at solver-noise level because GenX consumed our periods, weights, availability, demand and
+fuel prices (converter-written GenX inputs; changes listed in the manifest), so this validates the formulation and model assembly (costs, balance, transport links,
+VOLL, dual sign convention), not the data conversion or the time aggregation. (2) The tests include a perturbation check (1% objective, +1000 MW wind, +5% CT price)
+that must fail, so the zero differences are not an artefact of a lenient comparison. (3) The native-TDR comparison (reported only, gate-6.md §4) is not part of this run. (4) The energy criterion
+stays **[P]**; with these numbers it would hold at 1e-9 of load.
+
+**Verdict Part B: PASS.** Objective, capacity per tech-zone (point and build range), annual mean zonal price (both weightings) and energy by tech-zone
+all pass with no difference above tolerance; nothing unexplained.
+
 ## Part C — carry items C6-1..C6-9 (gate-6.md §5)
 
 ### C.1 First half (G6-9a, verifier, 2026-12-19, scheduled session) — C6-9 criteria
