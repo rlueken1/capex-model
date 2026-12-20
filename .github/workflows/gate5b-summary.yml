@@ -17,6 +17,9 @@ on:
       shoulder_k:
         description: "G6-4: ts.shoulder k values to analyse (space-separated; 0 = Gate 5b labels, output <case>.q.txt; k > 0 -> <case>.k<k>.q.txt)"
         default: "0"
+      baselines:
+        description: "G6-9b: also write X-family scoreboard baselines (gate 6) to reports/scoreboard/ (true/false)"
+        default: "false"
 permissions:
   contents: write
   actions: read
@@ -96,11 +99,21 @@ jobs:
           [ -s "$out" ] || rm -f "$out"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: G6-9b X-family scoreboard baselines (gate 6, X(n_star) vs X0, status=baseline; only when baselines=true)
+        if: ${{ inputs.baselines == 'true' }}
+        run: |
+          for k in ${{ inputs.shoulder_k }}; do
+            sfx=""; [ "$k" != "0" ] && sfx=".k$k"
+            python -I scripts/gate5b/g6_baselines.py "$RUNNER_TEMP/roots/k$k" reports/scoreboard --n ${{ inputs.n_star }} ${{ inputs.cases }} \
+              > "reports/gate5b-data/baselines$sfx.md" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/baselines$sfx.md"
+            cat "reports/gate5b-data/baselines$sfx.md"
+          done
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/gate5b-data
+          if [ -d reports/scoreboard ]; then git add reports/scoreboard; fi
           git commit -m "gate5b-summary: section-7 results from runs ${{ inputs.runs }} k=${{ inputs.shoulder_k }} (workflow run $GITHUB_RUN_ID)" || exit 0
           for i in 1 2 3; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
