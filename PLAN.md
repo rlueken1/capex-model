@@ -165,7 +165,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 **2026-12-20 PM scrum (scheduled):** Gate 6 ~90%: Part A PASS (16, 4), Part B GenX PASS (exact), Part C every criterion met. Added
 G6-7c (native-TDR GenX run, reported only). Results tab 37/37 fresh, nothing re-solved, no health fail; USE only in X-family/T3a/T5b_screen
-cases by design. **Next gate item: G6-7c** (Sonnet), then G6-10 (Opus), G6-11 (review → AWAITING_OWNER_REVIEW, ~Dec 22).
+cases by design. **Next gate item: G6-7c** (Sonnet), then G6-10 (Opus), G6-11 (review → AWAITING_OWNER_REVIEW, ~Thu Dec 24).
 
 **2026-12-20 G6-9b done (scheduled):** Part C complete (`reports/gate-6-evidence.md` C.2). Criteria met: `rep`/`tr` certificates (6/6 pass,
 only `ts.fit` warn), pre15 X0 negative control (Z_inv 0, min margin 1.95e-15), C6-8 P5 values in slow-run logs, C6-1 `_lcstor` recorded
