@@ -1,0 +1,41 @@
+## cert (run 50520549589) — health digest
+cert.rts_gmlc_x_pre15.pre15-X0 health pass | checks pass 38 warn 0 fail 0 | solve 1231.8 s | rows 1724238 cols 1698053 nnz 4958769
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+## negative control cert.rts_gmlc_x_pre15.pre15-X0: PASS
+   N1 Z_inv = 0 $/yr (Z total 5.33485e+08)            PASS
+   N2 max candidate x = 0; built: none      PASS
+   N3 min (cost - rent)/cost = 1.951e-15 over 17 columns; rent > cost: none   PASS
+   N4 health fail rows: none   PASS
+## cert (run 50520549589) — health digest
+cert.rts_gmlc_x_pre15.pre15-X12 health warn | checks pass 38 warn 1 fail 0 | solve 10.6 s | rows 166998 cols 167369 nnz 482925
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+       warn ts.fit value 33.0 tol 0.0
+## negative control cert.rts_gmlc_x_pre15.pre15-X12: PASS
+   N1 Z_inv = 0 $/yr (Z total 5.3604e+08)            PASS
+   N2 max candidate x = 0; built: none      PASS
+   N3 min (cost - rent)/cost = 0 over 17 columns; rent > cost: none   PASS
+   N4 health fail rows: none   PASS
+## cert (run 50520549589) — health digest
+cert.rts_gmlc_x_rep2.rep2-X12 health warn | checks pass 38 warn 1 fail 0 | solve 79.4 s | rows 297708 cols 299272 nnz 858714
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+       warn ts.fit value 65.0 tol 0.0
+## cert (run 50520549589) — health digest
+cert.rts_gmlc_x_rep4.rep4-X12 health warn | checks pass 38 warn 1 fail 0 | solve 267.7 s | rows 595416 cols 599408 nnz 1719156
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+       warn ts.fit value 129.0 tol 0.0
+## cert (run 50520549589) — health digest
+cert.rts_gmlc_x_rep7.rep7-X12 health warn | checks pass 38 warn 1 fail 0 | solve 853.9 s | rows 1041978 cols 1049612 nnz 3009819
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+       warn ts.fit value 225.0 tol 0.0
+## cert (run 50520549589) — health digest
+cert.rts_gmlc_x_tr2.tr2-X12 health warn | checks pass 38 warn 1 fail 0 | solve 36.4 s | rows 177612 cols 174721 nnz 520589
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+       warn ts.fit value 35.0 tol 0.0
+## cert (run 50520549589) — health digest
+cert.rts_gmlc_x_tr4.tr4-X12 health warn | checks pass 38 warn 1 fail 0 | solve 111.0 s | rows 235128 cols 225755 nnz 704781
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+       warn ts.fit value 39.0 tol 0.0
+## cert (run 50520549589) — health digest
+cert.rts_gmlc_x_tr8.tr8-X12 health warn | checks pass 38 warn 1 fail 0 | solve 494.2 s | rows 350160 cols 327823 nnz 1073165
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+       warn ts.fit value 47.0 tol 0.0
