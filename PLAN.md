@@ -129,7 +129,7 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   price, energy) on `cases/genx_3zone`; `reports/gate-6-evidence.md` Part B with every difference explained.
   **Done 2026-12-19: Part B PASS — objective equal (4,629,532,250.8 $), all 10 builds within 4e-12 MW (build ranges tight, all unique),
   annual mean zonal price equal (hourly to 2.4e-10 $/MWh), energy by tech-zone equal; cost components equal. `scripts/genx_crosscheck/compare.py`.**
-- [ ] G6-9b Verifier [Sonnet], branch `gate-6` (`rep`/`tr` certificates read from the G6-9a run = **criterion**; the rest reported; no new
+- [~] G6-9b (claimed 2026-12-20T17:41Z) Verifier [Sonnet], branch `gate-6` (`rep`/`tr` certificates read from the G6-9a run = **criterion**; the rest reported; no new
   case): X-family scoreboard baselines at (16, 4) (`status=baseline`,
   `gate=6`); C6-2 ledger hand tables; C6-3 §8 runtime tables; C6-7 `_hgas` n-instability and ranges from X0r run 49195210269; C6-1
   `_lcstor` X0 time-out recorded; G6-6 P5 values. Evidence Part C complete.
