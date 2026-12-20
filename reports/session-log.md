@@ -684,3 +684,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   `reports/genx-data/n16/comparison.csv`, evidence Part B: **PASS** — objective, capacity per tech-zone (and build ranges), annual mean zonal price,
   energy by tech-zone all equal to solver precision; nothing unexplained. Caveat: shared periods/data, so conversion + TDR not validated.
   Tests: 12 new pass; fast tier 1451 passed / 0 failed. No `src/capex/` or `cases/` change (no results-tab refresh). Owner: nothing blocking.
+- 2026-12-20 (scheduled) G6-9b verifier (main session + 1 Sonnet verifier subagent for C6-3 tables) on `gate-6`: rep/tr X(12) certificates
+  6/6 PASS and pre15 X0 negative control PASS (run 50520549589); X-family scoreboard baselines at (16, 4) written via new summary step (run
+  50658862342); C6-2 ledger parses (notes moved); C6-3 runtime tables; C6-7 `_hgas` instability gone with shoulder; P5 values read. Part C: all
+  criteria met. Fast tier 1452 passed / 0 failed. No `src/capex/`/`cases/` change (no results refresh). Owner: nothing blocking (findings for G6-11).

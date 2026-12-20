@@ -74,7 +74,8 @@ def test_pjm5_row_size_identical_and_time_within_2x(run):
 
 
 def test_note_records_toy_previous_as_na():
-    text = LEDGER.read_text()
+    # G6-9b (C6-2): hand notes moved to performance-ledger-notes.md so read_ledger parses the machine table
+    text = LEDGER.read_text() + (LEDGER.parent / "performance-ledger-notes.md").read_text()
     assert re.search(r"n/a \(not measured at Gate 3\)", text)
 
 
@@ -108,3 +109,11 @@ def test_current_lp_size_equals_ledger_row(key, tmp_path):
         got = _rebuilt_size(REPO / "cases" / "pjm5bus", PJM5_SWITCHES[key], tmp_path)
         want = size(ledger_rows()[("pjm5bus", key)])
     assert got == want
+
+
+def test_ledger_parses_after_c6_2():
+    """C6-2: every `| ` line of the ledger is a machine row, so `read_ledger` parses it and the hand tables live elsewhere."""
+    from capex.ledger import read_ledger
+    rows = read_ledger(LEDGER)
+    assert len(rows) == len([ln for ln in LEDGER.read_text().splitlines() if ln.startswith("| ")]) - 1
+    assert "Gate 5 rows" in (LEDGER.parent / "performance-ledger-notes.md").read_text()

@@ -208,7 +208,8 @@ load = today's − a flat per-zone block summing to 2,500 MW; shared tables iden
 | run | where | $Z^{inv}$ | built | min (cost − rent)/cost over 17 columns | health | verdict |
 |---|---|---|---|---|---|---|
 | X(12) | local (2 vCPU, solve 13.6 s; 166,998 × 167,369, nnz 482,925) | 0 $/yr (Z 536.0 M$/yr) | none | 0.0 (`x_r2_ldes_100h`) | warn (`ts.fit` only); C1–C9, L1, UNEXPLAINED pass | **PASS** |
-| X(12), X0 | Actions run **50520549589** (`part=cert`) | pending | | | | G6-9b reads |
+| X(12) | Actions run 50520549589 job 155884746249 (solve 10.6 s) | 0 $/yr (Z 536.0 M$/yr) | none | 0 | warn (`ts.fit` only); C1–C9, L1, UNEXPLAINED pass | **PASS** |
+| **X0** | Actions run 50520549589 job 155884746309 (solve 1,231.8 s; 1,724,238 × 1,698,053, nnz 4,958,769) | 0 $/yr (Z 533.5 M$/yr) | none | 1.95e-15 | **pass** (38/0/0); C1–C9, L1, UNEXPLAINED pass | **PASS** (G6-9b) |
 
 Note (information): `x_r2_ldes_100h` sits at zero with reduced cost exactly 0 (solver xP and xE reduced costs 0; rent = cost to
 1e-15) — a dual-degenerate tie, so the criterion "reduced cost ≥ 0" holds with equality there; every other candidate has margin
@@ -237,3 +238,99 @@ full solve each, outputs kept, of `rts_gmlc_x_rep{2,4,7}` and `_tr{2,4,8}` at X(
 job prints `health_digest.py` (C1–C9, L1, UNEXPLAINED) and, for pre15, `g6_negctl.py` to its log and step summary.
 **Run 50520549589** (dispatched 17:59Z). G6-9b reads it by dispatching `gate5b-summary.yml` with `runs` = 50520549589 (new step
 writes `reports/gate5b-data/cert.health.txt`) or from the job logs.
+
+The r2 LDES tie (above) is gone at X0: min (cost − rent)/cost = 1.95e-15 — still a numerical zero, so at full chronology too some
+candidate sits exactly at its break-even with nothing built; no alternative optimum builds anything at positive margin. Noted for G6-10.
+
+### C.2 Second half (G6-9b, verifier, 2026-12-20, scheduled session; main session, one Sonnet subagent for C6-3)
+
+**C6-9c `rep`/`tr` certificates (criterion).** Actions run **50520549589** (`part=cert`, commit of 2026-12-19, F-0.7, HiGHS 1.16.0,
+4-vCPU runner), each job's `health_digest.py` read from its log and re-collected by summary run **50658862342** into
+`reports/gate5b-data/cert.health.txt`:
+
+| run | job | rows × cols, nnz | solve s | checks pass/warn/fail | C1–C9 (10 rows) | L1 | UNEXPLAINED | verdict |
+|---|---|---|---|---|---|---|---|---|
+| rep2 X(12) (6 zones) | 155884746171 | 297,708 × 299,272, 858,714 | 79.4 | 38/1/0 | all pass | pass | 0 | **PASS** |
+| rep4 X(12) (12 zones) | 155884746237 | 595,416 × 599,408, 1,719,156 | 267.7 | 38/1/0 | all pass | pass | 0 | **PASS** |
+| rep7 X(12) (21 zones) | 155884746276 | 1,041,978 × 1,049,612, 3,009,819 | 853.9 | 38/1/0 | all pass | pass | 0 | **PASS** |
+| tr2 X(12) (×2 candidates) | 155884746289 | 177,612 × 174,721, 520,589 | 36.4 | 38/1/0 | all pass | pass | 0 | **PASS** |
+| tr4 X(12) | 155884746211 | 235,128 × 225,755, 704,781 | 111.0 | 38/1/0 | all pass | pass | 0 | **PASS** |
+| tr8 X(12) | 155884746635 | 350,160 × 327,823, 1,073,165 | 494.2 | 38/1/0 | all pass | pass | 0 | **PASS** |
+
+The one warn on every clustered run is `ts.fit` (12-period fit; expected, as on every X(12) run). **C6-9 criteria: all three met**
+(negative control X(12) + X0, `_hgas` gas burn, `rep`/`tr` certificates).
+
+**C6-9d X-family scoreboard baselines at (N, k) = (16, 4)** (written, `status=baseline`, `gate=6`; benchmarks §8 forward note A).
+New step in `gate5b-summary.yml` (input `baselines=true`) runs `scripts/gate5b/g6_baselines.py`: `capex.scoreboard.run(X16, ref=X0,
+gate="6")` per case, rows to `reports/scoreboard/<run_id>/scoreboard.csv` and appended once to `reports/scoreboard/history.csv`
+(never overwritten; a re-run does not re-append). Summary run **50658862342** (runs: G6-4r fy 49676351384 / xn 49676355053, X0/X0r
+49195210269, tuning + Gate 5b runs as listed in its inventory). Table `reports/gate5b-data/baselines.k4.md`:
+
+| case | X(16) k = 4 run_id | rows | ref_source_id (X0) | M1.4 system (trimmed W1 / mean vs X0) |
+|---|---|---|---|---|
+| `rts_gmlc_x` | 2cb001d43ad44de29f378d01e2474289 | 229 | 9986633641364937801cc10b5aeedbad | 0.00346 |
+| `_hgas` | 1c3d436fd3654a6ba8342e75ee7ee5bf | 229 | 2d931881e9db477896d23e9cf064f3f0 | 0.00203 |
+| `_ret` | 74cb9c2f88104d37a46c96bf2a84de7e | 229 | b6c7574b4a684babb559f36c9d69a524 | 0.00314 |
+| `_green` | de75a9e895264ea18c54c9129d0b4c37 | 229 | 977843fd428f491f93579c3ef8358234 | 0.00023 |
+| `_green_cp` | 6acdb9bd230c472f9986ff94698cee3c | 58 | 38d9a842a0904087bb2f2b059a67d276 | 7.6e-05 (location `rts`, copper plate) |
+| `_lcstor` | d1c0e3184c5b493cbb376a6e8b45df5b | 169 | none — no X0 (C6-1 time-out) | n/a (distance rows need a reference) |
+
+`_x` M1.4 equals the `W1_trim(X, X0)/mean` the Q18 line of `rts_gmlc_x.k4.q.txt` prints for X(16) (0.003463), an independent check of the
+scoreboard path against the verifier's Q-script. Smoke of the script locally on `T6_calendar` X(4) vs X0 (with and without X0; re-run
+does not re-append). These are the first Gate 6 RTS baselines; the Gate 5 C(n\*) rows are unchanged (feature default off).
+
+**C6-1 `_lcstor` X0 time-out (recorded; criterion met as "a recorded time-out").** Run 49195210269 job 151339462857 (2026-12-14
+01:58:23–05:49:19 UTC, 3.85 h): the X0 step hit its 90-min limit (03:29:04 UTC) and the X0r step its 140-min limit (05:49:17 UTC); same
+in Gate 5b run 48217635751 job 148009511669. So `_lcstor` has no X0: Q2/Q3/Q16/Q17r/Q19 for `_lcstor` stay **reported, not judged**
+(gate-6.md §5), its baseline rows carry no `ref_source_id`, and Q3 on the other five is a range test where X0r finished (below).
+
+**C6-7 `_hgas` renewable n-instability and ranges (reported).** Feature off (Gate 5b, `rts_gmlc_x_hgas.q.txt`): new MW by n
+
+| tech | X(8) | X(12) | X(16) | X(24) | X0 |
+|---|---|---|---|---|---|
+| gas CC | 2,424.9 | 2,270.5 | 2,306.4 | 2,407.3 | 2,418.5 |
+| gas CT | 369.3 | 487.0 | 459.7 | 616.2 | 754.4 |
+| solar PV | 664.2 | 706.5 | 416.9 | 200.9 | 97.1 |
+| wind | 0 | 317.6 | 258.9 | 0 | 0 |
+
+With `ts.shoulder` k = 4 (`rts_gmlc_x_hgas.k4.q.txt`): X(12) CC 2,453.5 / CT 718.1 / PV 105.9, X(16) 2,364.3 / 807.3 / 105.9, no wind —
+the renewable instability (PV 200–700 MW, wind 0–318 MW across n) disappears and PV sits at ~X0's 97 MW. Reading: without the
+shoulder the under-represented peak was "bought" partly with daytime PV and wind; with it the peak goes to CT, as at X0. X0r build
+ranges (run 49195210269, F-0.7 amdt 1 capped aux LPs): gas CC [2,402.3, NaN] around x\* 2,418.5; gas CT, solar PV, wind upper/lower
+mostly NaN = aux solve hit its cap (max(30 s, 2× main)), so `unique = False` is "not proven unique", not "proven non-unique";
+battery [0, 0.03] MW, LDES [0, NaN]. Per-zone non-uniqueness is therefore not resolved by the model's ranges (they are per tech over all
+zones, DECISIONS 97(4)); a per-zone range needs the verifier's own LP and is left for G6-11 to decide (reported item, no criterion).
+
+**C6-8 P5 values (criterion).** Slow run **50189432145** (`part=slow`, 2026-12-18; all three jobs success): P5 lines in each job log and
+step summary — `_x` new MW 2,848.4 → 3,976.0 at load × 1.1; `_hgas` 3,781.7 → 5,216.6; `_lcstor` 2,894.6 → 3,976.0; direction holds on all
+three (20 passed, 53 skipped per job; 27 / 42 / 96 min). The values are present and readable without the artifact (the session cannot open
+artifact blobs; junit is xunit1 with `record_property`, DECISIONS 99(3)). **Met.**
+
+**C6-2 ledger hand tables (reported; done).** The Gate 4/5 hand notes and the Gate 5 hand table moved from
+`reports/performance-ledger.md` to `reports/performance-ledger-notes.md`; `capex.ledger.read_ledger` now parses the ledger (18 machine
+rows; before: `ValueError: invalid literal for int() ... 'rows'`). Test `tests/test_g4_ledger_rows.py` reads the moved note from the
+notes file and gains `test_ledger_parses_after_c6_2`.
+
+**C6-3 §8 runtime study (reported; DECISIONS 89).** Full tables in `reports/gate6-data/c63-runtime.md` (Sonnet verifier subagent, from the
+job logs of runs 48217635751, 49195210269, 50520549589; every number carries its job id; two values spot-checked by the main session).
+Headlines:
+- Machines: every Actions job 4 vCPU / ~16 GB, HiGHS 1.16.0, Python 3.12.16, Ubuntu 24.04.5 (= GitHub's public-repo standard runner);
+  CPU model varies across jobs (seven AMD/Intel models), which adds noise to cross-job fits.
+- Scaling t = a·nnz^b (solve, model default): periods n4–48 b = 1.34; with X0 1.57; zones (rep2/4/7) 1.99 (F-0.7 cert run 1.89);
+  candidates (tr2/4/8) **3.41** (cert run 3.60); nodal transport 1.67. b > 1.5 (warn) on every dimension but periods n ≤ 48.
+- Solver matrix: the code default is **presolve off** (`solver.py`, formulation §4) — gate-5b.md §8 calls "S1 presolve on" the default;
+  wording mismatch for G6-10. Presolve on vs the code default: 2.77× / 2.36× / 1.50× / 1.66× / 1.43× faster (x12, hgas12, lcstor12, x24,
+  rep7) — misses the ≥ 1.5×-on-every-run rule on rep7 (and lcstor12 by rounding); IPM±crossover slower; parallel = no change; PDLP slower and
+  failed twice. No option qualifies by rule; owner question for G6-11.
+- Targets: X(12) ≤ 60 s met on five cases, **`_lcstor` 118.9 s (79.4 s with presolve) missed**; X0 ≤ 60 min met on five (max `_ret` 2,447 s),
+  `_lcstor` time-out; rep7 853.9–898 s vs 225 s (non-blocking warn); peak RSS 4,059 MiB on `_hgas` X0r (≤ 4 GB passes only if read as GiB);
+  CI wall, LP build vs solve, per-stage splits, iteration counts: not in logs (not measured).
+- C6-1 effect: X0r (ranges) finished after the fix on `_x` 5,721 s, `_ret` 4,961 s, `_hgas` 6,653 s, `_green` 1,002 s, `_green_cp` 5.3 s
+  (before: 140-min step time-out on all but `_green_cp`). Correction: gate-5b-review §5 says range jobs "timed out at 60 min"; the X0r step
+  limit was 140 min (60 min applied to `xn` jobs).
+
+**Part C status.** Criteria C6-1 (recorded time-out), C6-3 health fail (G6-6), C6-8, C6-9 (negative control, gas burn, `rep`/`tr`
+certificates): **met**. Reported: C6-2 done, C6-3 study, C6-7, X-family baselines written. Findings for G6-11: (i) `_lcstor` X(12) and X0
+miss the §8 time targets (X0 never finishes) — `_lcstor` remains unjudged; (ii) candidates scale with b ≈ 3.4–3.6 (tr8 494 s);
+(iii) presolve-on default question; (iv) RSS GiB/GB reading.
+

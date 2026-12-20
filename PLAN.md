@@ -129,10 +129,13 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   price, energy) on `cases/genx_3zone`; `reports/gate-6-evidence.md` Part B with every difference explained.
   **Done 2026-12-19: Part B PASS — objective equal (4,629,532,250.8 $), all 10 builds within 4e-12 MW (build ranges tight, all unique),
   annual mean zonal price equal (hourly to 2.4e-10 $/MWh), energy by tech-zone equal; cost components equal. `scripts/genx_crosscheck/compare.py`.**
-- [~] G6-9b (claimed 2026-12-20T17:41Z) Verifier [Sonnet], branch `gate-6` (`rep`/`tr` certificates read from the G6-9a run = **criterion**; the rest reported; no new
+- [x] G6-9b Verifier [Sonnet], branch `gate-6` (`rep`/`tr` certificates read from the G6-9a run = **criterion**; the rest reported; no new
   case): X-family scoreboard baselines at (16, 4) (`status=baseline`,
   `gate=6`); C6-2 ledger hand tables; C6-3 §8 runtime tables; C6-7 `_hgas` n-instability and ranges from X0r run 49195210269; C6-1
   `_lcstor` X0 time-out recorded; G6-6 P5 values. Evidence Part C complete.
+  **Done 2026-12-20: rep2/4/7 + tr2/4/8 X(12) certificates PASS (C1–C9, L1, UNEXPLAINED 0; run 50520549589); pre15 X0 negative control PASS;
+  X-family baselines at (16, 4) in `reports/scoreboard/` (summary run 50658862342); C6-2 ledger parses; C6-3 tables `reports/gate6-data/c63-runtime.md`;
+  C6-7, C6-8 (P5), `_lcstor` time-out recorded. Evidence C.2: every Part C criterion met.**
 - [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7 amdt 1).
 - [ ] G6-11 PM + markets reviewer [Opus], branch `gate-6`: `reports/gate-6-review.md`, decision list gate-6.md §8 (incl. F6-A-1 `_hgas`
   cost 5.3×, `ts.shoulder` default on/off, DECISIONS 93(3) lift) → STATUS: AWAITING_OWNER_REVIEW.
@@ -148,6 +151,14 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-20 G6-9b done (scheduled):** Part C complete (`reports/gate-6-evidence.md` C.2). Criteria met: `rep`/`tr` certificates (6/6 pass,
+only `ts.fit` warn), pre15 X0 negative control (Z_inv 0, min margin 1.95e-15), C6-8 P5 values in slow-run logs, C6-1 `_lcstor` recorded
+time-out. Baselines: new `gate5b-summary.yml` input `baselines=true` → `scripts/gate5b/g6_baselines.py` → `reports/scoreboard/<run_id>/` +
+`history.csv` (6 cases, gate 6, status baseline; `_lcstor` without ref). C6-2: hand tables → `reports/performance-ledger-notes.md`.
+For **G6-10** (spec trace): gate-5b.md §8 calls presolve-on "default" but code default is presolve off; zero-reduced-cost ties in pre15
+(X12 r2 LDES, X0 1.95e-15). For **G6-11**: `_lcstor` misses X(12) ≤ 60 s and X0 never finishes; candidate scaling b ≈ 3.4–3.6; presolve-on
+default question (1.43–2.77× faster, misses the rule on rep7); RSS 4,059 MiB vs "4 GB". **Next gate item: G6-10.**
 
 **2026-12-19 G6-8 done (scheduled):** verifier subagent wrote `scripts/genx_crosscheck/compare.py` (solves ours with build ranges, compares to `reports/genx-data/n16/genx_results/`) → `reports/genx-data/n16/comparison.csv` (53 rows, 0 fail) and tests `tests/test_g6_8_genx_compare.py` (12, 5 s, incl. a perturbation test that must fail). Peak 23,770 MW, load 117.3 TWh: objective diff 1.5e-5 $; capacity max 4e-12 MW; prices MA/CT/ME 34.26/31.19/35.02 $/MWh time-weighted (40.75/37.65/42.09 load-weighted) equal; energy diff 9e-8 MWh. Caveat in Part B: GenX read our periods, demand, availability and fuel prices, so this validates formulation + assembly, not conversion or time aggregation; the native-TDR comparison (reported, not judged, gate-6.md §4) is not yet run — G6-9b/G6-11 to decide whether to dispatch it. Fast tier 1451 passed / 0 failed. **Next gate item: G6-9b.**
 
