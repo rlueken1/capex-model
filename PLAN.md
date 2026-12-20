@@ -125,7 +125,7 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
   (first half). Placed before G6-8 so the GenX run has time to finish.
   **Done 2026-12-19: `rts_gmlc_x_pre15` X(12) builds nothing (Z_inv 0, rent ≤ cost; r2 LDES a zero-reduced-cost tie); `_hgas` gas burn
   X0 0.9425 × base PASS; `part=cert` run 50520549589 (rep/tr X(12) + pre15 X12/X0). Evidence C.1.**
-- [ ] G6-8 Verifier [Sonnet], branch `gate-6` (B): read the G6-7b run; comparison script (objective, capacity per tech-zone, mean zonal
+- [~] G6-8 Verifier [Sonnet], branch `gate-6` (B): read the G6-7b run; (claimed 2026-12-20T01:41Z) comparison script (objective, capacity per tech-zone, mean zonal
   price, energy) on `cases/genx_3zone`; `reports/gate-6-evidence.md` Part B with every difference explained.
 - [ ] G6-9b Verifier [Sonnet], branch `gate-6` (`rep`/`tr` certificates read from the G6-9a run = **criterion**; the rest reported; no new
   case): X-family scoreboard baselines at (16, 4) (`status=baseline`,
