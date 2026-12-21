@@ -1,13 +1,13 @@
 check_id,family,status,value,tolerance,detail
 solver.optimal,solver,pass,0.0,0.0,Optimal
 balance,balance,pass,2.546585164964199e-11,0.001,max |LHS-D| MW; audit_profile=standard warn>0.001 fail>0.1
-strong_duality,strong_duality,pass,1.964549877828157e-16,1e-07,primal 4629532250.809484 dual 4629532250.809484 $ (excl. Z0)
+strong_duality,strong_duality,pass,5.893649633484473e-16,1e-07,primal 4629532250.809482 dual 4629532250.809484 $ (excl. Z0)
 comp_slack,comp_slack,pass,0.0,1e-08,
 dual_sign,dual_sign,pass,1.7069679003611782e-13,1e-09,
 zero_profit,zero_profit,pass,0.0,0.0,all candidates ok
 revenue_identity,revenue_identity,pass,1.3928674725334832e-08,1e-06,
 storage_reduced_costs,zero_profit,pass,6.384652806445956e-13,1e-06,"recomputed vs solver reduced costs of xP, xE (scaled units)"
-decomposition,decomposition,pass,0.0,1e-09,Z total 4629532250.809484 incl. Z0 0.000000
+decomposition,decomposition,pass,0.0,1e-09,Z total 4629532250.809482 incl. Z0 0.000000
 storage.closure,storage,pass,5.1809965040516676e-11,1e-06,"cyclic energy closure, MWh"
 storage.soc_recompute,storage,pass,5.1809965040516676e-11,0.001,"st_soc residual recomputed from case eta_c, eta_d, sigma, MWh; audit_profile=standard warn>0.001 fail>0.1"
 storage.simul_chdis,storage,pass,0.0,,hours with simultaneous charge and discharge (not an error)
@@ -26,12 +26,12 @@ ts.weights,ts,pass,1.4210854715202004e-14,1e-09,"identity 1.42e-14, floor 0, for
 ts.assignment,ts,pass,0.0,0.0,0 violations over 122 blocks
 ts.data_copy,ts,pass,0.0,1e-12,"demand 0, availability 0, phi 0"
 ts.fit,ts,warn,6.0,0.0,energy_err_pre 0.0723 > 0.05; corr_max_abs 0.182 > 0.1; |s_q - 1| 0.0717 for vre:ct_onshore_wind; |s_q - 1| 0.069 for vre:ct_solar_pv; |s_q - 1| 0.0688 for vre:ma_solar_pv; clipping residual 0.00871 of vre:ct_onshore_wind
-build.dual_objective,build,pass,1.964549877828157e-16,1e-07,strong duality and the solver's dual objective
+build.dual_objective,build,pass,5.893649633484473e-16,1e-07,strong duality and the solver's dual objective
 build.zero_profit_data,build,pass,1.937723405199453e-15,1e-05,worst: ct_natural_gas_combined_cycle
 build.bound_rent,build,pass,8.842670820783402e-15,1e-06,at_zero: R <= C; at_max: R >= C
 build.cost_recompute,build,pass,1.9226439452438135e-16,1e-09,worst: ma_natural_gas_combined_cycle
 build.revenue_identity_data,build,pass,1.392867472533483e-08,1e-06,sum w (pi - MC) g = R K from case data
 build.reduced_cost,build,pass,2.270825439765954e-14,1e-06,"s_recomp vs solver column dual, and the duration rows on the primal"
-build.money_closure,build,pass,2.0195814319006911e-16,1e-07,sum w pi D = Z + rents + CR + BR
+build.money_closure,build,pass,6.058744295702073e-16,1e-07,sum w pi D = Z + rents + CR + BR
 build.solver_infeas,build,pass,1.7069679003611782e-13,1e-07,status Optimal; scaled units
 build.linear,build,pass,0.0,0.0,integer or binary columns in the solver model
