@@ -139,7 +139,7 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
 Re-planned by the PM scrum 2026-12-20 (`reports/scrum-2026-12-20.md`): A, B (judged) and C are met. One gap: the gate-6.md §4
 **native-TDR comparison** ("reported, not judged") was never run; added as G6-7c (Sonnet, Actions) so its run is done before G6-11
 reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds stay linear (DECISIONS 77).
-- [ ] G6-7c Data lead [Sonnet], branch `gate-6` (B, reported only; may be a follow-on after G6-10 per DECISIONS 87): add workflow input
+- [~] G6-7c Data lead [Sonnet], branch `gate-6` (B, reported only; may be a follow-on after G6-10 per DECISIONS 87): add workflow input (claimed 2026-12-21T01:42Z)
   `tdr=native` to `genx-crosscheck.yml` (GenX TDR on, its own rep periods of the example's default length, GenX's own weights; ours on
   `cases/genx_3zone` with `ts.mode=clustered` at the same total hours), dispatch once, commit `reports/genx-data/tdr/summary.md`
   (objective, builds per tech-zone, mean zonal price, energy) and a short "aggregation-method difference" note in evidence Part B.4.
