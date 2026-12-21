@@ -1,0 +1,12 @@
+quantity,location,full_year,genx,ours
+mean capacity factor,ma_solar_pv,0.1776101598173516,0.1905335966117216,
+mean capacity factor,ct_onshore_wind,0.4129601804832192,0.35324721097470235,
+mean capacity factor,ct_solar_pv,0.1831718607305936,0.19632233287545786,
+mean capacity factor,me_onshore_wind,0.47155591274463476,0.46279685313015106,
+mean gas price $/MMBtu,ma_ng,2.9704109589041097,2.964807692307692,
+mean gas price $/MMBtu,ct_ng,2.675397260273973,2.6965934065934065,
+mean gas price $/MMBtu,me_ng,2.675397260273973,2.6965934065934065,
+mean system load MW,system,13390.93710045662,13093.263736263734,13390.937100456622
+hours with load > 95% of peak,system,27.0,11.030219780219785,7.0
+hours with load > 90% of peak,system,66.0,23.06318681318681,17.0
+hours with load > 80% of peak,system,306.0,117.32142857142858,406.0
