@@ -188,11 +188,40 @@ degeneracy appears (no hour differs).
 **Reading and limits (for the owner).** (1) The agreement is at solver-noise level because GenX consumed our periods, weights, availability, demand and
 fuel prices (converter-written GenX inputs; changes listed in the manifest), so this validates the formulation and model assembly (costs, balance, transport links,
 VOLL, dual sign convention), not the data conversion or the time aggregation. (2) The tests include a perturbation check (1% objective, +1000 MW wind, +5% CT price)
-that must fail, so the zero differences are not an artefact of a lenient comparison. (3) The native-TDR comparison (reported only, gate-6.md §4) is not part of this run. (4) The energy criterion
+that must fail, so the zero differences are not an artefact of a lenient comparison. (3) The native-TDR comparison (reported only, gate-6.md §4) is in B.4. (4) The energy criterion
 stays **[P]**; with these numbers it would hold at 1e-9 of load.
 
 **Verdict Part B: PASS.** Objective, capacity per tech-zone (point and build range), annual mean zonal price (both weightings) and energy by tech-zone
 all pass with no difference above tolerance; nothing unexplained.
+
+### B.4 Native-TDR comparison (G6-7c, data lead, 2026-12-21 UTC, scheduled) — reported, not judged
+
+**Run.** Actions run 50709607294 (`genx-crosscheck.yml`, `tdr=native`; GenX v0.4.5, commit 634b4a4). GenX read the example's full 8,760 h and
+clustered it with the example's own TDR settings (k-means, 168-h periods, extreme periods, RNG seed 0): 11 weeks = 1,848 h. Ours: `ts.mode=clustered`,
+N = 26 x 72 h = 1,872 h (nearest whole period), `ts.shoulder` off. All other options as in the matched run. Both fleets, plus ours with `ts.shoulder` on (k = 4), were
+then dispatched over all 8,760 h with the fleet fixed (the check DECISIONS 3 allows). Files: `reports/genx-data/tdr/` (`summary.md` has every metric).
+
+| fleet picked by | gas CC MW | CT wind MW | battery MW | sample cost M$/yr | full-year cost M$/yr | full-year unserved MWh |
+|---|---|---|---|---|---|---|
+| ours, shoulder off | 22,406.6 | 1,662.5 | 0 | 4,643.1 | 4,953.7 | 6,296 |
+| GenX native TDR | 23,407.9 | 271.5 | 0 | 4,581.2 | 4,657.3 | 355 |
+| **ours, shoulder on (k = 4)** | 23,452.8 | 216.4 | 139.8 | 4,650.4 | **4,647.7** | **0** |
+
+**Aggregation-method difference.** On matched periods the two models are identical (above), so these gaps come from the choice of periods.
+1. Sample objective: ours +1.35%. Mean zonal prices agree within 0.5% time-weighted and 1.4% load-weighted. Builds differ far more: ours has 1,001 MW less gas CC and 1,391 MW more CT wind.
+2. GenX's sample carries 2.2% less annual load (114.70 vs 117.30 TWh): GenX does not rescale load when a peak-load period is kept as an extreme period. Its CT wind
+   capacity factor is 0.353 against 0.413 for the year. Ours rescales load, availability and fuel price to the annual means. GenX's sample cost is therefore 1.6% below its own fleet's full-year cost.
+3. Our sample with the shoulder off is too thin near the peak: 7 weighted hours above 95% of peak load, against 27 in the year and 11 in GenX's sample. Its fleet
+   sheds 6,296 MWh over the year (315 M$ at the 50,000 $/MWh VOLL) and costs 6.4% more than GenX's.
+4. `ts.shoulder` removes that gap: no unserved energy, full-year cost 6.2% below shoulder-off and 0.2% below GenX's fleet, and sample cost within 0.06% of full-year cost.
+
+**Limits.** One system, one GenX seed; GenX's k-means start is random and seed sensitivity was not run. How much of the wind gap comes from the wind sample and how much from the peak
+hours was not isolated. No full-chronology optimum was solved (the DECISIONS 3 exception covers the X-family only), so "cheaper" compares these three fleets, not a distance from the optimum.
+The matched PASS above is a statement about formulation; it does not mean the 16-period, shoulder-off fleet is adequate over the full year (it is the same fleet as row 1).
+**For G6-11:** this is evidence from outside the RTS family for turning `ts.shoulder` on for X(n) runs.
+
+**Repair.** The 2026-12-20 workflow re-run (50567123509) had deleted `reports/genx-data/n16/comparison.csv`, because `summarize.py` cleared its whole report folder. File restored from
+807efbf; the script now clears only its own subfolders (`tests/test_g6_7c_genx_tdr.py`). The matched re-run in 50709607294 left the file in place.
 
 ## Part C — carry items C6-1..C6-9 (gate-6.md §5)
 

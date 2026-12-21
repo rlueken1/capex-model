@@ -691,3 +691,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
 - 2026-12-20 PM scrum (scheduled; main session as PM, no subagent) on `gate-6`: Gate 6 ~90% — A PASS (16, 4), B GenX PASS (exact), C criteria
   met. Gap: gate-6.md §4 native-TDR GenX comparison not run → new item G6-7c [Sonnet]; order 7c → 10 → 11. Results check 37/37 fresh, nothing
   re-solved; no health fail / zero-profit failure; USE by design. `reports/scrum-2026-12-20.md`. No tests run. Needs owner: nothing blocking.
+- 2026-12-20 evening ET (scheduled) G6-7c data lead (main session, no subagent) on `gate-6`: `tdr=native` mode in `genx-crosscheck.yml`, run 50709607294 (both modes green).
+  Own-period samples (GenX 11 x 168 h, ours 26 x 72 h): cost ours +1.35%. Full-year dispatch: ours shoulder off 4,954 M$ / 6,296 MWh unserved; GenX 4,657 / 355;
+  ours shoulder on (k = 4) 4,648 / 0. Evidence B.4 (reported, not judged). Repaired: a re-run had deleted `n16/comparison.csv`; restored, `summarize.py` fixed.
+  Tests: fast tier 1455 passed / 105 skipped / 29 xfailed, 0 failed (3 new). No `src/capex/` or `cases/` change (no results refresh). Owner: nothing blocking.

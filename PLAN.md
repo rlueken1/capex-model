@@ -139,11 +139,13 @@ every Actions run (GenX, certificates) finishes before the item that reads it. E
 Re-planned by the PM scrum 2026-12-20 (`reports/scrum-2026-12-20.md`): A, B (judged) and C are met. One gap: the gate-6.md §4
 **native-TDR comparison** ("reported, not judged") was never run; added as G6-7c (Sonnet, Actions) so its run is done before G6-11
 reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds stay linear (DECISIONS 77).
-- [~] G6-7c Data lead [Sonnet], branch `gate-6` (B, reported only; may be a follow-on after G6-10 per DECISIONS 87): add workflow input (claimed 2026-12-21T01:42Z)
+- [x] G6-7c Data lead [Sonnet], branch `gate-6` (B, reported only; may be a follow-on after G6-10 per DECISIONS 87): add workflow input
   `tdr=native` to `genx-crosscheck.yml` (GenX TDR on, its own rep periods of the example's default length, GenX's own weights; ours on
   `cases/genx_3zone` with `ts.mode=clustered` at the same total hours), dispatch once, commit `reports/genx-data/tdr/summary.md`
   (objective, builds per tech-zone, mean zonal price, energy) and a short "aggregation-method difference" note in evidence Part B.4.
   No `cases/` or `src/capex/` change (no results refresh); no tolerance judged. If GenX TDR fails in Actions, record the failure and stop.
+  **Done 2026-12-21 UTC (run 50709607294, evidence B.4): sample cost ours +1.35%; full-year check of the fleets: ours shoulder off 4,954 M$ /
+  6,296 MWh unserved, GenX 4,657 M$ / 355 MWh, ours shoulder on (k = 4) 4,648 M$ / 0 MWh. Next: G6-10.**
 - [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7
   amdts 1–2, the gate-5b.md §8 "presolve on = default" vs code default off, zero-reduced-cost ties in `_pre15`); spec wording fixes only.
 - [ ] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8)
