@@ -1,9 +1,11 @@
 # G6-7b: run GenX (pinned clone, its own Project.toml) with HiGHS on the case written by make_genx_case.py.
 # Usage: julia --project=<GenX clone> scripts/genx_crosscheck/run_genx.jl <genx case dir>
 # Writes <case>/results/ (GenX outputs) and <case>/run_info.txt (versions, wall time). No GenX code is copied here.
-using GenX, HiGHS, Pkg
+# The RNG is seeded because GenX's time-domain reduction (native mode, G6-7c) draws random k-means starts; without TDR it has no effect.
+using GenX, HiGHS, Pkg, Random
 
 case = abspath(ARGS[1])
+Random.seed!(0)
 t0 = time()
 run_genx_case!(case, HiGHS.Optimizer)
 wall = time() - t0

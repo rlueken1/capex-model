@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the GenX input folder for the Gate 6 part B matched cross-check (G6-7b; docs/gates/gate-6.md section 4).
 
-Usage:  python scripts/genx_crosscheck/make_genx_case.py GENX_EXAMPLE_DIR OUT_DIR [--case cases/genx_3zone] [--n 16]
+Usage:  python scripts/genx_crosscheck/make_genx_case.py GENX_EXAMPLE_DIR OUT_DIR [--case cases/genx_3zone] [--n 16] [--tdr matched|native]
 
 GENX_EXAMPLE_DIR is `example_systems/1_three_zones` of a GenX.jl clone at the pinned tag (v0.4.5, commit c1000b9; asserted when
 the clone has git metadata). OUT_DIR becomes a complete GenX case: the example's resources and policies, plus
@@ -18,6 +18,9 @@ the clone has git metadata). OUT_DIR becomes a complete GenX case: the example's
 GenX then solves the same periods, weights and data as ours (cyclic storage within each 72-h period is GenX's default with
 Rep_Periods > 1 and no LDS). A manifest (`crosscheck_manifest.json`) records the period map, every change and sha256 of every
 written file. If --n differs from the case's ts.n_periods, a temporary copy of the case with that N is used (case files unchanged).
+--tdr native (G6-7c; gate-6.md section 4 "reported, not judged"): same options, but GenX reads the example's full 8,760-h year and
+reduces it itself (TimeDomainReduction 1, the example's own time_domain_reduction_settings.yml untouched: 168-h k-means periods,
+8 to 11 of them, with extreme periods). Demand segments, losses, Min_Power and ramps are matched as above.
 Deterministic; no network. GenX files are used as data only (DECISIONS 1).
 """
 from __future__ import annotations
@@ -94,12 +97,79 @@ def fmt(x: float) -> str:
     return repr(float(x)) if x != int(x) else str(int(x))
 
 
-def build(genx_dir: Path, out: Path, case_dir: Path, n: int | None) -> dict:
+def pinned_head(genx_dir: Path) -> str | None:
     head = None
     if (genx_dir / ".." / ".." / ".git").exists():
         head = subprocess.run(["git", "-C", str(genx_dir), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         if head != PIN_COMMIT:
             raise SystemExit(f"GenX clone at {head}, expected pinned commit {PIN_COMMIT}")
+    return head
+
+
+def start_case(genx_dir: Path, out: Path, settings: dict) -> list[str]:
+    """Copy the example to `out` and write the matched settings files."""
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(genx_dir, out, ignore=shutil.ignore_patterns("results*", "TDR_results", "Run.jl"))
+    (out / "settings" / "genx_settings.yml").write_text(yaml.safe_dump(settings, sort_keys=False))
+    (out / "settings" / "highs_settings.yml").write_text(yaml.safe_dump(HIGHS_SETTINGS, sort_keys=False))
+    return ["settings/genx_settings.yml rewritten: " + json.dumps(settings),
+            "settings/highs_settings.yml rewritten: " + json.dumps(HIGHS_SETTINGS)]
+
+
+def neutralise(out: Path, changes: list[str]) -> None:
+    """Physical options our LP does not have: zero losses, no Pmin, no ramp limits."""
+    # Network.csv: zero losses (BOM and unnamed first column preserved as read)
+    net_p = out / "system" / "Network.csv"
+    lines = list(csv.reader(io.StringIO(net_p.read_text(encoding="utf-8-sig"))))
+    k = lines[0].index("Line_Loss_Percentage")
+    for row in lines[1:]:
+        if len(row) > k and row[k] != "":
+            row[k] = "0"
+    write_csv_text(net_p, lines[0], lines[1:])
+    changes.append("system/Network.csv: Line_Loss_Percentage 0 (limits unchanged; NetworkExpansion 0)")
+
+    # Thermal.csv: no Pmin, no ramp limits
+    th_p = out / "resources" / "Thermal.csv"
+    th = pd.read_csv(th_p)
+    th["Min_Power"] = 0
+    th["Ramp_Up_Percentage"] = 1
+    th["Ramp_Dn_Percentage"] = 1
+    th.to_csv(th_p, index=False, lineterminator="\n")
+    changes.append("resources/Thermal.csv: Min_Power 0, Ramp_Up/Dn_Percentage 1 (our LP has neither without UC)")
+
+
+def build_native(genx_dir: Path, out: Path, case_dir: Path) -> dict:
+    """GenX's own time-domain reduction of the example's full year (G6-7c); every other option as in the matched case."""
+    head = pinned_head(genx_dir)
+    voll_ours = float(yaml.safe_load((case_dir / "case.yaml").read_text())["voll_usd_mwh"])
+    changes = start_case(genx_dir, out, {**GENX_SETTINGS, "TimeDomainReduction": 1})
+    dem = pd.read_csv(genx_dir / "system" / "Demand_data.csv")
+    voll = float(dem["Voll"].iloc[0])
+    if voll != voll_ours:
+        raise SystemExit(f"Voll {voll} != our VOLL {voll_ours}")
+    if len(dem) != 8760 or int(dem["Rep_Periods"].iloc[0]) != 1 or int(dem["Timesteps_per_Rep_Period"].iloc[0]) != 8760:
+        raise SystemExit("the example's Demand_data.csv is not one 8,760-h period")
+    zcols = ["Demand_MW_z1", "Demand_MW_z2", "Demand_MW_z3"]
+    rows = [([fmt(voll), 1, 1, 1, 1, 8760, 8760] if i == 0 else [""] * 7) + [i + 1] + [fmt(v) for v in r]
+            for i, r in enumerate(dem[zcols].to_numpy(float))]
+    write_csv_text(out / "system" / "Demand_data.csv",
+                   ["Voll", "Demand_Segment", "Cost_of_Demand_Curtailment_per_MW", "Max_Demand_Curtailment",
+                    "Rep_Periods", "Timesteps_per_Rep_Period", "Sub_Weights", "Time_Index"] + zcols, rows)
+    changes.append(f"system/Demand_data.csv: example's 8,760 h unchanged; 1 NSE segment (Voll {voll:g}, fraction 1, max 1)")
+    changes.append("settings/time_domain_reduction_settings.yml, system/Generators_variability.csv, system/Fuels_data.csv: example's, unchanged")
+    neutralise(out, changes)
+    files = sorted(str(f.relative_to(out)) for f in out.rglob("*") if f.is_file())
+    manifest = {"item": "G6-7c", "case": str(case_dir), "tdr": "native", "genx_example": str(genx_dir),
+                "genx_commit": head or "not checked (no git metadata)", "changes": changes,
+                "tdr_settings": yaml.safe_load((out / "settings" / "time_domain_reduction_settings.yml").read_text()),
+                "annual_load_mwh": float(dem[zcols].to_numpy(float).sum()), "files_sha256": {f: sha256(out / f) for f in files}}
+    (out / "crosscheck_manifest.json").write_text(json.dumps(manifest, indent=2))
+    return manifest
+
+
+def build(genx_dir: Path, out: Path, case_dir: Path, n: int | None) -> dict:
+    head = pinned_head(genx_dir)
     with tempfile.TemporaryDirectory() as td:
         case = load_case(case_with_n(case_dir, n, Path(td)))
     if tuple(case.zones) != tuple(ZONE_NUM):
@@ -112,16 +182,7 @@ def build(genx_dir: Path, out: Path, case_dir: Path, n: int | None) -> dict:
     if abs(sub_w.sum() - 8760.0) > 1e-6:
         raise SystemExit(f"Sub_Weights sum {sub_w.sum()} != 8760")
 
-    if out.exists():
-        shutil.rmtree(out)
-    shutil.copytree(genx_dir, out, ignore=shutil.ignore_patterns("results*", "TDR_results", "Run.jl"))
-    changes: list[str] = []
-
-    # settings
-    (out / "settings" / "genx_settings.yml").write_text(yaml.safe_dump(GENX_SETTINGS, sort_keys=False))
-    (out / "settings" / "highs_settings.yml").write_text(yaml.safe_dump(HIGHS_SETTINGS, sort_keys=False))
-    changes += ["settings/genx_settings.yml rewritten: " + json.dumps(GENX_SETTINGS),
-                "settings/highs_settings.yml rewritten: " + json.dumps(HIGHS_SETTINGS)]
+    changes = start_case(genx_dir, out, GENX_SETTINGS)
 
     # Demand_data.csv: one NSE segment, our periods
     dem0 = pd.read_csv(genx_dir / "system" / "Demand_data.csv")
@@ -170,24 +231,7 @@ def build(genx_dir: Path, out: Path, case_dir: Path, n: int | None) -> dict:
     write_csv_text(out / "system" / "Fuels_data.csv", ["Time_Index"] + fcols, frows)
     changes.append("system/Fuels_data.csv: CO2 row kept; prices = our period grid (daily values, rescaled as our LP)")
 
-    # Network.csv: zero losses (BOM and unnamed first column preserved as read)
-    net_p = out / "system" / "Network.csv"
-    lines = list(csv.reader(io.StringIO(net_p.read_text(encoding="utf-8-sig"))))
-    k = lines[0].index("Line_Loss_Percentage")
-    for row in lines[1:]:
-        if len(row) > k and row[k] != "":
-            row[k] = "0"
-    write_csv_text(net_p, lines[0], lines[1:])
-    changes.append("system/Network.csv: Line_Loss_Percentage 0 (limits unchanged; NetworkExpansion 0)")
-
-    # Thermal.csv: no Pmin, no ramp limits
-    th_p = out / "resources" / "Thermal.csv"
-    th = pd.read_csv(th_p)
-    th["Min_Power"] = 0
-    th["Ramp_Up_Percentage"] = 1
-    th["Ramp_Dn_Percentage"] = 1
-    th.to_csv(th_p, index=False, lineterminator="\n")
-    changes.append("resources/Thermal.csv: Min_Power 0, Ramp_Up/Dn_Percentage 1 (our LP has neither without UC)")
+    neutralise(out, changes)
 
     pmap = [{"period_id": pid, "weight_blocks": float(w[p]), "sub_weight_h": float(sub_w[p]),
              "genx_time_index_first": p * T + 1, "genx_time_index_last": (p + 1) * T} for p, pid in enumerate(case.periods)]
@@ -206,7 +250,15 @@ def main(argv=None) -> int:
     ap.add_argument("out")
     ap.add_argument("--case", default=str(REPO / "cases" / "genx_3zone"))
     ap.add_argument("--n", type=int, default=None, help="ts.n_periods (default: the case's own, frozen N = 16)")
+    ap.add_argument("--tdr", choices=("matched", "native"), default="matched",
+                    help="matched: GenX reads our periods; native: GenX reduces the full year itself")
     a = ap.parse_args(argv)
+    if a.tdr == "native":
+        m = build_native(Path(a.genx_dir), Path(a.out), Path(a.case))
+        print(f"GenX native-TDR case written to {a.out}: 8,760 h, annual load {m['annual_load_mwh']:,.0f} MWh")
+        for c in m["changes"]:
+            print("  -", c)
+        return 0
     m = build(Path(a.genx_dir), Path(a.out), Path(a.case), a.n)
     print(f"GenX case written to {a.out}: {m['n_periods']} x {m['hours_per_period']} h, annual load {m['our_annual_load_mwh']:,.0f} MWh")
     for c in m["changes"]:

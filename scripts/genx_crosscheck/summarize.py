@@ -42,8 +42,9 @@ def main(argv=None) -> int:
     ap.add_argument("--sha", default="")
     a = ap.parse_args(argv)
     case, ours, rep = Path(a.genx_case), Path(a.ours), Path(a.report)
-    if rep.exists():
-        shutil.rmtree(rep)
+    for sub in ("genx_results", "genx_inputs", "ours"):   # only what this script writes: comparison.csv (G6-8) must survive a re-run
+        if (rep / sub).exists():
+            shutil.rmtree(rep / sub)
     (rep / "genx_results").mkdir(parents=True)
     (rep / "genx_inputs").mkdir()
     (rep / "ours").mkdir()
