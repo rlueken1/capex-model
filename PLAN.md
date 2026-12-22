@@ -146,7 +146,7 @@ reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds st
   No `cases/` or `src/capex/` change (no results refresh); no tolerance judged. If GenX TDR fails in Actions, record the failure and stop.
   **Done 2026-12-21 UTC (run 50709607294, evidence B.4): sample cost ours +1.35%; full-year check of the fleets: ours shoulder off 4,954 M$ /
   6,296 MWh unserved, GenX 4,657 M$ / 355 MWh, ours shoulder on (k = 4) 4,648 M$ / 0 MWh. Next: G6-10.**
-- [ ] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7
+- [~] G6-10 Formulation lead [Opus], branch `gate-6` (claimed 2026-12-22T23:41Z): spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7
   amdts 1–2, the gate-5b.md §8 "presolve on = default" vs code default off, zero-reduced-cost ties in `_pre15`); spec wording fixes only.
 - [ ] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8)
   incl. F6-A-1 `_hgas` cost 5.3×, `ts.shoulder` default on at (16, 4) for X(n) runs, DECISIONS 93(3) lift, `_lcstor` X0 time-out and
