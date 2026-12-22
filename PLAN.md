@@ -146,8 +146,15 @@ reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds st
   No `cases/` or `src/capex/` change (no results refresh); no tolerance judged. If GenX TDR fails in Actions, record the failure and stop.
   **Done 2026-12-21 UTC (run 50709607294, evidence B.4): sample cost ours +1.35%; full-year check of the fleets: ours shoulder off 4,954 M$ /
   6,296 MWh unserved, GenX 4,657 M$ / 355 MWh, ours shoulder on (k = 4) 4,648 M$ / 0 MWh. Next: G6-10.**
-- [~] G6-10 Formulation lead [Opus], branch `gate-6` (claimed 2026-12-22T23:41Z): spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7
+- [x] G6-10 Formulation lead [Opus], branch `gate-6`: spec trace `reports/gate-6-spec-trace.md` (incl. the 8 G6-2 ambiguities, F-0.7
   amdts 1–2, the gate-5b.md §8 "presolve on = default" vs code default off, zero-reduced-cost ties in `_pre15`); spec wording fixes only.
+  **Done 2026-12-22: code matches F-0.7 + amdts 1–2 except F6-10-1 (`ts.shoulder` check calls the production `select`, so a code-level M23
+  passes; X-family (16, 4) selections equal the independent reference, no evidence number changes). F-0.7 amdt 3 (DECISIONS 100) closes the
+  8 G6-2 ambiguities, DECISIONS 97 points, pre15 ties; presolve label: no edit (owner question for G6-11).**
+- [ ] G6-10-fix1 Fix item [Sonnet] builder + verifier subagent [Sonnet], branch `gate-6` (F6-10-1; DECISIONS 90, one session; no new case):
+  own selection code in `capex/audit/ts.py` (no call of `capex.ts.shoulder.select`; source reader and `system_net_load` may be shared,
+  formulation F-0.7 amdt 3 (4)); verifier writes from amdt 3 (4)–(5) only, without reading the fix diff: code-level M23 (monkeypatch the
+  production ranking key) must fail `ts.shoulder` on T6s k = 1, plus T6s-b tie order. Fast tier green; results refresh (audit code changed).
 - [ ] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8)
   incl. F6-A-1 `_hgas` cost 5.3×, `ts.shoulder` default on at (16, 4) for X(n) runs, DECISIONS 93(3) lift, `_lcstor` X0 time-out and
   candidate scaling b ≈ 3.4–3.6 (carry to Gate 7?), presolve default, RSS 4,059 MiB vs 4 GB runner, native-TDR result (G6-7c) →
@@ -164,6 +171,11 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-22 G6-10 done (scheduled):** `reports/gate-6-spec-trace.md`. One code finding, F6-10-1: the `ts.shoulder` health check reuses the
+production selection function, so a code-level M23 is not caught (reproduced on T6s). Judged periods are right (X-family (16, 4) = independent
+reference, 6/6). Wording: F-0.7 amendment 3 (DECISIONS 100). **Next gate item: G6-10-fix1** (Sonnet, one session), then G6-11 (review →
+AWAITING_OWNER_REVIEW). For G6-11: presolve-default question (gate-5b §8 label already read by F-0.6 amdt 1 §4), §7.1.3a limit L1 on greenfield.
 
 **2026-12-20 PM scrum (scheduled):** Gate 6 ~90%: Part A PASS (16, 4), Part B GenX PASS (exact), Part C every criterion met. Added
 G6-7c (native-TDR GenX run, reported only). Results tab 37/37 fresh, nothing re-solved, no health fail; USE only in X-family/T3a/T5b_screen

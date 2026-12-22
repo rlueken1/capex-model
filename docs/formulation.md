@@ -13,6 +13,8 @@ sketched as contingent, not part of F-0.7. (2) §7.1.8 fit metric `nl_tail_err_h
 row for the block. (6) Versioning (§7.1.11): `ts.shoulder.*` keys require case `formulation_version: F-0.7`; F-0.7 is a superset
 of F-0.6, and an F-0.7 case with $k=0$ has the LP and every canonical output of the same case declared F-0.6 (A10). Cases
 declaring F-0.6 or earlier are untouched; only the fingerprint changes once (code version, as DECISIONS 64(8)).
+F-0.7 amendments (LP, schema and version unchanged): **1** build-range solve route (§3.1, DECISIONS 97); **2** `congestion_rent`
+scale (§3.1, DECISIONS 99); **3** G6-10 spec trace wording (§7.1.3a block; §3.1 build-range items 4–6 and ties at zero; benchmarks Q17r terms; DECISIONS 100).
 F-0.6 changes (DECISIONS 81; gate-5b.md §4, §3, §8, §9): **audit and tooling only — the LP is unchanged** (no new variable,
 row, bound or objective term; builds stay continuous, DECISIONS 77). (1) §3.1 **build certificates** C1–C7, C9 on every
 F-0.6 run (`build_cert.csv`, health family `build`; C8 is a cross-run evidence check), recomputed from case data with the
@@ -433,6 +435,11 @@ coefficients. Emitted for every case declaring `formulation_version: F-0.6`; abs
 candidate storage $x^P_r$ (\$/MW-yr) and $x^E_r$ (\$/MWh-yr) separately, or — when $\underline\delta_r=\overline\delta_r=\delta$
 — the combined column $x^P_r+\delta x^E_r$ in \$/MW-yr (check 5's combined test). Status from the unscaled primal, with
 $\epsilon_x=10^{-3}$ MW (MWh): `at_zero` $x\le\epsilon_x$; `at_max` $x\ge X^{max}-\epsilon_x$; `interior` otherwise.
+*Ties at zero (F-0.7 amendment 3, DECISIONS 100; G6-9a `rts_gmlc_x_pre15`).* An `at_zero` candidate whose effective rent equals
+its cost within the C2 tolerance (reduced cost 0) is a dual-degenerate **tie**: C3 holds with equality, and another optimum may
+build it at the same $Z$. A negative control ("$Z^{inv}=0$ with every reduced cost $\ge0$", gate-5b.md §2) is a statement about the
+optimum found: it passes on $Z^{inv}=0$ and C3, and the evidence names each tie candidate. Whether any optimum builds a tie
+candidate is answered only by its build range (`audit.build_range`), never by the point.
 Rents: $R_r=\sum_pw_p\sum_tA_{r,p,t}\rho_{r,p,t}$ (gen); $R^P_r$, $R^E_r$ per §3 (linked storage: $R^E_r=\sum_j\rho^E_{r,j}$
 from `st_link_hi`, §7.2).
 
@@ -515,6 +522,10 @@ The auxiliary LPs, their cap row, $\varepsilon$, the groups (one per tech and me
 `build.range_solve` detail: "*g* group(s), 2 extremes each: *a* solved, *b* bound-implied, *c* at the time limit[; non-optimal:
 tech/measure, …]". Every extreme of an LP-optimal face is unique as a value, so ranges agree with the cold route within solver
 tolerance; the vertex reached may differ (not an output).
+*Amendment 3 (G6-10, DECISIONS 100) adds to amendment 1:* (4) `unique` is `False` whenever either bound is NaN (a capped or
+non-optimal extreme); (5) `assumptions.md` also records the `audit.build_range` key, so it joins `health.csv`/`health_report.md`
+in F-0.6 amendment 1 item 5's list of outputs that differ with and without the key; (6) the cap is never below 30 s in a run, so
+a zero time limit (HiGHS ends `Other` at once) arises only in a direct adapter call.
 
 **F-0.7 amendment 2 — `congestion_rent` scale (G6-6, C6-3, DECISIONS 99; audit-only, no LP, output-schema or version change).**
 The §7.4a.6 `congestion_rent` residual is divided by the gross size of the identity's terms in the rent component-hour,
@@ -845,6 +856,30 @@ Known limits: (L1) $NL$ uses the existing fleet, so on greenfield cases (`_green
 **load**, not of the built fleet's net load (same as risk R1); (L2) only full 3-day blocks are kept, so each shoulder period also
 brings 71 non-top hours at $w=1$ — the medoid weights still carry the rest of the year, and §7.1.6 rescales non-forced periods
 to the remaining energy; (L3) the hours $H+1\dots$ stay averaged.
+
+**F-0.7 amendment 3 — `ts.shoulder` wording (G6-10 spec trace, DECISIONS 100, `reports/gate-6-spec-trace.md`; LP, schema and
+version unchanged; code conforms except item 4, fix item G6-10-fix1).**
+1. *`periods_meta.json` `shoulder` keys* (§7.1.9): `hours` ($H$), `l_star` ($L^*$), `k`, `k_eff`, `coverage`, and `blocks` = list in
+   greedy order of `{block` (1-based $j$), `c_j`, `max_nl}`. Only with $k>0$.
+2. *`ts.shoulder_short`* is written twice: an `infos` entry of `periods_meta.json` (`code`, `k`, `k_eff`, `why`) and a health row
+   (family `ts`, status `pass` — information, never warn or fail — value $k_{eff}$, tolerance $k$).
+3. *Budget.* $k$ is never reduced to fit `ts.n_periods`: if $n_F$ (shoulder blocks included) leaves $k_c<1$ the run stops with
+   `ts.too_many_forced` (T6s: `ts.n_periods` = 4, $k=3$).
+4. *Independent recompute.* The `ts.shoulder` check (§8 hook 13) recomputes $T^*$, $c_j$, the greedy list, $k_{eff}$ and coverage with
+   the **audit's own code**: it must not call the production selection (`capex.ts.shoulder.select`). It may share the source reader
+   and the system-net-load sum (`read_source`, `read_fleet`, `system_net_load`), as the other hook-13 checks do. Reason: M23 is a
+   code-level fault; a check that calls the same selection function passes it (G6-10 reproduced this on T6s, $k=1$: b80 picked,
+   `ts.shoulder` pass). The check also compares each shoulder period's system net load with its source block's (tol $10^{-12}$, the
+   `ts.data_copy` tolerance), which the code already does.
+5. *M23/M24 hooks.* M23 = the ranking key of the shoulder selection in `capex.ts.shoulder` (code level). M24 = the §7.1.6 rescale
+   applied to shoulder periods. Verifier tests may emulate either at `capex.run.load_case` (period data replaced or scaled), but
+   M23 must also be caught in its code-level form (item 4).
+6. *A10 with an explicit `ts.shoulder.k: 0`.* Canonical outputs, LP, `periods.csv`, `block_map.csv` and the fingerprint's `ts`
+   component (resolved config, no `shoulder` entry at $k=0$) equal the F-0.6 run. The fingerprint's `config` component is the
+   case manifest **as written** (§8.10), so an explicit `ts.shoulder.k: 0`, like any explicitly written default, changes that
+   component and the digest. Identity tests compare with version/git fields masked and an explicit off value dropped.
+7. *Named sets.* "X-family" = `rts_gmlc_x`, `_ret`, `_hgas`, `_green`, `_green_cp`, `_lcstor`; "C(n\*)" = `rts_gmlc` (Gate 5's
+   clustered case) at its own `ts.n_periods`.
 
 **A2 — tail weight fit (contingent; not in F-0.7).** Built only if A1 fails gate-6.md §3 at $N=12$ and 16 (DECISIONS 94(1)).
 Sketch: refit non-forced weights by a small LP, $\min\sum_\ell\lvert\sum_pw_pc_{p,\ell}-H_\ell\rvert$ over levels $\ell$ (the $T^*$ levels
@@ -1540,7 +1575,7 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
    **F-0.7 (`ts.shoulder`, §7.1.3a):** health check `ts.shoulder` (family `ts`, only with $k>0$, hard fail): from the **source case**
    data, recompute $NL$, $T^*$, $c_j$, the greedy list and $k_{eff}$; the periods with reason `shoulder` must be exactly that list,
    each $w_p=1$ (tol $10^{-9}$), `rep_kind = forced`, mapped only to itself in `block_map`; coverage equal within $10^{-12}$. Info
-   `ts.shoulder_short` when $k_{eff}<k$. Mutation hooks (gate-6.md §3; verifier tests): **M23** selection by largest $\max_hNL$
+   `ts.shoulder_short` when $k_{eff}<k$ (amendment 3 items 2, 4: own selection code, info row). Mutation hooks (gate-6.md §3; verifier tests; amendment 3 item 5): **M23** selection by largest $\max_hNL$
    instead of largest $c_j$ (code only) — must fail `ts.shoulder` on T6s; **M24** shoulder periods treated as non-forced in
    §7.1.6 (rescaled) — must fail `ts.data_copy` on a case with $s_q\ne1$ (e.g. `rts_gmlc_x` at $N=12$, $k=4$).
 

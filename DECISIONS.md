@@ -795,3 +795,17 @@
     kept in the junit XML) and the `part=slow` job runs `pytest -rP` and copies the `P5 …` lines to the job summary, so P5
     values are readable from the job log without the artifact (artifact blobs are not reachable from a session).
     Verifier subagent wrote the judging tests from the spec without reading the fix diff.
+
+100. **G6-10 spec trace (formulation lead, Opus, 2026-12-22, scheduled; `reports/gate-6-spec-trace.md`): formulation F-0.7
+    amendment 3 — wording only, no LP, schema, version, tolerance or criterion change.** (1) Code implements F-0.7 §7.1.3a, §7.1.8,
+    §7.1.9, §7.1.11 and amendments 1–2, except **F6-10-1** (should-fix): the `ts.shoulder` health check calls the production
+    `capex.ts.shoulder.select`, so a code-level M23 passes it (reproduced on T6s k = 1: b80 picked, check pass). No evidence number
+    changes: the six judged X-family selections at (16, 4) equal the verifier's independent `g6lib.ref_select`. Fixed in one
+    session as G6-10-fix1 (DECISIONS 90) before G6-11. (2) Amendment 3 closes the 8 G6-2 ambiguities (`shoulder` key names;
+    `ts.shoulder_short` as `infos` entry + health info row; k never reduced to fit the budget; independent recompute; M23/M24
+    hooks; explicit `ts.shoulder.k: 0` changes only the manifest-as-written fingerprint component; X-family and C(n*) named;
+    Q17r terms C^fix_pk = Z^inv_pk / x_pk incl. FOM, MC_pk = Z^var_pk / weighted energy, firm = built TH candidate), the three
+    DECISIONS 97 build-range points, and §3.1 "ties at zero" (a zero-reduced-cost candidate at 0 passes C3 with equality; a
+    negative control is a property of the optimum found; only a build range shows whether another optimum builds it).
+    (3) gate-5b.md §8 "presolve on (default)": no edit, already read by F-0.6 amendment 1 §4; the default itself is a G6-11 owner
+    question.

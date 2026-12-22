@@ -695,3 +695,8 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   Own-period samples (GenX 11 x 168 h, ours 26 x 72 h): cost ours +1.35%. Full-year dispatch: ours shoulder off 4,954 M$ / 6,296 MWh unserved; GenX 4,657 / 355;
   ours shoulder on (k = 4) 4,648 / 0. Evidence B.4 (reported, not judged). Repaired: a re-run had deleted `n16/comparison.csv`; restored, `summarize.py` fixed.
   Tests: fast tier 1455 passed / 105 skipped / 29 xfailed, 0 failed (3 new). No `src/capex/` or `cases/` change (no results refresh). Owner: nothing blocking.
+- 2026-12-22 evening ET (scheduled) G6-10 formulation lead (main session, Opus, no subagent) on `gate-6`: spec trace `reports/gate-6-spec-trace.md`.
+  Code matches F-0.7 §7.1.3a/7.1.8/7.1.9/7.1.11 + amdts 1–2 except F6-10-1 (should-fix): `ts.shoulder` health check calls the production
+  `select`, so a code-level M23 passes it (reproduced on T6s). X-family (16, 4) selections = independent `ref_select` 6/6, so no evidence changes.
+  F-0.7 amendment 3 (DECISIONS 100) closes the 8 G6-2 ambiguities, DECISIONS 97 points, pre15 ties; new item G6-10-fix1 before G6-11.
+  Tests: fast tier 1455 passed / 105 skipped / 29 xfailed, 0 failed. Docs only (no results refresh). Owner: nothing blocking.
