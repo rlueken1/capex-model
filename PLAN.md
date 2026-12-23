@@ -157,7 +157,7 @@ reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds st
   production ranking key) must fail `ts.shoulder` on T6s k = 1, plus T6s-b tie order. Fast tier green; results refresh (audit code changed).
   **Done 2026-12-23: `capex.audit.ts._audit_select` (own sort + greedy, shares only `read_source`/`read_fleet`/`system_net_load`);
   verifier `tests/test_g6_10_fix1.py` 10/10 (code-level M23 on T6s k = 1, 2 now fails `ts.shoulder`; T6s-b tie order; 2 tie-order faults caught).**
-- [ ] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8)
+- [~] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8) (claimed 2026-12-23T06:41Z)
   incl. F6-A-1 `_hgas` cost 5.3×, `ts.shoulder` default on at (16, 4) for X(n) runs, DECISIONS 93(3) lift, `_lcstor` X0 time-out and
   candidate scaling b ≈ 3.4–3.6 (carry to Gate 7?), presolve default, RSS 4,059 MiB vs 4 GB runner, native-TDR result (G6-7c) →
   STATUS: AWAITING_OWNER_REVIEW and push the decision list to Roger.
