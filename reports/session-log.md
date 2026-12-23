@@ -713,3 +713,6 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   X(12) S2/S1 one solve each, 330 s cap: b(zones) 1.88, b(candidates) 3.10, nodal bounds ≥ 1.4 (dcpf) / ≈ 2.6 (transport) — all warn;
   build ≤ 0.21 s ≪ solve, no build > solve flag. Presolve on 3.3× base, 2.6× rep2, 1.06× tr2, slower on tr4 (input to review §5).
   No tests run (no src/capex/ or cases/ change); no results refresh. Owner: still review §5 (13 questions); next prep P31.
+- 2026-12-23 14:05 UTC (owner live reply in the P30 session): "Yes to all" on `reports/gate-6-review.md` §5 → DECISIONS 101. Gate 6 DONE
+  ("pass with findings"); `gate-6` merged into `main` on owner instruction; `gate-7` opened from `gate-6`; Gate 6 items/notes archived.
+  Next gate item G7-0 (Opus, Gate 7 criteria draft). No code change, no tests run.

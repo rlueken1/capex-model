@@ -809,3 +809,19 @@
     negative control is a property of the optimum found; only a build range shows whether another optimum builds it).
     (3) gate-5b.md §8 "presolve on (default)": no edit, already read by F-0.6 amendment 1 §4; the default itself is a G6-11 owner
     question.
+
+101. **Owner, 2026-12-23 (live reply after the P30 run): Gate 6 approved — "Yes to all" 13 questions of `reports/gate-6-review.md` §5**
+    (all as recommended). (1) q1, q2, q4–q8 yes: `k = 0` identity and T6s pass; remedy passes §3 at (16, 4) on accuracy, no-regression,
+    rule S and certificates; GenX within tolerance; C6 met (`_lcstor` as a recorded time-out); health/L1/UNEXPLAINED = 0; ledger rows and
+    X-family baselines at (16, 4) accepted; F-0.7 + amendments 1–3 and DECISIONS 95–100 accepted. (2) q2b yes: §3.5 cost waived for `_hgas`
+    (F6-A-1), carried to Gate 7 performance work. (3) q3 yes: `ts.shoulder` on at (16, 4) for X(n) runs (N ≥ 16); DECISIONS 93(3) lifted in
+    part — thermal build MW, total cost and VOLL-relative adequacy may be reported; storage value/MW, per-zone VRE MW and scarcity revenue stay
+    restricted until C6-1 X0 and F6-R-1 pass. (4) q9 yes: merge `gate-6` → `main`, Gate 6 DONE ("pass with findings", review §4).
+    (5) q10 yes: F6-R-1 (upper-tail/scarcity-rent metric), F6-R-2 (robustness), C6-1 `_lcstor` X0 and F6-A-1 are Gate 7 criteria.
+    (6) q11 yes: presolve on becomes the solver default, switched in Gate 7 after a goldens/health rerun (owner ruling; the gate-5b §8 rule is
+    not edited). Note for that item: P30 (prep, `reports/drafts/perf-scaling-p30.md`) measured presolve on 1.06× on `_tr2` and slower on
+    `_tr4` locally (> 330 s vs 199 s off), so the rerun includes `_tr4`/`_tr8` timings on Actions and records any slowdown. (7) q12 yes:
+    peak-memory target stated in GiB from Gate 7; 4,059 MiB recorded as at-limit. (8) q13 yes: keep the PRM-off X-family regression with
+    `ts.shoulder` on when `ra.prm` lands. (9) Gate 7 (multi-year core) opens on branch `gate-7` from `gate-6`; its criteria are drafted
+    first (G7-0) and need owner approval.
+
