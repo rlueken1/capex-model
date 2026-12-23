@@ -1,6 +1,6 @@
 # PLAN
 
-STATUS: IN_PROGRESS
+STATUS: AWAITING_OWNER_REVIEW
 CURRENT GATE: 6 (rep-period peak-shoulder remedy + GenX cross-check) — criteria approved 2026-12-11 (DECISIONS 94, `docs/gates/gate-6.md`); branch `gate-6` (from `gate-5b`)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
 GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
@@ -157,10 +157,12 @@ reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds st
   production ranking key) must fail `ts.shoulder` on T6s k = 1, plus T6s-b tie order. Fast tier green; results refresh (audit code changed).
   **Done 2026-12-23: `capex.audit.ts._audit_select` (own sort + greedy, shares only `read_source`/`read_fleet`/`system_net_load`);
   verifier `tests/test_g6_10_fix1.py` 10/10 (code-level M23 on T6s k = 1, 2 now fails `ts.shoulder`; T6s-b tie order; 2 tie-order faults caught).**
-- [~] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8) (claimed 2026-12-23T06:41Z)
+- [x] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8)
   incl. F6-A-1 `_hgas` cost 5.3×, `ts.shoulder` default on at (16, 4) for X(n) runs, DECISIONS 93(3) lift, `_lcstor` X0 time-out and
   candidate scaling b ≈ 3.4–3.6 (carry to Gate 7?), presolve default, RSS 4,059 MiB vs 4 GB runner, native-TDR result (G6-7c) →
   STATUS: AWAITING_OWNER_REVIEW and push the decision list to Roger.
+  **Done 2026-12-23: `reports/gate-6-review.md` — pass with findings: accuracy/no-regression/rule S/certificates PASS at (16, 4), GenX PASS,
+  C6 met; §3.5 cost fails on `_hgas` (F6-A-1, waiver asked). Decision list 13 questions; evidence A.7 added (identity, T6s, coverage, tail error).**
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -173,6 +175,12 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-23 G6-11 done (scheduled): STATUS AWAITING_OWNER_REVIEW.** `reports/gate-6-review.md` (markets reviewer Opus subagent): recommend
+merge as "pass with findings"; waive §3.5 for `_hgas` (F6-A-1); `ts.shoulder` on at (16, 4) for X(n); lift DECISIONS 93(3) in part
+(thermal MW, total cost, VOLL-relative adequacy; storage, per-zone VRE MW, scarcity revenue stay restricted); Gate 7 carries F6-R-1
+(upper-tail/scarcity metric), F6-R-2 (robustness), `_lcstor` X0, presolve-on default, GiB memory target. **No gate work until Roger answers
+§5 of the review**; prep items P30, P31 meanwhile.
 
 **2026-12-23 G6-10-fix1 done (scheduled):** F6-10-1 fixed — `ts.shoulder` check uses its own selection; code-level M23 caught
 (tests/test_g6_10_fix1.py, 10 pass). Fast tier 1465 passed / 0 failed. **Next gate item: G6-11** (PM + markets reviewer, Opus → AWAITING_OWNER_REVIEW).

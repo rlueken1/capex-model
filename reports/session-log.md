@@ -705,3 +705,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   `tests/test_g6_10_fix1.py` 10/10 (code-level M23 on T6s k=1,2 fails `ts.shoulder` as required; T6s-b tie order; 2 tie-order faults caught).
   Fast tier 1465 passed / 105 skipped / 29 xfailed, 0 failed. Results refresh: 36/37 re-solved, 0 health fails, `rts_gmlc_px_cp` stale (budget).
   Owner: nothing blocking. Next: G6-11 (review → AWAITING_OWNER_REVIEW).
+- 2026-12-23 06:41 UTC (scheduled) G6-11 PM (main session, Opus) + markets reviewer subagent (Opus, read-only) on `gate-6`: `reports/gate-6-review.md`,
+  evidence A.7 addendum. Verdict: pass with findings — Part A accuracy PASS 5/5 at (16, 4), GenX PASS, C6 met; §3.5 cost FAIL on `_hgas` (F6-A-1, waiver asked);
+  partial lift of DECISIONS 93(3) proposed (storage, per-zone VRE MW, scarcity revenue stay restricted). Tests: g6 shoulder + fix1 54 passed / 15 skipped; CI green
+  (51218531267); `rts_gmlc_x_shoulder` re-solved locally, 0 fail. STATUS → AWAITING_OWNER_REVIEW; needs owner: review §5 decision list (13 questions).

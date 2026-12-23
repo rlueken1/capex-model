@@ -150,6 +150,24 @@ feature on: built 3,173 MW (gas_ct 2,190, gas_cc 983 MW) = the X0 firm total; US
 frozen point (files `reports/gate5b-data/<case>.k4.q.txt`, commit of summary run 49679889848). Per-run `scoreboard.csv` rows are not
 pulled by `gate5b-summary.yml`; G6-9 adds them from the same run folders when it writes the scoreboard tables.
 
+### A.7 Identity, T6s, coverage, tail error (G6-11 review addendum, 2026-12-23; markets-review findings (a), (b), (e))
+
+- **`k = 0` identity and T6s (judged, §2 / §3.6):** `tests/test_g6_shoulder.py` (verifier, G6-2, from F-0.7 only) — T6s selection, coverage,
+  weights, exact weighted year, T6s-b tie rule, `k = 0` byte-identity on T6s vs F-0.6, M23/M24: 54 passed locally with
+  `tests/test_g6_10_fix1.py` (code-level M23 on T6s k = 1, 2 fails `ts.shoulder`); the X-family X(4) / C(n\*) identity tests are `ci` tier
+  and pass in CI run 51218531267 (head c7c23a0, after fix1); the X(12) identity is `slow`.
+- **Coverage (§2 A1.4):** 0.60 on `_x`, `_ret`, `_hgas` (blocks 69/71/75/76), 0.57 on `_green`, `_green_cp` (69/70/75/76) — spec trace check (2), equal to `ref_select`.
+- **`nl_tail_err_h` (§2 A1.4), `rts_gmlc_x_shoulder` X(16) k = 4, re-solved in this review** (local, 43 s, head a4c7701): ranks 1 / 13 / 50 / 100 →
+  0 / −1 / −12 / −40 h (weighted minus actual hours above that NL level; L\* = 9,071.85 MW). The sample is exact at the peak and at h\* ≈ 13 h,
+  and under-counts hours deeper in the shoulder, which the CT economics do not need (h\* = 13.03 h).
+- **Health after G6-10-fix1 (finding (e)):** the A.6 `ts.shoulder` rows came from the pre-fix check; that run is re-checked here with the
+  independent check: `ts.shoulder` pass, recomputed blocks equal, 0 fail of 40 checks (`ts.fit` warn only). The other A.6 selections equal
+  `ref_select` (spec trace), so no A.6 number changes.
+- **In-sample flag (finding (d)):** `_x`, `_green_cp` are tuning cases; `_hgas` informed the (16, 4) re-freeze (A.4–A.5); `_ret` is near-identical
+  to `_x`. Out-of-sample: `_green`, and GenX B.4 (N = 26).
+- **Labels (findings (f), (h)):** the A.6 dashboard line "USE 912 MWh" is the X(16) sample USE (FY USE is the A.6 Q17r column); the A.6 Q17r
+  column shows USE_FY − USE_X0 against ΔK·h\*, which is the gate-6.md §3 test rearranged.
+
 ## Part B — GenX three-zone cross-check (G6-8, verifier, 2026-12-19, scheduled)
 
 **Runs and versions.** GenX reference: Actions run 50364175543 (workflow `genx-crosscheck.yml`, repo commit 30e43a3), GenX.jl v0.4.5
