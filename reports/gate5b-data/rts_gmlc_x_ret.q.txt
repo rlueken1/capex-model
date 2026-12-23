@@ -52,6 +52,10 @@ solar_pv       0.000     0.000    0.000   77.460   True            0.00         
 solar_rtpv     0.000     0.000    0.000   77.460   True            0.00          False
 storage        0.000     0.000    0.000   77.460   True            0.00          False
 wind           0.000     0.000    0.000   77.460   True            0.00          False
+Q15 = 0.001032 (limit 0.05) PASS; full W1/mean = 0.4851
+Q16 (Z_FY on X0 basis = 1,879,250,968.49; raw FY total 1,466,836,949.44) = 3.081e-02 (limit 0.01, >= 0 by C8) FAIL
+Q17 USE_FY = 10,721.1999 MWh vs limit 1,215.8605 (USE_X0 920.4771, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 52, X0 12
+Q18 q05 err = 0 $/MWh (0 x mean 45.499; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.001611 (info)
 
 ### X(24)  Z = 1,818,264,768.62
 Q2 = 2.643e-03 (limit 0.02) PASS
@@ -68,6 +72,10 @@ solar_pv       0.000     0.000    0.000   77.460  True            0.00          
 solar_rtpv     0.000     0.000    0.000   77.460  True            0.00          False
 storage        0.000     0.000    0.000   77.460  True            0.00          False
 wind           0.000     0.000    0.000   77.460  True            0.00          False
+Q15 = 0.0009149 (limit 0.05) PASS; full W1/mean = 0.221
+Q16 (Z_FY on X0 basis = 1,830,673,937.10; raw FY total 1,395,860,923.59) = 4.164e-03 (limit 0.01, >= 0 by C8) PASS
+Q17 USE_FY = 3,174.4910 MWh vs limit 1,215.8605 (USE_X0 920.4771, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 23, X0 12
+Q18 q05 err = 0 $/MWh (0 x mean 45.499; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.001143 (info)
 
 ## n-convergence (information only)
 ## rts_gmlc_x_ret: new MW by tech

@@ -1,0 +1,40 @@
+# shoulder k = 4
+## rts_gmlc_x_green_cp
+Q3g: PASS (sum x_X0 = 11,508.9 MW; techs >= 2%: ['gas_cc', 'gas_ct']); Z_X0 = 3,610,930,868.37
+  tech measure    x_star       x_min       x_max  unique
+gas_cc      mw 8121.9561 8100.739197 8143.970647   False
+gas_ct      mw 3386.9362 3364.921653 3408.163062   False
+
+X(8): not available
+
+### X(12)  Z = 3,611,105,626.08
+Q2 = 4.840e-05 (limit 0.02) PASS
+               x        x0    diff    limit    ok  x0_total_share  range_pending
+gas_cc  8052.711  8121.956  69.245  812.196  True           0.706           True
+gas_ct  3456.181  3386.936  69.245  338.694  True           0.294           True
+Q15 = 0.003186 (limit 0.05) PASS; full W1/mean = 0.01549
+Q16 (Z_FY on X0 basis = 3,610,968,996.95; raw FY total 2,210,588,984.59) = 1.056e-05 (limit 0.01, >= 0 by C8) PASS
+Q17 (old, reported) USE_FY = 2,421.8696 MWh vs limit 3,092.6012 (USE_X0 2,421.8696, E_annual 65,264,169) PASS; USE weighted zone-hours FY 13, X0 13
+Q17r (JUDGED) USE_FY - USE_X0 = 0.0000 MWh vs dK*h* = 338.69 MW x 13.033 h = 4,414.0878 MWh (pk = gas_ct, x_pk 3,386.9 MW, sum x 11,508.9 MW, MC 43.32, Cfix 129,762 $/MW-yr; ratio 0.000) PASS; old Q17 above is reported only
+Q18 q05 err = 0 $/MWh (0 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.0002646 (info)
+
+### X(16)  Z = 3,610,023,953.43
+Q2 = 2.512e-04 (limit 0.02) PASS
+               x        x0   diff    limit    ok  x0_total_share  range_pending
+gas_cc  8118.141  8121.956  3.815  812.196  True           0.706           True
+gas_ct  3390.751  3386.936  3.815  338.694  True           0.294           True
+Q15 = 0.0001722 (limit 0.05) PASS; full W1/mean = 0.01251
+Q16 (Z_FY on X0 basis = 3,610,931,036.65; raw FY total 2,208,969,179.54) = 4.660e-08 (limit 0.01, >= 0 by C8) PASS
+Q17 (old, reported) USE_FY = 2,421.8696 MWh vs limit 3,092.6012 (USE_X0 2,421.8696, E_annual 65,264,169) PASS; USE weighted zone-hours FY 13, X0 13
+Q17r (JUDGED) USE_FY - USE_X0 = 0.0000 MWh vs dK*h* = 338.69 MW x 13.033 h = 4,414.0878 MWh (pk = gas_ct, x_pk 3,386.9 MW, sum x 11,508.9 MW, MC 43.32, Cfix 129,762 $/MW-yr; ratio 0.000) PASS; old Q17 above is reported only
+Q18 q05 err = 0 $/MWh (0 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 7.559e-05 (info)
+
+X(24): not available
+
+## n-convergence (information only)
+## rts_gmlc_x_green_cp: new MW by tech
+                 12      16
+resource_id                
+gas_cc       8052.7  8118.1
+gas_ct       3456.2  3390.8
+Z: X12 3,611,105,626, X16 3,610,023,953

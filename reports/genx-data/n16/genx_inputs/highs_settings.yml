@@ -1,0 +1,6 @@
+Feasib_Tol: 1.0e-07
+Optimal_Tol: 1.0e-07
+TimeLimit: 1.0e+23
+Pre_Solve: choose
+Method: ipm
+run_crossover: 'on'

@@ -14,6 +14,12 @@ on:
         default: "rts_gmlc_x rts_gmlc_x_hgas rts_gmlc_x_ret rts_gmlc_x_lcstor rts_gmlc_x_green rts_gmlc_x_green_cp"
       n_star:
         default: "12"
+      shoulder_k:
+        description: "G6-4: ts.shoulder k values to analyse (space-separated; 0 = Gate 5b labels, output <case>.q.txt; k > 0 -> <case>.k<k>.q.txt)"
+        default: "0"
+      baselines:
+        description: "G6-9b: also write X-family scoreboard baselines (gate 6) to reports/scoreboard/ (true/false)"
+        default: "false"
 permissions:
   contents: write
   actions: read
@@ -46,28 +52,69 @@ jobs:
           done
           echo "SRCS=$srcs" >> "$GITHUB_ENV"
           du -sh "$RUNNER_TEMP/a" || true
-      - name: Assemble run roots
-        run: python scripts/gate5b/assemble_roots.py "$RUNNER_TEMP/roots" $SRCS | tee "$RUNNER_TEMP/inventory.txt"
-      - name: Section-7 analysis per case
+      - name: Assemble run roots (one root per shoulder k)
+        run: |
+          for k in ${{ inputs.shoulder_k }}; do
+            echo "### k = $k" >> "$RUNNER_TEMP/inventory.txt"
+            python scripts/gate5b/assemble_roots.py --k "$k" "$RUNNER_TEMP/roots/k$k" $SRCS | tee -a "$RUNNER_TEMP/inventory.txt" || echo "k=$k: no run folders"
+          done
+      - name: Section-7 analysis per case and k
         run: |
           mkdir -p reports/gate5b-data
           {
-            echo "# gate5b-summary — runs: ${{ inputs.runs }}; workflow run $GITHUB_RUN_ID; commit $GITHUB_SHA"
+            echo "# gate5b-summary — runs: ${{ inputs.runs }}; shoulder k: ${{ inputs.shoulder_k }}; workflow run $GITHUB_RUN_ID; commit $GITHUB_SHA"
             echo; echo '## Inventory'; echo '```'; cat "$RUNNER_TEMP/inventory.txt"; echo '```'
           } > reports/gate5b-data/inventory.md
-          for c in ${{ inputs.cases }}; do
-            { python scripts/gate5b/g5b6b_q.py "$c" "$RUNNER_TEMP/roots/$c" --nstar ${{ inputs.n_star }} 2>&1 || echo "EXIT $?"
-              echo; echo "## n-convergence (information only)"
-              python scripts/gate5b/g5b6b_nconv.py "$c" "$RUNNER_TEMP/roots/$c" 2>&1 || echo "EXIT $?"
-            } > "reports/gate5b-data/$c.q.txt"
-            tail -n 5 "reports/gate5b-data/$c.q.txt"
+          for k in ${{ inputs.shoulder_k }}; do
+            sfx=""; [ "$k" != "0" ] && sfx=".k$k"
+            for c in ${{ inputs.cases }}; do
+              out="reports/gate5b-data/$c$sfx.q.txt"
+              { echo "# shoulder k = $k"
+                python scripts/gate5b/g5b6b_q.py "$c" "$RUNNER_TEMP/roots/k$k/$c" --nstar ${{ inputs.n_star }} 2>&1 || echo "EXIT $?"
+                echo; echo "## n-convergence (information only)"
+                python scripts/gate5b/g5b6b_nconv.py "$c" "$RUNNER_TEMP/roots/k$k/$c" 2>&1 || echo "EXIT $?"
+              } > "$out"
+              tail -n 5 "$out"
+              python -I scripts/gate5b/health_digest.py "$c" "$RUNNER_TEMP/roots/k$k/$c" > "reports/gate5b-data/$c$sfx.health.txt" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/$c$sfx.health.txt"
+            done
+          done
+      - name: G6-9a gas burn `_hgas` vs base (theorem P2, judged on X0) and cert-run digests (C6-9)
+        run: |
+          for k in ${{ inputs.shoulder_k }}; do
+            sfx=""; [ "$k" != "0" ] && sfx=".k$k"
+            python -I scripts/gate5b/g6_gas_burn.py "$RUNNER_TEMP/roots/k$k/rts_gmlc_x" "$RUNNER_TEMP/roots/k$k/rts_gmlc_x_hgas" \
+              > "reports/gate5b-data/gas_burn$sfx.txt" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/gas_burn$sfx.txt"
+            cat "reports/gate5b-data/gas_burn$sfx.txt"
+          done
+          out=reports/gate5b-data/cert.health.txt; : > "$out"
+          for r in ${{ inputs.runs }}; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/cert/$r" -p 'gate5b-cert-*' 2>/dev/null || continue
+            for d in "$RUNNER_TEMP/cert/$r"/*/; do
+              python -I scripts/gate5b/health_digest.py "cert (run $r)" "$d" >> "$out" 2>&1 || true
+              for n in "$d"cert.rts_gmlc_x_pre15.*/; do
+                [ -d "$n" ] && { python -I scripts/gate5b/g6_negctl.py "$n" >> "$out" 2>&1 || true; }
+              done
+            done
+          done
+          [ -s "$out" ] || rm -f "$out"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: G6-9b X-family scoreboard baselines (gate 6, X(n_star) vs X0, status=baseline; only when baselines=true)
+        if: ${{ inputs.baselines == 'true' }}
+        run: |
+          for k in ${{ inputs.shoulder_k }}; do
+            sfx=""; [ "$k" != "0" ] && sfx=".k$k"
+            python -I scripts/gate5b/g6_baselines.py "$RUNNER_TEMP/roots/k$k" reports/scoreboard --n ${{ inputs.n_star }} ${{ inputs.cases }} \
+              > "reports/gate5b-data/baselines$sfx.md" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/baselines$sfx.md"
+            cat "reports/gate5b-data/baselines$sfx.md"
           done
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/gate5b-data
-          git commit -m "gate5b-summary: section-7 results from runs ${{ inputs.runs }} (workflow run $GITHUB_RUN_ID)" || exit 0
+          if [ -d reports/scoreboard ]; then git add reports/scoreboard; fi
+          git commit -m "gate5b-summary: section-7 results from runs ${{ inputs.runs }} k=${{ inputs.shoulder_k }} (workflow run $GITHUB_RUN_ID)" || exit 0
           for i in 1 2 3; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 10

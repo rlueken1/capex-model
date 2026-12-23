@@ -1,0 +1,200 @@
+Scaling coefficients:           [2.5e-01, 2.0e+00]
+Newton system:                  AS preferred (NE failed)
+Analyse time:                   0.66
+
+Factorisation statistics
+Size:                           1.41e+05
+Nnz:                            1.52e+06
+Fill-in:                        4.06
+Serial memory:                  1.6e+01 MB
+Flops:                          2.4e+07
+
+ iter       primal obj         dual obj       pinf       dinf       gap    time
+    0   2.49664731e+06  -1.35996422e+07   8.51e-01   1.50e+00  2.90e+00     1.0
+    1   2.93276314e+05  -1.21909815e+07   1.71e-01   4.00e-01  2.10e+00     1.0
+    2   4.87757366e+05  -5.49117758e+06   1.54e-02   6.20e-02  2.39e+00     1.1
+    3   2.41627957e+05  -5.74401143e+05   1.24e-03   4.34e-03  4.90e+00     1.1
+    4   6.39578735e+04  -1.07494782e+05   1.22e-04   8.31e-04  7.88e+00     1.2
+    5   1.70314257e+04  -1.00915706e+04   5.33e-06   9.81e-05  7.81e+00     1.2
+    6   1.32420050e+04  -1.18701920e+03   3.26e-06   3.18e-05  2.39e+00     1.3
+    7   9.88855458e+03   1.56384015e+03   1.80e-06   1.25e-05  1.45e+00     1.4
+    8   7.67221195e+03   2.94193931e+03   9.86e-07   4.55e-06  8.91e-01     1.4
+    9   6.79820232e+03   3.39651947e+03   7.22e-07   2.77e-06  6.67e-01     1.5
+   10   6.35310532e+03   3.63194099e+03   5.83e-07   2.07e-06  5.45e-01     1.6
+   11   5.99959862e+03   3.83016049e+03   4.66e-07   1.60e-06  4.41e-01     1.7
+   12   5.66510360e+03   3.99380588e+03   3.50e-07   1.26e-06  3.46e-01     1.7
+   13   5.47557537e+03   4.09803882e+03   2.86e-07   1.03e-06  2.88e-01     1.8
+   14   5.37314736e+03   4.18137401e+03   2.52e-07   8.47e-07  2.49e-01     1.9
+   15   5.25862078e+03   4.24593067e+03   2.14e-07   7.06e-07  2.13e-01     2.0
+   16   5.19165028e+03   4.29398920e+03   1.92e-07   6.06e-07  1.89e-01     2.0
+   17   5.04379765e+03   4.34108866e+03   1.41e-07   5.13e-07  1.50e-01     2.1
+   18   4.98524178e+03   4.40564576e+03   1.21e-07   3.87e-07  1.23e-01     2.2
+   19   4.91920043e+03   4.43137249e+03   9.93e-08   3.38e-07  1.04e-01     2.2
+ iter       primal obj         dual obj       pinf       dinf       gap    time
+   20   4.88948374e+03   4.46540084e+03   9.00e-08   2.64e-07  9.06e-02     2.3
+   21   4.88783487e+03   4.48241150e+03   8.95e-08   2.33e-07  8.65e-02     2.4
+   22   4.83248618e+03   4.49906058e+03   6.98e-08   1.99e-07  7.14e-02     2.5
+   23   4.77085418e+03   4.51928457e+03   5.10e-08   1.52e-07  5.41e-02     2.5
+   24   4.72456423e+03   4.53208957e+03   3.88e-08   1.09e-07  4.16e-02     2.6
+   25   4.69111930e+03   4.53776325e+03   3.04e-08   9.05e-08  3.32e-02     2.7
+   26   4.67824587e+03   4.54273142e+03   2.72e-08   7.50e-08  2.94e-02     2.7
+   27   4.66689805e+03   4.54466331e+03   2.44e-08   6.83e-08  2.65e-02     2.8
+   28   4.65525789e+03   4.54735657e+03   2.15e-08   5.88e-08  2.34e-02     2.9
+   29   4.64825818e+03   4.54867234e+03   1.98e-08   5.46e-08  2.17e-02     3.0
+   30   4.64155010e+03   4.55189135e+03   1.77e-08   4.54e-08  1.95e-02     3.0
+   31   4.63943249e+03   4.55699139e+03   1.70e-08   3.43e-08  1.79e-02     3.1
+   32   4.62631437e+03   4.55866565e+03   1.25e-08   3.18e-08  1.47e-02     3.2
+   33   4.61786572e+03   4.56480414e+03   9.55e-09   2.51e-08  1.16e-02     3.3
+   34   4.60850212e+03   4.56841724e+03   6.75e-09   2.06e-08  8.73e-03     3.3
+   35   4.60620833e+03   4.57132223e+03   6.12e-09   1.66e-08  7.60e-03     3.4
+   36   4.60389662e+03   4.57193182e+03   5.56e-09   1.49e-08  6.97e-03     3.5
+   37   4.60310843e+03   4.57272148e+03   5.37e-09   1.34e-08  6.62e-03     3.5
+   38   4.60113914e+03   4.57317109e+03   4.94e-09   1.22e-08  6.10e-03     3.6
+   39   4.59680296e+03   4.57438799e+03   3.95e-09   9.62e-09  4.89e-03     3.7
+ iter       primal obj         dual obj       pinf       dinf       gap    time
+   40   4.59386317e+03   4.57509009e+03   3.29e-09   8.00e-09  4.09e-03     3.8
+   41   4.59058501e+03   4.57581682e+03   2.53e-09   6.36e-09  3.22e-03     3.8
+   42   4.58979808e+03   4.57637104e+03   2.36e-09   5.23e-09  2.93e-03     3.9
+   43   4.58686191e+03   4.57726240e+03   1.69e-09   3.64e-09  2.09e-03     4.0
+   44   4.58619484e+03   4.57794789e+03   1.52e-09   2.44e-09  1.80e-03     4.1
+   45   4.58590056e+03   4.57845919e+03   1.42e-09   1.87e-09  1.62e-03     4.1
+   46   4.58508650e+03   4.57852609e+03   1.14e-09   1.79e-09  1.43e-03     4.2
+   47   4.58454961e+03   4.57910760e+03   9.43e-10   1.36e-09  1.19e-03     4.3
+   48   4.58417192e+03   4.57959940e+03   8.15e-10   1.08e-09  9.98e-04     4.3
+   49   4.58316412e+03   4.58032323e+03   3.97e-10   7.33e-10  6.20e-04     4.4
+   50   4.58284149e+03   4.58073882e+03   3.12e-10   4.86e-10  4.59e-04     4.5
+   51   4.58209076e+03   4.58080599e+03   1.24e-10   4.22e-10  2.80e-04     4.6
+   52   4.58189287e+03   4.58092824e+03   9.95e-11   2.16e-10  2.11e-04     4.6
+   53   4.58171364e+03   4.58095917e+03   7.75e-11   1.86e-10  1.65e-04     4.7
+   54   4.58159865e+03   4.58097233e+03   6.74e-11   1.63e-10  1.37e-04     4.8
+   55   4.58153440e+03   4.58100898e+03   6.19e-11   1.15e-10  1.15e-04     4.9
+   56   4.58153691e+03   4.58103585e+03   6.05e-11   9.25e-11  1.09e-04     4.9
+   57   4.58149986e+03   4.58110346e+03   5.60e-11   6.64e-11  8.65e-05     5.0
+   58   4.58141394e+03   4.58108451e+03   4.56e-11   4.22e-11  7.19e-05     5.1
+   59   4.58139396e+03   4.58109342e+03   4.26e-11   3.94e-11  6.56e-05     5.1
+ iter       primal obj         dual obj       pinf       dinf       gap    time
+   60   4.58137937e+03   4.58110428e+03   4.30e-11   3.70e-11  6.00e-05     5.2
+   61   4.58136001e+03   4.58111893e+03   3.95e-11   3.30e-11  5.26e-05     5.3
+   62   4.58133668e+03   4.58114329e+03   3.46e-11   2.18e-11  4.22e-05     5.4
+   63   4.58132110e+03   4.58115259e+03   3.17e-11   1.61e-11  3.68e-05     5.4
+   64   4.58129713e+03   4.58116125e+03   2.78e-11   1.16e-11  2.97e-05     5.5
+   65   4.58128128e+03   4.58116402e+03   2.59e-11   8.36e-12  2.56e-05     5.6
+   66   4.58125259e+03   4.58116440e+03   2.08e-11   7.86e-12  1.92e-05     5.7
+   67   4.58124459e+03   4.58116809e+03   1.96e-11   5.36e-12  1.67e-05     5.7
+   68   4.58118710e+03   4.58117209e+03   1.62e-11   7.06e-14  3.27e-06     5.8
+   69   4.58117794e+03   4.58117275e+03   6.50e-12   2.03e-14  1.13e-06     5.9
+   70   4.58117763e+03   4.58117278e+03   6.11e-12   1.68e-14  1.06e-06     5.9
+   71   4.58117582e+03   4.58117286e+03   4.09e-12   1.20e-14  6.48e-07     6.0
+   72   4.58117309e+03   4.58117301e+03   7.77e-13   2.51e-14  1.72e-08     6.0
+   73   4.58117305e+03   4.58117304e+03   2.23e-13   7.59e-14  2.74e-09     6.1
+=== Primal-dual feasible point found
+   74   4.58117304e+03   4.58117304e+03   1.40e-11   6.61e-14  3.40e-11     6.2
+   75   4.58117304e+03   4.58117304e+03   1.20e-12   7.10e-11  1.80e-11     6.2
+=== Ready for crossover
+
+Running crossover with IPX
+Input
+    Number of variables:                                33530
+    Number of free variables:                           0
+    Number of constraints:                              57547
+    Number of equality constraints:                     7816
+    Number of matrix entries:                           184227
+    Matrix range:                                       [4e-07, 1e+01]
+    RHS range:                                          [8e-01, 2e+01]
+    Objective range:                                    [1e-04, 6e+02]
+    Bounds range:                                       [8e-01, 2e+01]
+Preprocessing
+    Dualized model:                                     no
+    Number of dense columns:                            13
+    Range of scaling factors:                           [5.00e-01, 1.00e+00]
+    Scaled cost norm:                                   551.511
+    Scaled bounds norm:                                 16.717
+IPX version 1.0
+Interior point solve
+ Using starting point provided by user. Skipping initial iterations.
+ Constructing starting basis...
+   Factorization: pivoted on   57547 of   57547 rows       7.3 Warning: singular matrix
+ Iter       primal obj         dual obj       pinf       dinf       gap      time
+Running crossover as requested
+    Primal residual before push phase:                  1.34e-09
+    Dual residual before push phase:                    3.92e-08
+    Number of dual pushes required:                     33595
+    Number of primal pushes required:                   2
+Summary
+    Runtime:                                            7.81s
+    Status interior point solve:                        optimal
+    Status crossover:                                   optimal
+    objective value:                                    4.58117304e+03
+    interior solution primal residual (abs/rel):        2.12e-11 / 1.20e-12
+    interior solution dual residual (abs/rel):          3.92e-08 / 7.10e-11
+    interior solution objective gap (abs/rel):          8.23e-08 / 1.80e-11
+    basic solution primal infeasibility:                0.00e+00
+    basic solution dual infeasibility:                  2.78e-17
+
+Summary
+HiPO runtime:                   7.55
+Status:                         Optimal
+Status Crossover:               Optimal
+HiPO iterations:                75
+IPX iterations:                 0
+
+Hipo: Solved
+Hipo: Crossover optimal
+Performed postsolve
+Solving the original LP from the solution after postsolve
+Model status        : Optimal
+IPM       iterations: 75
+Crossover iterations: 7864
+Objective value     :  4.5811730386e+03
+P-D objective error :  0.0000000000e+00
+HiGHS run time      :          7.87
+LP solved for primal
+Writing Output
+Time elapsed for writing costs is
+0.035534831
+Time elapsed for writing capacity is
+0.013729725
+Time elapsed for writing power is
+0.096236119
+Time elapsed for writing charge is
+0.026814762
+Time elapsed for writing capacity factor is
+0.002767607
+Time elapsed for writing storage is
+0.016461633
+Time elapsed for writing curtailment is
+0.021098804
+Time elapsed for writing nse is
+0.028879628
+Time elapsed for writing power balance is
+0.141707525
+Time elapsed for writing transmission flows is
+0.004806985
+Time elapsed for writing transmission losses is
+0.021587224
+Time elapsed for writing emissions is
+0.076047095
+Time elapsed for writing reliability is
+0.004600966
+Time elapsed for writing storage duals is
+0.06289342
+Time elapsed for writing fuel consumption is
+0.022749642
+Time elapsed for writing co2 is
+0.032398193
+Time elapsed for writing price is
+0.004411016
+Time elapsed for writing energy revenue is
+0.01621382
+Time elapsed for writing charging cost is
+0.001974924
+Time elapsed for writing subsidy is
+0.000223024
+Time elapsed for writing time weights is
+0.000432325
+Time elapsed for writing net revenue is
+0.004886311
+Wrote outputs to /home/runner/work/_temp/gxcase/results
+Time elapsed for writing is
+0.645887751
+GenX done in 13.4 s

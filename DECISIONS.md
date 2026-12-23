@@ -735,3 +735,93 @@
     on Actions (C6-4, dispatched in this session). (6) q14 no: n\* not moved to 24. (7) q15 yes: Q17 reworked in the Gate 6 criteria;
     Gate 5b verdict stays FAIL. (8) q16 yes: with `ra.prm` (Gate 7) keep a PRM-off X-family regression. (9) Gate 6 = remedy block +
     GenX cross-check + carry list C6-1..C6-9; branch `gate-6` from `gate-5b`; its criteria are drafted first (G6-0) and need owner approval.
+94. **Owner, 2026-12-11 (live, reply to the G6-0 run): Gate 6 criteria approved — "Yes" to all 14 questions of `docs/gates/gate-6.md` §9**
+    (all as recommended). `gate-6.md` is frozen. (1) Remedy A1 `ts.shoulder` (top-H net-load hour coverage → forced w = 1 blocks, inside
+    `ts.n_periods`, default off) first; weight fit A2 only if A1 fails at N = 12 and 16. (2) H = 100; k tuned on `_x` + `_green_cp`
+    from {2, 4, 6} at N ∈ {12, 16}, frozen here in DECISIONS before judged runs. (3) Pass bar §3 incl. Q16 on the X0 basis and the new
+    **Q17r** ($USE_{FY}-USE_{X0}\le\Delta K\,h^*$), which replaces Q17 as the judged adequacy test from Gate 6 on (Gate 5b's FAIL stands);
+    `_hgas` renewable Q3 rows judged only against an X0 build range. (4) If A1 and A2 fail: report, owner chooses; no tolerance edits.
+    (5) Cost bar ≤ 1.2× baseline at equal N and ≤ 0.6× X(24). (6) GenX run itself (pinned release, Julia + HiGHS) in a GitHub Actions
+    workflow, inputs as data only, compared on shared 72-h periods with matched options; tolerances from benchmarks.md plus energy by
+    tech-zone ≤ 1% of annual load. (7) Carry classification §5. (8) Work order A → C6-1 → C6-3/C6-8 fix → B → C6-9 → trace → review.
+95. **G6-1 (formulation lead, 2026-12-12; owner live "start it now"): formulation F-0.7 — `ts.shoulder` peak-shoulder periods**
+    (gate-6.md §2 A1, DECISIONS 94). (1) New §7.1.3a: top-$H$ system net-load hours over full blocks ($H$ = `ts.shoulder.hours`,
+    default 100, ties by $(j,h)$); unforced blocks with uncovered top hours sorted by (count desc, block max NL desc, block id asc),
+    first $k$ = `ts.shoulder.k` become forced periods (`forced_reason = shoulder`, $w=1$, no rescale), counted inside
+    `ts.n_periods`; info `ts.shoulder_short` when fewer qualify. Default $k=0$ = off. (2) Versioning: `ts.shoulder.*` require case
+    `formulation_version: F-0.7` (superset of F-0.6); $k=0$ is A10-identical to F-0.6. The six judged X-family cases are bumped to
+    F-0.7 in G6-3 (version line only), with that identity as a test. (3) Outputs only with $k>0$ (keeps A10 byte-identity):
+    `ts_fit.csv` metric `nl_tail_err_h@<r>`, $r\in\{1,13,50,100,H\}$; `periods_meta.json` `shoulder` object. (4) Health check
+    `ts.shoulder` (recompute selection from the source case, hard fail); mutations M23 (select by max NL), M24 (shoulder rescaled).
+    (5) Toy T6s (selection, coverage, tie rule, exact weighted year). (6) A2 weight fit sketched only (contingent on A1 failing;
+    must first resolve `ts.weights`/block-map consistency). (7) benchmarks.md row G6 with the Q16 X0-basis formula and Q17r.
+    Known limit recorded: on greenfield cases NL = load (K0 = 0), as risk R1.
+96. **G6-4 freeze (formulation lead, 2026-12-13, scheduled): `ts.shoulder` frozen at N = 12, k = 2 (H = 100)** per gate-6.md §3.1
+    (smallest (N, k) passing on the tuning cases). Tuning sweep on `gate-6` (fy runs 49142115434 N=12, 49142117416 N=16; xn run
+    49142113471; summary run 49142930846 → `reports/gate5b-data/<case>.k<k>.q.txt`; X0 from Gate 5b runs 48217635751/48288057156).
+    At (12, 2): `_x` Q2 0.54%, Q3 pass (CC Δ10/100 MW, CT Δ70/217 MW), Q15 0.0013, Q16 0.24% (baseline 3.37% F), Q17r ratio 0.51
+    (USE_FY 2,362 vs baseline 10,744 MWh), Q18 pass; `_green_cp` Q2 0.20%, Q3 pass, Q16 0.08% (baseline 0.64%), Q17r 0.27 (USE_FY
+    3,618 vs baseline 7,313 MWh), Q18 pass. (12, 4) fails Q3 on `_x` (CC Δ107 > 100 MW); k = 4 and 6 bring Q16 to ~1e-4 and USE_FY to
+    USE_X0 on both cases, so k = 2 is the smallest pass, not the best fit — recorded so the judged runs are read against that margin.
+    No tolerance or case change. Judged runs: all X-family cases at (12, 2) (gate-6.md §3.2). Sequencing note: the judged `fy` run
+    49143232862 was dispatched at 17:52Z, minutes before this entry was committed; the choice was fixed from the tuning table first
+    and the run's inputs are exactly (12, 2), so nothing was chosen after seeing judged results.
+97. **G6-5 build-range speed-up (builder, 2026-12-13, scheduled; C6-1): formulation F-0.7 amendment 1, §3.1 — audit-only,
+    no LP, schema or version change.** (1) Bound-implied extremes (x\* at the group's summed column bound) are written without
+    a solve. (2) The rest run on one HiGHS instance holding the capped LP, warm-started from the main basis and then from each
+    previous optimum by primal simplex (presolve off); "same solver and options" no longer holds for the aux solves.
+    (3) Each aux solve is capped at `time_limit` = max(30 s, 2 × main solve); a capped extreme is NaN / `Other` / warn, counted
+    in the `build.range_solve` detail (the recorded time-out of gate-6 C6-1). (4) The item's "one LP per tech, not per
+    tech-zone" needed no code: ranges were already one pair per (tech, measure) over all zones (F-0.6 amdt 1 item 6); per
+    tech-zone ranges stay the verifier's own. Measured on `rts_gmlc_x` X(4) (local, 2 vCPU): audit 697 s → 5.7 s with main
+    solve 10.0 s (aux < 0.6× main; target ≤ 5×), ranges equal to the cold route within 5e-8 MW, canonical tables
+    byte-identical; `T5b_vres_b` within 1e-11. Verifier tests `tests/test_g6_build_range.py` (written from the spec only).
+    Spec-silent points noted by the verifier for G6-10: `unique` is False when a bound is NaN; `assumptions.md` also differs
+    with the key (not in the F-0.6 amdt 1 item 5 list); a zero time limit ends `Other` at once (HiGHS behaviour).
+98. **Owner, 2026-12-15 (live, reply to the 12-13 scrum): d110 — "I approve your recommendation."** (1) `ts.shoulder` A1 is
+    re-frozen at **N = 16, k = 4** (replaces the (12, 2) freeze of DECISIONS 96; owner override of gate-6.md §3.1 "smallest pair",
+    made with the judged (12, 2) results in view and recorded as such). (2) All six X-family cases are re-judged at (16, 4) by the
+    gate-6.md §3.2 rule (G6-4r); A2 is not built unless the re-judge fails. (3) The `_hgas` solve-time miss (§3.5 cost; fails at every
+    k > 0) is recorded as a finding for the G6-11 review, not a reason to change (N, k). No tolerance or case change.
+
+99. **G6-6 fix item (builder, 2026-12-17, scheduled; C6-3 `_nodal` health fail + C6-8; DECISIONS 90): formulation F-0.7
+    amendment 2 — audit-only, no LP, schema or version change.** (1) Root cause of the `rts_gmlc_x_nodal` n = 4 health fail
+    (Actions run 48217635751, reproduced locally: solve 322 s): `congestion_rent` = 3.46e-7 > 1e-7 on an uncongested hour
+    (p002 t18: Σμf = 3.8e-8 $/h, Σπ(−inj) = −3.8e-7 $/h from terms totalling 6.1e5 $/h) — round-off, judged against the old
+    denominator max(1, |Σμf|) = 1. 5 of 288 component-hours exceeded 1e-7; the run's other checks all passed (ts.fit warn only).
+    (2) Denominator is now max(1, Σ|π·inj|, Σ|μf|) per rent component-hour (formulation §7.4a.6 row + amendment 2 note);
+    worst residual on that run 5.7e-13. Tolerance 1e-7 kept; values can only fall, so no passing case changes status;
+    pjm5bus goldens' health value/detail text refreshed. (3) C6-8: `junit_family = "xunit1"` in pyproject (record_property
+    kept in the junit XML) and the `part=slow` job runs `pytest -rP` and copies the `P5 …` lines to the job summary, so P5
+    values are readable from the job log without the artifact (artifact blobs are not reachable from a session).
+    Verifier subagent wrote the judging tests from the spec without reading the fix diff.
+
+100. **G6-10 spec trace (formulation lead, Opus, 2026-12-22, scheduled; `reports/gate-6-spec-trace.md`): formulation F-0.7
+    amendment 3 — wording only, no LP, schema, version, tolerance or criterion change.** (1) Code implements F-0.7 §7.1.3a, §7.1.8,
+    §7.1.9, §7.1.11 and amendments 1–2, except **F6-10-1** (should-fix): the `ts.shoulder` health check calls the production
+    `capex.ts.shoulder.select`, so a code-level M23 passes it (reproduced on T6s k = 1: b80 picked, check pass). No evidence number
+    changes: the six judged X-family selections at (16, 4) equal the verifier's independent `g6lib.ref_select`. Fixed in one
+    session as G6-10-fix1 (DECISIONS 90) before G6-11. (2) Amendment 3 closes the 8 G6-2 ambiguities (`shoulder` key names;
+    `ts.shoulder_short` as `infos` entry + health info row; k never reduced to fit the budget; independent recompute; M23/M24
+    hooks; explicit `ts.shoulder.k: 0` changes only the manifest-as-written fingerprint component; X-family and C(n*) named;
+    Q17r terms C^fix_pk = Z^inv_pk / x_pk incl. FOM, MC_pk = Z^var_pk / weighted energy, firm = built TH candidate), the three
+    DECISIONS 97 build-range points, and §3.1 "ties at zero" (a zero-reduced-cost candidate at 0 passes C3 with equality; a
+    negative control is a property of the optimum found; only a build range shows whether another optimum builds it).
+    (3) gate-5b.md §8 "presolve on (default)": no edit, already read by F-0.6 amendment 1 §4; the default itself is a G6-11 owner
+    question.
+
+101. **Owner, 2026-12-23 (live reply after the P30 run): Gate 6 approved — "Yes to all" 13 questions of `reports/gate-6-review.md` §5**
+    (all as recommended). (1) q1, q2, q4–q8 yes: `k = 0` identity and T6s pass; remedy passes §3 at (16, 4) on accuracy, no-regression,
+    rule S and certificates; GenX within tolerance; C6 met (`_lcstor` as a recorded time-out); health/L1/UNEXPLAINED = 0; ledger rows and
+    X-family baselines at (16, 4) accepted; F-0.7 + amendments 1–3 and DECISIONS 95–100 accepted. (2) q2b yes: §3.5 cost waived for `_hgas`
+    (F6-A-1), carried to Gate 7 performance work. (3) q3 yes: `ts.shoulder` on at (16, 4) for X(n) runs (N ≥ 16); DECISIONS 93(3) lifted in
+    part — thermal build MW, total cost and VOLL-relative adequacy may be reported; storage value/MW, per-zone VRE MW and scarcity revenue stay
+    restricted until C6-1 X0 and F6-R-1 pass. (4) q9 yes: merge `gate-6` → `main`, Gate 6 DONE ("pass with findings", review §4).
+    (5) q10 yes: F6-R-1 (upper-tail/scarcity-rent metric), F6-R-2 (robustness), C6-1 `_lcstor` X0 and F6-A-1 are Gate 7 criteria.
+    (6) q11 yes: presolve on becomes the solver default, switched in Gate 7 after a goldens/health rerun (owner ruling; the gate-5b §8 rule is
+    not edited). Note for that item: P30 (prep, `reports/drafts/perf-scaling-p30.md`) measured presolve on 1.06× on `_tr2` and slower on
+    `_tr4` locally (> 330 s vs 199 s off), so the rerun includes `_tr4`/`_tr8` timings on Actions and records any slowdown. (7) q12 yes:
+    peak-memory target stated in GiB from Gate 7; 4,059 MiB recorded as at-limit. (8) q13 yes: keep the PRM-off X-family regression with
+    `ts.shoulder` on when `ra.prm` lands. (9) Gate 7 (multi-year core) opens on branch `gate-7` from `gate-6`; its criteria are drafted
+    first (G7-0) and need owner approval.
+

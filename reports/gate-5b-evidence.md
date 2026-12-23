@@ -336,4 +336,30 @@ Only Q15 is judgeable: X(12) vs FY12 trimmed W1/mean 0.00169 PASS (full 0.4515).
 
 Run artefacts: `reports/gate5b-data/*.q.txt` (Actions), local run folders under the verifier scratch directory (green cases), job logs of run 48682633444.
 
+### Part 2 addendum (G6-0, 2026-12-11) — FY at n = 16 and 24 (C6-4, F5b-6b-10)
+Source: `gate5b-expansion.yml` `part=fy` on `gate-6` (n\* = 16: run 48784472764; n\* = 24: run 48784499039; all 6 FY jobs per run
+succeeded, 1–12 min each), read inside Actions by `gate5b-summary.yml` run 48850199380 (runs 48784472764 48784499039 48288057156
+48217635751; commit 8f78b4e, `reports/gate5b-data/*.q.txt`, `inventory.md`). Same scripts and thresholds as Part 2; nothing edited.
+X(16), X(24) here come from the FY jobs; their Q2/Q3 equal the Part 2 rows. `_green`, `_green_cp` Actions FY16/FY24 equal the local
+re-solves in Part 2 line for line. Gate 5b verdicts (DECISIONS 93) are unchanged by this addendum; it is the Gate 6 baseline.
+
+| case | Q16 regret n = 12 / 16 / 24 (≤ 1%) | Q17 USE_FY MWh n = 12 / 16 / 24 (limit) | USE weighted zone-hours FY 12/16/24 (X0) |
+|---|---|---|---|
+| `rts_gmlc_x` | 3.37% F / 3.26% F / **0.43% P** | 10,744 / 10,558 / 3,142 F (1,216) | 51 / 47 / 22 (11) |
+| `_hgas` | 2.16% F / 2.42% F / **0.33% P** | 10,858 / 11,662 / 3,602 F (1,163) | 50 / 53 / 21 (11) |
+| `_ret` | 3.09% F / 3.08% F / **0.42% P** | 10,744 / 10,721 / 3,174 F (1,216) | 51 / 52 / 23 (12) |
+| `_green` | 6.21% F / **0.35% P** / **0.59% P** | 31,562 / 5,183 / 6,818 F (3,136) | 95 / 24 / 27 (12) |
+| `_green_cp` | 0.64% P / 0.91% P / 0.25% P | 7,313 / 8,856 / 4,894 F (3,093) | 34 / 36 / 28 (13) |
+| `_lcstor` | X0 lost | X0 lost | Q15 only: 0.00169 / 0.00124 / 0.00111 P |
+Q15 and Q18 pass at n = 16 and 24 on every case (33/33 rows across n = 12/16/24). Q2/Q3 over n: Part 2 table.
+
+**Reading.** (1) **n = 24 passes Q16 on all five judged cases** (0.25–0.59%), and with Q3 (Part 2) on four of five (`_hgas` fails Q3).
+(2) **n = 16 does not help the existing-fleet cases:** `_x`, `_ret`, `_hgas` keep ~3% regret and ~10,600 MWh USE, the same as n = 12 —
+the extra 4 medoids do not catch the shoulder; only the greenfield cases improve. This is consistent with the review §1 diagnosis
+(shoulder hours, not n) and with Ward nesting (n = 16 splits clusters that do not hold the hot days). (3) **Q17 as written fails at
+every n on every case**, including n = 24 (2.6–3.1× the limit); the [P] threshold is a ratio to a small base (C6-6). (4) Under the
+reworked Q17r proposed in `docs/gates/gate-6.md` §3 (USE_FY − USE_X0 ≤ ΔK_Q3 · h\*), n = 24 would pass on `_x`, `_ret`, `_green_cp`
+and fail on `_hgas` (1.93×) and `_green` (1.06×); n = 12 fails on all five (1.07–5.8×). Preview only; Gate 5b keeps its FAIL.
+(5) Cost of n = 24: X(24) solve ~3× X(12) (Part 2 n\*). This is the bar the Gate 6 remedy must beat at fewer periods.
+
 ### Part 3 — moved to Gate 6 carry C6-3 (DECISIONS 89)

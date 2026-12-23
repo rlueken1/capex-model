@@ -1,0 +1,42 @@
+# shoulder k = 4
+## rts_gmlc_x_green
+Q3g: PASS (sum x_X0 = 12,245.3 MW; techs >= 2%: ['gas_cc', 'gas_ct', 'solar_pv']); Z_X0 = 3,590,190,717.98
+      tech measure      x_star  x_min    x_max  unique
+battery_4h      mw    0.000000    0.0 0.040857    True
+battery_4h     mwh    0.000000    0.0 0.163428    True
+    gas_cc      mw 7743.512878    NaN      NaN   False
+    gas_ct      mw 3069.881940    NaN      NaN   False
+ ldes_100h      mw    0.000000    0.0      NaN   False
+ ldes_100h     mwh    0.000000    0.0      NaN   False
+  solar_pv      mw 1431.902794    NaN      NaN   False
+      wind      mw    0.000000    0.0      NaN   False
+
+X(8): not available
+
+X(12): not available
+
+### X(16)  Z = 3,589,628,952.66
+Q2 = 1.565e-04 (limit 0.02) PASS
+                   x        x0    diff    limit    ok  x0_total_share  range_pending
+battery_4h     0.000     0.000   0.000  244.906  True           0.000          False
+gas_cc      7673.922  7743.513  69.591  774.351  True           0.632           True
+gas_ct      3140.358  3069.882  70.476  306.988  True           0.251           True
+ldes_100h      0.000     0.000   0.000  244.906  True           0.000           True
+solar_pv    1430.404  1431.903   1.499  244.906  True           0.117           True
+wind           0.000     0.000   0.000  244.906  True           0.000           True
+Q15 = 0.004514 (limit 0.05) PASS; full W1/mean = 0.04136
+Q16 (Z_FY on X0 basis = 3,590,319,817.91; raw FY total 2,122,014,109.90) = 3.596e-05 (limit 0.01, >= 0 by C8) PASS
+Q17 (old, reported) USE_FY = 2,455.2422 MWh vs limit 3,136.2518 (USE_X0 2,456.7901, E_annual 65,264,169) PASS; USE weighted zone-hours FY 13, X0 12
+Q17r (JUDGED) USE_FY - USE_X0 = -1.5479 MWh vs dK*h* = 306.99 MW x 13.033 h = 4,000.8809 MWh (pk = gas_ct, x_pk 3,069.9 MW, sum x 12,245.3 MW, MC 43.32, Cfix 129,762 $/MW-yr; ratio -0.000) PASS; old Q17 above is reported only
+Q18 q05 err = -3.553e-15 $/MWh (-7.64e-17 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.0002268 (info)
+
+X(24): not available
+
+## n-convergence (information only)
+## rts_gmlc_x_green: new MW by tech
+                 16
+resource_id        
+gas_cc       7673.9
+gas_ct       3140.4
+solar_pv     1430.4
+Z: X16 3,589,628,953

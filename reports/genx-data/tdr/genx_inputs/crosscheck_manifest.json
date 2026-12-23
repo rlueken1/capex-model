@@ -1,0 +1,119 @@
+{
+  "item": "G6-7c",
+  "case": "/home/runner/work/capex-model/capex-model/cases/genx_3zone",
+  "tdr": "native",
+  "genx_example": "/home/runner/work/_temp/genx/example_systems/1_three_zones",
+  "genx_commit": "c1000b9ce47d9c2bb616bf6914b7664f1bced6d0",
+  "changes": [
+    "settings/genx_settings.yml rewritten: {\"NetworkExpansion\": 0, \"Trans_Loss_Segments\": 1, \"EnergyShareRequirement\": 0, \"CapacityReserveMargin\": 0, \"CO2Cap\": 0, \"StorageLosses\": 1, \"MinCapReq\": 0, \"MaxCapReq\": 0, \"OperationalReserves\": 0, \"ParameterScale\": 1, \"WriteShadowPrices\": 1, \"UCommit\": 0, \"TimeDomainReduction\": 1, \"OutputFullTimeSeries\": 0, \"WriteOutputs\": \"full\"}",
+    "settings/highs_settings.yml rewritten: {\"Feasib_Tol\": 1e-07, \"Optimal_Tol\": 1e-07, \"TimeLimit\": 1e+23, \"Pre_Solve\": \"choose\", \"Method\": \"ipm\", \"run_crossover\": \"on\"}",
+    "system/Demand_data.csv: example's 8,760 h unchanged; 1 NSE segment (Voll 50000, fraction 1, max 1)",
+    "settings/time_domain_reduction_settings.yml, system/Generators_variability.csv, system/Fuels_data.csv: example's, unchanged",
+    "system/Network.csv: Line_Loss_Percentage 0 (limits unchanged; NetworkExpansion 0)",
+    "resources/Thermal.csv: Min_Power 0, Ramp_Up/Dn_Percentage 1 (our LP has neither without UC)"
+  ],
+  "tdr_settings": {
+    "TimestepsPerRepPeriod": 168,
+    "ClusterMethod": "kmeans",
+    "ScalingMethod": "S",
+    "MaxPeriods": 11,
+    "MinPeriods": 8,
+    "IterativelyAddPeriods": 1,
+    "IterateMethod": "cluster",
+    "Threshold": 0.05,
+    "nReps": 100,
+    "DemandWeight": 1,
+    "WeightTotal": 8760,
+    "ClusterFuelPrices": 1,
+    "UseExtremePeriods": 1,
+    "MultiStageConcatenate": 0,
+    "ExtremePeriods": {
+      "Demand": {
+        "Zone": {
+          "Absolute": {
+            "Max": 0,
+            "Min": 0
+          },
+          "Integral": {
+            "Max": 0,
+            "Min": 0
+          }
+        },
+        "System": {
+          "Absolute": {
+            "Max": 1,
+            "Min": 0
+          },
+          "Integral": {
+            "Max": 0,
+            "Min": 0
+          }
+        }
+      },
+      "PV": {
+        "Zone": {
+          "Absolute": {
+            "Max": 0,
+            "Min": 0
+          },
+          "Integral": {
+            "Max": 0,
+            "Min": 1
+          }
+        },
+        "System": {
+          "Absolute": {
+            "Max": 0,
+            "Min": 0
+          },
+          "Integral": {
+            "Max": 0,
+            "Min": 0
+          }
+        }
+      },
+      "Wind": {
+        "Zone": {
+          "Absolute": {
+            "Max": 0,
+            "Min": 0
+          },
+          "Integral": {
+            "Max": 0,
+            "Min": 1
+          }
+        },
+        "System": {
+          "Absolute": {
+            "Max": 0,
+            "Min": 0
+          },
+          "Integral": {
+            "Max": 0,
+            "Min": 0
+          }
+        }
+      }
+    }
+  },
+  "annual_load_mwh": 117304609.0,
+  "files_sha256": {
+    "README.md": "3ca45f6da958984e892fb1f6e78d6e7f557e541eb765df0c3d56a8741217da56",
+    "policies/CO2_cap.csv": "f75bc224cd97e4f4553c19b6131d89408090ee36a55b60e0fbc0a6cdf0b47be2",
+    "policies/Minimum_capacity_requirement.csv": "f29e64cc831bdab03b6c56a8f4d9cf1687798612ff70017e181dd0e935afebc5",
+    "resources/Storage.csv": "439d34c737919b9bbcb84b503a5dae809fc39abcef3f63b60e2b454d2abf411f",
+    "resources/Thermal.csv": "fb114a9358e579f82311ae51493b27a66af5ce0881ce1dafcdef6169929d0646",
+    "resources/Vre.csv": "5c1f702da652cce90774913fee4d50e7d6387b5d72776eb12eb3ebd867ad1dee",
+    "resources/policy_assignments/Resource_minimum_capacity_requirement.csv": "e67683527e434ef58cd7ceadcbf24672fb387e7e3db34b6ebba225799ed52dfb",
+    "settings/clp_settings.yml": "95eeea8b9c9238fdfd80178a57858c2bcadc1d38c1081c85211dd96f3582ca18",
+    "settings/cplex_settings.yml": "bb25955458d0d41c1f287f1c83e1e4c45b8e963ebdb8f7dae2f455f120c0cf3f",
+    "settings/genx_settings.yml": "9eb1e6859ded92af4166f6c4f1ff7c9b8eacf6f7d17257550dc0d5f898e852d4",
+    "settings/gurobi_settings.yml": "e3b98324a809cc1ce932e2a6f060b01773b860dc83499a77ceb33c3384071f01",
+    "settings/highs_settings.yml": "466d21e60342917712c0583699f61234dfc5e472baf8ac1d01005158fe1aac9f",
+    "settings/time_domain_reduction_settings.yml": "acf0f5a060e36011bf6b8612ec03302d52a017b1412caf9cbdf7c0dfb7a1bbf9",
+    "system/Demand_data.csv": "13220561aa78fdd4a06aa03a8ea9eb61ca4fa35c68197d8eb60ee972a010b18a",
+    "system/Fuels_data.csv": "44e98cb059da9aab586a82ed4646486c550888225fd33ed1eb6310759a74b526",
+    "system/Generators_variability.csv": "6c4eeebfbd5e9e5ef0e57cea34d506bf86bc5976faf61e4bd90180ba7c77c418",
+    "system/Network.csv": "d06e566a36bff6f038aba8ff6da38d69a01093ee60e2d983dd379d0550f8239d"
+  }
+}

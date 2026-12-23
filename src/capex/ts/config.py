@@ -1,11 +1,11 @@
-"""`ts.*` and `storage.inter_period` switches (formulation 7.1.11): keys, values, defaults, F-0.5 gating."""
+"""`ts.*` and `storage.inter_period` switches (formulation 7.1.11): keys, values, defaults, F-0.5 / F-0.7 gating."""
 from __future__ import annotations
 
 import datetime as dt
 import math
 from dataclasses import dataclass
 
-from .. import F05_FORMULATIONS
+from .. import F05_FORMULATIONS, F07_FORMULATION
 from ..errors import DataError
 
 GROUPS = ("load", "wind", "solar", "net_load", "fuel")
@@ -20,7 +20,10 @@ FORCED_DEFAULTS = {"peak_load": True, "peak_net_load": True, "min_vre": True, "m
 TS_KEYS = (("ts.mode", "ts.n_periods", "ts.method", "ts.zone_weighting", "ts.forced.events", "ts.forced.fuel_hub")
            + tuple(f"ts.features.{g}" for g in GROUPS) + tuple(f"ts.forced.{r}" for r in FORCED_RULES)
            + tuple(f"ts.rescale.{f}" for f in RESCALE_FAMILIES))
-SWITCH_KEYS = TS_KEYS + (INTER_PERIOD,)
+SHOULDER_K, SHOULDER_HOURS = "ts.shoulder.k", "ts.shoulder.hours"
+SHOULDER_KEYS = (SHOULDER_K, SHOULDER_HOURS)                 # F-0.7 inputs (7.1.3a)
+DEFAULT_SHOULDER_HOURS = 100
+SWITCH_KEYS = TS_KEYS + SHOULDER_KEYS + (INTER_PERIOD,)
 
 
 @dataclass(frozen=True)
@@ -42,6 +45,8 @@ class TsConfig:
     events: tuple[Event, ...] = ()
     fuel_hub: str | None = None
     rescale: tuple[tuple[str, bool], ...] = tuple((f, True) for f in RESCALE_FAMILIES)
+    shoulder_k: int = 0                                      # 7.1.3a; 0 = off
+    shoulder_hours: int = DEFAULT_SHOULDER_HOURS
 
     @property
     def clustered(self) -> bool:
@@ -57,13 +62,15 @@ class TsConfig:
         return dict(self.rescale)[family]
 
     def as_dict(self) -> dict:
-        """JSON-able form with every default written out (fingerprint, `periods_meta.json`)."""
+        """JSON-able form with every default written out (fingerprint, `periods_meta.json`); `shoulder` only with k > 0, so a
+        k = 0 F-0.7 run keeps the F-0.6 record (7.1.11, A10)."""
+        shoulder = {"shoulder": {"k": self.shoulder_k, "hours": self.shoulder_hours}} if self.shoulder_k > 0 else {}
         return {"mode": self.mode, "n_periods": self.n_periods, "method": "ward_medoid",
                 "features": dict(self.features), "zone_weighting": self.zone_weighting,
                 "forced": {**dict(self.forced), "events": [{"name": e.name, "start": e.start.isoformat(),
                                                             "end": e.end.isoformat()} for e in self.events],
                            "fuel_hub": self.fuel_hub},
-                "rescale": dict(self.rescale)}
+                "rescale": dict(self.rescale), **shoulder}
 
 
 def _flag(switches: dict, key: str, default: bool) -> bool:
@@ -105,10 +112,29 @@ def _n_periods(switches: dict) -> int:
     return value
 
 
+def _int(switches: dict, key: str, low: int, default: int) -> int:
+    value = switches.get(key, default)
+    if isinstance(value, bool) or not isinstance(value, int) or value < low:
+        raise DataError(f"switch {key} must be an integer >= {low}, got {value!r}")
+    return value
+
+
+def _shoulder(switches: dict, version: str) -> tuple[int, int]:
+    """(k, H) of 7.1.3a: F-0.7 keys; `ts.shoulder.hours` only with k > 0 (sub-switch rule)."""
+    given = [k for k in switches if k in SHOULDER_KEYS]
+    if given and version != F07_FORMULATION:
+        raise DataError(f"switch {', '.join(given)} is an F-0.7 input: requires formulation_version {F07_FORMULATION}")
+    k = _int(switches, SHOULDER_K, 0, 0)
+    hours = _int(switches, SHOULDER_HOURS, 1, DEFAULT_SHOULDER_HOURS)
+    if SHOULDER_HOURS in switches and k == 0:
+        raise DataError(f"switch {SHOULDER_HOURS} requires {SHOULDER_K} > 0")
+    return k, hours
+
+
 def read_config(manifest: dict) -> TsConfig:
     """Validate every `ts.*` / `storage.inter_period` key of the manifest and return the resolved config."""
     switches = manifest.get("switches") or {}
-    given = [k for k in switches if k in SWITCH_KEYS]
+    given = [k for k in switches if k in TS_KEYS + (INTER_PERIOD,)]
     if given and manifest["formulation_version"] not in F05_FORMULATIONS:
         raise DataError(f"switch {given[0]!r} is an F-0.5 input: requires formulation_version in {F05_FORMULATIONS}")
     if switches.get(INTER_PERIOD, "flagged") not in INTER_PERIOD_VALUES:
@@ -116,7 +142,8 @@ def read_config(manifest: dict) -> TsConfig:
     mode = switches.get("ts.mode", "full_blocks")
     if mode not in MODES:
         raise DataError(f"switch ts.mode must be one of {MODES}, got {mode!r}")
-    sub = [k for k in switches if k in TS_KEYS and k != "ts.mode"]
+    shoulder_k, shoulder_hours = _shoulder(switches, manifest["formulation_version"])
+    sub = [k for k in switches if k in TS_KEYS + SHOULDER_KEYS and k != "ts.mode"]
     if sub and mode != "clustered":
         raise DataError(f"switch {sub[0]!r} requires ts.mode = clustered")
     if mode == "full_blocks":
@@ -134,4 +161,5 @@ def read_config(manifest: dict) -> TsConfig:
         zone_weighting=switches.get("ts.zone_weighting", "energy"),
         forced=tuple((r, _flag(switches, f"ts.forced.{r}", FORCED_DEFAULTS[r])) for r in FORCED_RULES),
         events=_events(switches), fuel_hub=hub,
-        rescale=tuple((f, _flag(switches, f"ts.rescale.{f}", True)) for f in RESCALE_FAMILIES))
+        rescale=tuple((f, _flag(switches, f"ts.rescale.{f}", True)) for f in RESCALE_FAMILIES),
+        shoulder_k=shoulder_k, shoulder_hours=shoulder_hours)

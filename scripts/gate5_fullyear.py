@@ -27,7 +27,7 @@ from gate4_fullyear import summary
 
 REPO = Path(__file__).resolve().parents[1]
 F05 = "F-0.5"
-F06 = "F-0.6"                                   # G5b-4a: F-0.6 cases stay F-0.6 when staged
+F06 = ("F-0.6", "F-0.7")                        # G5b-4a: F-0.6 / F-0.7 cases keep their version when staged
 WINDOW = ("p063", "p064", "p065", "p066", "p067")          # Gate 4 PLEXOS reference window
 FULL = {"ts.mode": "full_blocks"}
 BASE = {"R0": ("rts_gmlc", {**FULL, "storage.inter_period": "all"}),
@@ -54,7 +54,7 @@ def stage_variant(case: str, label: str, switches: dict, dest: Path, window: tup
     for entry in src.iterdir():
         if entry.name != "case.yaml":
             (dst / entry.name).symlink_to(entry.resolve())
-    version = cfg.get("formulation_version") if cfg.get("formulation_version") == F06 else F05
+    version = cfg.get("formulation_version") if cfg.get("formulation_version") in F06 else F05
     cfg.update(case_id=f"{case}_{label}", formulation_version=version)
     cfg["switches"] = {**(cfg.get("switches") or {}), **switches}
     for key, spec in cfg["tables"].items():

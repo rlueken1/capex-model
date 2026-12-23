@@ -618,3 +618,101 @@ judged cases (CT under-built), Q16 fails 4/5, Q17 (USE) fails 5/5. n*=12 not sup
 2026-12-11 G5b-8 (owner live; main Opus as formulation lead + PM, markets reviewer subagent Opus) on `gate-5b`: spec wording fixes
 (DECISIONS 92); `reports/gate-5b-review.md`: LP correct, n=12 build accuracy FAILED (Q3 4/5, Q16 4/5, Q17 5/5; near-peak hours lost).
 Recommend close as recorded failure + fix as first Gate 6 feature. STATUS: AWAITING_OWNER_REVIEW; owner questions 1–16 in the review.
+2026-12-11 owner live: "proceed" = yes to all review recommendations (DECISIONS 93). Gate 5b DONE with documented failure; merged to main (f27a7a0); gate-6 created; G6-0 criteria draft is next; C6-4 FY n=16/24 dispatched.
+2026-12-11 G6-0 (scheduled; main Opus as formulation lead, no subagent) on `gate-6`: C6-4 FY n=16/24 runs read via gate5b-summary
+run 48850199380 → evidence addendum: n=24 passes Q16 on 5/5 judged cases, n=16 no help on `_x`/`_ret`/`_hgas`, Q17 fails everywhere.
+Drafted `docs/gates/gate-6.md`: `ts.shoulder` A1 (top-H net-load hour coverage → forced w=1 blocks, inside n_periods, default off),
+A2 weight fit contingent; Q16 formula, Q17r = USE excess ≤ ΔK_Q3·h*; GenX 3-zone run in Actions on shared 72-h periods; C6 triage.
+No tests run (docs only; no src/capex or cases change). STATUS: AWAITING_OWNER_REVIEW — owner to answer gate-6.md §9 (14 questions).
+2026-12-11 owner reply (same session): "Yes" to all 14 gate-6.md §9 questions → DECISIONS 94; gate-6.md frozen; STATUS IN_PROGRESS; items G6-1..G6-11 written to PLAN.md. Next: G6-1.
+2026-12-12 G6-1 (owner live "start it now", same session; main Opus as formulation lead, no subagent) on `gate-6`: formulation F-0.7 —
+§7.1.3a `ts.shoulder` (top-H net-load hour coverage → forced w=1 blocks inside n_periods; k default 0), contract row, fit metric
+`nl_tail_err_h@<r>`, health check `ts.shoulder`, M23/M24, toy T6s (+ tie variant), versioning (F-0.7 keys; k=0 identical to F-0.6),
+A2 sketched as contingent; benchmarks G6 row (Q16 formula, Q17r); data-schema notes; DECISIONS 95. Docs only, no tests run. Next: G6-2.
+2026-12-12 G6-2 (scheduled; verifier subagent Sonnet, spec only) on `gate-6`: `tests/test_g6_shoulder.py`, `tests/g6lib.py` (T6s/T6s-b
+reference, greedy rule, validation, k=0 identity on X-family X(4) + rts_gmlc, w=1/no rescale, Σw, nl_tail_err_h, M23/M24), Q17r in
+`scripts/gate5b/g5b6b_q.py`. Result: g6 file 25 passed / 19 strict xfail (G6-3) / 15 ci-slow skipped; fast tier 1382 passed, 0 failed.
+8 spec ambiguities listed in PLAN "Next" (non-blocking). No src/capex or cases change → no results refresh. Next: G6-3.
+2026-12-12 G6-3 (scheduled; main session as builder, verifier subagent Sonnet for the comparator finding) on `gate-6`: `ts.shoulder` A1
+per formulation 7.1.3a — `src/capex/ts/shoulder.py` (top-H NL hours, greedy by c_j / max NL / j), F-0.7 key gating in `ts/config.py`,
+shoulder picks as forced w=1 periods, `nl_tail_err_h@<r>` in `ts_fit.csv`, `periods_meta.shoulder`, health `ts.shoulder` (+ info
+`ts.shoulder_short`, also checks the shoulder period's NL data so M23 fails); FORMULATION_VERSION F-0.7 (F-0.6 rules now "F-0.6 or F-0.7");
+six judged X cases bumped to F-0.7; workflow inputs `shoulder_k`, `shoulder_hours`. Version-constant tests (g3_fix3, health_fingerprint)
+bumped to F-0.7 as the spec says. Fast tier 1401 passed after fixes (g6 file 44 pass / 15 ci-slow skipped; 2 ci identity tests pass).
+Next: G6-4 tuning sweep on Actions.
+2026-12-13 G6-4 (scheduled; main session as verifier + formulation lead for the freeze, no subagent) on `gate-6`: Actions sweep k∈{2,4,6}×N∈{12,16}
+on `_x`/`_green_cp` → freeze (12, 2) (DECISIONS 96) → judged fy run 49143232862 on all six. Q16 passes 5/5 (worst 0.25%, baseline 3/5);
+`_x`, `_ret`, `_green`, `_green_cp` pass all rows; `_hgas` FAILS Q3 CT (589 vs 754 MW), Q17r 2.34×, cost 3×; `_lcstor` Q15 only (no X0).
+Diagnostics: k=4 fixes `_hgas`; (16,4) passes accuracy on all three cases run. Tooling: summary workflow k-aware + test; fast tier 1403 passed.
+Needs owner (blocking re-judge): re-freeze at (16, 4) [recommended] vs A2. No src/capex or cases change → no results refresh.
+2026-12-13 PM scrum (scheduled; main session as PM, no subagent) on `gate-6`: re-planned G6-5..G6-11 + new G6-4r (Part A re-judge,
+needs d110, placed after G6-9 so the queue doesn't stall; adds `cases/rts_gmlc_x_shoulder`); each item names its cases. Results check:
+3 code-stale Gate 5 cases re-solved, unchanged, 34/34 fresh, no health fail; USE in X-family cases by design. `reports/scrum-2026-12-13.md`.
+No tests run (planning only). Needs owner: d110 (re-freeze (16, 4) vs A2).
+2026-12-13 G6-5 (scheduled; main session as builder, verifier subagent Sonnet wrote tests from the spec) on `gate-6`: build-range aux LPs
+warm-started (primal simplex from the main basis, one HiGHS instance), bound-implied extremes skipped, each capped at max(30 s, 2× main);
+spec F-0.7 amdt 1 + DECISIONS 97. `rts_gmlc_x` X(4): audit 697 s → 5.7 s (main solve 10 s), ranges equal within 5e-8 MW, tables identical.
+Tests: fast tier 1414 passed; new `tests/test_g6_build_range.py` 11 pass + 1 ci. Dispatched x0+X0r on six X-family cases: run 49195210269.
+Results tab refreshed (code-stale). Needs owner: d110 still open (not blocking G6-6..G6-9).
+2026-12-15 owner live (reply to 12-13 scrum): d110 approved → DECISIONS 98, ts.shoulder re-frozen at (16, 4), re-judge all six; G6-4r moved to next gate item. X0 run 49195210269: `_lcstor` X0 failed (C6-1 time-out). Docs only, no tests.
+2026-12-15/16 G6-4r (scheduled; main session as verifier, no subagent) on `gate-6`: re-judge `ts.shoulder` at (16, 4) (DECISIONS 98).
+fy run 49676351384 + xn 49676355053 + summary 49679889848: Part A PASSES on all five X0-judgeable cases (Q2/Q3/Q15/Q16/Q17r/Q18; no
+regression; rule S exact; C1–C9/L1/UNEXPLAINED clean); `_lcstor` Q15 only. Cost fails on `_hgas` (5.3×) → finding F6-A-1. Added case
+`rts_gmlc_x_shoulder`, rule S test at (16,4), `health_digest.py` in gate5b-summary, ledger row; exporter reads a parent's resources table.
+Fast tier 1414 passed, 0 failed (+ new rule S test pass). Results tab refreshed. Needs owner: none.
+2026-12-16 PM scrum (scheduled; main session as PM, no subagent) on `gate-6`: progress vs gate-6.md ~60% (Part A passed at (16, 4);
+B not started; C6-3/C6-8/C6-9 open). Re-planned: G6-7 → 7a/7b, G6-9 → 9a/9b (new case `rts_gmlc_x_pre15`), order 6→7a→7b→9a→8→9b→10→11.
+Results check: 35/35 fresh, nothing re-solved; no health fail or zero-profit failure; USE in X-family cases by design.
+`reports/scrum-2026-12-16.md`. No tests run (planning only). Needs owner: nothing blocking (housekeeping d33, d36, old burst task).
+2026-12-17 G6-6 (scheduled; main session as builder, verifier subagent Sonnet wrote tests from the spec) on `gate-6`: C6-3 `_nodal`
+n = 4 health fail reproduced (local solve 322 s) = `congestion_rent` round-off on an uncongested hour (3.46e-7 vs 1e-7, denominator 1);
+denominator now gross terms (F-0.7 amdt 2, DECISIONS 99) → 5.7e-13. C6-8: xunit1 + `-rP` + P5 to job summary; slow run 50189432145.
+Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm5bus goldens' detail text refreshed. Needs owner: none.
+- 2026-12-18 (scheduled) G6-7a data lead [Sonnet]: `scripts/convert_genx.py` → `cases/genx_3zone` (GenX.jl v0.4.5 c1000b9, GPL-2.0, data only).
+  Ours 16×72 h: optimal, 4.63 B$/yr, gas CC 22.4 GW + ct wind 1.66 GW, 3 MWh USE; health 0 fail (ts.fit warn). Case-local sources.csv keeps
+  other cases fresh. Tests: new 9 pass; fast tier 1434 passed / 101 skipped / 29 xfailed, 0 failed. G6-7b must zero GenX Min_Power/ramps
+  (not expressible in our LP). Results tab: genx_3zone added; rts_gmlc_px/_px_cp still code-stale (pre-existing). Owner: nothing blocking.
+- 2026-12-18 (scheduled) G6-7b data lead (main session, no subagent): `genx-crosscheck.yml` + `scripts/genx_crosscheck/` (GenX v0.4.5 pinned,
+  Julia 1.10, HiGHS; GenX reads OUR 16 × 72 h periods with matched options, Min_Power 0, ramps 1). Run 50364175543 (push-triggered, 6 min):
+  GenX OPTIMAL 4,629.53 M$ = ours to 10 digits, same builds; results committed to `reports/genx-data/n16/`. Fast tier 1434 passed, 0 failed.
+  No `src/capex/` or `cases/` change (no dashboard refresh). Owner: nothing blocking.
+- 2026-12-19 (scheduled) G6-9a verifier (main session, no subagent) on `gate-6`: new case `cases/rts_gmlc_x_pre15` (pre-P15 inputs from git
+  c1ccc5b): X(12) builds nothing, Z_inv 0, rent ≤ cost on all 17 candidates (r2 LDES zero-reduced-cost tie noted) → negative control PASS at X(12).
+  `_hgas` gas burn X0 0.9425 × base → PASS (summary run 50520551350). `part=cert` run 50520549589 dispatched (rep/tr X(12), pre15 X(12)+X0) for G6-9b.
+  Tests: fast tier 1439 passed / 105 skipped / 29 xfailed, 0 failed; new 8 (incl. 3 ci) pass. Evidence Part C.1. Owner: nothing blocking.
+- 2026-12-19 (scheduled) G6-8 verifier subagent [Sonnet] on `gate-6`: GenX 3-zone comparison (run 50364175543) → `scripts/genx_crosscheck/compare.py`,
+  `reports/genx-data/n16/comparison.csv`, evidence Part B: **PASS** — objective, capacity per tech-zone (and build ranges), annual mean zonal price,
+  energy by tech-zone all equal to solver precision; nothing unexplained. Caveat: shared periods/data, so conversion + TDR not validated.
+  Tests: 12 new pass; fast tier 1451 passed / 0 failed. No `src/capex/` or `cases/` change (no results-tab refresh). Owner: nothing blocking.
+- 2026-12-20 (scheduled) G6-9b verifier (main session + 1 Sonnet verifier subagent for C6-3 tables) on `gate-6`: rep/tr X(12) certificates
+  6/6 PASS and pre15 X0 negative control PASS (run 50520549589); X-family scoreboard baselines at (16, 4) written via new summary step (run
+  50658862342); C6-2 ledger parses (notes moved); C6-3 runtime tables; C6-7 `_hgas` instability gone with shoulder; P5 values read. Part C: all
+  criteria met. Fast tier 1452 passed / 0 failed. No `src/capex/`/`cases/` change (no results refresh). Owner: nothing blocking (findings for G6-11).
+- 2026-12-20 PM scrum (scheduled; main session as PM, no subagent) on `gate-6`: Gate 6 ~90% — A PASS (16, 4), B GenX PASS (exact), C criteria
+  met. Gap: gate-6.md §4 native-TDR GenX comparison not run → new item G6-7c [Sonnet]; order 7c → 10 → 11. Results check 37/37 fresh, nothing
+  re-solved; no health fail / zero-profit failure; USE by design. `reports/scrum-2026-12-20.md`. No tests run. Needs owner: nothing blocking.
+- 2026-12-20 evening ET (scheduled) G6-7c data lead (main session, no subagent) on `gate-6`: `tdr=native` mode in `genx-crosscheck.yml`, run 50709607294 (both modes green).
+  Own-period samples (GenX 11 x 168 h, ours 26 x 72 h): cost ours +1.35%. Full-year dispatch: ours shoulder off 4,954 M$ / 6,296 MWh unserved; GenX 4,657 / 355;
+  ours shoulder on (k = 4) 4,648 / 0. Evidence B.4 (reported, not judged). Repaired: a re-run had deleted `n16/comparison.csv`; restored, `summarize.py` fixed.
+  Tests: fast tier 1455 passed / 105 skipped / 29 xfailed, 0 failed (3 new). No `src/capex/` or `cases/` change (no results refresh). Owner: nothing blocking.
+- 2026-12-22 evening ET (scheduled) G6-10 formulation lead (main session, Opus, no subagent) on `gate-6`: spec trace `reports/gate-6-spec-trace.md`.
+  Code matches F-0.7 §7.1.3a/7.1.8/7.1.9/7.1.11 + amdts 1–2 except F6-10-1 (should-fix): `ts.shoulder` health check calls the production
+  `select`, so a code-level M23 passes it (reproduced on T6s). X-family (16, 4) selections = independent `ref_select` 6/6, so no evidence changes.
+  F-0.7 amendment 3 (DECISIONS 100) closes the 8 G6-2 ambiguities, DECISIONS 97 points, pre15 ties; new item G6-10-fix1 before G6-11.
+  Tests: fast tier 1455 passed / 105 skipped / 29 xfailed, 0 failed. Docs only (no results refresh). Owner: nothing blocking.
+- 2026-12-23 00:42 UTC (scheduled) G6-10-fix1 fix item on `gate-6` (main session builder; verifier subagent Sonnet, spec-only, no fix diff):
+  F6-10-1 fixed — `ts.shoulder` check now uses `capex.audit.ts._audit_select` (own sort + greedy), shares only source reader/`system_net_load`.
+  `tests/test_g6_10_fix1.py` 10/10 (code-level M23 on T6s k=1,2 fails `ts.shoulder` as required; T6s-b tie order; 2 tie-order faults caught).
+  Fast tier 1465 passed / 105 skipped / 29 xfailed, 0 failed. Results refresh: 36/37 re-solved, 0 health fails, `rts_gmlc_px_cp` stale (budget).
+  Owner: nothing blocking. Next: G6-11 (review → AWAITING_OWNER_REVIEW).
+- 2026-12-23 06:41 UTC (scheduled) G6-11 PM (main session, Opus) + markets reviewer subagent (Opus, read-only) on `gate-6`: `reports/gate-6-review.md`,
+  evidence A.7 addendum. Verdict: pass with findings — Part A accuracy PASS 5/5 at (16, 4), GenX PASS, C6 met; §3.5 cost FAIL on `_hgas` (F6-A-1, waiver asked);
+  partial lift of DECISIONS 93(3) proposed (storage, per-zone VRE MW, scarcity revenue stay restricted). Tests: g6 shoulder + fix1 54 passed / 15 skipped; CI green
+  (51218531267); `rts_gmlc_x_shoulder` re-solved locally, 0 fail. STATUS → AWAITING_OWNER_REVIEW; needs owner: review §5 decision list (13 questions).
+- 2026-12-23 13:55 UTC (scheduled) P30 builder (main session, no subagents) on `prep` (c9cdd14): `reports/drafts/perf-scaling-p30.md` + raw JSON.
+  X(12) S2/S1 one solve each, 330 s cap: b(zones) 1.88, b(candidates) 3.10, nodal bounds ≥ 1.4 (dcpf) / ≈ 2.6 (transport) — all warn;
+  build ≤ 0.21 s ≪ solve, no build > solve flag. Presolve on 3.3× base, 2.6× rep2, 1.06× tr2, slower on tr4 (input to review §5).
+  No tests run (no src/capex/ or cases/ change); no results refresh. Owner: still review §5 (13 questions); next prep P31.
+- 2026-12-23 14:05 UTC (owner live reply in the P30 session): "Yes to all" on `reports/gate-6-review.md` §5 → DECISIONS 101. Gate 6 DONE
+  ("pass with findings"); `gate-6` merged into `main` on owner instruction; `gate-7` opened from `gate-6`; Gate 6 items/notes archived.
+  Next gate item G7-0 (Opus, Gate 7 criteria draft). No code change, no tests run.

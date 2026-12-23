@@ -1,0 +1,122 @@
+# Gate 6 part B, G6-7b (docs/gates/gate-6.md section 4; DECISIONS 94(6)): GenX itself (GenX.jl pinned at tag v0.4.5, commit
+# c1000b9, Julia + HiGHS) on the SAME inputs as our case `cases/genx_3zone`, with matched options:
+#   1. our side: `python -m capex run cases/genx_3zone` at N rep periods (clustered, 72 h; N = 16 frozen, DECISIONS 98);
+#   2. scripts/genx_crosscheck/make_genx_case.py writes a GenX case from the example: settings per
+#      cases/genx_3zone/genx_matched_options.csv (UCommit 0, NetworkExpansion 0, no losses/policies/reserves, TDR off), Min_Power 0,
+#      ramps 1, one NSE segment, and OUR periods/weights/time series (Rep_Periods = N, Timesteps_per_Rep_Period = 72);
+#   3. GenX solves it (scripts/genx_crosscheck/run_genx.jl, HiGHS IPM + crossover, tolerances 1e-7);
+#   4. scripts/genx_crosscheck/summarize.py commits small text results to reports/genx-data/n<N>/ on the run's branch
+#      (sessions cannot download artifacts, DECISIONS 91). The full GenX case folder is also kept as an artifact.
+# Native mode (G6-7c; gate-6.md section 4 "reported, not judged"; input tdr = native): GenX clusters the example's full 8,760 h itself
+# (its own TDR settings, 168-h periods); summarize_tdr.py then solves ours at the same total hours and writes reports/genx-data/tdr/.
+# The comparison and its judgement are G6-8 (verifier). GenX code is run, never copied (DECISIONS 1; GenX is GPL-2.0).
+# Triggers: workflow_dispatch (inputs n_periods, tdr), and a push to gate-6 that changes this file or scripts/genx_crosscheck/ (so the
+# reference run happens without first copying the file to `main`; a push runs both modes; the bot's result commit touches neither path, so no loop).
+name: genx-crosscheck
+
+on:
+  workflow_dispatch:
+    inputs:
+      n_periods:
+        description: "Representative 72-h periods N (both models; frozen N = 16, DECISIONS 98)"
+        default: "16"
+      tdr:
+        description: "matched = GenX reads our periods; native = GenX picks its own (n_periods then unused)"
+        type: choice
+        options: [matched, native]
+        default: matched
+  push:
+    branches: [gate-6]
+    paths:
+      - .github/workflows/genx-crosscheck.yml
+      - scripts/genx_crosscheck/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: genx-crosscheck-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GENX_TAG: v0.4.5
+  GENX_COMMIT: c1000b9ce47d9c2bb616bf6914b7664f1bced6d0
+  N: ${{ inputs.n_periods || '16' }}
+
+jobs:
+  genx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        tdr: ${{ fromJSON(inputs.tdr && format('["{0}"]', inputs.tdr) || '["matched", "native"]') }}
+    env:
+      TDR: ${{ matrix.tdr }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install capex
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Clone GenX (pinned)
+        run: |
+          git clone --depth 1 --branch "$GENX_TAG" https://github.com/GenXProject/GenX.jl "$RUNNER_TEMP/genx"
+          head=$(git -C "$RUNNER_TEMP/genx" rev-parse HEAD)
+          echo "GenX HEAD $head"
+          test "$head" = "$GENX_COMMIT"
+      - uses: julia-actions/setup-julia@v2
+        with: { version: "1.10" }
+      - uses: julia-actions/cache@v2
+      - name: Instantiate GenX environment
+        run: |
+          julia --project="$RUNNER_TEMP/genx" -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); Pkg.status()'
+      - name: Our side (same case, N periods)
+        if: matrix.tdr == 'matched'
+        run: |
+          sed -i "s/^  ts.n_periods: .*/  ts.n_periods: $N/" cases/genx_3zone/case.yaml
+          grep -n "ts.n_periods" cases/genx_3zone/case.yaml
+          python -m capex run cases/genx_3zone --out "$RUNNER_TEMP/ours" | tail -n 25
+      - name: Build the GenX case (matched - our periods; native - full year)
+        run: |
+          python scripts/genx_crosscheck/make_genx_case.py "$RUNNER_TEMP/genx/example_systems/1_three_zones" "$RUNNER_TEMP/gxcase" --n "$N" --tdr "$TDR"
+      - name: Run GenX (HiGHS)
+        shell: bash          # adds pipefail, so a GenX failure fails the job
+        run: |
+          julia --project="$RUNNER_TEMP/genx" scripts/genx_crosscheck/run_genx.jl "$RUNNER_TEMP/gxcase" 2>&1 | tee "$RUNNER_TEMP/gxcase/genx_log.txt" | tail -n 60
+      - name: Summarize into reports/genx-data
+        if: always() && matrix.tdr == 'matched'
+        run: |
+          python scripts/genx_crosscheck/summarize.py "$RUNNER_TEMP/gxcase" "$RUNNER_TEMP/ours" "reports/genx-data/n$N" \
+            --run-id "$GITHUB_RUN_ID" --sha "$GITHUB_SHA"
+          tail -n 200 "$RUNNER_TEMP/gxcase/genx_log.txt" > "reports/genx-data/n$N/genx_log_tail.txt" 2>/dev/null || true
+          cat "reports/genx-data/n$N/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Summarize the native-TDR run (solves our side at the same total hours, full-year check of both fleets)
+        if: always() && matrix.tdr == 'native'
+        run: |
+          mkdir -p reports/genx-data/tdr
+          tail -n 200 "$RUNNER_TEMP/gxcase/genx_log.txt" > reports/genx-data/tdr/genx_log_tail.txt 2>/dev/null || true
+          python scripts/genx_crosscheck/summarize_tdr.py "$RUNNER_TEMP/gxcase" reports/genx-data/tdr --run-id "$GITHUB_RUN_ID" --sha "$GITHUB_SHA"
+          cat reports/genx-data/tdr/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: genx-crosscheck-${{ matrix.tdr }}-n${{ env.N }}
+          path: ${{ runner.temp }}/gxcase
+          retention-days: 30
+      - name: Commit results
+        if: always()
+        run: |
+          git checkout -- cases/genx_3zone/case.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$TDR" = native ]; then out=reports/genx-data/tdr; what="native TDR"; else out="reports/genx-data/n$N"; what="N=$N"; fi
+          git add "$out"
+          git commit -m "genx-crosscheck: GenX $GENX_TAG vs ours on genx_3zone, $what (workflow run $GITHUB_RUN_ID)" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1

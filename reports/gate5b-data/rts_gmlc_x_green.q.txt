@@ -34,6 +34,10 @@ gas_ct      3006.325  3069.882   63.557  306.988  True           0.251          
 ldes_100h      0.000     0.000    0.000  244.906  True           0.000          False
 solar_pv    1590.564  1431.903  158.662  244.906  True           0.117          False
 wind           0.000     0.000    0.000  244.906  True           0.000          False
+Q15 = 0.00442 (limit 0.05) PASS; full W1/mean = 0.1784
+Q16 (Z_FY on X0 basis = 3,602,729,559.47; raw FY total 2,136,596,514.75) = 3.493e-03 (limit 0.01, >= 0 by C8) PASS
+Q17 USE_FY = 5,183.4226 MWh vs limit 3,136.2518 (USE_X0 2,456.7901, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 24, X0 12
+Q18 q05 err = -3.553e-15 $/MWh (-7.64e-17 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.0002268 (info)
 
 ### X(24)  Z = 3,576,490,419.34
 Q2 = 3.816e-03 (limit 0.02) PASS
@@ -44,6 +48,10 @@ gas_ct      2977.593  3069.882  92.289  306.988  True           0.251          F
 ldes_100h      0.000     0.000   0.000  244.906  True           0.000          False
 solar_pv    1451.640  1431.903  19.737  244.906  True           0.117          False
 wind           0.000     0.000   0.000  244.906  True           0.000          False
+Q15 = 0.003699 (limit 0.05) PASS; full W1/mean = 0.2415
+Q16 (Z_FY on X0 basis = 3,611,410,770.88; raw FY total 2,159,137,135.11) = 5.911e-03 (limit 0.01, >= 0 by C8) PASS
+Q17 USE_FY = 6,817.8350 MWh vs limit 3,136.2518 (USE_X0 2,456.7901, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 27, X0 12
+Q18 q05 err = -3.553e-15 $/MWh (-7.64e-17 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 9.449e-05 (info)
 
 ## n-convergence (information only)
 ## rts_gmlc_x_green: new MW by tech

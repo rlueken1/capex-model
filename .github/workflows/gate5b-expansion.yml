@@ -8,6 +8,9 @@
 #   solver  : S1..S5 and S1 with parallel on, on X(12) of rts_gmlc_x, _hgas, _lcstor, X(24) of rts_gmlc_x and rep7 X(12). Every
 #             config of one case runs in one job (same machine, comparable timings). Options go through the F-0.6 `solver.options`
 #             allow-list (DECISIONS 84); `threads` changes only across fresh processes. S5 (PDLP) is report only.
+#   cert    : G6-9a (gate-6.md section 5, C6-9): certificate runs C1-C9 / L1 / UNEXPLAINED on rep2/4/7 and tr2/4/8 at X(12) (one full
+#             solve each, outputs kept), and the pre-P15 negative control `rts_gmlc_x_pre15` at X(12) and X0 (Z_inv = 0, rent <= cost).
+#             Only with part=cert (not in `all`). The health digest and the negative-control check go to the job log and summary.
 #   collect : merges every gate5b-* artifact into one artifact, gate5b-all, and writes the step summary.
 # Every run is `python scripts/gate5b_run.py run ...`, which only calls `python -m capex run`; each record carries the machine block
 # (nproc, CPU model, MemTotal, OS image, Python, HiGHS, threads). Ledger and performance tables are artifacts, nothing is committed.
@@ -24,7 +27,7 @@ on:
         description: "Which part"
         required: true
         type: choice
-        options: [all, x0, xn, fy, scaling, solver, slow]
+        options: [all, x0, xn, fy, scaling, solver, slow, cert]
         default: all
       cases:
         description: "Judged X-family cases for x0, xn, fy (gate-5b.md section 7), comma separated"
@@ -46,13 +49,23 @@ on:
         required: true
         type: string
         default: "rts_gmlc_x,rts_gmlc_x_hgas,rts_gmlc_x_ret,rts_gmlc_x_lcstor"
+      shoulder_k:
+        description: "ts.shoulder.k values for xn and fy (F-0.7, formulation 7.1.3a; 0 = off), comma separated, e.g. 2,4,6 (G6-4)"
+        required: true
+        type: string
+        default: "0"
+      shoulder_hours:
+        description: "ts.shoulder.hours H (used only where k > 0; DECISIONS 94: 100)"
+        required: true
+        type: string
+        default: "100"
       xn_ranges:
-        description: "part=xn: also compute build ranges at each X(n) (aux LPs; ~70x the main solve at X(8) on Actions, 2026-12-09)"
+        description: "part=xn: also compute build ranges at each X(n) (aux LPs, warm-started since G6-5; were ~70x the main solve at X(8))"
         required: true
         type: boolean
         default: false
       x0_ranges:
-        description: "Also run X0 with audit.build_range=on (auxiliary LPs, 8-15x the main solve at X(12))"
+        description: "Also run X0 with audit.build_range=on (auxiliary LPs, warm-started and capped since G6-5, DECISIONS 97)"
         required: true
         type: boolean
         default: true
@@ -72,6 +85,7 @@ jobs:
       cases: ${{ steps.lists.outputs.cases }}
       n_values: ${{ steps.lists.outputs.n_values }}
       slow_cases: ${{ steps.lists.outputs.slow_cases }}
+      k_values: ${{ steps.lists.outputs.k_values }}
     steps:
       - name: JSON lists from the comma-separated inputs
         id: lists
@@ -79,6 +93,7 @@ jobs:
           CASES: ${{ inputs.cases }}
           N_VALUES: ${{ inputs.n_values }}
           SLOW_CASES: ${{ inputs.slow_cases }}
+          K_VALUES: ${{ inputs.shoulder_k }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
@@ -87,6 +102,7 @@ jobs:
           print("cases=" + json.dumps(items("CASES")))
           print("n_values=" + json.dumps([int(x) for x in items("N_VALUES")]))
           print("slow_cases=" + json.dumps(items("SLOW_CASES")))
+          print("k_values=" + json.dumps([int(x) for x in items("K_VALUES")]))
           PY
 
   x0:
@@ -138,6 +154,11 @@ jobs:
       matrix:
         case: ${{ fromJSON(needs.setup.outputs.cases) }}
         n: ${{ fromJSON(needs.setup.outputs.n_values) }}
+        k: ${{ fromJSON(needs.setup.outputs.k_values) }}
+    env:
+      # ts.shoulder (F-0.7): switches and label/artifact suffix only when k > 0, so k = 0 runs keep the Gate 5b names
+      SH: ${{ matrix.k > 0 && format('--switch ts.shoulder.k={0} --switch ts.shoulder.hours={1}', matrix.k, inputs.shoulder_hours) || '' }}
+      SFX: ${{ matrix.k > 0 && format('.k{0}', matrix.k) || '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -154,8 +175,8 @@ jobs:
         env:
           RANGES: ${{ inputs.xn_ranges && 'on' || 'off' }}
         run: |
-          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "xn.${{ matrix.case }}.X${{ matrix.n }}" --out "$RUNNER_TEMP/out" \
-            $CLUSTER --switch ts.n_periods=${{ matrix.n }} --switch audit.build_range=$RANGES
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "xn.${{ matrix.case }}.X${{ matrix.n }}$SFX" --out "$RUNNER_TEMP/out" \
+            $CLUSTER --switch ts.n_periods=${{ matrix.n }} --switch audit.build_range=$RANGES $SH
       - name: Step summary
         if: always()
         run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -163,7 +184,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gate5b-xn-${{ matrix.case }}-${{ matrix.n }}
+          name: gate5b-xn-${{ matrix.case }}-${{ matrix.n }}${{ matrix.k > 0 && format('-k{0}', matrix.k) || '' }}
           path: ${{ runner.temp }}/out
           retention-days: 30
 
@@ -176,6 +197,10 @@ jobs:
       fail-fast: false
       matrix:
         case: ${{ fromJSON(needs.setup.outputs.cases) }}
+        k: ${{ fromJSON(needs.setup.outputs.k_values) }}
+    env:
+      SH: ${{ matrix.k > 0 && format('--switch ts.shoulder.k={0} --switch ts.shoulder.hours={1}', matrix.k, inputs.shoulder_hours) || '' }}
+      SFX: ${{ matrix.k > 0 && format('.k{0}', matrix.k) || '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -190,12 +215,12 @@ jobs:
         run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
       - name: X(n*)
         run: |
-          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.X${{ inputs.n_star }}" --out "$RUNNER_TEMP/out" \
-            $CLUSTER --switch ts.n_periods=${{ inputs.n_star }}
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.X${{ inputs.n_star }}$SFX" --out "$RUNNER_TEMP/out" \
+            $CLUSTER --switch ts.n_periods=${{ inputs.n_star }} $SH
       - name: FY(n*) (X(n*) builds fixed, full_blocks, inter_period=all)
         run: |
-          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.FY${{ inputs.n_star }}" --out "$RUNNER_TEMP/out" \
-            $FULL --fixed-fleet "$RUNNER_TEMP/out/fy.${{ matrix.case }}.X${{ inputs.n_star }}"
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.FY${{ inputs.n_star }}$SFX" --out "$RUNNER_TEMP/out" \
+            $FULL --fixed-fleet "$RUNNER_TEMP/out/fy.${{ matrix.case }}.X${{ inputs.n_star }}$SFX"
       - name: Step summary
         if: always()
         run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -203,7 +228,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gate5b-fy-${{ matrix.case }}
+          name: gate5b-fy-${{ matrix.case }}${{ matrix.k > 0 && format('-k{0}', matrix.k) || '' }}
           path: ${{ runner.temp }}/out
           retention-days: 30
 
@@ -349,7 +374,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out/slow"
           set -o pipefail
-          pytest -v -m slow --durations=0 --junitxml="$RUNNER_TEMP/out/slow/junit.${{ matrix.case }}.xml" 2>&1 | tee "$RUNNER_TEMP/out/slow/pytest.${{ matrix.case }}.log"
+          pytest -v -rP -m slow --durations=0 -o junit_family=xunit1 --junitxml="$RUNNER_TEMP/out/slow/junit.${{ matrix.case }}.xml" 2>&1 | tee "$RUNNER_TEMP/out/slow/pytest.${{ matrix.case }}.log"
+          # C6-8: P5 values (record_property) also go to the job summary/log, readable without the artifact.
+          grep -h "^P5 " "$RUNNER_TEMP/out/slow/pytest.${{ matrix.case }}.log" | tee -a "$GITHUB_STEP_SUMMARY" || true
       - name: Upload outputs
         if: always()
         uses: actions/upload-artifact@v7
@@ -358,8 +385,57 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 30
 
+  cert:
+    if: inputs.part == 'cert'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200      # rep7 X(12) is the long one (1.04M x 1.05M LP); pre-P15 X0 about 35 min as the X-family X0
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: rep2-X12,  case: rts_gmlc_x_rep2,  args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: rep4-X12,  case: rts_gmlc_x_rep4,  args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: rep7-X12,  case: rts_gmlc_x_rep7,  args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: tr2-X12,   case: rts_gmlc_x_tr2,   args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: tr4-X12,   case: rts_gmlc_x_tr4,   args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: tr8-X12,   case: rts_gmlc_x_tr8,   args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: pre15-X12, case: rts_gmlc_x_pre15, args: "--switch ts.mode=clustered --switch ts.n_periods=12" }
+          - { name: pre15-X0,  case: rts_gmlc_x_pre15, args: "--switch ts.mode=full_blocks --switch storage.inter_period=all" }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: Solve (one full solve, outputs kept)
+        timeout-minutes: 180
+        run: python scripts/gate5b_run.py run "${{ matrix.case }}" --label "cert.${{ matrix.case }}.${{ matrix.name }}" --out "$RUNNER_TEMP/out" ${{ matrix.args }}
+      - name: Health digest and negative control (job log + summary; G6-9b reads the log)
+        if: always()
+        run: |
+          python -I scripts/gate5b/health_digest.py "${{ matrix.case }}" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${{ matrix.case }}" = "rts_gmlc_x_pre15" ]; then
+            python -I scripts/gate5b/g6_negctl.py "$RUNNER_TEMP/out/cert.${{ matrix.case }}.${{ matrix.name }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-cert-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
   collect:
-    needs: [x0, xn, fy, scaling, solver, slow]
+    needs: [x0, xn, fy, scaling, solver, slow, cert]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30

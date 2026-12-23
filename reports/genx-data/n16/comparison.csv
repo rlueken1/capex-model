@@ -1,0 +1,54 @@
+metric,location,ours,genx,diff,tolerance,status,note
+system_peak_load_mw,system,23770.0,,,0.0,INFO,
+annual_load_mwh,system,117304609.0,,,0.0,INFO,
+objective_total_usd,system,4629532250.8094845,4629532250.8095,-1.52587890625e-05,4629532.2508095,PASS,rel diff 3.296e-15; tol rel 0.001; status.csv Objval (M$) = 4629.532251
+cost_cFix_usd,system,1927235740.2887242,1927235740.288725,-7.152557373046875e-07,23147661.254047498,PASS,reported; tolerance column = 0.5% of GenX objective (the unexplained-difference fail line)
+cost_cVar_usd,system,396734677.3392351,396734677.3392347,4.172325134277344e-07,23147661.254047498,PASS,reported; tolerance column = 0.5% of GenX objective (the unexplained-difference fail line)
+cost_cFuel_usd,system,2305399587.5159593,2305399587.515955,4.291534423828125e-06,23147661.254047498,PASS,reported; tolerance column = 0.5% of GenX objective (the unexplained-difference fail line)
+cost_cNSE_usd,system,162245.66556603916,162245.6655658855,1.5366822481155396e-07,23147661.254047498,PASS,reported; tolerance column = 0.5% of GenX objective (the unexplained-difference fail line)
+cost_cFix_usd,ma,1193356928.9999998,1193356929.0,-2.384185791015625e-07,23147661.254047498,PASS,reported
+cost_cFix_usd,ct,711087022.2887244,711087022.2887249,-4.76837158203125e-07,23147661.254047498,PASS,reported
+cost_cFix_usd,me,22791788.99999997,22791788.999999993,-2.2351741790771484e-08,23147661.254047498,PASS,reported
+capacity_new_mw,ma_natural_gas_combined_cycle,15766.999999999996,15767.0,-3.637978807091713e-12,237.70000000000002,PASS,
+capacity_new_mw,ct_natural_gas_combined_cycle,6360.592534154804,6360.592534154801,2.7284841053187847e-12,237.70000000000002,PASS,
+capacity_new_mw,me_natural_gas_combined_cycle,278.99999999999966,278.9999999999999,-2.2737367544323206e-13,237.70000000000002,PASS,
+capacity_new_mw,ma_solar_pv,0.0,-0.0,0.0,237.70000000000002,PASS,
+capacity_new_mw,ct_onshore_wind,1662.4710242424917,1662.4710242424958,-4.092726157978177e-12,237.70000000000002,PASS,
+capacity_new_mw,ct_solar_pv,0.0,-0.0,0.0,237.70000000000002,PASS,
+capacity_new_mw,me_onshore_wind,-0.0,-0.0,0.0,237.70000000000002,PASS,
+capacity_new_mw,ma_battery,-0.0,-0.0,0.0,237.70000000000002,PASS,
+capacity_new_mw,ct_battery,-0.0,-0.0,0.0,237.70000000000002,PASS,
+capacity_new_mw,me_battery,-0.0,-0.0,0.0,237.70000000000002,PASS,
+capacity_tech_total_in_our_build_range_mw,battery,0.0,0.0,0.0,237.70000000000002,PASS,"range [0.000, 0.931] unique=True"
+capacity_tech_total_in_our_build_range_mw,gas_cc,22406.5925341548,22406.5925341548,0.0,237.70000000000002,PASS,"range [22406.215, 22408.668] unique=True"
+capacity_tech_total_in_our_build_range_mw,solar_pv,0.0,0.0,0.0,237.70000000000002,PASS,"range [0.000, 0.094] unique=True"
+capacity_tech_total_in_our_build_range_mw,wind,1662.4710242424917,1662.4710242424958,-4.092726157978177e-12,237.70000000000002,PASS,"range [1659.941, 1663.476] unique=True"
+capacity_new_mw,system_total,24069.06355839729,24069.063558397294,-3.637978807091713e-12,237.70000000000002,PASS,
+energy_mwh[P],ma_natural_gas_combined_cycle,68044556.59850588,68044556.59850581,7.450580596923828e-08,1173046.09,PASS,
+energy_mwh[P],ct_natural_gas_combined_cycle,43294073.714790694,43294073.71479068,1.4901161193847656e-08,1173046.09,PASS,
+energy_mwh[P],me_natural_gas_combined_cycle,4559.2519448870025,4559.25194488706,-5.729816621169448e-11,1173046.09,PASS,
+energy_mwh[P],ma_solar_pv,0.0,0.0,0.0,1173046.09,PASS,
+energy_mwh[P],ct_onshore_wind,5961416.1898452155,5961416.189845227,-1.1175870895385742e-08,1173046.09,PASS,
+energy_mwh[P],ct_solar_pv,0.0,0.0,0.0,1173046.09,PASS,
+energy_mwh[P],me_onshore_wind,0.0,0.0,0.0,1173046.09,PASS,
+energy_mwh[P],ma_battery,-6.673123497218547e-10,0.0,-6.673123497218547e-10,1173046.09,PASS,
+energy_mwh[P],ct_battery,1.3483603752345122e-10,0.0,1.3483603752345122e-10,1173046.09,PASS,
+energy_mwh[P],me_battery,0.0,0.0,0.0,1173046.09,PASS,
+energy_mwh[P],system_total,117304605.75508669,117304605.7550866,8.940696716308594e-08,1173046.09,PASS,
+charge_mwh,ma_battery,-1.4792639781419977e-12,0.0,-1.4792639781419977e-12,1173046.09,PASS,reported (batteries not built)
+charge_mwh,ct_battery,2.2813145358739835e-10,0.0,2.2813145358739835e-10,1173046.09,PASS,reported (batteries not built)
+charge_mwh,me_battery,0.0,0.0,0.0,1173046.09,PASS,reported (batteries not built)
+mean_price_time_weighted_usd_mwh,ma,34.26022191780822,34.26022191780822,0.0,0.34260221917808215,PASS,rel diff 0.000e+00; tol rel 0.01
+mean_price_load_weighted_usd_mwh,ma,40.75053244812868,40.75053244812867,7.105427357601002e-15,0.40750532448128673,PASS,rel diff 1.744e-16; tol rel 0.01
+mean_price_time_weighted_usd_mwh,ct,31.191659543378996,31.19165954337901,-1.4210854715202004e-14,0.31191659543379013,PASS,rel diff 4.556e-16; tol rel 0.01
+mean_price_load_weighted_usd_mwh,ct,37.64636861401585,37.64636861401587,-2.1316282072803006e-14,0.3764636861401587,PASS,rel diff 5.662e-16; tol rel 0.01
+mean_price_time_weighted_usd_mwh,me,35.01983527092023,35.019835270920225,7.105427357601002e-15,0.35019835270920224,PASS,rel diff 2.029e-16; tol rel 0.01
+mean_price_load_weighted_usd_mwh,me,42.08964408822261,42.0896440882226,1.4210854715202004e-14,0.420896440882226,PASS,rel diff 3.376e-16; tol rel 0.01
+hourly_price_mismatch_hours,ma,0.0,0.0,0.0,0.0,INFO,0 of 1152 hours with |diff| > 1e-6 relative; max |diff| = 2.328e-10 $/MWh
+hourly_price_mismatch_hours,ct,0.0,0.0,0.0,0.0,INFO,0 of 1152 hours with |diff| > 1e-6 relative; max |diff| = 2.328e-10 $/MWh
+hourly_price_mismatch_hours,me,0.0,0.0,0.0,0.0,INFO,0 of 1152 hours with |diff| > 1e-6 relative; max |diff| = 2.365e-10 $/MWh
+nse_mwh,ma,0.0,0.0,0.0,1173046.09,PASS,tolerance = 1% of annual load [P]
+nse_mwh,ct,0.0,0.0,0.0,1173046.09,PASS,tolerance = 1% of annual load [P]
+nse_mwh,me,3.244913311320783,3.2449133113177098,3.0730973321624333e-12,1173046.09,PASS,tolerance = 1% of annual load [P]
+net_flow_mwh,ma_ct,-25691413.90463591,-25691413.904635906,-3.725290298461914e-09,1173046.09,PASS,"reported, tolerance 1% annual load; sign: GenX line i = our link i"
+net_flow_mwh,ma_me,11241656.503141802,11241656.503141802,0.0,1173046.09,PASS,"reported, tolerance 1% annual load; sign: GenX line i = our link i"

@@ -1,0 +1,81 @@
+{
+  "run_id": "a0c17445dbde476999add1d7c6f2813a",
+  "fingerprint": "12a47e8dcb03779eb89ef178d6bb35adb2c1a158ed5ef87924bf00d130a5feb2",
+  "fingerprint_sha256": "12a47e8dcb03779eb89ef178d6bb35adb2c1a158ed5ef87924bf00d130a5feb2",
+  "valid": true,
+  "case_id": "genx_3zone",
+  "formulation_version": "F-0.7",
+  "schema_version": "S-0.1",
+  "git_commit": "634b4a4f2ae3855d96509e9023c8d2de3f669498",
+  "dirty_diff_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "solver": "highs",
+  "solver_version": "1.16.0",
+  "solver_options": {
+    "solver": "simplex",
+    "simplex_strategy": 1,
+    "presolve": "off",
+    "run_crossover": "on",
+    "parallel": "off",
+    "threads": 1,
+    "random_seed": 0,
+    "primal_feasibility_tolerance": 1e-09,
+    "dual_feasibility_tolerance": 1e-09
+  },
+  "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.5",
+    "highspy": "1.16.0",
+    "pyyaml": "6.0.3",
+    "capex": "0.1.0"
+  },
+  "seed": 0,
+  "timestamp": "2026-12-21T01:51:19.188048+00:00",
+  "solve_time_s": 0.6412350450000304,
+  "rows": 21894,
+  "cols": 24205,
+  "nnz": 68919,
+  "status": "Optimal",
+  "excluded_links": [],
+  "crossover_ran": false,
+  "machine": {
+    "nproc": 4,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "mem_total_mb": 15983,
+    "os_image": "Ubuntu 24.04.5 LTS",
+    "python": "3.12.16",
+    "highs": "1.16.0",
+    "threads": 1
+  },
+  "stage_s": {
+    "load": 0.2070745190001162,
+    "ts": 0.10884407399998963,
+    "build": 0.0045222950000152196,
+    "solve": 0.6412350450000304,
+    "presolve": null,
+    "crossover": null,
+    "audit": 0.4881762919999346,
+    "write": 0.25403696900002615
+  },
+  "iterations": {
+    "simplex": 19952,
+    "ipm": 0,
+    "crossover": 0
+  },
+  "stage_rss_mb": {
+    "load": 139.86328125,
+    "build": 143.3125,
+    "solve": 172.1484375,
+    "audit": 172.3984375,
+    "write": 172.44140625
+  },
+  "z_total_usd_yr": 4629532250.809482,
+  "z0_usd_yr": 0.0,
+  "health": "warn",
+  "scaling": {
+    "k_p": 0.001,
+    "k_c": 1e-06,
+    "s_obj": 1.0
+  }
+}

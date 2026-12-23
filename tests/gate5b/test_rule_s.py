@@ -131,3 +131,20 @@ def test_rule_s_x_n(n, staged_solve):
         return                                           # non-unique level: compared by Z only (done above)
     for c, xi in zip(cs, x):
         assert got[c["id"]] == pytest.approx(xi, rel=1e-6), (n, c["id"], got[c["id"]], xi)
+
+
+def test_rule_s_x16_with_shoulder_k4(staged_solve):
+    """gate-6.md section 3 rule 4 (G6-4r, DECISIONS 98): rule S stays exact on `_green_cp` with `ts.shoulder` on at the frozen
+    (N, k) = (16, 4), H = 100 (formulation F-0.7 7.1.3a). The four shoulder blocks enter with w = 1, so the run's own weighted
+    curve (post-aggregation hours and weights) is the reference, exactly as for X(n)."""
+    sw = {**g.x_switches(16), "ts.shoulder.k": 4, "ts.shoulder.hours": 100}
+    sv, d = staged_solve(CASE, "x16k4", switches=sw, version="F-0.7")
+    load, w = sv.case.demand[0].ravel(), np.repeat(sv.case.w, 72)
+    assert int((sv.case.w == 1.0).sum()) >= 4, "the four shoulder periods carry w = 1"
+    cs, x, taus, flags, z, got = judge(sv, load, w, g.CASES / CASE)
+    assert min(x) > 0, "non-vacuity at (16, 4)"
+    assert sv.z_lp == pytest.approx(z, rel=1e-7), (sv.z_lp, z)
+    if any(flags):
+        return
+    for c, xi in zip(cs, x):
+        assert got[c["id"]] == pytest.approx(xi, rel=1e-6), (c["id"], got[c["id"]], xi)

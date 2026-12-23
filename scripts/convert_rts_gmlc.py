@@ -372,7 +372,7 @@ def write_x_case(out_x: Path, out_base: Path, resources: pd.DataFrame, availabil
     shared = {k: rel + FILES[k] for k in ("periods", "zones", "links", "fuel_map", "fuel_prices", "fuel_prices_meta")}
     write_case(out_x, "rts_gmlc_x", "RTS-GMLC expansion variant: full fleet (3 zones, incl. CSP and storage) + stylised candidates (gas CT/CC, wind, PV, "
                "4-h battery, 100-h LDES) per zone, load x 1.15 plus a flat 2,500 MW block, small coal/oil steam units retired (P15 stress design), full year 2020 as 122 blocks of 72 h; Gate 5 X0/X(n)",
-               owned, shared, {}, cells_x, xnotes, finance_default="x_simple_crf", formulation_version="F-0.6")
+               owned, shared, {}, cells_x, xnotes, finance_default="x_simple_crf", formulation_version="F-0.7")   # DECISIONS 95(2)
     (out_x / "README.md").write_text(X_README.format(n=len(new_res), factor=X_LOAD_FACTOR, flat=X_FLAT_MW, nret=len(retire_ids), retmw=ret_mw))
 
 

@@ -7,8 +7,10 @@ X0: not available -> Q2, Q3, Q3g, Q16, Q17, Q18 not judged
 Q15 = 0.001694 (limit 0.05) PASS; full W1/mean = 0.4515
 
 ### X(16)  Z = 1,660,011,588.80
+Q15 = 0.001242 (limit 0.05) PASS; full W1/mean = 0.4446
 
 ### X(24)  Z = 1,667,642,337.21
+Q15 = 0.001112 (limit 0.05) PASS; full W1/mean = 0.281
 
 ## n-convergence (information only)
 ## rts_gmlc_x_lcstor: new MW by tech

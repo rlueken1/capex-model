@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import F06_FORMULATION, SCHEMA_VERSION, perf, ts
+from . import F06_FORMULATIONS, SCHEMA_VERSION, perf, ts
 from .audit import assumptions, duals, network
 from .audit.fingerprint import Fingerprint, run_fingerprint
 from .audit.report import HealthReport, health_report
@@ -90,7 +90,7 @@ def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Sta
 
 def fingerprint_of(sv: Solved, health: HealthReport) -> Fingerprint:
     s = sv.lp.scaling
-    basis_ok = sv.sol.basis_valid or sv.case.formulation_version != F06_FORMULATION    # F-0.6: no basis = timing record
+    basis_ok = sv.sol.basis_valid or sv.case.formulation_version not in F06_FORMULATIONS    # F-0.6: no basis = timing record
     return run_fingerprint(sv.case, sv.sol, {"k_p": s.k_p, "k_c": s.k_c, "s_obj": s.s_obj},
                            valid=health.audit.conditioning.worst != "fail" and basis_ok)
 

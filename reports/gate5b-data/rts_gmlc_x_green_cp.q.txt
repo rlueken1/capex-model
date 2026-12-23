@@ -25,12 +25,20 @@ Q2 = 3.187e-03 (limit 0.02) PASS
                x        x0     diff    limit    ok  x0_total_share  range_pending
 gas_cc  8100.679  8121.956   21.277  812.196  True           0.706           True
 gas_ct  3167.575  3386.936  219.361  338.694  True           0.294           True
+Q15 = 0.0005001 (limit 0.05) PASS; full W1/mean = 0.3466
+Q16 (Z_FY on X0 basis = 3,643,775,893.81; raw FY total 2,267,446,006.88) = 9.096e-03 (limit 0.01, >= 0 by C8) PASS
+Q17 USE_FY = 8,856.4579 MWh vs limit 3,092.6012 (USE_X0 2,421.8696, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 36, X0 13
+Q18 q05 err = 0 $/MWh (0 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 7.559e-05 (info)
 
 ### X(24)  Z = 3,599,121,792.29
 Q2 = 3.270e-03 (limit 0.02) PASS
                x        x0     diff    limit    ok  x0_total_share  range_pending
 gas_cc  8140.456  8121.956   18.500  812.196  True           0.706           True
 gas_ct  3247.743  3386.936  139.193  338.694  True           0.294           True
+Q15 = 0.0003911 (limit 0.05) PASS; full W1/mean = 0.2707
+Q16 (Z_FY on X0 basis = 3,619,883,263.14; raw FY total 2,230,026,020.42) = 2.479e-03 (limit 0.01, >= 0 by C8) PASS
+Q17 USE_FY = 4,893.6977 MWh vs limit 3,092.6012 (USE_X0 2,421.8696, E_annual 65,264,169) FAIL; USE weighted zone-hours FY 28, X0 13
+Q18 q05 err = 0 $/MWh (0 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 1.89e-05 (info)
 
 ## n-convergence (information only)
 ## rts_gmlc_x_green_cp: new MW by tech

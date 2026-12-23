@@ -162,14 +162,19 @@ def _line_dual_violation(sv: Solved, g: Grid, mu: np.ndarray) -> float:
 
 def _rent_residual(g: Grid, pi: np.ndarray, inj: np.ndarray, mu: np.ndarray, f: np.ndarray) -> float:
     """Congestion-rent identity per rent-component hour: sum_{n in C} pi (-inj) = sum_{l in C} mu f (AC lines and DC
-    links; inj excludes DC flows), relative to max(1, |sum mu f|); the maximum over (C,p,t), so residuals of different
-    components cannot cancel. With no DC link a component is an island (formulation 7.4a.5)."""
+    links; inj excludes DC flows), relative to the gross size of the terms, max(1, sum |pi inj|, sum |mu f|) (F-0.7 amdt 2,
+    DECISIONS 99: an uncongested hour has sum mu f ~ 0 while sum pi (-inj) cancels terms of ~1e5 $/h to round-off); the
+    maximum over (C,p,t), so residuals of different components cannot cancel. With no DC link a component is an island
+    (formulation 7.4a.5)."""
     n_comp = int(g.rent.max()) + 1
     lhs = np.zeros((n_comp, *pi.shape[1:]))
-    rhs = np.zeros_like(lhs)
+    rhs, gross_l, gross_r = np.zeros_like(lhs), np.zeros_like(lhs), np.zeros_like(lhs)
     np.add.at(lhs, g.rent, pi * -inj)
     np.add.at(rhs, g.rent[g.origin], mu * f)
-    return float((np.abs(lhs - rhs) / np.maximum(1.0, np.abs(rhs))).max(initial=0.0))
+    np.add.at(gross_l, g.rent, np.abs(pi * inj))
+    np.add.at(gross_r, g.rent[g.origin], np.abs(mu * f))
+    scale = np.maximum(1.0, np.maximum(gross_l, gross_r))
+    return float((np.abs(lhs - rhs) / scale).max(initial=0.0))
 
 
 def _ref_angle_rows_ok(sv: Solved, g: Grid) -> np.ndarray:
