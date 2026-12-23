@@ -1,0 +1,44 @@
+{
+ "rts_gmlc_x_rep4_X12{}": {
+  "rows": 595416,
+  "cols": 599408,
+  "nnz": 1719156,
+  "load_s": 4.4,
+  "build_s": 0.117
+ },
+ "rts_gmlc_x_rep7_X12{}": {
+  "rows": 1041978,
+  "cols": 1049612,
+  "nnz": 3009819,
+  "load_s": 9.51,
+  "build_s": 0.207
+ },
+ "rts_gmlc_x_tr8_X12{}": {
+  "rows": 350160,
+  "cols": 327823,
+  "nnz": 1073165,
+  "load_s": 1.58,
+  "build_s": 0.066
+ },
+ "rts_gmlc_x_nodal_X8{}": {
+  "rows": 282288,
+  "cols": 324559,
+  "nnz": 903448,
+  "load_s": 5.5,
+  "build_s": 0.06
+ },
+ "rts_gmlc_x_nodal_X12{}": {
+  "rows": 423408,
+  "cols": 486703,
+  "nnz": 1355068,
+  "load_s": 5.92,
+  "build_s": 0.088
+ },
+ "rts_gmlc_x_nodal_X12{'tx.model': 'transport'}": {
+  "rows": 318864,
+  "cols": 423631,
+  "nnz": 1043164,
+  "load_s": 6.14,
+  "build_s": 0.069
+ }
+}

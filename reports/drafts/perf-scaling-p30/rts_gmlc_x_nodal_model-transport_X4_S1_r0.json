@@ -1,0 +1,50 @@
+{
+ "case": "rts_gmlc_x_nodal_model-transport",
+ "n": 4,
+ "solver": "S1",
+ "options": {
+  "presolve": "on"
+ },
+ "extra_switches": {
+  "tx.model": "transport"
+ },
+ "rows": 106320,
+ "cols": 141391,
+ "nnz": 347885,
+ "highs_run_time_s": 53.99320363998413,
+ "simplex_iter": 132762,
+ "ipm_iter": 0,
+ "crossover_iter": 0,
+ "pdlp_iter": 0,
+ "status": "Optimal",
+ "objective": 1645.6436638247924,
+ "basis_valid": true,
+ "health": "warn",
+ "health_fail": [],
+ "new_mw": {
+  "x_b102_gas_cc": 189.6,
+  "x_b102_gas_ct": 400.7,
+  "x_b202_gas_cc": 588.1,
+  "x_b207_gas_cc": 36.7,
+  "x_b218_gas_ct": 633.1,
+  "x_b301_gas_cc": 52.7,
+  "x_b313_gas_ct": 947.4
+ },
+ "t": {
+  "ts": 3.2227741050000986,
+  "load": 1.4352435559999321,
+  "build": 0.022724402000221744,
+  "solve": 53.99320363998413,
+  "audit": 1.4033764739997423,
+  "write": 4.781774364999819
+ },
+ "rss_mb": {
+  "load": 253.1171875,
+  "ts": 253.1171875,
+  "build": 253.515625,
+  "solve": 391.2890625,
+  "audit": 410.06640625,
+  "write": 506.02734375
+ },
+ "wall_s": 65.72138243499967
+}

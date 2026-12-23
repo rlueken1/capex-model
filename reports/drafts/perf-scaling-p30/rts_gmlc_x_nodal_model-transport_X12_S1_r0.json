@@ -1,0 +1,1 @@
+{"case": "rts_gmlc_x_nodal_model-transport", "n": 12, "solver": "S1", "extra_switches": {"tx.model": "transport"}, "error": "skipped (not run): X8 timed out at 330 s; size from build only", "wall_s": 0}

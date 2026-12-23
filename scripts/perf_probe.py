@@ -4,6 +4,10 @@
                                                                writes DIR/<case>_X<n>_<solver>_r<k>.json
   table DIR                                                    markdown summary (median over repeats) on stdout
   machine                                                      machine record as JSON on stdout
+  fit DIR [--solver S2]                                        P30: t = a*nnz^b per dimension (periods, zones/rep,
+                                                               candidates/tr, nodal), flags b > 1.5 and build > solve
+  probe ... --set tx.model=transport                           extra case switches (P30: nodal transport variant);
+                                                               the record and file name carry a tag
 
 Stages X(n) exactly as scripts/gate5_fullyear.py (F-0.5 variant, ts.mode clustered, ts.n_periods n) and times, in-process:
 load (case read + validation), ts (the aggregation inside load_case, timed by wrapping capex.ts.apply), LP build, solve
@@ -112,7 +116,19 @@ def highs_solve(lp, options: dict, log_path: Path):
     return solution, rec
 
 
-def child(case: str, n: int, solver: str, out_json: Path) -> None:
+def _parse_set(items: list[str]) -> dict:
+    out = {}
+    for it in items or []:
+        k, v = it.split("=", 1)
+        out[k] = v
+    return out
+
+
+def _tag(extra: dict) -> str:
+    return "".join(f"_{k.split('.')[-1]}-{v}" for k, v in sorted(extra.items()))
+
+
+def child(case: str, n: int, solver: str, out_json: Path, extra: dict | None = None) -> None:
     import capex.data as cdata
     from capex.audit.report import health_report
     from capex.audit.solved import Solved
@@ -132,10 +148,11 @@ def child(case: str, n: int, solver: str, out_json: Path) -> None:
             t_ts[0] += time.perf_counter() - t0
 
     cdata.tsmod.apply = timed_apply
-    rec: dict = {"case": case, "n": n, "solver": solver, "options": SOLVERS[solver]}
+    extra = extra or {}
+    rec: dict = {"case": case + _tag(extra), "n": n, "solver": solver, "options": SOLVERS[solver], "extra_switches": extra}
     t, rss = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
-        case_dir = stage_variant(case, f"X{n}", {"ts.mode": "clustered", "ts.n_periods": n}, Path(tmp))
+        case_dir = stage_variant(case, f"X{n}", {"ts.mode": "clustered", "ts.n_periods": n, **extra}, Path(tmp))
         t0 = time.perf_counter()
         cs = cdata.load_case(case_dir)
         load_all = time.perf_counter() - t0
@@ -174,24 +191,26 @@ def _new_mw(cap) -> dict:
     return {str(k): round(float(v), 1) for k, v in g.items()}
 
 
-def probe(case: str, ns: list[int], solvers: list[str], repeats: int, out: Path, timeout: int) -> None:
+def probe(case: str, ns: list[int], solvers: list[str], repeats: int, out: Path, timeout: int,
+          extra: dict | None = None) -> None:
+    extra = extra or {}
     out.mkdir(parents=True, exist_ok=True)
     for n in ns:
         for s in solvers:
             for k in range(repeats):
-                path = out / f"{case}_X{n}_{s}_r{k}.json"
+                path = out / f"{case}{_tag(extra)}_X{n}_{s}_r{k}.json"
                 if path.exists():
                     continue
                 t0 = time.monotonic()
                 try:
-                    proc = subprocess.run([sys.executable, __file__, "_child", case, str(n), s, str(path)],
+                    proc = subprocess.run([sys.executable, __file__, "_child", case, str(n), s, str(path), json.dumps(extra)],
                                           capture_output=True, text=True, timeout=timeout)
-                    err = proc.returncode and proc.stderr[-2000:]
+                    err = proc.returncode and (proc.stderr[-2000:] or f"exit code {proc.returncode}")
                 except subprocess.TimeoutExpired:
                     err = f"timeout after {timeout}s"
                 wall = time.monotonic() - t0
                 if err:
-                    path.write_text(json.dumps({"case": case, "n": n, "solver": s, "error": err, "wall_s": wall}))
+                    path.write_text(json.dumps({"case": case + _tag(extra), "n": n, "solver": s, "error": err, "wall_s": wall}))
                     print(f"{case} X{n} {s} r{k}: ERROR {str(err)[-300:]}", flush=True)
                     break
                 rec = json.loads(path.read_text())
@@ -225,10 +244,51 @@ def table(out: Path) -> str:
     return "\n".join(lines)
 
 
+# P30 dimensions: label -> (members as (case, n)); the base point rts_gmlc_x X(12) anchors rep and tr.
+DIMENSIONS = {
+    "periods (rts_gmlc_x, n)": [("rts_gmlc_x", n) for n in (4, 8, 12, 16, 24, 32, 48)],
+    "zones (rep, n=12)": [("rts_gmlc_x", 12)] + [(f"rts_gmlc_x_rep{m}", 12) for m in (2, 4, 7)],
+    "candidates (tr, n=12)": [("rts_gmlc_x", 12)] + [(f"rts_gmlc_x_tr{m}", 12) for m in (2, 4, 8)],
+    "nodal dcpf (n=4,8,12)": [("rts_gmlc_x_nodal", n) for n in (4, 8, 12)],
+    "nodal transport (n=4,8,12)": [("rts_gmlc_x_nodal_model-transport", n) for n in (4, 8, 12)],
+}
+
+
+def fit(dirs: list[Path], solver: str) -> str:
+    """Least squares on log t = log a + b log nnz per dimension (median solve over repeats); flags per gate-5b §8."""
+    import numpy as np
+    recs: dict = {}
+    for d in dirs:
+        for p in sorted(d.glob("*.json")):
+            r = json.loads(p.read_text())
+            if r.get("solver") == solver and "error" not in r:
+                recs.setdefault((r["case"], r["n"]), []).append(r)
+    lines = ["| dimension | points | nnz range | solve s range | b (solve) | b (wall) | flag b > 1.5 | build > solve |",
+             "|---|---|---|---|---|---|---|---|"]
+    for name, members in DIMENSIONS.items():
+        pts = []
+        for key in members:
+            rs = recs.get(key)
+            if rs:
+                pts.append((rs[0]["nnz"], statistics.median(r["t"]["solve"] for r in rs),
+                            statistics.median(r["wall_s"] for r in rs), statistics.median(r["t"]["build"] for r in rs)))
+        if len(pts) < 2:
+            lines.append(f"| {name} | {len(pts)} | | | | | not enough points | |")
+            continue
+        x = np.log([p[0] for p in pts])
+        b_s = float(np.polyfit(x, np.log([p[1] for p in pts]), 1)[0])
+        b_w = float(np.polyfit(x, np.log([p[2] for p in pts]), 1)[0])
+        bs = [p for p in pts if p[3] > p[1]]
+        lines.append(f"| {name} | {len(pts)} | {min(p[0] for p in pts):,}–{max(p[0] for p in pts):,} | "
+                     f"{min(p[1] for p in pts):.1f}–{max(p[1] for p in pts):.1f} | {b_s:.2f} | {b_w:.2f} | "
+                     f"{'**warn**' if b_s > 1.5 else 'no'} | {'**yes**' if bs else 'no'} |")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "_child":
-        child(argv[1], int(argv[2]), argv[3], Path(argv[4]))
+        child(argv[1], int(argv[2]), argv[3], Path(argv[4]), json.loads(argv[5]) if len(argv) > 5 else {})
         return 0
     ap = argparse.ArgumentParser(prog="perf_probe")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -239,12 +299,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--timeout", type=int, default=1800)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="extra case switch")
     t = sub.add_parser("table")
     t.add_argument("out", type=Path)
     sub.add_parser("machine")
+    f = sub.add_parser("fit")
+    f.add_argument("dirs", type=Path, nargs="+")
+    f.add_argument("--solver", default="S2")
     a = ap.parse_args(argv)
     if a.cmd == "probe":
-        probe(a.case, a.n, a.solvers, a.repeats, a.out, a.timeout)
+        probe(a.case, a.n, a.solvers, a.repeats, a.out, a.timeout, _parse_set(a.set))
+    elif a.cmd == "fit":
+        print(fit(a.dirs, a.solver))
     elif a.cmd == "table":
         print(table(a.out))
     else:
