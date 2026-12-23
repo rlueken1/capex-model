@@ -721,3 +721,5 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   carries D7-1..D7-7 (presolve default, Q20 scarcity rent, robustness, `_lcstor` X0, `_hgas` timing, 5.0 GiB, PRM-off regression).
   Findings F7-0-1 (T7e off by (1+ρ) under the draft DF, checked numerically), F7-0-2, F7-0-3 (nnz ∝ N² if K inline). New toys T7i, T7q.
   STATUS → AWAITING_OWNER_REVIEW (gate-7.md §10, 14 questions). No src/capex/ or cases/ change; no tests run; no results refresh.
+- 2026-12-23 ~19:20 UTC (owner live reply in the G7-0 session): "Approve" → DECISIONS 102, yes to all 14 gate-7.md §10 questions.
+  gate-7.md frozen; G7-1..G7-12 entered in PLAN.md; STATUS → IN_PROGRESS; next gate item G7-1 (presolve default). No code change, no tests.

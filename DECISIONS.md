@@ -825,3 +825,15 @@
     `ts.shoulder` on when `ra.prm` lands. (9) Gate 7 (multi-year core) opens on branch `gate-7` from `gate-6`; its criteria are drafted
     first (G7-0) and need owner approval.
 
+
+102. **Owner, 2026-12-23 (live reply after the G7-0 run): Gate 7 criteria approved — "Approve"** = yes to all 14 questions of
+    `docs/gates/gate-7.md` §10, all as recommended. `gate-7.md` is frozen. (1) Scope: `my.*` (perfect foresight, shared periods,
+    truncate) + `ra.prm` + `rts_gmlc_x_my` (+`_prm`) + `pjm_scale_synth` + carries D7-1..D7-7; foresight modes, per-year periods and GenX
+    multi-stage stay in Gate 8. (2) D7-1 presolve-on default is the first item; its golden refresh counts as the gate-boundary refresh
+    (DECISIONS 63(13)), done once from gate-6 code + that change only. (3) F7-0-1: $\text{DF}(\tau)=(1+\rho)^{-(\tau-y_1)}$ (base year
+    undiscounted) for every annual cost; T7e restated as $(1+\rho)\,I\,\text{DF}(v)$. (4) Toys T7i, T7q and the RTS year-collapse check added.
+    (5) `ra.prm` code only after the `my.*` toys pass; both switches default off this gate. (6) `rts_gmlc_x_my` data as §4 C7-1, no age
+    retirement (F7-0-2), all `assumed`. (7) Q20: $|R^{FY}_{pk}-C^{fix}_{pk}|/C^{fix}_{pk}\le0.15$; top-5% W1 reported. (8) Robustness: load ×1.05
+    with tapered peak stretch, alternate year by within-month week resampling. (9) `_lcstor` X0 route presolve → IPM → `_lcstor_1z`.
+    (10) Memory 5.0 GiB per job (warn 4.0). (11) Stress: $N_y=4$ ≤ 30 min on Actions, nnz exponent 0.95–1.10. (12) RTS multi-year ≤ 60 min,
+    Actions only. (13) Work order G7-1 … G7-12 (gate-7.md §8). (14) F7-0-3: capacity-by-year column + `cap_acc[r,y]` row under `multi`.

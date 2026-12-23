@@ -1,7 +1,7 @@
 # PLAN
 
-STATUS: AWAITING_OWNER_REVIEW
-CURRENT GATE: 7 (multi-year expansion core, perfect foresight) — criteria drafted (G7-0, `docs/gates/gate-7.md` §10, 14 questions), awaiting owner approval; branch `gate-7` (from `gate-6`)
+STATUS: IN_PROGRESS
+CURRENT GATE: 7 (multi-year expansion core, perfect foresight) — criteria approved by owner 2026-12-23 (DECISIONS 102, `docs/gates/gate-7.md` frozen); branch `gate-7` (from `gate-6`)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
 GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
@@ -62,13 +62,28 @@ Weekend items, Gates 2–5 items, finished prep items and old "Next" notes: `rep
 ## Gate 7 work items — branch `gate-7` (from `gate-6`, 2026-12-23, DECISIONS 101)
 Scope: PLAN gate table row 7 (multi-year core, perfect foresight; design `docs/drafts/multi-year-design.md`) plus the Gate 6 carries
 (DECISIONS 101(5)–(8)). Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90);
-every feature has a switch, ablation identity test and complexity-ledger row. Items after G7-0 are written once the criteria are approved.
+every feature has a switch, ablation identity test and complexity-ledger row. Items G7-1..G7-12 from gate-7.md §8 (approved DECISIONS 102); strictly in order.
 - [x] G7-0 Formulation lead [Opus], branch `gate-7`, ≤ 1 subagent: draft `docs/gates/gate-7.md` from gate row 7 and
   `docs/drafts/multi-year-design.md` (model years, discounted year weights, vintages, lifetimes, horizon-end truncation; toys T7a–e, T7g, T7h;
   `my.mode=single` = Gate 6 LP identity; RTS-GMLC 3 model years + tail; `ra.prm` off = Gate 6 LP; PJM-scale stress case) and the carries:
   F6-R-1 upper-tail/scarcity-rent metric, F6-R-2 robustness, C6-1 `_lcstor` X0, F6-A-1 `_hgas` cost, presolve-on default switch after a
   goldens/health rerun (incl. `_tr4`/`_tr8` Actions timings, P30), GiB memory target, PRM-off X-family regression with `ts.shoulder` on;
   decision list for the owner → STATUS: AWAITING_OWNER_REVIEW (criteria approval) and push the questions to Roger.
+- [ ] G7-1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (D7-1, not a feature; DECISIONS 90): presolve on as solver
+  default; re-solve every golden and X-family case ($Z$ rel 1e-9, health/C1–C9/UNEXPLAINED unchanged, canonical outputs equal or degenerate
+  vertex explained per file); refresh goldens once (DECISIONS 102(2)); dispatch `_tr4`/`_tr8` Actions timings (≥ 3 samples), > 1.2× = finding.
+- [ ] G7-2 Formulation lead [Opus]: F-0.8 — §7.0 multi-year (F7-0-1..3), §7.9 `ra.prm`, toys T7a–e, g, h, i, T7p, T7q; data-schema tables
+  (gate-7.md §8); benchmarks Q20; DECISIONS entry.
+- [ ] G7-3 Verifier [Sonnet]: `my.*` tests from F-0.8 (toys, identity, checks a–f, mutations); strict xfail until code exists.
+- [ ] G7-4 Builder [Sonnet]: `my.*` in `src/capex/` (`econ.pv_factor`, vintaged LP with `cap_acc`, outputs, checks); fast tier green.
+- [ ] G7-5 Verifier [Sonnet]: `ra.prm` tests (T7p, T7q, inert, M11/M12, precheck). Needs G7-3/G7-4 `my.*` toys passing.
+- [ ] G7-6 Builder [Sonnet]: `ra.prm` in `src/capex/`, `capacity_price.csv`, dashboard highlight for κ.
+- [ ] G7-7 Data lead [Sonnet]: `rts_gmlc_x_my` (+ `_prm`, collapse variant), ELCC/IRM provenance, `pjm_scale_synth` generator.
+- [ ] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs + ρ sensitivity + D7-7 PRM-off regression; evidence A–C.
+- [ ] G7-9 Verifier [Sonnet], Actions: D7-2 Q20, D7-3 robustness.
+- [ ] G7-10 Builder [Sonnet], Actions: D7-4 `_lcstor` X0, D7-5 `_hgas` timing, C7-2 stress study, D7-6 memory; performance ledger.
+- [ ] G7-11 Formulation lead [Opus]: spec trace `reports/gate-7-spec-trace.md` (A1–A10 for both blocks).
+- [ ] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -90,4 +105,7 @@ Three spec findings in the design draft, each with a recommendation: F7-0-1 disc
 commissioning years in RTS-GMLC (no age retirement, assumed), F7-0-3 capacity-by-year column so LP size stays linear in N.
 On approval: enter work items G7-1..G7-12 (gate-7.md §8) here and set IN_PROGRESS; first item G7-1 presolve-on default.
 Until then runs do prep P31.
+
+**2026-12-23 owner "Approve" (live, DECISIONS 102):** Gate 7 criteria frozen; STATUS IN_PROGRESS. **Next gate item: G7-1** (presolve-on
+default + golden rerun). Prep P31 runs only when a gate item is claimed.
 Prep P31 still open (runs when a gate item is claimed or STATUS is AWAITING_OWNER_REVIEW).

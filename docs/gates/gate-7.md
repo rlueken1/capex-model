@@ -1,7 +1,7 @@
 # Gate 7 — Multi-year expansion core (perfect foresight) + `ra.prm` + Gate 6 carry: exit criteria
 
-Status: **DRAFT (G7-0, formulation lead, Opus, 2026-12-23, scheduled). Not approved.** Owner approves or edits §10; after
-approval the file is frozen (docs/gates/README.md). Branch `gate-7` (from `gate-6`, DECISIONS 101(9)). Spec base: F-0.7 +
+Status: **APPROVED by owner 2026-12-23 (DECISIONS 102, "Approve": yes to all 14 §10 questions as recommended). Frozen** —
+criteria do not move (docs/gates/README.md). Drafted in G7-0 (formulation lead, Opus, 2026-12-23). Branch `gate-7` (from `gate-6`, DECISIONS 101(9)). Spec base: F-0.7 +
 amendments 1–3; the multi-year core and `ra.prm` land as **F-0.8** (G7-2). Inputs: PLAN gate row 7,
 `docs/drafts/multi-year-design.md` (O1–O12 approved, DECISIONS 43, 75(3)), `docs/drafts/architecture-spec.md` §B (O1–O6
 approved, DECISIONS 75(1)), Gate 6 carries (DECISIONS 101(2), (5)–(8)). Tags: **[P]** proposed tolerance, owner confirms;
