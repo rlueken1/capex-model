@@ -2,6 +2,8 @@
 and (F-0.7, `ts.shoulder.k` > 0) `ts.shoulder` with the info `ts.shoulder_short`."""
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 
 from .. import econ
@@ -116,16 +118,48 @@ def _system_nl(demand: np.ndarray, avail: np.ndarray, k0: np.ndarray) -> np.ndar
     return demand.sum(axis=0) - np.tensordot(k0, avail, axes=(0, 0))
 
 
+@dataclass(frozen=True)
+class _Pick:
+    """The audit's own 7.1.3a result (amendment 3 item 4): H, L*, k, chosen blocks (0-based, greedy order), coverage."""
+    hours: int
+    l_star: float
+    k: int
+    blocks: tuple[int, ...]
+    coverage: float
+
+    @property
+    def k_eff(self) -> int:
+        return len(self.blocks)
+
+
+def _audit_select(nl: np.ndarray, forced: set[int], hours: int, k: int) -> _Pick:
+    """7.1.3a steps 1-5 written independently of `capex.ts.shoulder.select` (F-0.7 amendment 3 item 4): plain Python sort of
+    (-NL, j, h) over all full-block hours, then the greedy rule by (-c_j, -max_h NL_j, j)."""
+    n_blocks, n_h = nl.shape
+    if hours > n_blocks * n_h:
+        raise ValueError(f"ts.shoulder.hours = {hours} exceeds {n_blocks * n_h} full-block hours")
+    ranked = sorted(((-float(nl[j, h]), j, h) for j in range(n_blocks) for h in range(n_h)))[:hours]
+    c: dict[int, int] = {}
+    for _, j, _h in ranked:
+        c[j] = c.get(j, 0) + 1
+    peak = {j: max(float(x) for x in nl[j]) for j in c}
+    pool = [(-c[j], -peak[j], j) for j in c if j not in forced]
+    chosen = tuple(j for _, _, j in sorted(pool)[:k])
+    covered = sum(n for j, n in c.items() if j in forced or j in chosen)
+    return _Pick(hours, -ranked[-1][0], k, chosen, covered / hours)
+
+
 def shoulder_checks(case: Case) -> list[dict]:
     """`ts.shoulder` (7.1.3a, 8.13): recompute T*, c_j, the greedy list, k_eff and coverage from the source case; the periods
     with reason `shoulder` must be exactly that list, forced, w = 1, mapped only to themselves in `block_map`, and carry the
-    source block's system net load unscaled. Value = number of violations. Info `ts.shoulder_short` when k_eff < k."""
+    source block's system net load unscaled. The selection is the audit's own code (`_audit_select`, F-0.7 amendment 3 item 4),
+    never the production `capex.ts.shoulder.select`. Value = number of violations. Info `ts.shoulder_short` when k_eff < k."""
     cfg, per = case.ts.config, case.ts.periods
     src, fleet = read_source(case.tables, days_in_year(case.model_year), list(case.zones)), read_fleet(case.tables)
     reasons = per["forced_reason"].fillna("").astype(str).to_numpy()
     is_sh = reasons == shoulder_mod.REASON
     other = {int(j) for j, r in zip(case.ts.rep_block, reasons) if r and r != shoulder_mod.REASON}
-    sh = shoulder_mod.select(shoulder_mod.system_net_load(src, fleet), other, cfg.shoulder_hours, cfg.shoulder_k)
+    sh = _audit_select(shoulder_mod.system_net_load(src, fleet), other, cfg.shoulder_hours, cfg.shoulder_k)
     got = sorted(int(j) for j in case.ts.rep_block[is_sh])
     bad = int(got != sorted(sh.blocks))
     pids = np.asarray(list(case.periods))[is_sh]

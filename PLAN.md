@@ -151,10 +151,12 @@ reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds st
   **Done 2026-12-22: code matches F-0.7 + amdts 1–2 except F6-10-1 (`ts.shoulder` check calls the production `select`, so a code-level M23
   passes; X-family (16, 4) selections equal the independent reference, no evidence number changes). F-0.7 amdt 3 (DECISIONS 100) closes the
   8 G6-2 ambiguities, DECISIONS 97 points, pre15 ties; presolve label: no edit (owner question for G6-11).**
-- [~] G6-10-fix1 Fix item [Sonnet] builder + verifier subagent [Sonnet], branch `gate-6` (F6-10-1; DECISIONS 90, one session; no new case): (claimed 2026-12-23T00:42:00Z)
+- [x] G6-10-fix1 Fix item [Sonnet] builder + verifier subagent [Sonnet], branch `gate-6` (F6-10-1; DECISIONS 90, one session; no new case):
   own selection code in `capex/audit/ts.py` (no call of `capex.ts.shoulder.select`; source reader and `system_net_load` may be shared,
   formulation F-0.7 amdt 3 (4)); verifier writes from amdt 3 (4)–(5) only, without reading the fix diff: code-level M23 (monkeypatch the
   production ranking key) must fail `ts.shoulder` on T6s k = 1, plus T6s-b tie order. Fast tier green; results refresh (audit code changed).
+  **Done 2026-12-23: `capex.audit.ts._audit_select` (own sort + greedy, shares only `read_source`/`read_fleet`/`system_net_load`);
+  verifier `tests/test_g6_10_fix1.py` 10/10 (code-level M23 on T6s k = 1, 2 now fails `ts.shoulder`; T6s-b tie order; 2 tie-order faults caught).**
 - [ ] G6-11 PM + markets reviewer [Opus] (≤ 1 subagent), branch `gate-6`: `reports/gate-6-review.md` (one page + decision list gate-6.md §8)
   incl. F6-A-1 `_hgas` cost 5.3×, `ts.shoulder` default on at (16, 4) for X(n) runs, DECISIONS 93(3) lift, `_lcstor` X0 time-out and
   candidate scaling b ≈ 3.4–3.6 (carry to Gate 7?), presolve default, RSS 4,059 MiB vs 4 GB runner, native-TDR result (G6-7c) →
@@ -171,6 +173,9 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
+
+**2026-12-23 G6-10-fix1 done (scheduled):** F6-10-1 fixed — `ts.shoulder` check uses its own selection; code-level M23 caught
+(tests/test_g6_10_fix1.py, 10 pass). Fast tier 1465 passed / 0 failed. **Next gate item: G6-11** (PM + markets reviewer, Opus → AWAITING_OWNER_REVIEW).
 
 **2026-12-22 G6-10 done (scheduled):** `reports/gate-6-spec-trace.md`. One code finding, F6-10-1: the `ts.shoulder` health check reuses the
 production selection function, so a code-level M23 is not caught (reproduced on T6s). Judged periods are right (X-family (16, 4) = independent

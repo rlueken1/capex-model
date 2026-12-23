@@ -858,7 +858,7 @@ brings 71 non-top hours at $w=1$ — the medoid weights still carry the rest of 
 to the remaining energy; (L3) the hours $H+1\dots$ stay averaged.
 
 **F-0.7 amendment 3 — `ts.shoulder` wording (G6-10 spec trace, DECISIONS 100, `reports/gate-6-spec-trace.md`; LP, schema and
-version unchanged; code conforms except item 4, fix item G6-10-fix1).**
+version unchanged; item 4 fixed by G6-10-fix1, 2026-12-23: `capex.audit.ts._audit_select`).**
 1. *`periods_meta.json` `shoulder` keys* (§7.1.9): `hours` ($H$), `l_star` ($L^*$), `k`, `k_eff`, `coverage`, and `blocks` = list in
    greedy order of `{block` (1-based $j$), `c_j`, `max_nl}`. Only with $k>0$.
 2. *`ts.shoulder_short`* is written twice: an `infos` entry of `periods_meta.json` (`code`, `k`, `k_eff`, `why`) and a health row
