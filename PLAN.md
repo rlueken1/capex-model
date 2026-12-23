@@ -63,7 +63,7 @@ Weekend items, Gates 2–5 items, finished prep items and old "Next" notes: `rep
 Scope: PLAN gate table row 7 (multi-year core, perfect foresight; design `docs/drafts/multi-year-design.md`) plus the Gate 6 carries
 (DECISIONS 101(5)–(8)). Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90);
 every feature has a switch, ablation identity test and complexity-ledger row. Items after G7-0 are written once the criteria are approved.
-- [ ] G7-0 Formulation lead [Opus], branch `gate-7`, ≤ 1 subagent: draft `docs/gates/gate-7.md` from gate row 7 and
+- [~] G7-0 (claimed 2026-12-23T18:41Z) Formulation lead [Opus], branch `gate-7`, ≤ 1 subagent: draft `docs/gates/gate-7.md` from gate row 7 and
   `docs/drafts/multi-year-design.md` (model years, discounted year weights, vintages, lifetimes, horizon-end truncation; toys T7a–e, T7g, T7h;
   `my.mode=single` = Gate 6 LP identity; RTS-GMLC 3 model years + tail; `ra.prm` off = Gate 6 LP; PJM-scale stress case) and the carries:
   F6-R-1 upper-tail/scarcity-rent metric, F6-R-2 robustness, C6-1 `_lcstor` X0, F6-A-1 `_hgas` cost, presolve-on default switch after a
