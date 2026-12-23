@@ -709,3 +709,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   evidence A.7 addendum. Verdict: pass with findings — Part A accuracy PASS 5/5 at (16, 4), GenX PASS, C6 met; §3.5 cost FAIL on `_hgas` (F6-A-1, waiver asked);
   partial lift of DECISIONS 93(3) proposed (storage, per-zone VRE MW, scarcity revenue stay restricted). Tests: g6 shoulder + fix1 54 passed / 15 skipped; CI green
   (51218531267); `rts_gmlc_x_shoulder` re-solved locally, 0 fail. STATUS → AWAITING_OWNER_REVIEW; needs owner: review §5 decision list (13 questions).
+- 2026-12-23 13:55 UTC (scheduled) P30 builder (main session, no subagents) on `prep` (c9cdd14): `reports/drafts/perf-scaling-p30.md` + raw JSON.
+  X(12) S2/S1 one solve each, 330 s cap: b(zones) 1.88, b(candidates) 3.10, nodal bounds ≥ 1.4 (dcpf) / ≈ 2.6 (transport) — all warn;
+  build ≤ 0.21 s ≪ solve, no build > solve flag. Presolve on 3.3× base, 2.6× rep2, 1.06× tr2, slower on tr4 (input to review §5).
+  No tests run (no src/capex/ or cases/ change); no results refresh. Owner: still review §5 (13 questions); next prep P31.
