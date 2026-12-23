@@ -1,7 +1,7 @@
 # PLAN
 
-STATUS: IN_PROGRESS
-CURRENT GATE: 7 (multi-year expansion core, perfect foresight) — criteria to be drafted (G7-0) and approved; branch `gate-7` (from `gate-6`)
+STATUS: AWAITING_OWNER_REVIEW
+CURRENT GATE: 7 (multi-year expansion core, perfect foresight) — criteria drafted (G7-0, `docs/gates/gate-7.md` §10, 14 questions), awaiting owner approval; branch `gate-7` (from `gate-6`)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
 GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
@@ -63,7 +63,7 @@ Weekend items, Gates 2–5 items, finished prep items and old "Next" notes: `rep
 Scope: PLAN gate table row 7 (multi-year core, perfect foresight; design `docs/drafts/multi-year-design.md`) plus the Gate 6 carries
 (DECISIONS 101(5)–(8)). Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90);
 every feature has a switch, ablation identity test and complexity-ledger row. Items after G7-0 are written once the criteria are approved.
-- [~] G7-0 (claimed 2026-12-23T18:41Z) Formulation lead [Opus], branch `gate-7`, ≤ 1 subagent: draft `docs/gates/gate-7.md` from gate row 7 and
+- [x] G7-0 Formulation lead [Opus], branch `gate-7`, ≤ 1 subagent: draft `docs/gates/gate-7.md` from gate row 7 and
   `docs/drafts/multi-year-design.md` (model years, discounted year weights, vintages, lifetimes, horizon-end truncation; toys T7a–e, T7g, T7h;
   `my.mode=single` = Gate 6 LP identity; RTS-GMLC 3 model years + tail; `ra.prm` off = Gate 6 LP; PJM-scale stress case) and the carries:
   F6-R-1 upper-tail/scarcity-rent metric, F6-R-2 robustness, C6-1 `_lcstor` X0, F6-A-1 `_hgas` cost, presolve-on default switch after a
@@ -84,4 +84,10 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 **2026-12-23 Gate 6 approved (owner live, DECISIONS 101, yes to all 13):** `gate-6` merged into `main`; branch `gate-7` opened from
 `gate-6`. **Next gate item: G7-0** (Opus, Gate 7 criteria draft → AWAITING_OWNER_REVIEW). Gate 6 items and notes: `reports/plan-archive.md`.
+
+**2026-12-23 G7-0 done (scheduled):** `docs/gates/gate-7.md` drafted → **STATUS: AWAITING_OWNER_REVIEW** (criteria approval, §10 q1–q14).
+Three spec findings in the design draft, each with a recommendation: F7-0-1 discount convention (T7e off by (1+ρ)), F7-0-2 no
+commissioning years in RTS-GMLC (no age retirement, assumed), F7-0-3 capacity-by-year column so LP size stays linear in N.
+On approval: enter work items G7-1..G7-12 (gate-7.md §8) here and set IN_PROGRESS; first item G7-1 presolve-on default.
+Until then runs do prep P31.
 Prep P31 still open (runs when a gate item is claimed or STATUS is AWAITING_OWNER_REVIEW).

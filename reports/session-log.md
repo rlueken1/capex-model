@@ -716,3 +716,8 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
 - 2026-12-23 14:05 UTC (owner live reply in the P30 session): "Yes to all" on `reports/gate-6-review.md` §5 → DECISIONS 101. Gate 6 DONE
   ("pass with findings"); `gate-6` merged into `main` on owner instruction; `gate-7` opened from `gate-6`; Gate 6 items/notes archived.
   Next gate item G7-0 (Opus, Gate 7 criteria draft). No code change, no tests run.
+- 2026-12-23 18:41 UTC (scheduled) G7-0 Formulation lead (Opus, main session, no subagent): drafted `docs/gates/gate-7.md` — `my.*`
+  multi-year core (perfect foresight, shared periods, truncate), `ra.prm`, `rts_gmlc_x_my` (+`_prm`), `pjm_scale_synth` stress case,
+  carries D7-1..D7-7 (presolve default, Q20 scarcity rent, robustness, `_lcstor` X0, `_hgas` timing, 5.0 GiB, PRM-off regression).
+  Findings F7-0-1 (T7e off by (1+ρ) under the draft DF, checked numerically), F7-0-2, F7-0-3 (nnz ∝ N² if K inline). New toys T7i, T7q.
+  STATUS → AWAITING_OWNER_REVIEW (gate-7.md §10, 14 questions). No src/capex/ or cases/ change; no tests run; no results refresh.
