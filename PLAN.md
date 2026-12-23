@@ -151,7 +151,7 @@ reads it. Order 7c → 10 → 11. No item adds a `src/capex/` feature; builds st
   **Done 2026-12-22: code matches F-0.7 + amdts 1–2 except F6-10-1 (`ts.shoulder` check calls the production `select`, so a code-level M23
   passes; X-family (16, 4) selections equal the independent reference, no evidence number changes). F-0.7 amdt 3 (DECISIONS 100) closes the
   8 G6-2 ambiguities, DECISIONS 97 points, pre15 ties; presolve label: no edit (owner question for G6-11).**
-- [ ] G6-10-fix1 Fix item [Sonnet] builder + verifier subagent [Sonnet], branch `gate-6` (F6-10-1; DECISIONS 90, one session; no new case):
+- [~] G6-10-fix1 Fix item [Sonnet] builder + verifier subagent [Sonnet], branch `gate-6` (F6-10-1; DECISIONS 90, one session; no new case): (claimed 2026-12-23T00:42:00Z)
   own selection code in `capex/audit/ts.py` (no call of `capex.ts.shoulder.select`; source reader and `system_net_load` may be shared,
   formulation F-0.7 amdt 3 (4)); verifier writes from amdt 3 (4)–(5) only, without reading the fix diff: code-level M23 (monkeypatch the
   production ranking key) must fail `ts.shoulder` on T6s k = 1, plus T6s-b tie order. Fast tier green; results refresh (audit code changed).
