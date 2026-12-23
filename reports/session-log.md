@@ -700,3 +700,8 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   `select`, so a code-level M23 passes it (reproduced on T6s). X-family (16, 4) selections = independent `ref_select` 6/6, so no evidence changes.
   F-0.7 amendment 3 (DECISIONS 100) closes the 8 G6-2 ambiguities, DECISIONS 97 points, pre15 ties; new item G6-10-fix1 before G6-11.
   Tests: fast tier 1455 passed / 105 skipped / 29 xfailed, 0 failed. Docs only (no results refresh). Owner: nothing blocking.
+- 2026-12-23 00:42 UTC (scheduled) G6-10-fix1 fix item on `gate-6` (main session builder; verifier subagent Sonnet, spec-only, no fix diff):
+  F6-10-1 fixed — `ts.shoulder` check now uses `capex.audit.ts._audit_select` (own sort + greedy), shares only source reader/`system_net_load`.
+  `tests/test_g6_10_fix1.py` 10/10 (code-level M23 on T6s k=1,2 fails `ts.shoulder` as required; T6s-b tie order; 2 tie-order faults caught).
+  Fast tier 1465 passed / 105 skipped / 29 xfailed, 0 failed. Results refresh: 36/37 re-solved, 0 health fails, `rts_gmlc_px_cp` stale (budget).
+  Owner: nothing blocking. Next: G6-11 (review → AWAITING_OWNER_REVIEW).
