@@ -3,7 +3,7 @@
 #   xfam run   X-family X(16, 4) / FY(16) (`g78-d77-*`) and X0 (`g78-x0-*`) under presolve on
 #   lcstor run `_lcstor` and `_lcstor_1z` X(16, 4), FY(16), X0 (gate7-g710a.yml artifacts)
 #   g810 run   gate8-g810.yml: stress option sets, IPM profile, `_x` alternate-year variant
-# Job `interval` is the one part that solves (F7-R-2 diagnosis): FY(16) of the X(16, 4) fleet with the pk tech shifted by
+# Job `interval` (dispatch input interval=yes; first run 51664712063) is the one part that solves (F7-R-2 diagnosis): FY(16) of the X(16, 4) fleet with the pk tech shifted by
 # +-1 and +-10 MW, to read the one-sided values of a pk MW (a kink of the FY cost at the X(N) fleet makes the FY rent non-unique).
 name: gate8-g810-judge
 
@@ -13,6 +13,7 @@ on:
       xfam_run: { description: "run id with g78-d77-* and g78-x0-* artifacts", default: "51544367252" }
       lcstor_run: { description: "run id with g710a-x* artifacts", default: "51564821965" }
       g810_run: { description: "gate8-g810 run id", default: "51662232300" }
+      interval: { description: "also run the FY rent-interval solves (yes/no)", default: "no" }
   push:
     branches: [gate-8]
     paths: [".github/workflows/gate8-g810-judge.yml", "scripts/g8/g810_judge.py", "scripts/g8/g810_roots.sh"]
@@ -81,6 +82,7 @@ jobs:
 
   interval:
     name: interval_${{ matrix.case }}
+    if: inputs.interval == 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:

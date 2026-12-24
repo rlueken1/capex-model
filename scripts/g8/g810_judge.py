@@ -281,7 +281,8 @@ def profile_rows(root: Path) -> pd.DataFrame:
     for path in sorted(root.glob("profile_y*_*/profile.json")):
         rec = json.loads(path.read_text())
         n, name = path.parent.name.removeprefix("profile_y").split("_", 1)
-        rows.append({"set": name, "N_y": int(n), "nnz": rec["nnz"], "presolved nnz": (rec["presolved"] or {}).get("nnz"),
+        cpu = g710b.read_json(path.parent / "machine.json").get("cpu_model", "-")
+        rows.append({"set": name, "N_y": int(n), "cpu": cpu, "nnz": rec["nnz"], "presolved nnz": (rec["presolved"] or {}).get("nnz"),
                      "dense cols": rec["ipx_numbers"].get("Number of dense columns"), "ipm it": rec["ipm_iterations"],
                      "s / it": rec["ipm_s_per_iteration"], "s / it by quarter": rec["ipm_s_per_iteration_by_quarter"],
                      "ipm s": rec["ipm_s"], "crossover s": rec["crossover_s"], "clean-up s": rec.get("cleanup_simplex_s"),
