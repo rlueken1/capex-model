@@ -6,6 +6,9 @@ name: gate7-g710a
 
 on:
   workflow_dispatch:
+  push:
+    branches: [gate-7]
+    paths: [".github/workflows/gate7-g710a.yml"]
 
 permissions:
   contents: read
