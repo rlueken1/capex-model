@@ -1,67 +1,68 @@
+wrapping GenX.write_outputs(Model, AbstractString, Dict, Dict)
 Running stage 1...
 P-D objective error :  0.0000000000e+00
 Running stage 2...
 P-D objective error :  7.5714276337e-17
 Running stage 3...
 P-D objective error :  7.5714275695e-17
-GenX done in 14.5 s
-0.001449071
+GenX done in 17.6 s
+0.002546111
 Time elapsed for writing storage is
-0.00860822
+0.011615368
 Time elapsed for writing curtailment is
-0.027349826
+0.014883817
 Time elapsed for writing nse is
-0.010712502
+0.013762174
 Time elapsed for writing power balance is
-0.013830778
+0.031998783
 Time elapsed for writing transmission flows is
-0.002814286
+0.003120792
 Time elapsed for writing transmission losses is
-0.009061425
+0.011928858
 Time elapsed for writing emissions is
-0.012640078
+0.016989141
 Time elapsed for writing reliability is
-0.002466882
+0.003524734
 Time elapsed for writing storage duals is
-0.004070847
+0.00651774
 Time elapsed for writing fuel consumption is
-0.011635328
+0.018031609
 Time elapsed for writing co2 is
-0.013048265
+0.015180872
 Wrote outputs to /home/runner/work/_temp/gxcase/results/results_p2
 Time elapsed for writing costs is
-0.023567395
+0.01658556
 Time elapsed for writing capacity is
-0.000523512
+0.000517669
 Time elapsed for writing power is
-0.012670624
+0.027817647
 Time elapsed for writing charge is
-0.008996126
+0.013187612
 Time elapsed for writing capacity factor is
-0.001550555
+0.002201456
 Time elapsed for writing storage is
-0.008416209
+0.012366829
 Time elapsed for writing curtailment is
-0.011621708
+0.015285905
 Time elapsed for writing nse is
-0.011027669
+0.015425721
 Time elapsed for writing power balance is
-0.012041062
+0.01761587
 Time elapsed for writing transmission flows is
-0.001994527
+0.003098881
 Time elapsed for writing transmission losses is
-0.008054312
+0.011663608
 Time elapsed for writing emissions is
-0.01133888
+0.016492674
 Time elapsed for writing reliability is
-0.002173928
+0.00305778
 Time elapsed for writing storage duals is
-0.008984038
+0.004882363
 Time elapsed for writing fuel consumption is
-0.012944949
+0.02007351
 Time elapsed for writing co2 is
-0.014507652
+0.016598039
 Wrote outputs to /home/runner/work/_temp/gxcase/results/results_p3
 ┌ Warning: The cost calculation of the multi-stage GenX is approximate currently, and we will be refining it more in one of the future releases.
 └ @ GenX ~/work/_temp/genx/src/multi_stage/write_multi_stage_costs.jl:54
-GenX done in 14.5 s
+GenX done in 17.6 s
