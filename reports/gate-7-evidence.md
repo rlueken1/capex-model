@@ -391,3 +391,12 @@ vertices. Findings (> 1.2x slowdown or any health change):
   (value 1.0, UNEXPLAINED zone-hours) and `price_setter.loop_alpha` (0.00766, the `CONGESTION_LOOP` attribution identity).
   Presolve off additionally fails `revenue_identity` and `build.revenue_identity_data` (4.2e-06); presolve on passes them
   (the health change). UNEXPLAINED = 0 is a hard rule, so this needs a fix item (price setter under loop flows at 73 buses).
+
+### G7-8f `rts_gmlc_x_nodal` X(12) price-setter fix (2026-12-24, DECISIONS 113)
+Diagnosis from the stored outputs of run 51477912711 (no re-solve; `scripts/g7/nodal_diag.py`, run 51553752807), identical with presolve on and off:
+- UNEXPLAINED: 1 bus-hour, b303 p009 t21 (CONGESTION_LOOP check failed), binding_links `ac_c6,dc_113_316`.
+- loop_alpha: 7.66e-3 at b309 p009 t21; 206 case-(b) bus-hours > 1e-6 (p009 t21, p007 t49, p001 t31 …); Σα − 1 ≤ 3e-16 everywhere.
+- Members at p009 t21 (307_ct_1/2, 315_ct_6/7/8, 323_cc_1/2) are exact ties (|π_m − c_m| ≤ 7e-15).
+- `ac_c11` at limit with μ = 6.281e-3 < tol_π: max |π_n − (λ − Σ H μ)| = 6.28e-3 over the old K, 1.8e-12 (off) / 4.1e-13 (on) with |μ| > 1e-7.
+Fix: F-0.8 amendment 4 (K uses ε_μ = 1e-7). Judging tests `tests/test_g7_8f_loop_binding.py` (verifier, 11 pass; 6 fail pre-fix).
+Re-run of X(12) after the fix: Actions `g7-8f-nodal-diag.yml` job `rerun` — **pending, read by a later session**.

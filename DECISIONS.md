@@ -963,3 +963,17 @@
     unchanged on all 15 cases. (5) Finding → item G7-8f: `rts_gmlc_x_nodal` X(12) dcpf health fails (`price_setter.unexplained` 1.0,
     `loop_alpha` 0.00766) with presolve on and off.
 
+
+113. **G7-8f `rts_gmlc_x_nodal` X(12) price-setter fix (builder main session + verifier subagent Sonnet, 2026-12-24, scheduled burst;
+    finding of DECISIONS 112(5); DECISIONS 90): formulation F-0.8 amendment 4 — audit only, LP, schema and version unchanged.** (1) Did it
+    pass at Gate 6? Not evidenced: Gate 6 judged `_nodal` at n = 4 only (G6-6, DECISIONS 99); X(12) timed out in Gate 5b and was first
+    solved on Actions in G7-1 (run 51477912711). (2) Root cause, read from the stored outputs without re-solving (`scripts/g7/nodal_diag.py`,
+    workflow `g7-8f-nodal-diag.yml`, run 51553752807): at p009 t21 line `ac_c11` is at its limit with μ = 6.28e-3 $/MWh < tol_π = 0.01, so
+    §7.4a.7 left it out of the binding set K; π_n = λ − Σ_K H μ then misses by 6.3e-3 (1.8e-12 with the line in K). All CONGESTION_LOOP
+    members were exact ties (|π_m − c_m| ≤ 7e-15); the failure is the same with presolve on and off. Effect: `loop_alpha` 7.7e-3 over 206
+    case-(b) bus-hours and one UNEXPLAINED bus-hour (b303). (3) Fix: K = AC lines at limit with |μ| > ε_μ = 1e-7 $/MWh (fixed constant like
+    ε_tie, `loop.MU_EPS`); the "congested" test keeps tol_π; `binding_links` shows the new K. (4) Verifier subagent wrote
+    `tests/test_g7_8f_loop_binding.py` from the spec (4-bus toy, μ 20 and 6.25e-3, angle and PTDF forms; 6 of 11 fail on the pre-fix code).
+    (5) Re-run X(12) on Actions (`g7-8f-nodal-diag.yml` job `rerun`, presolve on, ~75 min); a later session reads its log. (6) The
+    `revenue_identity` 4.2e-6 fail with presolve off (DECISIONS 112(5)) is a different check and is not judged here: presolve on is the
+    default and passes it; noted for G7-11.

@@ -770,3 +770,8 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   C7-1 passes both variants (collapse Z rel 6e-15, size bound, PV zero profit, κ_y 225→180 k$/MW-yr, ρ±2 pt Z +17/−13.5 %); PRM on closes adequacy;
   RSS 2.61 GiB. D7-7 fails as worded 5/6 under presolve on (degenerate vertex), 6/6 with presolve off; D7-1 `_tr4` 1.65×/`_tr8` 1.36× slower; nodal
   health failure → G7-8f (DECISIONS 112). No fast-tier run (scripts/workflows only; CI green). Owner (non-blocking): D7-7 accept on control or refresh baselines.
+
+2026-12-24 (scheduled, burst (owner 2026-12-23)) — G7-8f `_nodal` X(12) price-setter fix. Diagnosed from stored Actions outputs: `ac_c11` at
+limit with μ 6.3e-3 < tol_π dropped from the loop binding set K (loop_alpha 7.7e-3, 1 UNEXPLAINED). Fix F-0.8 amendment 4 (K: |μ| > 1e-7),
+DECISIONS 113; verifier subagent tests 11 pass (6 fail pre-fix); fast tier 1726 passed / 0 failed. X(12) re-run on Actions pending
+(`g7-8f-nodal-diag.yml` rerun). Owner: nothing blocking.

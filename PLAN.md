@@ -96,9 +96,9 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   variant, on the tab); N_y ∈ {2,4,6} generated in Actions only.
 - [x] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs (both variants + collapse check, size bound) + ρ ± 2 pt + D7-7 PRM-off X-family
   regression; evidence A–C.
-- [~] G7-8f Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding, DECISIONS 90/112, not a feature): `rts_gmlc_x_nodal`
+- [x] G7-8f Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding, DECISIONS 90/112, not a feature): `rts_gmlc_x_nodal`
   X(12) dcpf health fails (`price_setter.unexplained` 1.0, `loop_alpha` 0.00766, presolve on and off; presolve off also `revenue_identity`
-  4.2e-06) — check whether it passed at Gate 6, root-cause, fix, judging tests from the spec; re-run on Actions (`gate5b-expansion.yml` part `presolve`, nodal only). (claimed 2026-12-24T09:11Z)
+  4.2e-06) — check whether it passed at Gate 6, root-cause, fix, judging tests from the spec; re-run on Actions (`gate5b-expansion.yml` part `presolve`, nodal only).
 - [ ] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year).
 - [ ] G7-10a Builder [Sonnet], Actions: D7-4 `_lcstor` X0 (presolve → IPM → `_lcstor_1z` route), D7-5 `_hgas` timing (≥ 3 samples).
 - [ ] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
@@ -199,3 +199,10 @@ as worded on 5/6 X-family cases under presolve on** (degenerate vertex moves FY 
 passes 6/6 with presolve off → owner/gate-review question (DECISIONS 112). D7-1: `_tr4` 1.65×, `_tr8` 1.36× slower with presolve on (findings;
 `_tr8` 1 sample only); `nodal` health failure → fix item **G7-8f**. Evidence `reports/gate-7-evidence.md` A–D. **Next gate item: G7-8f.**
 
+
+**2026-12-24 G7-8f done (scheduled burst):** `_nodal` X(12) was never judged at Gate 6 (n = 4 only). Root cause from the stored Actions outputs
+(no re-solve): line `ac_c11` at its limit with μ = 6.3e-3 < tol_π was left out of the loop binding set K, so π ≠ λ − Σ_K Hμ by 6.3e-3 →
+`loop_alpha` 7.7e-3 and one UNEXPLAINED bus-hour (presolve on and off alike). Fix F-0.8 amendment 4 (K uses |μ| > 1e-7; DECISIONS 113);
+verifier tests `tests/test_g7_8f_loop_binding.py` (11 pass, 6 fail pre-fix); fast tier 1726 passed / 0 failed. X(12) re-run dispatched
+(`g7-8f-nodal-diag.yml` job `rerun`, ~75 min): **G7-9 (or the next Actions-reading item) reads its log** (health must pass; else a finding).
+**Next gate item: G7-9** (verifier, Actions: D7-2 Q20 on X-family; D7-3 robustness).

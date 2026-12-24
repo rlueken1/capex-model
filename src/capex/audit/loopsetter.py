@@ -243,7 +243,9 @@ def dcpf_price_setter(sv: Solved, eco: Economics, rep: NetworkReport) -> PriceSe
     priced = np.abs(eco.mu_link) > np.maximum(tol_pi[g.end], tol_pi[g.origin])
     cong = _congested(priced & ~dc, comp, g.origin)
     cong_z = np.take_along_axis(cong, comp, axis=0)
-    binding_ac = priced & ~dc & limit
+    # K_i (F-0.8 amendment 4, DECISIONS 113): every AC line at its limit with a nonzero dual, not only |mu| > tol_pi;
+    # a dropped line with 0 < |mu| <= tol_pi breaks pi_n = lambda - sum_K H mu (G7-8f: ac_c11, mu 6.3e-3).
+    binding_ac = (np.abs(eco.mu_link) > loop.MU_EPS) & ~dc & limit
     by_island, interval = _classes(sv, eco, comp, tol_pi)
     by_bus, bus_interval = _classes(sv, eco, np.broadcast_to(np.arange(shape[0])[:, None, None], shape), tol_pi)
     loops = _loops(sv, eco, rep, by_bus[:N_LOCAL], comp, cong, binding_ac, dc & ~limit, tol_pi)

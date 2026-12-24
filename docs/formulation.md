@@ -4,6 +4,8 @@ Version: **F-0.8** (Gate 7, G7-2, 2026-12-24, DECISIONS 104; F-0.7 was G6-1, 202
 56–57; F-0.3 was G3-1, DECISIONS 48; F-0.2 was the Gate 0 patch W3, 2026-11-22; F-0.1 was W1).
 Status: F-0.5 + amendment 1 accepted at the Gate 5 sign-off (DECISIONS 80); the F-0.6 additions are judged at the Gate 5b
 review (criteria `docs/gates/gate-5b.md`, approved DECISIONS 79).
+F-0.8 amendment 4 (G7-8f, DECISIONS 113; audit only, LP, schema and version unchanged): §7.4a.7 binding set $\mathcal K_i$ uses
+$\lvert\mu_l\rvert>\varepsilon_\mu=10^{-7}$ instead of $tol_\pi$.
 F-0.8 changes (DECISIONS 104; gate-7.md §2–§3, approved DECISIONS 102): **two feature blocks, both default off.**
 (1) §7.0 **multi-year expansion** `my.*` (perfect foresight, shared periods, truncated tail): model years with discounted year
 multipliers $\omega_k$ (`capex.econ.pv_factor`, base year undiscounted, F7-0-1), build columns per vintage, survival by technical life,
@@ -1444,8 +1446,12 @@ tol_\pi$ has a nonzero reduced cost, is not marginal, and its row would make $\P
 p063 t66–67: `321_cc_1` at 0 MW, $c_m-\pi_m=3.6\times10^{-3}$, case (b) least squares gave
 $\lvert\pi_n-\sum\alpha c\rvert=2.4\times10^{-3}$ > `loop_alpha`). Such a unit keeps its bus-local `TIE_AT_BOUND` class and
 enters case (c) only as a bound row. **`BLACKOUT` is excluded** (amendment 2): at a total-blackout bus $\pi_m=\text{VOLL}+\mu^{use}_m$ is not a known cost; it enters case (c) as a
-bound $\pi_m\ge\text{VOLL}$. Binding set $\mathcal K_i$: lines of $i$ with $\lvert f\rvert\ge F_l-tol_q$ and
-$\lvert\mu_l\rvert>tol_\pi$. Marginal buses $\mathcal B$ = distinct buses of $\mathcal M_i$, $c_b$ = mean of $c_m$ at $b$. With
+bound $\pi_m\ge\text{VOLL}$. Binding set $\mathcal K_i$: AC lines of $i$ with $\lvert f\rvert\ge F_l-tol_q$ and
+$\lvert\mu_l\rvert>\varepsilon_\mu$, $\varepsilon_\mu=10^{-7}$ \$/MWh (**F-0.8 amendment 4**, DECISIONS 113; was $tol_\pi$: a line
+at its limit with $0<\lvert\mu_l\rvert\le tol_\pi$ was left out of $\phi$, so $\pi_n=\lambda-\sum_{\mathcal K}H_{l,n}\mu_l$ failed by up to
+$\lvert H\mu\rvert$ — `rts_gmlc_x_nodal` X(12) p009 t21, `ac_c11` $\mu=6.3\times10^{-3}$, `loop_alpha` 7.7e-3 and one `UNEXPLAINED` bus-hour;
+$\varepsilon_\mu$ is a fixed constant like $\varepsilon_{tie}$, not a tolerance key). The **congested** test above keeps $tol_\pi$; `binding_links`
+of every row of a congested component-hour is this $\mathcal K_i$ (plus DC links per §7.4a.12). Marginal buses $\mathcal B$ = distinct buses of $\mathcal M_i$, $c_b$ = mean of $c_m$ at $b$. With
 $\phi_n := [\,1,\ -H_{\mathcal K,n}^\top\,]$ ($1\times(1+|\mathcal K|)$, any reference bus) and $\Phi$ the matrix with rows $\phi_b$, $b\in\mathcal B$:
 the marginal units impose $\Phi\,[\lambda;\mu_{\mathcal K}] = c_{\mathcal B}$, and
 $$\alpha_n^\top = \phi_n\,\Phi^{+}\quad(\text{Moore–Penrose; } =\phi_n\Phi^{-1}\text{ when square}),\qquad \pi_n = \sum_{b\in\mathcal B}\alpha_{n,b}c_b,$$

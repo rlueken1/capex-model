@@ -5,7 +5,7 @@ name: g7-8f-nodal-diag
 on:
   push:
     branches: [gate-7]
-    paths: [".github/workflows/g7-8f-nodal-diag.yml", "scripts/g7/nodal_diag.py"]
+    paths: [".github/workflows/g7-8f-nodal-diag.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,3 +31,28 @@ jobs:
           find "$RUNNER_TEMP/p" -maxdepth 2 | head -40
           python -I scripts/g7/nodal_diag.py --case cases/rts_gmlc_x_nodal "$RUNNER_TEMP/p" | tee "$RUNNER_TEMP/diag.md"
           { echo '```'; cat "$RUNNER_TEMP/diag.md"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  # G7-8f re-run after the fix (F-0.8 amendment 4, DECISIONS 113): rts_gmlc_x_nodal X(12), presolve on (default), then the same
+  # diagnosis on the new outputs. Exit 1 if health fails. A later session reads the job log (~75 min solve).
+  rerun:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Solve X(12) nodal, presolve on
+        run: |
+          python scripts/gate5b_run.py run rts_gmlc_x_nodal --label g7-8f.nodal.on --out "$RUNNER_TEMP/out" \
+            --switch ts.mode=clustered --switch ts.n_periods=12 --option presolve=on --repeats 1
+      - name: Diagnose new outputs
+        if: always()
+        run: |
+          python -I scripts/g7/nodal_diag.py --case cases/rts_gmlc_x_nodal "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/diag2.md"
+          { echo '```'; cat "$RUNNER_TEMP/diag2.md"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
