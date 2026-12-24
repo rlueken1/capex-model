@@ -14,9 +14,14 @@ GenX side: GenX.jl v0.4.5 `c1000b9`, HiGHS, run 51669965284 (`genx-multistage.ym
 | `genx_3zone_ms_growth` (assumed growth; DECISIONS 126 ruling) | myopic, per stage | 84 pass / 0 fail | **PASS** | 51685994333 |
 | `genx_3zone_ms_growth` | perfect (DDP bracket) | 2 pass / 0 fail; 86 reported rows, 0 outside the myopic tolerances | **PASS** | same |
 | `genx_3zone_ms_growth` | cross-evaluation + regret | 6 pass / 0 fail | **PASS** | same |
-| `genx_3zone_ms` (the example as published) | myopic | PLACEHOLDER_EXAMPLE_MYOPIC | PLACEHOLDER | PLACEHOLDER_EXAMPLE_RUN |
-| `genx_3zone_ms` | perfect (DDP bracket) | PLACEHOLDER_EXAMPLE_PERFECT | PLACEHOLDER | same |
-| `genx_3zone_ms` | cross-evaluation + regret | PLACEHOLDER_EXAMPLE_CROSS | PLACEHOLDER | same |
+| `genx_3zone_ms` (the example as published; loads since G8-6 `abd289e`) | myopic, per stage | 82 pass / **2 outside tolerance** (stage-3 ME mean price, time- and load-weighted: one zone-hour) | **outside tolerance, explained** (E.4 item 1: non-unique price, proven; objective, capacity, energy exact) | PLACEHOLDER_EXAMPLE_RUN |
+| `genx_3zone_ms` | perfect (DDP bracket) | 2 pass / 0 fail; 91 reported rows, 24 price rows outside the myopic tolerances (explained, E.4 item 2) | **PASS** | same |
+| `genx_3zone_ms` | cross-evaluation + regret | 6 pass / 0 fail | **PASS** | same |
+
+Reading under the gate rule ("every larger difference explained line by line; unexplained > 0.5 % of objective = fail"): no
+unexplained difference on either case; largest objective effect of any difference 2.1e-5 (plain) and 1.9e-5 (growth). The two
+myopic price rows on the plain example are outside the 1e-2 tolerance and are reported as such; whether "explained" closes them
+is the reviewer's call (verifier's recommendation: yes — E.4 item 1).
 
 Preconditions (section P of the judge), all pass on every judged case: GenX commit = the pin; `Can_Retire` 0; DDP tolerance 1e-4;
 stage demand in GenX's `Demand_data.csv` = our demand in every model hour of every stage (≤ 4e-12 MW); ω_p = DF_p × OPEXMULT_p
@@ -83,7 +88,47 @@ Unexplained difference: none (largest objective effect 1.9e-5, all of it item 1;
 
 ## E.4 `genx_3zone_ms` (plain example)
 
-PLACEHOLDER_EXAMPLE_SECTION
+The example's three stages are the same problem (conventions row 14): everything is built in stage 1, myopic = perfect.
+
+**Myopic, per stage:** stage objectives 4,629,532,250.81 / 3,002,548,915.52 / 3,002,548,940.97 $/yr on both sides (rel ≤ 4e-15;
+stage 3 is 25.45 $ above stage 2 on both sides — the example's 1 MW in one hour of stage-3 demand, carried by
+`load_hourly_by_year`, G8-6). Capacity and energy by tech-zone: equal to 1e-11 in every stage. Mean prices: equal in stage 1
+(every hour); stage 2 within 7e-5; **stage 3, zone ME: ours 31.40, GenX 34.21 $/MWh time-weighted (8.2 %), 35.69 vs 40.67
+load-weighted (12.2 %) — outside the 1 % tolerance.**
+
+**Perfect foresight:** Z_PF = 73,744,184,560 $ inside GenX's final DDP bracket [73,742,098,267 ; 73,745,198,109] $ (gap 4.2e-5,
+9 iterations; 67 % of the width above the lower bound). Capacity: largest difference 15.0 MW (CT gas; 6 % of the myopic
+tolerance; GenX also builds 14.6 MW of ME wind that we do not). Energy ≤ 5 % of the tolerance.
+
+**Cross-evaluation:** C1 Z_ours(x̂ GenX DDP) − Z* = +1,541,891 $ (2.1e-5; GenX's own gap allows 3.1 M$); C1b the same builds
+costed by GenX: 73,745,726,451 $ on both sides (rel 2.7e-15); C2 our myopic and GenX's myopic builds: identical cost on both
+bases (difference 0); C3 regret ours +574,954 $ (8e-6 of Z_PF; the myopic twin optimises GenX's annual cost table, not the DDP
+table), GenX −966,937 $ (GenX's DDP path is 1.54 M$ dearer than its own myopic path — inside its tolerance), difference 1.54 M$
+against a tolerance of 76.8 M$; C4 2.1e-5.
+
+Differences, line by line:
+
+1. **Myopic stage 3, ME mean price (the two rows outside tolerance): the price of one zone-hour is not unique.** Capacities,
+   dispatch and objective equal GenX's, and prices equal GenX's in 1,151 of 1,152 model hours of ME. In hour 65 of period `p010`
+   (the system peak) ours is 28.35 and GenX's 24,610.75 $/MWh. The judge measured the price interval of that zone-hour in our
+   stage-3 LP by moving its demand by ∓0.01 MW: [28.35, 31,747.70] $/MWh. Both prices are optimal duals of the same LP: no new
+   capacity is built in stage 3, the existing fleet meets the peak exactly, so the LP does not determine the scarcity price of
+   that hour (left derivative = marginal cost, right derivative = cost of new capacity or unserved energy). The same holds for
+   the single stage-2 hours that differ (MA and CT, hour 65 of `p010`; 7–11 $/MWh, inside the tolerance). Effect on objective,
+   capacity and energy: none. Not a formulation or conversion difference.
+2. **Perfect foresight, prices by stage (24 reported rows, up to 34 % time-weighted, 57 % load-weighted; present-value mean over
+   stages 7 % (MA, CT) and 1.4 % (ME) below ours).** GenX's DDP prices are duals of its last forward-pass stage problems, in which
+   incoming capacity is a fixed state (conventions row 11). Test (section D): our one-year dispatch LP of each stage with all
+   capacity fixed at GenX's DDP builds reproduces GenX's prices in all but 1–2 hours per zone and stage (hours 65 and 66 of
+   `p010`), and in each of those 15 zone-hours GenX's price lies inside our LP's price interval (≈ [21–28, 50,000] $/MWh). So
+   GenX's stage prices are valid stage-dispatch duals; the differences from our PF-LP prices sit entirely in two scarcity hours
+   whose price the stage dispatch does not determine. Our PF LP fixes their present-value sum by zero profit of the stage-1
+   build (Σ_p ω_p × rent_p = cost); the DDP stage problems carry part of that value in the capacity-link duals / cuts instead,
+   so GenX's present-value price is lower. **Correction to conventions.md "open point 3":** the present-value price sum is not
+   comparable either on the plain example; on the growth variant (every stage builds) all stage prices agree to ≤ 7e-4.
+3. **Perfect foresight, capacity ≤ 15 MW:** DDP stopped inside its tolerance, 1.54 M$ (2.1e-5) above the optimum (C1).
+
+Unexplained difference: none.
 
 ## E.5 Verifier calls (decided without the owner, per the burst delegation)
 
@@ -96,8 +141,12 @@ PLACEHOLDER_EXAMPLE_SECTION
 5. C2 is judged two-sided (|difference|), stricter than the one-sided gate wording, because a myopic path is not an optimum of
    the evaluation LP.
 6. Perfect-mode stage tables are reported with the myopic tolerances as the "needs an explanation" line (ok / DIFF), never FAIL.
-7. The judge was run in the session (22 s) and reproduced on Actions; no solve exceeded 10 s.
-8. Judge self-test (not committed): four seeded errors in a copy of the GenX results (stage objective ×1.002, +400 MW wind,
+7. The judge was run in the session (22–25 s per variant) and reproduced on Actions; no solve exceeded 10 s.
+8. Rows outside tolerance are never re-labelled by the judge: the two myopic price rows of the plain example stay FAIL in
+   `comparison.csv` and the judge's own verdict line for that case is FAIL; the explanation is evidence, not a status change.
+9. A price difference at equal capacity is tested, not asserted: the judge measures the zone-hour's dual interval in our LP
+   (two solves with demand ∓0.01 MW). Inside = non-unique price; outside = a real difference (status DIFF).
+10. Judge self-test (not committed): four seeded errors in a copy of the GenX results (stage objective ×1.002, +400 MW wind,
    DDP bounds ×1.0001, +2,000 MW gas in the DDP path) all turn the verdict to FAIL (rows A objective, A capacity, B bracket, C1,
    C3, C4).
 
@@ -108,4 +157,8 @@ PLACEHOLDER_EXAMPLE_SECTION
   source in this session; the data lead should name the source line.) Effect on the growth variant:
   myopic stage 3 +2.4e-5; GenX build paths that add energy or power alone to an earlier vintage are infeasible in our LP."
   No code or spec change is proposed: per-vintage rows are the spec.
+- Data lead: conventions.md open point 3 / row 11 — the present-value price sum is not comparable on the plain example (E.4
+  item 2); the stage-dispatch test of the judge is the comparison that works.
+- G8-6 (builder): `load_hourly_by_year` on the shared-period path reproduces GenX's stage-3 demand in every model hour (≤ 4e-12 MW)
+  and the 25.45 $/yr stage-3 cost difference to the cent.
 - No converter issue found: every stage demand, ω and cost coefficient checked by the judge agrees with GenX.

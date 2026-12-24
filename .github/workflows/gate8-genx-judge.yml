@@ -3,7 +3,8 @@
 # side (perfect-foresight LP, myopic chain, evaluation LPs; under a minute per variant) and writes the verdict to the job log,
 # the step summary and an artifact (scripts/g8/g89_genx_ms_judge.py). Nothing is committed from Actions: the session that ran the
 # judge commits reports/genx-data/multistage/judge/<variant>/; this workflow reproduces those files on a clean runner.
-# Exit codes of the judge: 0 pass, 1 a judged row fails (job fails), 2 our case does not load yet (plain example before G8-6; listed).
+# Exit codes of the judge: 0 pass, 1 a judged row is outside tolerance (job fails; see reports/drafts/gate-8-evidence-E.md for the
+# explanation of the two plain-example price rows), 2 our case does not load (listed).
 name: gate8-genx-judge
 
 on:
