@@ -1,0 +1,5 @@
+resource_id,year,k0_mw,e0_mwh,source_id,vintage,retrieved,method,basis,confidence
+base,2025,0,,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low
+base,2026,0,,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low
+peaker,2025,0,,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low
+peaker,2026,0,,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low

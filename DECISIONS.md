@@ -825,3 +825,249 @@
     `ts.shoulder` on when `ra.prm` lands. (9) Gate 7 (multi-year core) opens on branch `gate-7` from `gate-6`; its criteria are drafted
     first (G7-0) and need owner approval.
 
+
+102. **Owner, 2026-12-23 (live reply after the G7-0 run): Gate 7 criteria approved — "Approve"** = yes to all 14 questions of
+    `docs/gates/gate-7.md` §10, all as recommended. `gate-7.md` is frozen. (1) Scope: `my.*` (perfect foresight, shared periods,
+    truncate) + `ra.prm` + `rts_gmlc_x_my` (+`_prm`) + `pjm_scale_synth` + carries D7-1..D7-7; foresight modes, per-year periods and GenX
+    multi-stage stay in Gate 8. (2) D7-1 presolve-on default is the first item; its golden refresh counts as the gate-boundary refresh
+    (DECISIONS 63(13)), done once from gate-6 code + that change only. (3) F7-0-1: $\text{DF}(\tau)=(1+\rho)^{-(\tau-y_1)}$ (base year
+    undiscounted) for every annual cost; T7e restated as $(1+\rho)\,I\,\text{DF}(v)$. (4) Toys T7i, T7q and the RTS year-collapse check added.
+    (5) `ra.prm` code only after the `my.*` toys pass; both switches default off this gate. (6) `rts_gmlc_x_my` data as §4 C7-1, no age
+    retirement (F7-0-2), all `assumed`. (7) Q20: $|R^{FY}_{pk}-C^{fix}_{pk}|/C^{fix}_{pk}\le0.15$; top-5% W1 reported. (8) Robustness: load ×1.05
+    with tapered peak stretch, alternate year by within-month week resampling. (9) `_lcstor` X0 route presolve → IPM → `_lcstor_1z`.
+    (10) Memory 5.0 GiB per job (warn 4.0). (11) Stress: $N_y=4$ ≤ 30 min on Actions, nnz exponent 0.95–1.10. (12) RTS multi-year ≤ 60 min,
+    Actions only. (13) Work order G7-1 … G7-12 (gate-7.md §8). (14) F7-0-3: capacity-by-year column + `cap_acc[r,y]` row under `multi`.
+
+103. **G7-1 presolve-on default (builder + verifier, 2026-12-23, scheduled; D7-1, DECISIONS 101(6), 102(2)).** (1) HiGHS `presolve`
+    default "off" → "on" (formulation §4). All 9 golden runs re-solved before the refresh: Z rel ≤ 2e-16, health unchanged, no fail;
+    differing files are degenerate vertices explained per file in `reports/g7-1-presolve-rerun.md` (T2a/T2b storage schedule, T3a
+    unbuilt Peaker reduced cost 40,500 → 0). Goldens refreshed once (gate-boundary refresh). (2) Tests that judge one particular
+    degenerate vertex pin `presolve=off` (T3a known answer, T3a scaled/unscaled duals, T5b_vres fix2a). (3) Finding fixed in the same
+    item (DECISIONS 90): a boolean on/off option (unquoted YAML `off`, `gate5b_run.py --option presolve=off`) was rejected by HiGHS
+    and silently replaced by its default "choose"; booleans now map to "on"/"off" and a rejected option raises `SolverError`.
+    Earlier S1 "presolve on" timings (Gate 5b/6, P30) still measured presolve on. (4) X-family on/off re-solve and `_tr4`/`_tr8`
+    timings (3 samples) run on Actions (`gate5b-expansion.yml` part `presolve`); a later item reads them (> 1.2× = finding). (5) CI finding, fixed the same session: the G6-5 ci test "aux ≤ 5× main solve" (DECISIONS 84 target) failed (4.2 s vs 0.7 s)
+    because the main solve got ~3× faster with presolve on while the warm aux route stays presolve off; the test now pins presolve off
+    for both runs (the basis the 5× target was set on). Local dashboard re-solve of all 37 cases: cost and prices unchanged, 0 health
+    fails, most solves 0.0–0.8× the old time; `_tr4` 1.4× slower (one sample, workspace) — the Actions samples decide.
+
+104. **G7-2 formulation F-0.8 (formulation lead, Opus, 2026-12-24, scheduled burst; gate-7.md §2–§3, §8; DECISIONS 102).**
+    (1) `docs/formulation.md` → **F-0.8**: §7.0 multi-year `my.*` (perfect foresight, shared periods, `truncate` tail; `pv_factor` in
+    `capex/econ.py` as an explicit left-to-right sum, base year undiscounted per F7-0-1; build columns per vintage; survival by
+    `tech_life_yr`; capacity-by-year columns + `cap_acc[r,y]` per F7-0-3; per-year rows, duals $S\,y/(\omega w)$, PV zero profit per
+    vintage; health family `my` (a)–(f) + `my.omega_ratio`; per-year price-setter, UNEXPLAINED = 0 every year); §7.9 `ra.prm`
+    (architecture-spec §B as approved, DECISIONS 75(1)); §0 Gate 7 contract table; §8 hooks 16–17; §10 toys T7a–e, g, h, i, T7p
+    (off, a, b, c, inert) and T7q with closed-form values and case directories `cases/T7b` … `cases/T7i`, `cases/T7p_*`, `cases/T7q`.
+    data-schema §3.7 inputs (`existing_by_year`, `load_by_year`, `fuel_by_year`, `candidate_by_vintage`, `tech_life_yr`,
+    `elcc_class`, `elcc`, `ra_requirement`), §5 outputs (`builds`, `capacity_by_year`, `existing_by_year`, `pv_cost_by_year`,
+    `capacity_price`, `capacity_mix`, `year` keys), §6 rule 13. benchmarks.md Q20 (D7-2). Both switches default off; F-0.8 is a
+    superset of F-0.7 (A10). (2) Spec findings resolved inside the approved scope (no criterion moves; gate-7.md stays frozen):
+    **F7-2-1** the architecture-spec mutation names M11/M12 (gate-7.md §3) were already used by Gate 5 blocks → `ra.prm` hooks are
+    **M28/M29**; `my.*` hooks are M25 (survival off by one), M26 (ω on `cap_acc` build terms), M27 (PVA without vintage offset).
+    **F7-2-2** `K/P/E` columns and `cap_acc` rows only when $N\ge2$; with $N=1$ the inline Gate 6 form is kept so T7a's "multi
+    with $N=1$: same LP" holds bit for bit. **F7-2-3** shared periods carry no per-year availability, so T7h's "T5a A blocks in
+    $y_1$, B in $y_2$" is realised as the wind fleet by year (150 → 50 MW, `existing_by_year`). **F7-2-4** FOM is indexed by vintage
+    (constant over the vintage life, ATB-style), not by year; a `cfix_override` is the whole annual fixed cost (annuity paid $n$
+    years, FOM term 0), as §5.2 already treats it. **F7-2-5** load growth is one factor per zone-year (energy and peak alike, as
+    C7-1's +1.5 %/yr needs); separate energy/peak growth waits for PJM data. **F7-2-6** `K` columns are free (no bound) so the
+    `cap_acc` dual equals the PV rent $\omega_yR_{r,y}$ exactly. (3) Non-blocking; no owner question.
+
+105. **G7-3 verifier toys + F-0.8 amendment 1 (2026-12-24, scheduled burst; verifier subagent Sonnet wrote cases and tests from
+    the spec).** (1) Cases `cases/T7b`, `T7c`, `T7d`, `T7e`, `T7g`, `T7h`, `T7i` (F-0.8, `assumed/low`) and
+    `tests/test_g7_3_multiyear.py`: 64 pass today (verifier closed forms agree with every §10 T7 number; an independent scipy LP
+    built from the case files reproduces Z and builds; manifests/provenance), 81 strict xfail until G7-4a/4b (identity T7a on
+    T1–T4 + pjm5bus, toys, checks a–f, M25–M27, `pv_factor`). X-family/RTS T7a identity left to Actions. (2) Formulation
+    amendment 1 (§7.0.11; wording only, LP unchanged) answers the verifier's five questions: `candidate_by_vintage` key renamed
+    `build_year` (it collided with the provenance field `vintage`; main session renamed it in the 7 cases and tests); header-only
+    `fuel_by_year.csv` when no hub; case `model_year` = weather/data year of the shared periods (T7h uses 2024 for $D=366$);
+    `builds.pv_rent_usd` per MW; one health row per check_id (worst year). Check (d) recomputes $c_{r,v}$ without `pv_factor`
+    so M27 is caught. (3) The T7 cases are skipped by the dashboard export until G7-4b puts them on the tab.
+
+106. **G7-4a `my.*` core built (builder subagent Sonnet, 2026-12-24, scheduled burst; formulation F-0.8 §7.0).** (1) New package
+    `src/capex/multiyear/` (config, data, lp, audit) + `econ.pv_factor`; code version **F-0.8** (fingerprints change once). The
+    multi-year LP is per-year copies of the single-year `build_lp` with vintage build columns, free K/P/E columns and `cap_acc`
+    rows for N ≥ 2, inline form for N = 1. Toys T7b, c, d, e, g (objective/builds/rents), h, i and T7a `multi` N = 1 on T1–T4
+    pass the verifier's tests; `single` leaves every golden unchanged (fast tier 1600 passed / 0 failed). (2) Two verifier-test
+    defects found, left strict xfail for a verifier fix in G7-4b (builder ≠ verifier): T7a single-mode test stages F-0.2/F-0.3
+    goldens at F-0.8 (adds F-0.5/F-0.6 outputs) instead of comparing with the same case at F-0.7 (§7.0.10); `restate_years`
+    writes `source_id toy_spec` absent from the pjm5bus source registry. (3) Left for G7-4b: health family `my` (a)–(e) and
+    `my.omega_ratio` (no zero-profit check runs under `multi` yet), build certificates and `audit.build_range` under `multi`,
+    storage `pv_rent_usd`/gap, assumptions-book listing of the year tables, rule-13 warnings, `objective.csv` Z_inv under `multi`,
+    and a check of the per-year `rents`/`capacity` columns dropped under `multi` against data-schema §5; `perpetuity` untested.
+
+107. **G7-4b `my.*` outputs, health, certificates (builder subagent Sonnet + verifier subagent Sonnet, 2026-12-24, scheduled burst;
+    formulation F-0.8 amendment 2, §7.0.12; audit and outputs only, LP unchanged).** (1) New `src/capex/multiyear/{cert,health,
+    recompute,rents,tables}.py`: outputs `builds.csv` by vintage, `capacity_by_year`, `existing_by_year`, `pv_cost_by_year`; health
+    family `my` (a)–(f) + `my.omega_ratio`; per-vintage PV zero profit; build certificates and `audit.build_range` under `multi`;
+    `objective.csv` Z_inv filled; assumptions book lists the year tables; T7 toys on the Model results tab (builds by vintage/year,
+    hourly/annual tables shown for $y_{N-1}$). (2) Amendment 2 (builder's spec calls, verifier judged from the spec): storage zero
+    profit uses the effective rent (PV rent + `st_dur` duals), `pv_rent_usd` stays raw; $X^{max}=0$ vintages have no zero-profit
+    condition (status at_max if rent > cost else at_zero); C6 money closure in present value, C5 worst year; `build_range` grouped
+    by (tech, measure, vintage) with a `vintage` column (each range may spend the full $10^{-6}Z$ slack); new warn-only row
+    `my.tech_life_span` (rule 13); under `multi` `rents.csv`/`capacity.csv` keep every single-year column (cfix, status, reduced
+    cost from vintage $y_k$); the audit's closed-form discounting lives in allow-listed `build_cert.py` (§7.0.2 "no other module
+    computes a discount factor" vs independent checks (b)/(d)). (3) Verifier: T7a single identity now compares the same golden at
+    F-0.7 with F-0.8 `my.mode=single` (all 9 goldens); pjm5bus restate uses a registered source_id; new
+    `tests/test_g7_4b_my_outputs.py` (38 tests). All G7 strict xfails flipped and removed; fast tier 1669 passed / 0 failed.
+    (4) Open, non-blocking (gate review): C6 meaning of `cfix`/`fixed_cost`/`Z_inv value_usd_yr` when an annuity ends mid-span
+    (toys have none).
+
+108. **G7-5 `ra.prm` toys (verifier subagent Sonnet, 2026-12-24, scheduled burst; formulation F-0.8 §7.9, §10).** (1) Cases
+    `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7p_inert`, `T7q` (`assumed/low`) + `tests/test_g7_5_ra_prm.py`: 42 pass (verifier
+    closed forms and an independent scipy LP agree with every §10 T7p/T7q number), 13 strict xfail until G7-6. Dashboard export
+    skips the five `ra.prm`-on toys until G7-6 (T7p_c stays skipped: precheck `DataError` by design). (2) Questions for G7-6 (builder
+    reports; formulation lead amends if needed, non-blocking): **F7-5-1** §7.9.5 says M29 must also fail zero profit, but an RHS edit
+    leaves candidate stationarity intact — G7-6 must compute the check against data-recomputed slack (slack ⇒ κ = 0) or the spec is
+    amended; kept as its own strict-xfail test. **F7-5-2** whether `elcc_class`/`elcc`/`ra_requirement` may be present with
+    `ra.prm` off (test assumes yes: loader must accept and ignore them; today's loader rejects them). **F7-5-3** test assumptions: the
+    `DEGENERATE` sub-tag appears in `capacity_price.class`; LP row block `prm`; M28 = E-vs-P accreditation only.
+
+109. **G7-6 `ra.prm` built (builder subagent Sonnet, 2026-12-24, scheduled burst; formulation F-0.8 §7.9, amendment 3 §7.9.6).**
+    (1) New `src/capex/prm.py`, `audit/prm.py`, `multiyear/prm.py`: row block `prm[y]` (ELCC × ICAP, storage on $P$), precheck
+    `DataError`, $\kappa_y$, `capacity_price.csv`, `capacity_mix.csv`, rents `ucap_mw`, price-setter `PRM_MARGINAL_BUILD`/`PRM_SLACK`,
+    M28/M29 hooks; `export_dashboard.py` highlights κ; ra.prm-on toys on the Model results tab (T7p_c stays skipped by design).
+    Off = F-0.7 LP (A10; goldens unchanged). All 13 G7-5 strict xfails flipped (31/31 in `tests/test_g7_5_ra_prm.py`, no
+    assertion changed); fast tier 1706 passed / 0 failed. (2) F7-5-1..3 answered as §7.9.6 (κ = 0 where recomputed slack > tol;
+    off ignores ELCC inputs; `CLASS:DEGENERATE`). (3) Open, non-blocking: possible double credit of a candidate's nonzero $K^0$ under
+    `multi` (no case has it) → gate review / spec trace G7-11.
+
+110. **G7-7a `rts_gmlc_x_my` cases (data-lead subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §4 C7-1, DECISIONS 102(6)).**
+    (1) `cases/rts_gmlc_x_my` (+`_prm`, `_my_collapse`) from `rts_gmlc_x` at the Gate 6 setting (ts.shoulder N = 16, k = 4), generated by
+    `scripts/make_rts_gmlc_x_my.py`; source `rts_gmlc_x_my_assumed` (all `assumed/low`, recalled ATB 2024 Moderate shapes and PJM
+    2026/27, 2028/29 class ELCCs, IRM 17.8 % → 20 %; verify when files are available). LDES trajectory and 3 h storage ELCC = 0.75 × 4 h are
+    project assumptions. (2) Collapse variant: 2025–28, ρ 0, L = n = 1, each vintage's cost a `cfix_override` = single-year annual fixed
+    cost; N_y = 2 smoke Z = 2 × single-year Z (rel 0.0). (3) Findings for G7-8/G7-11 (non-blocking): collapse builds are degenerate
+    across zones (tech totals equal, zone split differs) — C7-1 item 3 "builds per vintage rel 1e-6" should be judged on Z and
+    system totals by tech, or with a tie-break; the F7-0-2 banner sits in `basis`/README only until `run_header` gets a case banner.
+
+111. **G7-7b `pjm_scale_synth` stress case (data-lead subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §4 C7-2).** (1)
+    `scripts/gen_pjm_scale_synth.py` (seed 7702, `--years 1|2|4|6`) writes a SYNTHETIC, loosely PJM-shaped case (peak 147.8 GW,
+    846 TWh; source `pjm_scale_synth_assumed`, all `assumed/low`): 20 zones, ring + 6 chords (26 links), 60 thermal clusters = 40
+    existing + 20 gas candidates (CC/CT alternating by zone), one wind, solar and 4 h battery candidate per zone, 16 periods given
+    with weights (no clustering), `ra.prm` on. Only `cases/pjm_scale_synth_y1` is committed; N_y = 2, 4, 6 are generated in Actions.
+    (2) Default simplex did not finish in ~5 min on the 2-core box; the case sets `solver.options.solver: ipm` (crossover on), 157 s.
+    (3) nnz fit b = 0.963 over {1,2,4,6} (N_y = 1 is the single-year inline form, which keeps existing units' fixed build columns;
+    b = 1.000 over {2,4,6}) — G7-10b judges b on the Actions runs and should report both. (4) Open (gate review): whether "60
+    thermal clusters" means 60 existing plus candidates; costs/ELCC/IRM reused from the recalled `rts_gmlc_x(_my)` values.
+
+112. **G7-8 C7-1 / D7-7 / D7-1 judged on Actions (verifier subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §4–§5).** (1) C7-1 passes
+    for `rts_gmlc_x_my` and `_my_prm` (health, UNEXPLAINED = 0 every year, `capacity_price.unexplained` 0, PV zero profit rel ~3e-15, C1–C9,
+    L1, size bound 1.81M ≤ 2.29M nnz, solve ≤ 5.8 min); collapse judged on Z (rel 6e-15) and system totals by tech/vintage (DECISIONS 110),
+    not per-zone builds. New workflows `gate7-multiyear.yml`, `gate7-d77-control.yml`; judge `scripts/g7_8_judge.py`. (2) Harness fix
+    (scripts only): `stage_variant` in `scripts/gate5_fullyear.py` downgraded F-0.8 cases to F-0.5 when switches were overridden (also used by
+    `export_dashboard.py`). (3) **D7-7 open for the owner (non-blocking, gate review):** PRM off with presolve on (G7-1 default) reproduces X(16)
+    Z and MW by tech but not the FY-based Gate 6 values at rel 1e-6 on `_ret`, `_hgas`, `_green`, `_green_cp`, `_lcstor` (another degenerate
+    zone split; all Q within limits); with presolve off 6/6 pass. Recommendation: accept D7-7 on the presolve-off control and refresh the
+    X-family FY baselines under presolve on once at the gate review; note Q20 (G7-9) depends on the X(N) zone split. (4) D7-1 findings: presolve
+    on is 1.65× slower on `_tr4` and 1.36× on `_tr8` (> 1.2×; `_tr8` has 1 sample per setting, driver stops repeating > 300 s); Z and MW
+    unchanged on all 15 cases. (5) Finding → item G7-8f: `rts_gmlc_x_nodal` X(12) dcpf health fails (`price_setter.unexplained` 1.0,
+    `loop_alpha` 0.00766) with presolve on and off.
+
+
+113. **G7-8f `rts_gmlc_x_nodal` X(12) price-setter fix (builder main session + verifier subagent Sonnet, 2026-12-24, scheduled burst;
+    finding of DECISIONS 112(5); DECISIONS 90): formulation F-0.8 amendment 4 — audit only, LP, schema and version unchanged.** (1) Did it
+    pass at Gate 6? Not evidenced: Gate 6 judged `_nodal` at n = 4 only (G6-6, DECISIONS 99); X(12) timed out in Gate 5b and was first
+    solved on Actions in G7-1 (run 51477912711). (2) Root cause, read from the stored outputs without re-solving (`scripts/g7/nodal_diag.py`,
+    workflow `g7-8f-nodal-diag.yml`, run 51553752807): at p009 t21 line `ac_c11` is at its limit with μ = 6.28e-3 $/MWh < tol_π = 0.01, so
+    §7.4a.7 left it out of the binding set K; π_n = λ − Σ_K H μ then misses by 6.3e-3 (1.8e-12 with the line in K). All CONGESTION_LOOP
+    members were exact ties (|π_m − c_m| ≤ 7e-15); the failure is the same with presolve on and off. Effect: `loop_alpha` 7.7e-3 over 206
+    case-(b) bus-hours and one UNEXPLAINED bus-hour (b303). (3) Fix: K = AC lines at limit with |μ| > ε_μ = 1e-7 $/MWh (fixed constant like
+    ε_tie, `loop.MU_EPS`); the "congested" test keeps tol_π; `binding_links` shows the new K. (4) Verifier subagent wrote
+    `tests/test_g7_8f_loop_binding.py` from the spec (4-bus toy, μ 20 and 6.25e-3, angle and PTDF forms; 6 of 11 fail on the pre-fix code).
+    (5) Re-run X(12) on Actions (`g7-8f-nodal-diag.yml` job `rerun`, presolve on, ~75 min); a later session reads its log. (6) The
+    `revenue_identity` 4.2e-6 fail with presolve off (DECISIONS 112(5)) is a different check and is not judged here: presolve on is the
+    default and passes it; noted for G7-11.
+
+114. **G7-9 D7-2 Q20 / D7-3 robustness judged on Actions (verifier subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §5; run
+    51556067252).** (1) Q20 passes on the five X-family cases with an X0 (`_x`, `_ret`, `_hgas`, `_green`, `_green_cp`; pk = gas_ct; worst
+    |R−C|/C 0.078, presolve on and off from stored G7-8 runs; R moves with the degenerate zone split, DECISIONS 112(3), verdict unchanged);
+    `_lcstor` waits for D7-4. (2) D7-3: Q2, Q3, Q16, Q17r pass on `_x`, `_green_cp` × (i) load ×1.05 with top-100 hours tapered by rank from
+    ×1.10 total toward ×1.05 and (ii) alternate year = 7-day chunks resampled with replacement within month, seed 1 (verifier readings
+    of the [A] wording, generated at run time by `scripts/g7/make_robust_variant.py`). (3) For the gate review (non-blocking): Q20 on the
+    `_x` alternate-year variant is +0.201 (> 0.15; reported, not a D7-3 criterion) — weigh before lifting the DECISIONS 101(3)
+    scarcity-revenue restriction. (4) Judge defect: `scripts/g7_8_judge.py::q_lines` matches no Q3 table row, so D7-7 compared Q3 only through
+    new MW by tech; for G7-11.
+
+115. **G7-10a D7-4 / D7-5 on Actions (builder subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §5; run 51564821965).** (1) D7-5
+    passes: `_hgas` X(16) median of 3 fresh-process solves, k = 4 vs k = 0: 13.89/16.05 s presolve on (0.87×), 16.83/15.51 s IPM (1.09×),
+    both ≤ 1.2×; F6-A-1 closed. (2) D7-4 route: `_lcstor` X0 presolve on (step cap 170 min), then IPM + crossover in the same 6 h job; in
+    parallel the fallback `cases/rts_gmlc_x_lcstor_1z` (one copper-plate zone, load summed, identical thermal/storage candidates merged per
+    tech with limits summed, VRE candidates kept per source zone, existing units re-zoned; changed cells `derived`). "Time-out" therefore
+    means ~170 min per route. Verdict pending (judge job of the run). (3) Judge readings for G7-11/gate review: Q3 is a point test (no X0
+    build-range run); Q19 = per-resource storage revenue and cycles within 10 %, no floor (a storage resource built in only one run fails).
+
+116. **G7-10b C7-2 stress study / D7-6 on Actions (builder subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §4–§5; run 51566029986).**
+    (1) N_y ∈ {1,2,4,6} generated at run time, IPM + crossover presolve on (judged); simplex and IPM presolve off at N_y 1, 2 (reported).
+    N_y = 1: IPM 133 s, presolve off 181 s, simplex 429 s, all health pass, RSS ≤ 0.55 GiB. Verdict pending (judge job). (2) Judge readings:
+    C7-2 judged on the IPM jobs; health `warn` counts as pass; b judged over {1,2,4,6}, {2,4,6} reported; an N_y = 4 time-out is a FAIL.
+    (3) Ledger rows `my.mode`, `ra.prm` added (complexity); G7 performance rows, runner "github-hosted ubuntu-24.04", 1 sample each.
+    (4) Read in the same session: G7-8f nodal X(12) re-run (run 51555571701) passes the price-setter checks (UNEXPLAINED 0, health warn
+    only `ts.fit`) — DECISIONS 113 fix confirmed at X(12); `_lcstor_1z` X0 solved with presolve on in 204 s (D7-4 fallback available).
+
+
+117. **G7-11 Gate 7 spec trace (formulation lead Opus, 2026-12-24, scheduled burst; `reports/gate-7-spec-trace.md`): formulation
+    F-0.8 amendment 5 (§7.9.7) — wording only, no code, LP, schema or version change.** (1) Contract A1–A10 traced for `my.*` (§7.0,
+    amendments 1, 2, 4) and `ra.prm` (§7.9, amendment 3): MATCH on every row except A4 of both blocks (latent MISMATCH, item 2) and a
+    wording GAP in `ra.prm` A2 (item 3). New evidence: `rts_gmlc_x` at (16, 4) builds a bit-identical LP (matrix, costs, bounds;
+    198,102 × 198,764, nnz 571,411) at F-0.7 and at F-0.8 with `my.mode: single`, `ra.prm: off` (A10 at RTS scale). G7 fast tests 207
+    passed. (2) **F7-11-1, real latent defect (DECISIONS 109(3) confirmed):** under `multi`, $N\ge2$, a candidate's $K^0_{r,y}$ is
+    credited twice: in `cap_acc` (so in $K_{r,y}$) and in the RHS of `gen_max`/`st_pwr`/`st_emax` and `prm[y]`. Toy: `T7c` with
+    candidate $K^0=50$ MW in every year builds 0 MW (right answer 50) and dispatches 100 MW on 50 MW reported, and every health row
+    passes. No repo case has such a row, so no Gate 7 number moves. Non-feature fix **G7-11-fix1** (DECISIONS 90): loader rule
+    "candidate rows of `existing_by_year` need `k0_mw = 0`, `e0_mwh` 0/blank" + §7.0.8 line in the same commit; verifier [Sonnet]
+    writes the toy as a load-error test from the spec. (3) Amendment 5 (1): the §7.9.1 storage-duration class rule is upstream
+    data preparation (loader reads `elcc_class`); a sub-4 h unit takes a case class flagged `assumed`. (4) Carried items closed:
+    113(6) `_nodal` X(12) presolve-off C5/`revenue_identity` 4.2e-6 = solver tolerance (default passes, same Z and MW), accepted;
+    114(4) `q_lines` Q3 regex confirmed broken (needs leading whitespace), no D7-7 impact (Q3 rows derive from X(16) and X0 MW by
+    tech, both compared at rel 1e-6), scripts-only fix; 110(3) banner is in the assumptions book as `existing_by_year` table text,
+    no A2 impact, accepted; 115(3) and 116(2) judge readings faithful to gate-5b/6/7 wording. (5) D7-4 (run 51564821965): `_lcstor`
+    X0 solved (presolve on, 2,268 s, 3.14 GiB); Q3g/Q2/Q3/Q15/Q16/Q17r/Q18 pass; **Q19 FAIL** as worded (new 4 h batteries swap zone
+    r1/r3 between X(16) and X0, system 382 vs 387 MW, energy 1,528 vs 1,549 MWh: plausibly a degenerate zone split) and **Q20 FAIL**
+    (gas_ct −0.214, same −0.2135 on `_lcstor_1z`: a representative-period scarcity miss with cheap storage, not degeneracy). D7-5,
+    D7-6 pass. So D7-2 does not pass on all judged cases: the DECISIONS 101(3) scarcity-revenue and storage-value restrictions stay.
+    (6) For G7-12 (owner questions, non-blocking for the review itself): Q19 for candidate storage judged by tech at system level
+    from Gate 8 on [recommend yes]; Q20 on storage-heavy systems carried to Gate 8 [recommend yes]; G7-11-fix1 before or as a
+    condition of sign-off [recommend before].
+
+118. **G7-11-fix1 candidate $K^0$ under `multi` (builder main session + verifier subagent Sonnet, 2026-12-24, scheduled burst; finding
+    F7-11-1 of DECISIONS 117; DECISIONS 90): loader rule, LP, schema and version unchanged.** (1) Formulation §7.0.8 gains the rule: a
+    candidate resource (`status ≠ existing`) needs `k0_mw = 0` and `e0_mwh` 0 or blank in every `existing_by_year` row, else a
+    `DataError` naming resource and year (`multiyear/data.py::_existing`). The existing-storage check `e0_mwh` finite ≥ 0 now applies
+    to existing storage only (a candidate may leave `e0_mwh` blank). (2) Verifier subagent wrote `tests/test_g7_11_fix1_candidate_k0.py`
+    from the spec (22 tests: T7c peaker K0 50 every year / one year, T7h storage-candidate e0 > 0 / blank / 0, every committed `multi`
+    case still loads, existing K0/E0 no false positive); 7 failed before the fix, 22 pass after. (3) No committed case changes (none had a
+    candidate K0, DECISIONS 117), so no evidence number or dashboard result moves.
+
+119. **G7-12 Gate 7 review (PM + markets reviewer Opus, 2026-12-24, scheduled burst; `reports/gate-7-review.md`).** STATUS →
+    AWAITING_OWNER_REVIEW. Recommendation: **pass with findings**. (1) Read in this item: C7-2 run 51566029986 job logs — `pjm_scale_synth`
+    IPM + crossover, presolve on: N_y = 2 nnz 1,246,854, solve 714 s, 0.75 GiB, health pass; N_y = 4 nnz 2,494,068 (b over {2,4} = 1.000),
+    solve **3,040 s (50.7 min) > 30 min [P]**, 1.25 GiB, health pass; solve ≈ N_y^2.1 at linear nnz. N_y = 6 and the fitted b over
+    {1,2,4,6} wait for the judge job (prep P33). Performance-ledger rows and complexity-ledger `my.mode` cells filled from those logs.
+    (2) Owner decision list (gate-7.md §9; recommendation): (1) T7a identity / A10 both switches [yes]; (2) toys exact [yes]; (3) C7-1
+    both variants incl. collapse [yes]; (4) stress within budget [no as worded — N_y = 4 50.7 min]; (4b) waive the 30-min bar for Gate 7,
+    carry multi-year solve time to Gate 8, provided the judge confirms b ∈ [0.95, 1.10] and N_y = 6 health [yes]; (5) D7-1, D7-3, D7-5,
+    D7-6 met; D7-4 route met, Q19 fails (degenerate zone swap); D7-2 fails (`_lcstor` Q20 −0.214, also 1-zone); D7-7 met on the
+    presolve-off control; (5b) lift DECISIONS 101(3) scarcity-revenue or storage-value/MW restrictions [no — both stay]; (6) ledger rows
+    accepted, `my.mode` default `single` (multi per case) [yes], `ra.prm` default off, on per case with an "assumed requirement" label until
+    PJM IRM/ELCC are cited [yes]; (7) F-0.8 + amendments 1–5 and DECISIONS 103–118 [yes]; (8) merge `gate-7` to `main`, mark DONE, once CI on
+    the G7-11-fix1 head is green and the C7-2 judge result is recorded [yes — owner decides]. New: (9) accept D7-7 on the presolve-off
+    control and refresh X-family FY baselines under presolve on once [yes]; (10) keep presolve on as default despite `_tr4` 1.65× /
+    `_tr8` 1.36×, per-case override allowed [yes]; (11) from Gate 8 judge Q19 for candidate storage by tech at system level [yes];
+    (12) Q20 on storage-heavy and alternate-year cases and the N_y = 4 solve-time bar become Gate 8 criteria [yes]. (3) Markets reviewer:
+    κ 225 / 193 / 190 k$/MW-yr (615 / 528 / 521 $/MW-day UCAP, 2025/30/35) is the net cost of the marginal UCAP MW under a vertical,
+    assumed requirement — not an RPM forecast; PRM-on Z +25% with USE → 0; PRM masks CT MW errors, so the PRM-off regression stays the
+    build-accuracy test. Prep items P33 (C7-2 judge read, Haiku) and P34 (Gate 8 outline draft, Opus) added. Gate not marked DONE.
+
+120. **Owner, 2026-12-24 (live reply to the G7-12 run): Gate 7 approved — "Pass with findings"** (all 12 items of
+    `reports/gate-7-review.md` §5 as recommended). (1) q1–q3, q6, q7 yes: T7a/A10 identity, toys, `rts_gmlc_x_my` (+`_prm`) checks
+    accepted; ledger rows accepted; defaults `my.mode` = `single` (multi per case) and `ra.prm` off (on per case, κ labelled "assumed
+    requirement" until PJM IRM/ELCC are cited); F-0.8 + amendments 1–5 and DECISIONS 103–118 accepted. (2) q4 no as worded, q4b yes: the
+    C7-2 30-min bar is waived for Gate 7 (N_y = 4 took 50.7 min) and carried to Gate 8 (F7-R-1). (3) q5/q5b: D7-1, D7-3, D7-5, D7-6, D7-7
+    (on the presolve-off control) met; D7-2 Q20 and D7-4 Q19 fail on `_lcstor`; the DECISIONS 101(3) scarcity-revenue and storage-value/MW
+    restrictions stay. (4) q9–q12 yes: refresh X-family FY baselines under presolve on once (F7-R-4); presolve stays on by default with a
+    per-case override (F7-R-5); from Gate 8 Q19 judges candidate storage by tech at system level (F7-R-3); Q20 on storage-heavy and
+    alternate-year cases and the N_y = 4 solve-time bar are Gate 8 criteria (F7-R-1, F7-R-2). (5) q8 yes, **merge now** (owner chose this
+    when asked, with CI green on `6fc0229` and the C7-2 N_y = 6 job still running): `gate-7` merged into `main`, Gate 7 DONE "pass with
+    findings". The C7-2 judge (N_y = 6 health, b over {1,2,4,6}) becomes a post-merge check (prep P33); a failure is a Gate 8 finding, not a
+    reopening of Gate 7. (6) Gate 8 (foresight modes + per-year periods + GenX multi-stage) opens on branch `gate-8` from `gate-7`; first
+    item G8-0 criteria draft (Opus) → AWAITING_OWNER_REVIEW.

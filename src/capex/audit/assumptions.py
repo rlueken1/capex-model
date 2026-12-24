@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import pandas as pd
 
-from ..data import PROVENANCE_TABLES, Case
+from ..data import MY_TABLES, PROVENANCE_TABLES, Case
+from ..prm import TABLES as PRM_TABLES
 
 
 FAMILY_COLUMNS = {"capacity": ("k0_mw", "e0_mwh", "xmax_mw", "xmax_mwh"), "heat rate": ("heat_rate_mmbtu_mwh",),
@@ -84,6 +85,10 @@ def assumptions_book(case: Case, run_id: str, fingerprint: str) -> str:
     sections = [("Provenance mix by parameter family", provenance_mix(case)), ("Dollar-year conversions to base "
                 f"{case.base_dollar_year}$", case.conversions), ("Annualization table (formulation 5.2)",
                 case.annualization), ("Counts", counts(case))]
+    if case.my is not None:
+        sections += [(f"Year table {name} (formulation 7.0.8)", case.tables[name]) for name in MY_TABLES]
+    if case.prm is not None:
+        sections += [(f"Reserve margin table {name} (formulation 7.9.1)", case.tables[name]) for name in PRM_TABLES]
     parts = [f"# Assumptions book: {case.case_id}", "\n".join(run_header(case, run_id, fingerprint))]
     for title, table in sections:
         parts += [f"## {title}", table.to_string(index=False) if len(table) else "(none)"]

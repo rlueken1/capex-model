@@ -1,0 +1,4 @@
+resource_id,zone,type,tech,status,k0_mw,xmax_mw,mc_override_usd_mwh,dollar_year,e0_mwh,xmax_mwh,vom_usd_mwh,eta_c_frac,eta_d_frac,selfdis_frac_h,long_duration,source_id,vintage,retrieved,method,basis,confidence
+wind,A,VRE,wind,existing,150,0,0,2024,,,,,,,,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low
+gas,A,TH,gas,existing,100,0,50,2024,,,,,,,,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low
+sto,A,ST,sto,existing,100,0,,2024,1800,0,0,1,1,0,True,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low

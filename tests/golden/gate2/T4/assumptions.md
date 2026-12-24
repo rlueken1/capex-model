@@ -1,7 +1,7 @@
 # Assumptions book: T4
 
-- run_id: d851ba8b0e9a486898b911a251c5b1e1
-- fingerprint: 7e41c08d20d831b25423e3de4df1808550caefe6331dfa2395b6104e6a73c298
+- run_id: 449c41aa25464015b2ab9993dedfcf63
+- fingerprint: 360507a5a428e5fd4cf624dff9fa60bd37121c66846cc2fe02f467c84618b24b
 - case: T4
 - base dollar year: 2024
 Toy case: all inputs assumed; numbers are illustrative, not PJM estimates.

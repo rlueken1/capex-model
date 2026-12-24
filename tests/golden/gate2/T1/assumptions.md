@@ -1,7 +1,7 @@
 # Assumptions book: T1
 
-- run_id: 2b2dc0e48cad475ab2ab461a2f17f109
-- fingerprint: 99271be394eb1ff9bfa71857887de63227de7b471e89d689f29d4c8742982a30
+- run_id: a4f6f1f3015f4912918e1279a2a0d40d
+- fingerprint: 7e8c847920a2f515e62b00f643d52752d7ecc7f648f6bf9ef7b6527ddfc31b8d
 - case: T1
 - base dollar year: 2024
 Toy case: all inputs assumed; numbers are illustrative, not PJM estimates.

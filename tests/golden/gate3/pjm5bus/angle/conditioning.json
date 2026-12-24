@@ -16,9 +16,9 @@
     "bound_max": 0.4,
     "tiny_coefficients": 0,
     "primal_infeasibility": 0.0,
-    "dual_infeasibility": 7.105427357601002e-15,
+    "dual_infeasibility": 5.329070518200751e-15,
     "bal_residual_mw": 1.9895196601282805e-13,
-    "iterations": 1121,
+    "iterations": 256,
     "crossover_ran": false
   },
   "status": {

@@ -43,7 +43,7 @@ def runs(tmp_path_factory):
          "empty": _run(t, "empty", {}), "ipm_off": _run(t, "ipm_off", {"solver": "ipm", "run_crossover": "off"}),
          "ipm_on": _run(t, "ipm_on", {"solver": "ipm", "run_crossover": "on"}),
          "pdlp": _run(t, "pdlp", {"solver": "pdlp"}), "thr2": _run(t, "thr2", {"threads": 2}, cli=True),
-         "nopresolve": _run(t, "pre_on", {"presolve": "on"})}
+         "nopresolve": _run(t, "pre_off", {"presolve": "off"})}
     r["tmp"] = t
     return r
 
@@ -73,7 +73,7 @@ def test_earlier_version_passes_options_through(tmp_path):
 def test_defaults(runs):
     o = runs["default"][2]["solver_options"]
     assert (o["solver"], o["simplex_strategy"], o["presolve"], o["run_crossover"], o["parallel"], o["threads"]) == \
-           ("simplex", 1, "off", "on", "off", 1)
+           ("simplex", 1, "on", "on", "off", 1)
     assert runs["empty"][2]["solver_options"] == o     # resolved options equal (the raw manifest text is also hashed)
 
 
@@ -84,7 +84,7 @@ def test_options_enter_fingerprint(runs):
 
 def test_options_override_applied(runs):
     assert runs["thr2"][2]["solver_options"]["threads"] == 2
-    assert runs["nopresolve"][2]["solver_options"]["presolve"] == "on"
+    assert runs["nopresolve"][2]["solver_options"]["presolve"] == "off"
     assert runs["ipm_on"][2]["iterations"]["ipm"] > 0
 
 

@@ -6,12 +6,21 @@
 
 default_timeout_s: 900        # one case's solve; on timeout the tab keeps the last good result and marks it stale
 budget_s: 1500                # per refresh; new/changed cases always run, code-stale cases run cheapest first until spent
+# pjm_scale_synth_y1 (G7-7b, SYNTHETIC stress case) is shown as is: not skipped, no override (N_y = 2, 4, 6 are never committed).
 skip: [raw,                   # raw source data, not a case
        # X-family cases too heavy for the 900 s case timeout / 1500 s budget even at 12 periods (G5b-2b; one solve each on a 2-core cloud box):
        rts_gmlc_x_nodal,       # 73 zones, 423k x 487k LP at X(12); no optimum after 45 min of solver time
        rts_gmlc_x_rep4,        # 12 zones, 595k x 599k LP at X(12); about 4.7x rep2 (128 s) in size, expected > 10 min (rep2 128 s)
        rts_gmlc_x_rep7,        # 21 zones, 1.04M x 1.05M LP at X(12); expected > 20 min
-       rts_gmlc_x_tr8]         # 350k x 328k LP at X(12); solved in 675 s on the 2-core box (tr4 178 s), over the ~5 min per-case allowance
+       rts_gmlc_x_tr8,         # 350k x 328k LP at X(12); solved in 675 s on the 2-core box (tr4 178 s), over the ~5 min per-case allowance
+       # G7-7a RTS multi-year cases: 4 model years x X(16), several minutes each; full runs are Actions-only (G7-8):
+       rts_gmlc_x_my,
+       rts_gmlc_x_my_prm,
+       rts_gmlc_x_my_collapse,
+       # G7-10a: reduced-zone fallback of rts_gmlc_x_lcstor (D7-4), judged on Actions only; not a model result of its own:
+       rts_gmlc_x_lcstor_1z,
+       # T7p_c errors by design (prm.precheck DataError):
+       T7p_c]
 
 overrides:
   rts_gmlc_x:

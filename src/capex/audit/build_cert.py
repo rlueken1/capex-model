@@ -15,6 +15,7 @@ import pandas as pd
 from ..data import Case
 from .duality import DualityReport
 from .duals import Economics
+from .prm import capacity_revenue
 from .solved import Solved
 
 EPS_X = 1e-3                       # MW (MWh): status band of a build column
@@ -84,18 +85,24 @@ def _real_rate_and_pff(fin: pd.Series) -> tuple[float, float]:
     return r, (1.0 - tax * pvd) / (1.0 - tax)
 
 
-def _component_cost(row: pd.Series, fin: pd.DataFrame, profiles: pd.DataFrame | None, deflator: float,
-                    capex: str, override: str, fom: str) -> float:
-    """C = ANN(I) + FOM (FOM added after annualization), or the override; all deflated to the base dollar year."""
+def pv_closed_form(rho: float, start: int, span: float, base: int) -> float:
+    """Geometric closed form of sum_{tau=start}^{start+span-1} (1+rho)^-(tau-base), for the `my.*` checks (7.0.7)."""
+    df = (1.0 + rho) ** -(start - base)
+    return df * span if rho == 0 else df * -np.expm1(-span * np.log1p(rho)) / (rho / (1.0 + rho))
+
+
+def cost_parts(row: pd.Series, fin: pd.DataFrame, profiles: pd.DataFrame | None, deflator: float,
+               capex: str, override: str, fom: str) -> tuple[float, float]:
+    """(a, FOM) of one component: (ANN(I), FOM), or (the override, 0); all deflated to the base dollar year."""
     if not np.isnan(_num(row, override)):
-        return _num(row, override) * deflator
+        return _num(row, override) * deflator, 0.0
     r, pff = _real_rate_and_pff(fin.loc[row["finance_class"]])
     profile = None
     if pd.notna(row.get("construction_profile_id")):
         sub = profiles[profiles["profile_id"] == row["construction_profile_id"]].sort_values("k")
         profile = sub["share_phi"].to_numpy(float)
     ann = _num(row, capex) * deflator * _kappa(r, profile) * pff * _crf(r, _num(row, "life_yr"))
-    return ann + np.nan_to_num(_num(row, fom)) * deflator
+    return ann, np.nan_to_num(_num(row, fom)) * deflator
 
 
 def candidate_costs(case: Case) -> dict[str, tuple[float, float]]:
@@ -106,8 +113,8 @@ def candidate_costs(case: Case) -> dict[str, tuple[float, float]]:
     out = {}
     for _, row in res[res["status"] == "candidate"].iterrows():
         d = defl[case.base_dollar_year] / defl[int(row["dollar_year"])]
-        c_p = _component_cost(row, fin, profiles, d, "capex_usd_mw", "cfix_override_usd_mw_yr", "fom_usd_mw_yr")
-        c_e = (_component_cost(row, fin, profiles, d, "capex_usd_mwh", "cfix_e_override_usd_mwh_yr", "fom_usd_mwh_yr")
+        c_p = sum(cost_parts(row, fin, profiles, d, "capex_usd_mw", "cfix_override_usd_mw_yr", "fom_usd_mw_yr"))
+        c_e = (sum(cost_parts(row, fin, profiles, d, "capex_usd_mwh", "cfix_e_override_usd_mwh_yr", "fom_usd_mwh_yr"))
                if row["type"] == "ST" else np.nan)
         out[row["resource_id"]] = (c_p, c_e)
     return out
@@ -141,7 +148,7 @@ def _duration_duals(sv: Solved) -> tuple[np.ndarray, np.ndarray]:
     return -_block_sum(sv, "st_dur_lo", n), -_block_sum(sv, "st_dur_hi", n)
 
 
-def _status(x: np.ndarray, x_max: np.ndarray) -> np.ndarray:
+def column_status(x: np.ndarray, x_max: np.ndarray) -> np.ndarray:
     return np.where(x <= EPS_X, "at_zero", np.where(x >= x_max - EPS_X, "at_max", "interior"))
 
 
@@ -166,7 +173,7 @@ def _gen_columns(sv: Solved, costs: dict) -> pd.DataFrame:
     gen = sv.case.gen
     idx = np.flatnonzero(gen.status == "candidate")
     c = _cost_vector(costs, gen.ids, 0)[idx]
-    r = gen_rent(sv)[idx]
+    r = (gen_rent(sv) + capacity_revenue(sv)[0])[idx]
     x = sv.var("x")
     return _frame(sv, idx, gen.zone, gen.tech, gen.ids, "x", x=x, x_max=gen.xmax, c_lp=_cost_lp(sv, "x"),
                   s_solver=sv.col_dual("x")).assign(c_data=c, rent=r, s_recomp=c - r)
@@ -181,6 +188,7 @@ def _storage_columns(sv: Solved, costs: dict) -> pd.DataFrame:
         return pd.DataFrame(columns=COLUMNS[:-2])
     cp, ce = _cost_vector(costs, st.ids, 0), _cost_vector(costs, st.ids, 1)
     r_p, r_e = storage_rents(sv)
+    r_p = r_p + capacity_revenue(sv)[1]
     y_lo, y_hi = _duration_duals(sv)
     s_p = cp - r_p + np.nan_to_num(st.dur_lo) * y_lo + np.nan_to_num(st.dur_hi) * y_hi
     s_e = ce - r_e - y_lo - y_hi
@@ -216,15 +224,20 @@ def _gaps(cols: pd.DataFrame) -> pd.DataFrame:
                          "c9": (cols["s_recomp"] - cols["s_solver"]).abs() / c})
 
 
-def build_columns(sv: Solved, costs: dict) -> pd.DataFrame:
-    cols = pd.concat([_gen_columns(sv, costs), _storage_columns(sv, costs)], ignore_index=True)
-    cols["status"] = _status(cols["x"].to_numpy(float), cols["x_max"].to_numpy(float))
+def judge(sv: Solved, cols: pd.DataFrame, status: np.ndarray) -> pd.DataFrame:
+    """Add `status`, `rel_gap` (C2 interior, else C3 margin) and `pass` (C2/C3/C4/C9) to the judged columns."""
+    cols = cols.assign(status=status)
     gaps = _gaps(cols)
     tol_c2 = TOL_C2.get(sv.case.audit_profile, TOL_C2_EXACT)
     ok2 = np.where(cols["status"] == "interior", gaps["rel_gap"] <= tol_c2, gaps["rel_gap"] <= TOL["c3"])
     cols["rel_gap"] = gaps["rel_gap"]
     cols["pass"] = ok2 & (gaps["c4"] <= TOL["c4"]) & (gaps["c9"] <= TOL["c9"])
-    return cols[COLUMNS]
+    return cols
+
+
+def build_columns(sv: Solved, costs: dict) -> pd.DataFrame:
+    cols = pd.concat([_gen_columns(sv, costs), _storage_columns(sv, costs)], ignore_index=True)
+    return judge(sv, cols, column_status(cols["x"].to_numpy(float), cols["x_max"].to_numpy(float)))[COLUMNS]
 
 
 def duration_violation(sv: Solved) -> float:
@@ -233,9 +246,11 @@ def duration_violation(sv: Solved) -> float:
     st = sv.case.storage
     cand = st.status == "candidate"
     xp, xe = sv.var("xP"), sv.var("xE")
+    shape = (-1,) + (1,) * (xp.ndim - 1)                      # a trailing vintage axis under my.mode = multi
+    cand, dur_lo, dur_hi = (a.reshape(shape) for a in (cand, st.dur_lo, st.dur_hi))
     with np.errstate(invalid="ignore"):
-        hi = np.where(cand & np.isfinite(st.dur_hi), xe - st.dur_hi * xp, 0.0)
-        lo = np.where(cand & np.isfinite(st.dur_lo), st.dur_lo * xp - xe, 0.0)
+        hi = np.where(cand & np.isfinite(dur_hi), xe - dur_hi * xp, 0.0)
+        lo = np.where(cand & np.isfinite(dur_lo), dur_lo * xp - xe, 0.0)
     return float((np.maximum(hi, lo) / np.maximum(1.0, xe)).max(initial=0.0))
 
 
@@ -257,20 +272,32 @@ def revenue_identity(sv: Solved, eco: Economics) -> float:
     return float(gap.max(initial=0.0))
 
 
-def _money_terms(sv: Solved, eco: Economics, cols: pd.DataFrame) -> dict[str, float]:
-    """C6 (Schweppe et al. 1988): sum w pi D = Z^LP + existing rents + at-max rents + congestion rent + blackout rent."""
+def market_terms(sv: Solved, eco: Economics) -> dict[str, float]:
+    """The C6 terms of one year: money paid sum w pi D, rents of existing capacity, congestion rent and blackout rent."""
     case, gen, st = sv.case, sv.case.gen, sv.case.storage
     w = case.w[None, :, None]
     existing = float((gen_rent(sv) * gen.k0).sum())
     if len(st.ids):
         r_p, r_e = storage_rents(sv)
         existing += float((r_p * st.p0 + r_e * st.e0).sum())
+    paid = {}
+    if case.prm is not None:           # capacity payments to new capacity: they pay part of the investment in Z
+        value_g, value_s = capacity_revenue(sv)
+        paid = {"capacity_new": -float(value_g @ sv.var("x") + value_s @ sv.var("xP"))}
+    return paid | {"money": float((w * eco.pi * case.demand).sum()), "existing": existing,
+            "congestion": float((w * eco.mu_link * sv.var("flow")).sum()),
+            "blackout": float((w * (eco.pi - case.voll) * sv.var("use")).sum())}
+
+
+def money_terms(z_lp: float, market: dict[str, float], cols: pd.DataFrame) -> dict[str, float]:
+    """C6 (Schweppe et al. 1988): sum w pi D = Z^LP + existing rents + at-max rents + congestion rent + blackout rent."""
     at_max = cols[cols["status"] == "at_max"]
-    money = float((w * eco.pi * case.demand).sum())
-    terms = {"c6_money_usd_yr": money, "c6_z_lp_usd_yr": sv.z_lp, "c6_rent_existing_usd_yr": existing,
+    money = market["money"]
+    terms = {"c6_money_usd_yr": money, "c6_z_lp_usd_yr": z_lp, "c6_rent_existing_usd_yr": market["existing"],
              "c6_rent_at_max_usd_yr": float((-at_max["s_recomp"] * at_max["x_max"]).sum()),
-             "c6_congestion_rent_usd_yr": float((w * eco.mu_link * sv.var("flow")).sum()),
-             "c6_blackout_rent_usd_yr": float((w * (eco.pi - case.voll) * sv.var("use")).sum())}
+             "c6_congestion_rent_usd_yr": market["congestion"], "c6_blackout_rent_usd_yr": market["blackout"]}
+    if "capacity_new" in market:
+        terms["c6_capacity_rev_new_usd_yr"] = market["capacity_new"]
     residual = money - sum(v for k, v in terms.items() if k != "c6_money_usd_yr")
     return {**terms, "c6_residual_usd_yr": residual, "c6_rel_residual": abs(residual) / max(1.0, abs(money))}
 
@@ -342,12 +369,18 @@ def _run_checks(sv: Solved, terms: dict[str, float]) -> list[dict]:
     return [c1, c6, c7, _row("build.linear", ints, 0, "integer or binary columns in the solver model")]
 
 
-def build_certificates(sv: Solved, eco: Economics, duality: DualityReport) -> BuildCert:
-    """All certificates of one F-0.6 run: the judged-column table, the run-level terms and the `build` health rows."""
-    cols = build_columns(sv, candidate_costs(sv.case))
-    solver, money = _solver_terms(sv, duality), _money_terms(sv, eco, cols)
+def certificates(sv: Solved, cols: pd.DataFrame, duality: DualityReport, market: dict[str, float], c5: float,
+                 columns: list[str]) -> BuildCert:
+    """The judged-column table, the run-level terms and the `build` health rows from the judged columns."""
+    solver, money = _solver_terms(sv, duality), money_terms(sv.z_lp, market, cols)
     c1 = {k: v for k, v in solver.items() if k.startswith("c1")}
     terms = {**c1, **money, **{k: v for k, v in solver.items() if k not in c1}}
     summary = pd.DataFrame({"term": list(terms), "value": list(terms.values()), "unit": [_unit(t) for t in terms]})
     checks = _run_checks(sv, terms)
-    return BuildCert(cols, summary, [checks[0], *_column_checks(sv, cols, revenue_identity(sv, eco)), *checks[1:]])
+    return BuildCert(cols[columns], summary, [checks[0], *_column_checks(sv, cols, c5), *checks[1:]])
+
+
+def build_certificates(sv: Solved, eco: Economics, duality: DualityReport) -> BuildCert:
+    """All certificates of one F-0.6 run."""
+    cols = build_columns(sv, candidate_costs(sv.case))
+    return certificates(sv, cols, duality, market_terms(sv, eco), revenue_identity(sv, eco), COLUMNS)

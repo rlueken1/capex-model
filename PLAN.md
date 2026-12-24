@@ -1,7 +1,8 @@
 # PLAN
 
 STATUS: IN_PROGRESS
-CURRENT GATE: 7 (multi-year expansion core, perfect foresight) — criteria to be drafted (G7-0) and approved; branch `gate-7` (from `gate-6`)
+CURRENT GATE: 8 (foresight modes + per-year periods + GenX multi-stage) — criteria to be drafted (G8-0) and approved; branch `gate-8` (from `gate-7`)
+GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
 GATE 5: approved by owner 2026-12-01 (DECISIONS 80, yes to all 11); merged into `main` 2026-12-01 on owner instruction (live session)
@@ -59,16 +60,18 @@ an ablation switch, a complexity-ledger row, and must hold or improve its benchm
 ## Finished work items
 Weekend items, Gates 2–5 items, finished prep items and old "Next" notes: `reports/plan-archive.md` (moved 2026-12-09, DECISIONS 87).
 
-## Gate 7 work items — branch `gate-7` (from `gate-6`, 2026-12-23, DECISIONS 101)
-Scope: PLAN gate table row 7 (multi-year core, perfect foresight; design `docs/drafts/multi-year-design.md`) plus the Gate 6 carries
-(DECISIONS 101(5)–(8)). Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90);
-every feature has a switch, ablation identity test and complexity-ledger row. Items after G7-0 are written once the criteria are approved.
-- [ ] G7-0 Formulation lead [Opus], branch `gate-7`, ≤ 1 subagent: draft `docs/gates/gate-7.md` from gate row 7 and
-  `docs/drafts/multi-year-design.md` (model years, discounted year weights, vintages, lifetimes, horizon-end truncation; toys T7a–e, T7g, T7h;
-  `my.mode=single` = Gate 6 LP identity; RTS-GMLC 3 model years + tail; `ra.prm` off = Gate 6 LP; PJM-scale stress case) and the carries:
-  F6-R-1 upper-tail/scarcity-rent metric, F6-R-2 robustness, C6-1 `_lcstor` X0, F6-A-1 `_hgas` cost, presolve-on default switch after a
-  goldens/health rerun (incl. `_tr4`/`_tr8` Actions timings, P30), GiB memory target, PRM-off X-family regression with `ts.shoulder` on;
-  decision list for the owner → STATUS: AWAITING_OWNER_REVIEW (criteria approval) and push the questions to Roger.
+## Gate 8 work items — branch `gate-8` (from `gate-7`, 2026-12-24, DECISIONS 120)
+Scope: PLAN gate table row 8 (myopic/rolling foresight with T7f and a regret report; per-year re-clustering vs shared periods vs
+full-chronology multi-year RTS-GMLC; GenX multi-stage 3-zone cross-check; ledger rows `my.foresight`, `my.ts`, `my.eoh`) plus the Gate 7
+carries (DECISIONS 120(4)): F7-R-1 N_y = 4 stress solve ≤ 30 min or root cause + ruling; F7-R-2 Q20 on storage-heavy and alternate-year
+cases; F7-R-3 Q19 for candidate storage by tech at system level; F7-R-4 X-family FY baselines refreshed under presolve on once; C7-P C7-2
+judge (N_y = 6, b) read. Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90);
+every feature has a switch, ablation identity test and complexity-ledger row. Items after G8-0 are written once the criteria are approved.
+- [ ] G8-0 Formulation lead [Opus], branch `gate-8`, ≤ 1 subagent: draft `docs/gates/gate-8.md` from gate row 8,
+  `docs/drafts/multi-year-design.md` and (if done) `docs/drafts/gate-8-outline.md` (P34): foresight modes (myopic, rolling; T7f closed
+  form; regret vs perfect foresight), `my.ts=per_year` vs shared vs full-chronology, `my.eoh`, GenX multi-stage cross-check, and the
+  carries F7-R-1..R-4 + C7-P with tolerances; work items G8-1…; decision list → STATUS: AWAITING_OWNER_REVIEW (criteria approval) and
+  push the questions to Roger.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -76,12 +79,20 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 (Finished and dropped prep items: `reports/plan-archive.md`.)
 - [x] P30 Builder [Sonnet], branch `prep`: same probe on `_rep{2,4,7}` and `_tr{2,4,8}` (n = 12) and `_nodal` (n ≤ 12); fit
   t = a·nnz^b per dimension; flag b > 1.5 and LP build > solve. Needs P29 and G5b-2b done; uses the `gate-5b` cases.
-- [ ] P31 Data lead [Sonnet], branch `prep`: provenance clean-up — cite (WebSearch, free public sources) every "recalled — verify"
+- [x] P31 Data lead [Sonnet], branch `prep`: provenance clean-up — cite (WebSearch, free public sources) every "recalled — verify"
   value: P15 X7–X9 knobs, the `_hgas` 2022 Henry Hub mean, GitHub runner sizes; script lists blank/`verify` provenance cells over
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
+- [ ] P33 Verifier [Haiku], branch `prep`: read the judge job of C7-2 run 51566029986 (`gh api .../runs/51566029986/jobs`, then the
+  judge log): record N_y = 6 solve / health / RSS, fitted b over {1,2,4,6} and {2,4,6}, and the C7-2 verdict as a draft addendum
+  `reports/drafts/g7-c72-judge.md` (numbers only from the log; no gate-branch edits except this tick). Condition of gate-7 review item (4).
+- [ ] P34 Formulation lead [Opus], branch `prep`: Gate 8 criteria pre-draft outline `docs/drafts/gate-8-outline.md` (draft only, not
+  `docs/gates/`): foresight modes, `my.ts=per_year`, GenX multi-stage; plus the Gate 7 carries F7-R-1 (N_y = 4 solve ≤ 30 min or root
+  cause), F7-R-2 (Q20 storage-heavy + alternate year), F7-R-3 (Q19 by tech at system level), each with a proposed tolerance [P].
+  Needs P33 done.
 
 ## Next
 
-**2026-12-23 Gate 6 approved (owner live, DECISIONS 101, yes to all 13):** `gate-6` merged into `main`; branch `gate-7` opened from
-`gate-6`. **Next gate item: G7-0** (Opus, Gate 7 criteria draft → AWAITING_OWNER_REVIEW). Gate 6 items and notes: `reports/plan-archive.md`.
-Prep P31 still open (runs when a gate item is claimed or STATUS is AWAITING_OWNER_REVIEW).
+**2026-12-24 Gate 7 approved (owner live, DECISIONS 120, "pass with findings", all 12 review items as recommended; merge now):**
+`gate-7` merged into `main`; branch `gate-8` opened from `gate-7`. **Next gate item: G8-0** (Opus, Gate 8 criteria draft →
+AWAITING_OWNER_REVIEW). Gate 7 items and notes: `reports/plan-archive.md`. Prep P33 (C7-2 judge read; now a post-merge check: b outside
+[0.95, 1.10] or N_y = 6 health fail = Gate 8 finding) and P34 still open (run when a gate item is claimed or STATUS is AWAITING_OWNER_REVIEW).

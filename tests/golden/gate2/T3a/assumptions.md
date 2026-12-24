@@ -1,7 +1,7 @@
 # Assumptions book: T3a
 
-- run_id: 249a09ced8794981afc5a164a64c2895
-- fingerprint: cd3d32038ac4797c0c57ce26dd617f2ebc4a145ad67aba91de117fc3c1e4f52a
+- run_id: 520dcd6d4abd41a688d24bb1ab3e9a42
+- fingerprint: 3792272acc364a255a4d60501a3b8571744887f3649022adc5eb6a5b072025f5
 - case: T3a
 - base dollar year: 2024
 Toy case: all inputs assumed; numbers are illustrative, not PJM estimates.

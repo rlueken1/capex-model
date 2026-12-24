@@ -19,13 +19,29 @@ from .errors import ModelError
 from .model import LP
 
 DEFAULT_HIGHS_OPTIONS: dict = {
-    "solver": "simplex", "simplex_strategy": 1, "presolve": "off", "run_crossover": "on", "parallel": "off",
+    "solver": "simplex", "simplex_strategy": 1, "presolve": "on", "run_crossover": "on", "parallel": "off",
     "threads": 1, "random_seed": 0, "primal_feasibility_tolerance": 1e-9, "dual_feasibility_tolerance": 1e-9,
 }
 
 
 class SolverError(RuntimeError):
     """Raised when a solve does not end optimal."""
+
+
+ON_OFF_OPTIONS = ("presolve", "run_crossover", "parallel")
+
+
+def normalize_options(options: dict) -> dict:
+    """HiGHS takes "on"/"off" strings for these keys; YAML reads unquoted `off`/`on` as booleans, which HiGHS rejects
+    (kError) and then silently keeps its own default "choose" (G7-1 finding, DECISIONS 103). Map booleans to the strings."""
+    return {k: (("on" if v else "off") if k in ON_OFF_OPTIONS and isinstance(v, bool) else v) for k, v in options.items()}
+
+
+def _set_option(h, key: str, value) -> None:
+    """Set one HiGHS option; a rejected option is an error, never a silent fallback to the HiGHS default."""
+    import highspy
+    if h.setOptionValue(key, value) == highspy.HighsStatus.kError:
+        raise SolverError(f"HiGHS rejected option {key}={value!r}")
 
 
 class SolveStatus(StrEnum):
@@ -125,7 +141,7 @@ class HighsSolver:
     name = "highs"
 
     def __init__(self, options: dict | None = None) -> None:
-        self.options = {**DEFAULT_HIGHS_OPTIONS, **(options or {})}
+        self.options = normalize_options({**DEFAULT_HIGHS_OPTIONS, **(options or {})})
 
     def solve(self, lp: LP) -> Solution:
         import highspy
@@ -135,7 +151,7 @@ class HighsSolver:
         with tempfile.TemporaryDirectory() as tmp:
             log_path = Path(tmp) / "highs.log"
             for key, value in {"output_flag": True, "log_to_console": False, "log_file": str(log_path), **self.options}.items():
-                h.setOptionValue(key, value)
+                _set_option(h, key, value)
             h.passModel(model)
             t0 = time.perf_counter()
             h.run()
@@ -171,7 +187,7 @@ class HighsSolver:
         if basis is not None:
             options.update(solver="simplex", simplex_strategy=4, presolve="off")
         for key, value in {"output_flag": False, **options}.items():
-            h.setOptionValue(key, value)
+            _set_option(h, key, value)
         h.passModel(_highs_lp(replace(lp, c=np.zeros(lp.n_cols))))
         if basis is not None:
             warm = highspy.HighsBasis()

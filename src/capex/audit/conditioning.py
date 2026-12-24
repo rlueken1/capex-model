@@ -55,7 +55,8 @@ def classify(metrics: dict[str, float]) -> dict[str, str]:
     return {k: "fail" if metrics[k] > hi else "warn" if metrics[k] > lo else "pass" for k, (lo, hi) in THRESHOLDS.items()}
 
 
-def conditioning_report(sv: Solved) -> Conditioning:
+def conditioning_report(sv: Solved, bal_residual_mw: float | None = None) -> Conditioning:
+    """`bal_residual_mw` is given for a multi-year solve (worst year); else it is recomputed here."""
     lp, sol = sv.lp, sv.sol
     a_min, a_max, a_ratio = _ratio(lp.a.data)
     c_min, c_max, c_ratio = _ratio(lp.c)
@@ -69,6 +70,6 @@ def conditioning_report(sv: Solved) -> Conditioning:
         "rhs_min": b_min, "rhs_max": b_max, "rhs_ratio": b_ratio, "bound_min": bnd_min, "bound_max": bnd_max,
         "tiny_coefficients": int((np.abs(lp.a.data) < TINY_COEFFICIENT).sum()),
         "primal_infeasibility": primal_infeasibility(sv), "dual_infeasibility": dual_infeasibility(sv),
-        "bal_residual_mw": float(np.abs(balance_residuals(sv)).max(initial=0.0)),
+        "bal_residual_mw": float(np.abs(balance_residuals(sv)).max(initial=0.0)) if bal_residual_mw is None else bal_residual_mw,
         "iterations": sol.iterations, "crossover_ran": sol.crossover_ran}
     return Conditioning(metrics=metrics, status=classify(metrics))

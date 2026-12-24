@@ -716,3 +716,87 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
 - 2026-12-23 14:05 UTC (owner live reply in the P30 session): "Yes to all" on `reports/gate-6-review.md` §5 → DECISIONS 101. Gate 6 DONE
   ("pass with findings"); `gate-6` merged into `main` on owner instruction; `gate-7` opened from `gate-6`; Gate 6 items/notes archived.
   Next gate item G7-0 (Opus, Gate 7 criteria draft). No code change, no tests run.
+- 2026-12-23 18:41 UTC (scheduled) G7-0 Formulation lead (Opus, main session, no subagent): drafted `docs/gates/gate-7.md` — `my.*`
+  multi-year core (perfect foresight, shared periods, truncate), `ra.prm`, `rts_gmlc_x_my` (+`_prm`), `pjm_scale_synth` stress case,
+  carries D7-1..D7-7 (presolve default, Q20 scarcity rent, robustness, `_lcstor` X0, `_hgas` timing, 5.0 GiB, PRM-off regression).
+  Findings F7-0-1 (T7e off by (1+ρ) under the draft DF, checked numerically), F7-0-2, F7-0-3 (nnz ∝ N² if K inline). New toys T7i, T7q.
+  STATUS → AWAITING_OWNER_REVIEW (gate-7.md §10, 14 questions). No src/capex/ or cases/ change; no tests run; no results refresh.
+- 2026-12-23 ~19:20 UTC (owner live reply in the G7-0 session): "Approve" → DECISIONS 102, yes to all 14 gate-7.md §10 questions.
+  gate-7.md frozen; G7-1..G7-12 entered in PLAN.md; STATUS → IN_PROGRESS; next gate item G7-1 (presolve default). No code change, no tests.
+- 2026-12-23 23:46 UTC (scheduled) PM scrum (main session, Opus, no subagents) on `gate-7`: `reports/scrum-2026-12-23.md`. Gate 7 ~5% (criteria only).
+  PLAN re-cut to 15 one-session items (G7-4/7/10 split a/b; toy cases `cases/T7*` named; vintage/κ dashboard export inside feature items). Next: G7-1.
+  Results: `rts_gmlc_px_cp` re-solved (stale since 12-19 on env errors: no PYTHONPATH, no highspy) — unchanged, 37/37 fresh, 0 health fails; tab repointed.
+  No tests run (no src/capex/ change). Owner: nothing blocking; housekeeping d33/d36 and the dead burst scheduled task still open.
+- 2026-12-24 00:41 UTC (scheduled) G7-1 builder (main, Opus) + verifier subagent (Sonnet) on `gate-7`: presolve on is the solver default.
+  9 golden runs re-solved vs old goldens: Z rel ≤ 2e-16, health unchanged, degenerate vertices explained (T2a/T2b storage schedule, T3a Peaker rc 40,500→0); goldens refreshed once.
+  Finding fixed (DECISIONS 103): boolean on/off solver options were silently ignored by HiGHS → mapped to "on"/"off", rejected option raises SolverError.
+  Fast tier 1497 passed / 0 failed (verifier tests `tests/test_g7_1_presolve.py`). Actions `gate5b-expansion` part `presolve` run 51477912711 (X-family on/off + tr timings) — a later item reads it.
+- 2026-12-24 03:11 UTC (scheduled, burst (owner 2026-12-23)) G7-2 formulation lead (main, Opus) on `gate-7`: formulation F-0.8 —
+  §7.0 `my.*` multi-year (pv_factor, vintages, `cap_acc` for N≥2, PV zero profit per vintage, checks a–f, M25–M27), §7.9 `ra.prm`
+  (M28/M29), §10 T7 toys with closed forms + case dirs; data-schema §3.7/§5/§6.13; benchmarks Q20; DECISIONS 104 (findings F7-2-1..6).
+  Docs only, no tests run. Owner: nothing blocking.
+- 2026-12-24 03:20 UTC (scheduled, burst (owner 2026-12-23)) G7-3 verifier subagent (Sonnet) on `gate-7`: toy cases T7b–T7i (F-0.8)
+  + `tests/test_g7_3_multiyear.py` from the spec (64 pass incl. independent scipy LPs of every toy, 81 strict xfail until G7-4a/4b).
+  Main session: F-0.8 amendment 1 (DECISIONS 105; `build_year` key rename applied to cases/tests). Fast tier 1544 passed / 0 failed.
+  T7 cases skipped in dashboard export until G7-4b; other cases fresh (no model-code change). Owner: nothing blocking.
+- 2026-12-24 03:36 UTC (scheduled, burst (owner 2026-12-23)) G7-4a builder subagent (Sonnet) on `gate-7`: `my.*` multi-year core LP
+  (`src/capex/multiyear/`, `econ.pv_factor`, F-0.8). Verifier toys T7b–e, g, h, i + T7a multi N=1 pass; 25 strict xfail left (G7-4b:
+  checks a–f, mutations, 2 test defects in T7a recorded in DECISIONS 106). Fast tier 1600 passed / 0 failed / 54 xfailed.
+  Dashboard: T7 toys still skipped until G7-4b; no existing case's result changes (single mode unchanged). Owner: nothing blocking.
+- 2026-12-24 04:41 UTC (scheduled, burst (owner 2026-12-23)) G7-4b builder subagent (Sonnet) + verifier subagent (Sonnet) on `gate-7`:
+  `my.*` outputs/health (a)–(f)/omega_ratio/PV zero profit per vintage/certificates + build ranges under multi; T7 toys exported.
+  Verifier fixed the 2 T7a test defects, added tests/test_g7_4b_my_outputs.py (38); all G7 xfails flipped. F-0.8 amendment 2
+  (DECISIONS 107). Fast tier 1669 passed / 0 failed / 29 xfailed. Owner: nothing blocking.
+- 2026-12-24 04:51 UTC (scheduled, burst (owner 2026-12-23)) G7-5 verifier subagent (Sonnet) on `gate-7`: `ra.prm` toys T7p_off/a/b/c/
+  inert + T7q and tests/test_g7_5_ra_prm.py (42 pass incl. independent scipy LP of every §10 number, 13 strict xfail until G7-6).
+  ra.prm-on toys skipped in the dashboard export until G7-6. Fast tier 1693 passed / 0 failed / 42 xfailed. DECISIONS 108
+  (F7-5-1..3 for G7-6). Owner: nothing blocking.
+- 2026-12-24 05:25 UTC (scheduled, burst (owner 2026-12-23)) G7-6 builder subagent (Sonnet) on `gate-7`: `ra.prm` block (prm[y] row,
+  precheck, κ, capacity_price/capacity_mix, M28/M29, dashboard κ highlight; ra.prm toys on the tab). G7-5 xfails flipped (31/31).
+  Main session: F-0.8 amendment 3 §7.9.6 (DECISIONS 109). Fast tier 1706 passed / 0 failed / 29 xfailed. Owner: nothing blocking.
+- 2026-12-24 05:27 UTC (scheduled, burst (owner 2026-12-23)) P31 data-lead subagent (Sonnet) on `prep`: provenance audit script + report
+  (4,798 blank/verify cells; cited HH 2022, runner sizes, PJM load growth, ATB costs). No values changed, no tests (drafts only).
+  Owner (non-blocking): battery cost −19% vs NREL, wind/PV borderline — see reports/drafts/provenance-audit-5b.md on `prep`.
+- 2026-12-24 05:38 UTC (scheduled, burst (owner 2026-12-23)) G7-7a data-lead subagent (Sonnet) on `gate-7`: `cases/rts_gmlc_x_my`, `_my_prm`,
+  `_my_collapse` + generator + 3 load tests (DECISIONS 110). Smoke N_y=2: 69–102 s, health pass, collapse Z = 2× single exact, κ 220k $/MW-yr.
+  Fast tier 1709 passed / 0 failed / 29 xfailed. Owner (non-blocking): ATB/ELCC values recalled, verify; collapse builds degenerate by zone.
+
+- 2026-12-24 07:11 UTC (scheduled, burst (owner 2026-12-23)) skipped: nothing claimable (G7-7b claimed 06:42Z, live; no prep item left).
+- 2026-12-24 07:55 UTC (scheduled, burst (owner 2026-12-23)) G7-7b data-lead subagent (Sonnet) on `gate-7`: `scripts/gen_pjm_scale_synth.py`
+  (seed 7702) + `cases/pjm_scale_synth_y1` (SYNTHETIC, 20 zones, 60 thermal incl. 20 candidates, 16 periods, ra.prm on; IPM 157 s, health 42/42;
+  builds 18.0 GW CC + 7.1 GW CT, PRM binds κ 178k $/MW-yr). nnz b = 0.963 over N_y {1,2,4,6} (DECISIONS 111). New source row re-solved every
+  case on the tab (STALE none). Fast tier 1715 passed / 0 failed / 29 xfailed. Owner: nothing blocking (N_y = 4 ≤ 30 min untested).
+- 2026-12-24 08:47 UTC (scheduled, burst (owner 2026-12-23)) G7-8 verifier subagent (Sonnet) on `gate-7`, Actions runs 51544367252, 51545730673:
+  C7-1 passes both variants (collapse Z rel 6e-15, size bound, PV zero profit, κ_y 225→180 k$/MW-yr, ρ±2 pt Z +17/−13.5 %); PRM on closes adequacy;
+  RSS 2.61 GiB. D7-7 fails as worded 5/6 under presolve on (degenerate vertex), 6/6 with presolve off; D7-1 `_tr4` 1.65×/`_tr8` 1.36× slower; nodal
+  health failure → G7-8f (DECISIONS 112). No fast-tier run (scripts/workflows only; CI green). Owner (non-blocking): D7-7 accept on control or refresh baselines.
+
+2026-12-24 (scheduled, burst (owner 2026-12-23)) — G7-8f `_nodal` X(12) price-setter fix. Diagnosed from stored Actions outputs: `ac_c11` at
+limit with μ 6.3e-3 < tol_π dropped from the loop binding set K (loop_alpha 7.7e-3, 1 UNEXPLAINED). Fix F-0.8 amendment 4 (K: |μ| > 1e-7),
+DECISIONS 113; verifier subagent tests 11 pass (6 fail pre-fix); fast tier 1726 passed / 0 failed. X(12) re-run on Actions pending
+(`g7-8f-nodal-diag.yml` rerun). Owner: nothing blocking.
+
+2026-12-24 (scheduled, burst (owner 2026-12-23)) — G7-9 D7-2 Q20 + D7-3 robustness (verifier subagent, Actions run 51556067252). Q20 PASS on 5
+X-family cases (worst 0.078); D7-3 Q2/Q3/Q16/Q17r PASS on 4 variants. Gate review notes: Q20 +0.201 on `_x` alternate year (reported only);
+g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/workflow only). Owner: nothing blocking.
+2026-12-24 (scheduled, burst) — Model results tab stale since e45c264: export_dashboard stopped at the session time limit (partial cache fe416c7); next run finishes and uploads.
+- 2026-12-24 10:30 UTC (scheduled, burst (owner 2026-12-23)) G7-10a builder subagent (Sonnet) on `gate-7`: workflow `gate7-g710a.yml` + judge +
+  fallback case `rts_gmlc_x_lcstor_1z`; run 51564821965. D7-5 PASS (`_hgas` k4/k0 0.87 presolve, 1.09 IPM). `_lcstor` X0 still running (≤ ~5.8 h).
+  Fast tier 1728 passed / 0 failed / 29 xfailed. Model results tab: export finished (STALE none; `_tr4` re-solved). Owner: nothing blocking.
+- 2026-12-24 10:44 UTC (scheduled, burst (owner 2026-12-23)) G7-10b builder subagent (Sonnet) on `gate-7`: stress workflow `gate7-g710b.yml` + judge,
+  ledger rows `my.mode`/`ra.prm`; run 51566029986 (N_y=1: IPM 133 s, simplex 429 s, 0.46 GiB; N_y 2/4/6 running). Read: G7-8f nodal X(12) re-run passes
+  (UNEXPLAINED 0); `_lcstor_1z` X0 204 s. No tested code changed (ledger tests 22 passed). Owner: nothing blocking.
+- 2026-12-24 11:25 UTC (scheduled, burst (owner 2026-12-23)) G7-11 formulation-lead subagent (Opus) on `gate-7`: `reports/gate-7-spec-trace.md`;
+  A1–A10 MATCH for `my.*` and `ra.prm` except latent F7-11-1 (candidate K0 double-counted under `multi`) → item G7-11-fix1; F-0.8 amendment 5
+  (wording); DECISIONS 117. Read D7-4 (run 51564821965): `_lcstor` X0 2,268 s, Q2–Q18 pass, Q19/Q20 (−0.214) FAIL → gate-review owner questions.
+  G7 tests 207 passed (no src change). Owner: nothing blocking.
+- 2026-12-24 11:35 UTC (scheduled, burst (owner 2026-12-23)) G7-11-fix1 builder main session + verifier subagent (Sonnet) on `gate-7`: F7-11-1
+  loader rule (candidate K0/E0 in `existing_by_year` must be 0/blank), §7.0.8 line, DECISIONS 118. Verifier tests 22 pass (7 failed pre-fix).
+  Fast tier 1750 passed / 0 failed / 29 xfailed. No case result moves. Owner: nothing blocking.
+- 2026-12-24 11:40 UTC (scheduled, burst (owner 2026-12-23)) G7-12 PM + markets reviewer subagent (Opus) on `gate-7`: `reports/gate-7-review.md`, decision
+  list (DECISIONS 119), recommends pass with findings → **STATUS: AWAITING_OWNER_REVIEW**. C7-2: N_y=4 IPM 3,040 s > 30 min budget (b over {2,4} 1.000;
+  N_y=6 + judge pending, prep P33). Q19/Q20 `_lcstor` fail → restrictions stay. No tests run (docs only). Owner: gate review decision list.
+  2026-12-24 (same run) CI fix: G7-12 ledger rows used thousands separators (ledger parse test failed on b0fb374); stripped, test_g4_ledger_rows 22 pass.
+- 2026-12-24 12:44 UTC (scheduled) skipped: nothing claimable. STATUS AWAITING_OWNER_REVIEW; P33 claimed then released — C7-2 run 51566029986
+  still in progress (job y6_ipm running since 10:30Z, cap 340 min; judge job not started), so no judge log to read; P34 needs P33. No tests run.
+- 2026-12-24 14:17 UTC (owner live reply in the burst session) Gate 7 approved "pass with findings" (DECISIONS 120); merged `gate-7` into `main`; opened `gate-8` (next G8-0 criteria draft, Opus). No tests changed.

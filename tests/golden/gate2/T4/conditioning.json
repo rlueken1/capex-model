@@ -17,8 +17,8 @@
     "tiny_coefficients": 0,
     "primal_infeasibility": 0.0,
     "dual_infeasibility": 0.0,
-    "bal_residual_mw": 1.4210854715202004e-14,
-    "iterations": 216,
+    "bal_residual_mw": 0.0,
+    "iterations": 0,
     "crossover_ran": false
   },
   "status": {

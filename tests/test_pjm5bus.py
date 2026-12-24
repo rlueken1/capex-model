@@ -14,6 +14,8 @@ pi_n = lambda_ref - sum_l H_{l,n} mu_l. Never loosen a tolerance to make a test 
 """
 from __future__ import annotations
 
+import re
+
 import ast
 import hashlib
 import json
@@ -977,17 +979,27 @@ def _g(f):
     return (GOLDEN / "T1" / f).read_bytes()
 
 
+def _sd(f, value: bytes) -> bytes:
+    """Golden T1 `f` with the value field of its strong_duality row replaced (independent of the stored literal)."""
+    pat = {"health.csv": rb"(?m)^(strong_duality,strong_duality,pass,)[^,]*",
+           "health_report.md": rb"(?m)^(\| strong_duality \| pass \| )[^|]*?(?= \|)"}[f]
+    out, n = re.subn(pat, lambda m: m.group(1) + value, _g(f))
+    assert n == 1
+    return out
+
+
 def test_canonical_accepts_strong_duality_noise():
-    csv_b = _g("health.csv").replace(b"1.7405024881444741e-16", b"0.0")
-    md_b = _g("health_report.md").replace(b"| 1.7405e-16 |", b"| 0 |")
+    csv_b = _sd("health.csv", b"1.7405024881444741e-16")
+    md_b = _sd("health_report.md", b"1.7405e-16")
     assert csv_b != _g("health.csv") and md_b != _g("health_report.md")
     assert _canonical_equal("health.csv", _g("health.csv"), csv_b)
     assert _canonical_equal("health_report.md", _g("health_report.md"), md_b)
 
 
 def test_canonical_rejects_value_change_1e9():
-    c = _g("health.csv").replace(b"1.7405024881444741e-16", b"1e-09")
-    m = _g("health_report.md").replace(b"| 1.7405e-16 |", b"| 1e-09 |")
+    c = _sd("health.csv", b"1e-09")
+    m = _sd("health_report.md", b"1e-09")
+    assert c != _g("health.csv") and m != _g("health_report.md")
     assert not _canonical_equal("health.csv", _g("health.csv"), c)
     assert not _canonical_equal("health_report.md", _g("health_report.md"), m)
     assert "strong_duality" in _canonical_diff("health.csv", _g("health.csv"), c)
@@ -1027,10 +1039,10 @@ def test_canonical_other_files_stay_exact():
 
 def test_canonical_nonfinite_must_match_exactly():
     base = _g("health.csv")
-    v = b"1.7405024881444741e-16"
-    assert _canonical_equal("health.csv", base.replace(v, b"nan"), base.replace(v, b"nan"))
-    assert not _canonical_equal("health.csv", base, base.replace(v, b"nan"))
-    assert not _canonical_equal("health.csv", base, base.replace(v, b"inf"))
+    nan, inf = _sd("health.csv", b"nan"), _sd("health.csv", b"inf")
+    assert _canonical_equal("health.csv", nan, nan)
+    assert not _canonical_equal("health.csv", base, nan)
+    assert not _canonical_equal("health.csv", base, inf)
 
 
 @pytest.mark.parametrize("name", CANON)

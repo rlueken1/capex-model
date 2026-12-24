@@ -324,8 +324,11 @@ def test_t3_closed_form_sanity():
     assert abs(a["z"] - 23_530_333.33) < 5e-3 and abs(b["z"] - 23_340_333.33) < 5e-3 and b["x"] == 20.0
 
 
-def test_t3a(run):
-    r, cfix = run("T3a"), 150_000.0
+def test_t3a(tmp_path, monkeypatch):
+    import capex.solver
+    # judges one particular degenerate vertex (Peaker reduced cost 40,500): presolve off (formulation §4, DECISIONS 103)
+    monkeypatch.setitem(capex.solver.DEFAULT_HIGHS_OPTIONS, "presolve", "off")
+    r, cfix = Res("T3a", tmp_path), 150_000.0
     e = t3_expected(cfix)
     common_health(r)
     assert_close(r.cap("peaker"), e["x"], REL, "x_peaker")

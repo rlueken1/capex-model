@@ -5,7 +5,7 @@ Overall: **pass**
 |---|---|---|---|---|
 | solver.optimal | pass | 0 | 0 | Optimal |
 | balance | pass | 1.42109e-14 | 1e-06 | max |LHS-D| MW |
-| strong_duality | pass | 0 | 1e-07 | primal 23530333.333333 dual 23530333.333333 $ (excl. Z0) |
+| strong_duality | pass | 1.50984e-16 | 1e-07 | primal 23530333.333333 dual 23530333.333333 $ (excl. Z0) |
 | comp_slack | pass | 0 | 1e-08 |  |
 | dual_sign | pass | 0 | 1e-09 |  |
 | zero_profit | pass | 0 | 0 | all candidates ok |

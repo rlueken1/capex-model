@@ -1,0 +1,58 @@
+case_id: T7e
+description: T7e PV equivalence with capex and simple CRF (formulation 10, T7)
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2035
+  - 2045
+  my.tail_years: 10
+  my.discount_rate: 0.07
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: b78c23049291621b29e7f6db88c7c377fab0900358da6716abe0fbedabc11418
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: a700ebee0391ec5100bf54a3d7fddea589aedaaab484dcc05198fafb008ec62a
+  resources:
+    file: resources.csv
+    sha256: 071f0e5b17689b8ae458d805fd68ba7f15c910eebeeb7fc24c7d14e28c0efac2
+  finance:
+    file: finance.csv
+    sha256: bbd5832d364f36aafe6bd2e57e67fa25d0d2a308171888f7ac17bb8b3e122ab0
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: d3c1dcf503f81117d887f6293b9aae4bcc7ca75b40d7e2cdbc11f5253b667609
+  load_by_year:
+    file: load_by_year.csv
+    sha256: 27e3c3798520e092f190bfb379d5a63271aab25a5ff8350b82d713a4d7bdea0c
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: 6e6acb63dd503bc9bfd7637143b1f7effd75e123d6fe83a001553571b35f9791
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

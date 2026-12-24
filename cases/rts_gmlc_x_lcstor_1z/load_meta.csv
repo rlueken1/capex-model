@@ -1,0 +1,2 @@
+zone,net_of_btm,year,source_id,vintage,retrieved,method,confidence,basis,est_level
+rts,False,2020,rts_gmlc_x_assumed,G7-10a,2026-12-24,derived,low,"derived: hourly sum of the three zone loads of rts_gmlc_x (gross, copper plate)",1

@@ -20,6 +20,14 @@ STORE = "bat"
 @pytest.fixture(scope="module")
 def vres_runs(tmp_path_factory):
     """T5b_vres as declared (F-0.6) and the same data re-declared F-0.5 (identity case); out dirs kept for the CSVs."""
+    # judges one degenerate vertex (store-at-bound ties F5b-1a-1, F-0.5 identity): presolve off (formulation §4, DECISIONS 103)
+    with pytest.MonkeyPatch.context() as mp:
+        import capex.solver
+        mp.setitem(capex.solver.DEFAULT_HIGHS_OPTIONS, "presolve", "off")
+        return _vres_runs(tmp_path_factory)
+
+
+def _vres_runs(tmp_path_factory):
     from capex.run import run_case
     out = {}
     d06 = g.CASES / "T5b_vres"

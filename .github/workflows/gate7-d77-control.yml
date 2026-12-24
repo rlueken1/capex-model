@@ -1,0 +1,78 @@
+# G7-8 (verifier) diagnosis for gate-7.md D7-7: the Gate 6 X-family baselines were solved with HiGHS presolve OFF; the model
+# default has been presolve ON since G7-1 (DECISIONS 103). Same runs as gate7-multiyear `d77`, with solver.options presolve=off,
+# judged by the same script against the same stored runs. It isolates the code change (my.*, ra.prm) from the solver default.
+# Also re-judges D7-1 (stored run 51477912711). Read-only judge; nothing is committed from Actions.
+name: gate7-d77-control
+on:
+  push:
+    branches: [gate-7]
+    paths: [".github/workflows/gate7-d77-control.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [rts_gmlc_x, rts_gmlc_x_ret, rts_gmlc_x_hgas, rts_gmlc_x_green, rts_gmlc_x_green_cp, rts_gmlc_x_lcstor]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: X(16) k = 4 and FY(16), presolve off
+        run: |
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.X16.k4" --out "$RUNNER_TEMP/out" \
+            --switch ts.mode=clustered --switch ts.n_periods=16 --switch ts.shoulder.k=4 --switch ts.shoulder.hours=100 --option presolve=off
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.FY16.k4" --out "$RUNNER_TEMP/out" \
+            --switch ts.mode=full_blocks --switch storage.inter_period=all --fixed-fleet "$RUNNER_TEMP/out/fy.${{ matrix.case }}.X16.k4" --option presolve=off
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g78-ctl-${{ matrix.case }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+  judge:
+    needs: [run]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: D7-7 control (presolve off) against the stored Gate 6 runs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/new" -p 'g78-ctl-*'
+          gh run download 49676351384 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/oldfy" -p 'gate5b-fy-*-k4'
+          gh run download 49195210269 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/oldx0" -p 'gate5b-x0-*'
+          python scripts/gate5b/assemble_roots.py --k 4 "$RUNNER_TEMP/roots/old" "$RUNNER_TEMP/oldfy" "$RUNNER_TEMP/oldx0"
+          python scripts/gate5b/assemble_roots.py --k 4 "$RUNNER_TEMP/roots/new" "$RUNNER_TEMP/new" "$RUNNER_TEMP/oldx0"
+          python scripts/g7_8_judge.py d77 "$RUNNER_TEMP/roots/old" "$RUNNER_TEMP/roots/new" | tee "$RUNNER_TEMP/d77.md"
+          cat "$RUNNER_TEMP/d77.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: D7-1 presolve on vs off (stored run 51477912711)
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51477912711 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/p" -p 'gate5b-presolve-*'
+          python scripts/g7_8_judge.py presolve "$RUNNER_TEMP/p" | tee "$RUNNER_TEMP/presolve.md"
+          cat "$RUNNER_TEMP/presolve.md" >> "$GITHUB_STEP_SUMMARY"

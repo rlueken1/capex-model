@@ -1,7 +1,7 @@
 check_id,family,status,value,tolerance,detail
 solver.optimal,solver,pass,0.0,0.0,Optimal
 balance,balance,pass,0.0,1e-06,max |LHS-D| MW
-strong_duality,strong_duality,pass,1.7405024881444741e-16,1e-07,primal 40824000.000000 dual 40824000.000000 $ (excl. Z0)
+strong_duality,strong_duality,pass,0.0,1e-07,primal 40824000.000000 dual 40824000.000000 $ (excl. Z0)
 comp_slack,comp_slack,pass,0.0,1e-08,
 dual_sign,dual_sign,pass,0.0,1e-09,
 zero_profit,zero_profit,pass,0.0,0.0,all candidates ok

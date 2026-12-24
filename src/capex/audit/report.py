@@ -17,6 +17,7 @@ from .link import TOL_DUAL_REL, LinkReport, link_report
 from .loopsetter import alpha_residual, dcpf_price_setter
 from .network import NetworkReport, network_report
 from .pricesetter import PriceSetter, price_setter
+from .prm import NOTE, TOL_ZERO_PROFIT, PrmReport, prm_report
 from .solved import Solved
 from .ts import ts_checks
 
@@ -43,6 +44,7 @@ class Audit:
     link: LinkReport | None = None        # linked storage only (storage.inter_period, formulation 7.2)
     build_cert: BuildCert | None = None   # F-0.6 cases only (formulation 3.1)
     build_range: BuildRange | None = None  # only with switch audit.build_range (formulation 3.1)
+    prm: PrmReport | None = None           # ra.prm only (formulation 7.9)
 
 
 def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> PriceSetter | None:
@@ -51,28 +53,32 @@ def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> Pric
     return price_setter(sv, eco) if net is None else dcpf_price_setter(sv, eco, net)
 
 
-def run_audit(sv: Solved) -> Audit:
-    """Every hook on the main solve; the build-range auxiliary LPs run last and read, never change, the rest."""
-    audit = _main_audit(sv)
-    return replace(audit, build_range=build_ranges(sv)) if build_range_mode(sv.case.switches.get("audit.build_range")) else audit
+def run_audit(sv: Solved, whole_lp: bool = True) -> Audit:
+    """Every hook on the main solve; the build-range auxiliary LPs run last and read, never change, the rest.
+    `whole_lp=False` (one year of a multi-year solve) leaves out certificates and ranges, which judge the whole LP."""
+    audit = _main_audit(sv, whole_lp)
+    ranges = whole_lp and build_range_mode(sv.case.switches.get("audit.build_range"))
+    return replace(audit, build_range=build_ranges(sv)) if ranges else audit
 
 
-def _main_audit(sv: Solved) -> Audit:
+def _main_audit(sv: Solved, certificates: bool) -> Audit:
     eco = duals.economic_duals(sv)
     net = network_report(sv, eco) if sv.case.dcpf else None
     link = storage_link.linking(sv.case)
     duality = duality_report(sv)
+    rents, setter = economics.rent_table(sv, eco), _setter(sv, eco, net)
     return Audit(
         economics=eco, balance_residual=duals.balance_residuals(sv), duality=duality,
         conditioning=cond.conditioning_report(sv), raw_duals=duals.raw_duals(sv), reduced_costs=duals.reduced_costs(sv),
         binding=duals.binding_report(sv), binding_bounds=duals.binding_bounds(sv),
-        objective=economics.objective_decomposition(sv), rents=economics.rent_table(sv, eco),
+        objective=economics.objective_decomposition(sv), rents=rents,
         storage=economics.storage_report(sv, eco), storage_rc_residual=economics.storage_reduced_cost_residual(sv, eco),
         soc_residual=economics.soc_recompute_residual(sv),
         curtail_unserved=economics.curtailment_unserved(sv),
-        price_setter=_setter(sv, eco, net), network=net,
+        price_setter=setter, network=net,
         link=link_report(sv, eco, link) if link else None,
-        build_cert=build_certificates(sv, eco, duality) if sv.case.formulation_version in F06_FORMULATIONS else None)
+        build_cert=build_certificates(sv, eco, duality) if certificates and sv.case.formulation_version in F06_FORMULATIONS else None,
+        prm=prm_report(sv, eco, rents, setter.table if setter else None) if sv.case.prm else None)
 
 
 def _check(check_id: str, family: str, value: float, tolerance: float, detail: str = "") -> dict:
@@ -164,8 +170,7 @@ def _link_checks(sv: Solved, audit: Audit) -> list[dict]:
                    "soc_hi / soc_lo stationarity: sum_t y^imax = sum_{rep(j)=p} y^hi (likewise imin, lo), relative")]
 
 
-def _conditioning_checks(audit: Audit) -> list[dict]:
-    c = audit.conditioning
+def _conditioning_checks(c: cond.Conditioning) -> list[dict]:
     return [{"check_id": f"conditioning.{k}", "family": "conditioning", "status": status, "value": c.metrics[k],
              "tolerance": cond.THRESHOLDS[k][0], "detail": f"warn>{cond.THRESHOLDS[k][0]:g} fail>{cond.THRESHOLDS[k][1]:g}"}
             for k, status in c.status.items()]
@@ -182,6 +187,16 @@ def _skip_without_basis(sv: Solved, checks: pd.DataFrame) -> pd.DataFrame:
     rows = checks["check_id"].isin(NO_BASIS_SKIPPED)
     checks.loc[rows, ["status", "value", "tolerance", "detail"]] = ["skipped", np.nan, np.nan, "skipped: no basis"]
     return checks
+
+
+def prm_checks(recompute: float, zero_profit: tuple[float, str], price: pd.DataFrame) -> list[dict]:
+    """Formulation 7.9.5 health rows of `ra.prm` (`prm.precheck` is a load error)."""
+    return [_check("prm.recompute", "prm", recompute, 1.0,
+                   "max(UCAP shortfall / tol_q, kappa x slack / CS tolerance) from case data"),
+            _check("prm.zero_profit", "prm", zero_profit[0], TOL_ZERO_PROFIT,
+                   f"rent + eps kappa (0 if slack) vs cost, worst: {zero_profit[1]}"),
+            _check("capacity_price.unexplained", "prm", int((price["class"] == "UNEXPLAINED").sum()), 0,
+                   "UNEXPLAINED area-years")]
 
 
 def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
@@ -205,9 +220,10 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
                        "st_soc residual recomputed from case eta_c, eta_d, sigma, MWh"),
         _info("storage.simul_chdis", "storage", n_simul, "hours with simultaneous charge and discharge (not an error)"),
         _check("basis_valid", "price_setter", float(not sv.sol.basis_valid), 0, "basic solution required (section 4)"),
-        *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else []),
+        *_price_setter_checks(sv, audit), *_conditioning_checks(audit.conditioning), *(_network_checks(sv, audit) if sv.case.dcpf else []),
         *(ts_checks(sv) if sv.case.ts is not None else []), *(_link_checks(sv, audit) if audit.link else []),
-        *(audit.build_cert.checks if audit.build_cert else []), *(audit.build_range.checks if audit.build_range else [])]
+        *(audit.build_cert.checks if audit.build_cert else []), *(audit.build_range.checks if audit.build_range else []),
+        *(prm_checks(audit.prm.recompute, audit.prm.zero_profit, audit.prm.price) if audit.prm else [])]
     return _skip_without_basis(sv, pd.DataFrame(checks))
 
 
@@ -221,8 +237,8 @@ class HealthReport:
         values = set(self.checks["status"])
         return "fail" if "fail" in values else "warn" if "warn" in values else "pass"
 
-    def to_markdown(self, title: str) -> str:
-        lines = [f"# Health report: {title}", f"Overall: **{self.status}**", "",
+    def to_markdown(self, title: str, prm: bool = False) -> str:
+        lines = [f"# Health report: {title}", f"Overall: **{self.status}**", "", *([NOTE, ""] if prm else []),
                  "| check | status | value | tolerance | detail |", "|---|---|---|---|---|"]
         lines += [f"| {r.check_id} | {r.status} | {r.value:.6g} | {r.tolerance:.6g} | {r.detail} |"
                   for r in self.checks.itertuples()]
@@ -231,5 +247,8 @@ class HealthReport:
 
 def health_report(sv: Solved) -> HealthReport:
     """Run every audit hook and health check; returns pass/warn/fail per check."""
+    if sv.case.my is not None:
+        from ..multiyear import audit as multiyear_audit     # imports this module
+        return multiyear_audit.health_report(sv)
     audit = run_audit(sv)
     return HealthReport(checks=health_checks(sv, audit), audit=audit)

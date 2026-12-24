@@ -22,3 +22,8 @@ Written by `python -m capex ledger` (`capex/ledger.py`). One row per case x run;
 | T4 | T4 | 288 | 362 | 720 | 0.0007485 | 7 | 116 | simplex | on | 1.16.0 | Linux x86_64 2 cpu | 36e791a186c6d5abed41d46a5b305e4624840f5e |  |  |
 | pjm5bus | pjm5-transport | 720 | 1,157 | 2,304 | 0.003691 | 7 | 117 | simplex | on | 1.16.0 | Linux x86_64 2 cpu | 36e791a186c6d5abed41d46a5b305e4624840f5e | 0.0032 | 1.15 |
 | pjm5bus | pjm5-ptdf | 864 | 1,157 | 4,896 | 0.003981 | 7 | 119 | simplex | on | 1.16.0 | Linux x86_64 2 cpu | 36e791a186c6d5abed41d46a5b305e4624840f5e | 0.0044 | 0.90 |
+| rts_gmlc_x | G7-single16 | 198,102 | 198,764 | 571,411 | 10.85 | 1 | 516 | simplex | on | 1.16.0 | github-hosted ubuntu-24.04 | bd01542b898ac54052752ab7e9be7e50ee236668 |  |  |
+| rts_gmlc_x_my | G7-C71-my | 792,500 | 795,148 | 1,805,644 | 264.6 | 1 | 1400 | simplex | on | 1.16.0 | github-hosted ubuntu-24.04 | bd01542b898ac54052752ab7e9be7e50ee236668 |  |  |
+| rts_gmlc_x_my_prm | G7-C71-prm | 792,504 | 795,148 | 1,805,712 | 96.97 | 1 | 1392 | simplex | on | 1.16.0 | github-hosted ubuntu-24.04 | bd01542b898ac54052752ab7e9be7e50ee236668 |  |  |
+| pjm_scale_synth_y2 | G7-C72-y2_ipm (run 51566029986, job log read G7-12) | 415002 | 475104 | 1246854 | 714.3 | 1 | 767 | ipm (presolve on) | on | 1.16.0 | github-hosted ubuntu-24.04 | 4abd2ddf0d4c63a51dd6bceeabd96bcfe989342d |  |  |
+| pjm_scale_synth_y4 | G7-C72-y4_ipm (run 51566029986, job log read G7-12; > 30 min budget) | 830004 | 950208 | 2494068 | 3040 | 1 | 1281 | ipm (presolve on) | on | 1.16.0 | github-hosted ubuntu-24.04 | 4abd2ddf0d4c63a51dd6bceeabd96bcfe989342d |  |  |

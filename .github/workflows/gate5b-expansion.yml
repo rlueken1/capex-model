@@ -12,6 +12,10 @@
 #             solve each, outputs kept), and the pre-P15 negative control `rts_gmlc_x_pre15` at X(12) and X0 (Z_inv = 0, rent <= cost).
 #             Only with part=cert (not in `all`). The health digest and the negative-control check go to the job log and summary.
 #   collect : merges every gate5b-* artifact into one artifact, gate5b-all, and writes the step summary.
+#   presolve: G7-1 (gate-7.md D7-1, DECISIONS 101(6), 103). Per X-family case at X(12): the new default (presolve on) and presolve=off
+#             in the same job; scripts/g7/presolve_compare.py judges Z rel 1e-9, health unchanged, canonical files equal or listed.
+#             _tr4/_tr8 (and _tr2 for reference) run 3 fresh-process solves per config, so on/off timings come from one machine.
+#             Only with part=presolve (not in `all`). A later item reads the artifacts (slowdown > 1.2x = finding).
 # Every run is `python scripts/gate5b_run.py run ...`, which only calls `python -m capex run`; each record carries the machine block
 # (nproc, CPU model, MemTotal, OS image, Python, HiGHS, threads). Ledger and performance tables are artifacts, nothing is committed.
 # Reading of gate-5b.md section 8 (formulation 4 "Solver options"): the model default is presolve OFF, so S2 is the baseline and the
@@ -27,7 +31,7 @@ on:
         description: "Which part"
         required: true
         type: choice
-        options: [all, x0, xn, fy, scaling, solver, slow, cert]
+        options: [all, x0, xn, fy, scaling, solver, slow, cert, presolve]
         default: all
       cases:
         description: "Judged X-family cases for x0, xn, fy (gate-5b.md section 7), comma separated"
@@ -320,14 +324,15 @@ jobs:
           NAME: ${{ matrix.name }}
           ARGS: ${{ matrix.args }}
         run: |
-          # S2 is the model default (presolve off). S5 (PDLP) is report only: a failure there never fails the job.
+          # S2 = presolve off, set explicitly (the model default until Gate 6; presolve is on by default from G7-1, DECISIONS 103).
+          # S5 (PDLP) is report only: a failure there never fails the job.
           # Thread count: 1 everywhere except S1p, which uses every core of the runner.
           run() {
             label="$1"; shift
             python scripts/gate5b_run.py run "$CASE" --label "solver.$NAME.$label" --out "$RUNNER_TEMP/out" $ARGS --repeats 3 --slim "$@"
           }
           status=0
-          run S2 || status=1
+          run S2 --option presolve=off || status=1
           run S1 --option presolve=on || status=1
           run S3 --option solver=ipm --option run_crossover=on || status=1
           run S4 --option solver=ipm --option run_crossover=off || status=1
@@ -434,8 +439,72 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 30
 
+  presolve:
+    if: inputs.part == 'presolve'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: x,        case: rts_gmlc_x,          reps: 1 }
+          - { name: green,    case: rts_gmlc_x_green,    reps: 1 }
+          - { name: green_cp, case: rts_gmlc_x_green_cp, reps: 1 }
+          - { name: hgas,     case: rts_gmlc_x_hgas,     reps: 1 }
+          - { name: ret,      case: rts_gmlc_x_ret,      reps: 1 }
+          - { name: lcstor,   case: rts_gmlc_x_lcstor,   reps: 1 }
+          - { name: shoulder, case: rts_gmlc_x_shoulder, reps: 1 }
+          - { name: pre15,    case: rts_gmlc_x_pre15,    reps: 1 }
+          - { name: rep2,     case: rts_gmlc_x_rep2,     reps: 1 }
+          - { name: rep4,     case: rts_gmlc_x_rep4,     reps: 1 }
+          - { name: rep7,     case: rts_gmlc_x_rep7,     reps: 1 }
+          - { name: nodal,    case: rts_gmlc_x_nodal,    reps: 1 }
+          - { name: tr2,      case: rts_gmlc_x_tr2,      reps: 3 }
+          - { name: tr4,      case: rts_gmlc_x_tr4,      reps: 3 }
+          - { name: tr8,      case: rts_gmlc_x_tr8,      reps: 3 }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: Solve X(12), presolve on (default) then off
+        env:
+          CASE: ${{ matrix.case }}
+          NAME: ${{ matrix.name }}
+          REPS: ${{ matrix.reps }}
+        run: |
+          status=0
+          for cfg in on off; do
+            python scripts/gate5b_run.py run "$CASE" --label "presolve.$NAME.$cfg" --out "$RUNNER_TEMP/out" \
+              --switch ts.mode=clustered --switch ts.n_periods=12 --option presolve=$cfg --repeats "$REPS" || status=1
+          done
+          exit "$status"
+      - name: Compare on vs off (Z, health, canonical files)
+        if: always()
+        run: |
+          python -I scripts/g7/presolve_compare.py "$RUNNER_TEMP/out/presolve.${{ matrix.name }}.off" \
+            "$RUNNER_TEMP/out/presolve.${{ matrix.name }}.on" --label "${{ matrix.case }} X(12)" --md \
+            | tee "$RUNNER_TEMP/out/presolve.${{ matrix.name }}.compare.md" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Step summary
+        if: always()
+        run: python scripts/gate5b_run.py summary "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate5b-presolve-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
   collect:
-    needs: [x0, xn, fy, scaling, solver, slow, cert]
+    needs: [x0, xn, fy, scaling, solver, slow, cert, presolve]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30

@@ -1,7 +1,7 @@
 # Assumptions book: T2a
 
-- run_id: 993b16d183f24b3db55e78ac626d24c3
-- fingerprint: c7ae0c6928fde320656b0c620f503c9d4e72269bef42f1f61007ba56d50c0e5c
+- run_id: 2b31bb9577f444f9beb9bd1f424a66de
+- fingerprint: cfea0958d99eb5d51407ee4fc730a18e976d56b291df02083a4a0ad78a137bba
 - case: T2a
 - base dollar year: 2024
 Toy case: all inputs assumed; numbers are illustrative, not PJM estimates.

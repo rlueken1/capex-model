@@ -1,0 +1,2 @@
+finance_class,mode,wacc_real_frac,pff,source_id,vintage,retrieved,method,basis,confidence
+toy_simple,simple_crf,0.07,1,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low

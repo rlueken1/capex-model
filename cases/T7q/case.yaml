@@ -1,0 +1,64 @@
+case_id: T7q
+description: T7q multi-year PRM (formulation 10, T7)
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2026
+  my.tail_years: 1
+  my.discount_rate: 0.0
+  ra.prm: 'on'
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: b78c23049291621b29e7f6db88c7c377fab0900358da6716abe0fbedabc11418
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: a700ebee0391ec5100bf54a3d7fddea589aedaaab484dcc05198fafb008ec62a
+  resources:
+    file: resources.csv
+    sha256: 2de2b01af0f2236809120ce4bbfeb56aef13b75a5a7d2329dffd8b0b5662215d
+  finance:
+    file: finance.csv
+    sha256: bbd5832d364f36aafe6bd2e57e67fa25d0d2a308171888f7ac17bb8b3e122ab0
+  elcc:
+    file: elcc.csv
+    sha256: f76584639cf62464b31d115132f342e4881cd6a4f96e81e37bd2fd43d63bfba8
+  ra_requirement:
+    file: ra_requirement.csv
+    sha256: e88159a7e6a8b9606bb913d3691c4b8064486637c7cac0aa3199c1a3ed5feefa
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: 2c8b9284cdb7f0635414d263518db123cc5b3d5c0bdde2bbaa06d99ae2f0e5f3
+  load_by_year:
+    file: load_by_year.csv
+    sha256: 487965cf418b066bb8b04fec4c9d3a768cf99a5f5a27063f0d6291718cbd764f
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: 716a5328274b6501ea9c93e06224285e0e379383225755331f1792c61b767f39
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

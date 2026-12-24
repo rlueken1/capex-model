@@ -1,7 +1,7 @@
 # Assumptions book: T2c
 
-- run_id: 01d715bd013142f196f8477f3e6f2007
-- fingerprint: 9449d557c43c005797ef6e8db493147ff9962a2d6b4bffd1a25fb985563617e1
+- run_id: a273febd6a7c4e79b1f2a8445399cfb2
+- fingerprint: d511d2c534a8af44559e786a8e91cb52f4bfa0b43a5188f8453e397d18b6d02f
 - case: T2c
 - base dollar year: 2024
 Toy case: all inputs assumed; numbers are illustrative, not PJM estimates.

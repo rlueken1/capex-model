@@ -160,7 +160,10 @@ def test_key_leaves_canonical_outputs_byte_identical(case, tmp_path):
 
 # ============================================================================================== 5. ci: cost of the route
 @pytest.mark.ci
-def test_rts_gmlc_x_aux_time_within_5x_main_solve(tmp_path):
+def test_rts_gmlc_x_aux_time_within_5x_main_solve(tmp_path, monkeypatch):
+    import capex.solver
+    # the G6-5 5x budget (DECISIONS 84) was set against the presolve-off main solve; pin it for both runs (DECISIONS 103)
+    monkeypatch.setitem(capex.solver.DEFAULT_HIGHS_OPTIONS, "presolve", "off")
     sw = {"ts.mode": "clustered", "ts.n_periods": 4}
     off, _ = _run("rts_gmlc_x", tmp_path, "off", sw, version=None)
     on, health = _run("rts_gmlc_x", tmp_path, "on", {**sw, **ON}, version=None)

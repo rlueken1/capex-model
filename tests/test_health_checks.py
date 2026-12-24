@@ -159,8 +159,11 @@ def _compare(a, b, rel, what, abs_=1e-6):
 
 
 def _unscaling(name):
-    s1, h1 = solve_audit(CASES / name)
-    s0, h0 = solve_audit(CASES / name, scaling=Scaling.off())
+    # T3a is a degenerate toy: scaled-vs-unscaled dual equality holds on one vertex only, so presolve off there
+    # (formulation §4, DECISIONS 103)
+    solver = HighsSolver({"presolve": "off"}) if name == "T3a" else None
+    s1, h1 = solve_audit(CASES / name, solver)
+    s0, h0 = solve_audit(CASES / name, solver, scaling=Scaling.off())
     return s1, h1, s0, h0
 
 

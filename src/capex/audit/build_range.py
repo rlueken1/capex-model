@@ -29,14 +29,19 @@ class BuildRange:
     checks: list[dict]         # health rows: build.range_solve
 
 
-def _groups(sv: Solved) -> dict[tuple[str, str], np.ndarray]:
-    """{(tech, measure): LP column positions} of every candidate build column; storage MW is `mw`, storage MWh `mwh`."""
+def _groups(sv: Solved) -> dict[tuple, np.ndarray]:
+    """{(tech, measure): LP column positions} of every candidate build column; storage MW is `mw`, storage MWh `mwh`.
+    Under my.mode = multi the key is (tech, measure, vintage) (formulation 7.0.6)."""
     gen, st, cols = sv.case.gen, sv.case.storage, sv.lp.cols
-    out: dict[tuple[str, str], list[int]] = {}
+    years = sv.case.my.cfg.years if sv.case.my is not None else None
+    n = len(years) if years else 1
+    out: dict[tuple, list[int]] = {}
     for block, tech, status, measure in (("x", gen.tech, gen.status, "mw"), ("xP", st.tech, st.status, "mw"),
                                          ("xE", st.tech, st.status, "mwh")):
         for i in np.flatnonzero(status == "candidate"):
-            out.setdefault((str(tech[i]), measure), []).append(cols[block].offset + int(i))
+            for j in range(n):
+                key = (str(tech[i]), measure) + ((years[j],) if years else ())
+                out.setdefault(key, []).append(cols[block].offset + int(i) * n + j)
     return {k: np.array(v, dtype=np.int64) for k, v in sorted(out.items())}
 
 
@@ -77,7 +82,7 @@ def build_ranges(sv: Solved) -> BuildRange:
     lp, scale = sv.lp, sv.lp.col_scale
     z_scaled = float(lp.c @ sv.sol.x)
     capped = _capped(lp, z_scaled + EPS * abs(z_scaled))
-    total_mw = sum(float(sv.x[idx].sum()) for (_, measure), idx in groups.items() if measure == "mw")
+    total_mw = sum(float(sv.x[idx].sum()) for key, idx in groups.items() if key[1] == "mw")
     jobs, results = [], {}
     for key, idx in selected.items():
         weight = np.zeros(lp.n_cols)
@@ -91,13 +96,15 @@ def build_ranges(sv: Solved) -> BuildRange:
     for (key, sense, _), ext in zip(jobs, _solve_extremes(sv, capped, [c for *_, c in jobs])):
         results[key, sense] = (sense * ext.objective, ext.status, "time limit" if ext.time_limit else "solved")
     rows, how = [], []
-    for (tech, measure), idx in selected.items():
-        (lo, s_lo, h_lo), (hi, s_hi, h_hi) = results[(tech, measure), 1], results[(tech, measure), -1]
-        rows.append({"tech": tech, "measure": measure, "x_star": float(sv.x[idx].sum()), "x_min": lo, "x_max": hi,
-                     "width": hi - lo, "status_min": str(s_lo), "status_max": str(s_hi), "z_star": sv.z_lp, "eps": EPS})
+    columns = COLUMNS if sv.case.my is None else [COLUMNS[0], "vintage", *COLUMNS[1:]]
+    for key, idx in selected.items():
+        (lo, s_lo, h_lo), (hi, s_hi, h_hi) = results[key, 1], results[key, -1]
+        rows.append({"tech": key[0], "measure": key[1], "x_star": float(sv.x[idx].sum()), "x_min": lo, "x_max": hi,
+                     "width": hi - lo, "status_min": str(s_lo), "status_max": str(s_hi), "z_star": sv.z_lp, "eps": EPS,
+                     **({"vintage": key[2]} if sv.case.my is not None else {})})
         how += [h_lo, h_hi]
-    table = pd.DataFrame(rows, columns=[c for c in COLUMNS if c != "unique"])
-    table.insert(COLUMNS.index("unique"), "unique", table["width"] <= UNIQUE_REL * total_mw)
+    table = pd.DataFrame(rows, columns=[c for c in columns if c != "unique"])
+    table.insert(columns.index("unique"), "unique", table["width"] <= UNIQUE_REL * total_mw)
     return BuildRange(table, [_check(table, how)])
 
 

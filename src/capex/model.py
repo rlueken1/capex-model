@@ -10,6 +10,7 @@ import scipy.sparse as sp
 from . import network
 from .config import Scaling
 from .data import T, Case
+from .prm import AREA
 from .storage_link import Linking, linking, unlinked
 
 INF = np.inf
@@ -153,6 +154,8 @@ def _layouts(case: Case, dur_lo_ix: np.ndarray, dur_hi_ix: np.ndarray, net: _Net
         _add_network(case, cols, rows, net, pt)
     if link is not None:
         _add_linking(case, cols, rows, link, pt)
+    if case.prm is not None:
+        rows.add("prm", ("area",), ((AREA,),))
     return cols, rows
 
 
@@ -313,6 +316,16 @@ def _link_parts(case: Case, cols: _Layout, rows: _Layout, link: Linking) -> list
         (rb["st_link_lo"].idx(lj, jj), cb["soc_lo"].idx(lj, rep), 1.0)]
 
 
+def _prm_parts(case: Case, cols: _Layout, rows: _Layout) -> list[tuple]:
+    """prm[y] (7.9.2): accredited new capacity of the candidates, ELCC x ICAP (storage: discharge power)."""
+    parts = []
+    for block, unit, eps in (("x", case.gen, case.prm.eps_gen), ("xP", case.storage, case.prm.eps_st)):
+        cand = np.flatnonzero(unit.status == "candidate")
+        row = rows.blocks["prm"].idx(np.zeros(len(cand), dtype=np.int64))
+        parts.append((row, cols.blocks[block].idx(cand), eps[cand]))
+    return parts
+
+
 def _matrix(case: Case, cols: _Layout, rows: _Layout, dur_lo_ix: np.ndarray, dur_hi_ix: np.ndarray,
             net: _Net | None, link: Linking | None, k_p: float) -> sp.csr_matrix:
     ptdf_form = net is not None and net.form == "ptdf"
@@ -322,6 +335,8 @@ def _matrix(case: Case, cols: _Layout, rows: _Layout, dur_lo_ix: np.ndarray, dur
         parts += _ptdf_parts(case, cols, rows, net) if ptdf_form else _angle_parts(case, cols, rows, net, k_p)
     if link is not None:
         parts += _link_parts(case, cols, rows, link)
+    if case.prm is not None:
+        parts += _prm_parts(case, cols, rows)
     return _triplets(parts, (rows.size, cols.size))
 
 
@@ -384,6 +399,9 @@ def _row_bounds(case: Case, rows: _Layout, net: _Net | None, link: Linking | Non
     rb["st_dur_lo"].view(hi)[:] = INF
     if link is not None:
         _link_row_bounds(case, rb, lo, hi, link)
+    if case.prm is not None:                      # Req minus the accredited existing fleet, MW UCAP
+        rb["prm"].view(lo)[:] = case.prm.req - case.prm.eps_gen @ gen.k0 - case.prm.eps_st @ st.p0
+        rb["prm"].view(hi)[:] = INF
     return lo, hi
 
 
@@ -399,6 +417,9 @@ def _link_row_bounds(case: Case, rb: dict[str, Block], lo: np.ndarray, hi: np.nd
 
 def build_lp(case: Case, scaling: Scaling = Scaling()) -> LP:
     """Assemble the scaled LP. Power/energy quantities scale by k_P, costs by k_C s_obj / k_P."""
+    if case.my is not None:
+        from .multiyear import lp as multiyear_lp     # imports this module
+        return multiyear_lp.build_lp(case, scaling)
     st = case.storage
     candidate = st.status == "candidate"
     dur_lo_ix = np.flatnonzero(candidate & ~np.isnan(st.dur_lo))

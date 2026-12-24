@@ -25,3 +25,12 @@ Sweep (CI solve s, C / X): n = 4: 1 / 3; 8: 2 / 7; 12: 3 / 11; 16: 5 / 15; 24: 1
 Gate 6 rows (G6-9b, 2026-12-20): the Gate 5b §8 runtime study (C6-3: machines, solver matrix, scaling fits, targets, build-range
 timing before/after C6-1) is in `reports/gate6-data/c63-runtime.md` and summarised in `reports/gate-6-evidence.md` Part C.2. Sizes of the
 `rep`/`tr`/`pre15` certificate runs (Actions run 50520549589): same table there.
+
+Gate 7 rows (G7-10b, 2026-12-24): `G7-single16`, `G7-C71-my` (N = 4) and `G7-C71-prm` (`ra.prm` on) are one sample each from Actions
+run 51544367252 (judge: `reports/gate-7-evidence.md` section C). Peak RSS in GiB: 0.50 / 1.37 / 1.36 (D7-6 target 5.0, warn 4.0).
+
+| case | run (Gate 7) | rows / cols / nnz | solve s | peak RSS GiB | note |
+|---|---|---|---|---|---|
+| rts_gmlc_x_tr4 | D7-1 presolve on vs off | unchanged | 177.6 vs 107.4 (median of 3) | n.m. | 1.65x: finding F-D71-1 |
+| rts_gmlc_x_tr8 | D7-1 presolve on vs off | unchanged | 709.6 vs 523.1 (1 sample) | n.m. | 1.36x: finding F-D71-1 |
+| pjm_scale_synth_y1, y2, y4, y6 | C7-2 stress, IPM + crossover | pending run 51566029986 | pending run 51566029986 | pending run 51566029986 | simplex and presolve-off at N_y = 1, 2 in the same run |

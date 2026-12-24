@@ -1,0 +1,84 @@
+case_id: pjm_scale_synth_y1
+description: 'SYNTHETIC PJM-scale stress case (all data assumed): 20 zones, 60 thermal clusters, 16 periods, 1 model
+  year(s), ra.prm on; G7-7b'
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: syn_simple_crf
+seed: 7702
+solver:
+  name: highs
+  options:
+    solver: ipm
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  my.tail_years: 5
+  my.discount_rate: 0.07
+  ra.prm: 'on'
+audit_profile: standard
+tables:
+  periods:
+    file: periods.csv
+    sha256: fa18eed301e616278b20ba9d69d22b0fb1449e910d4c4bb5c21b39643f12b0a7
+  zones:
+    file: zones.csv
+    sha256: 710f1b5c0f8f653823589e08d6bbf007882148a0324332f0725a5d0c3ecd351f
+  links:
+    file: links.csv
+    sha256: e30db839199c9c953acd4e3af6179dcbe2bcb8ea532c08af160b10a408b58c9b
+  load:
+    file: load.csv.gz
+    sha256: c64b470781adb387ed2c0a52cc510787f0edba7b83c2fd8d360605f2a9633acb
+  load_meta:
+    file: load_meta.csv
+    sha256: fdcd6c0889e806c5c7c7cddeb9f821ddcacbe06b518517d349345ef3d98750a1
+  resources:
+    file: resources.csv
+    sha256: 496042754b4fc52dffebbf3295223374b625b1cfdf73e6e8d26b58d9ca962c9c
+  finance:
+    file: finance.csv
+    sha256: 0bf939fc450452e651392339848279db758a7b20cbc42115dd2f58e840b192a3
+  availability:
+    file: availability.csv.gz
+    sha256: 8eaae8c833e570d591482b663678b8d4eed9aa0476353017a38a28cca035c5c4
+  availability_meta:
+    file: availability_meta.csv
+    sha256: 95ec864d09fd2b22575dd333b6095e8672a7c420262bd6afe4a7b08b7c24d35e
+  fuel_map:
+    file: fuel_map.csv
+    sha256: be929454cf10a3f80851fb3b10873a585a6d89c2febd755de0b0586216ab161d
+  fuel_prices:
+    file: fuel_prices.csv.gz
+    sha256: a5c04741c9eb6690fde3387c1d53ddcea046f44467e2135e0be31aabd51a77ea
+  fuel_prices_meta:
+    file: fuel_prices_meta.csv
+    sha256: e7fd4b237eb8c87cf4e9965e8abc026ca0640fdd08cca1458789c924a9f75e50
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: aaed1e89b2e1bea96732d0bd0c359b9748f8eb6ed9e761065bc758cf904026fa
+  load_by_year:
+    file: load_by_year.csv
+    sha256: 89a27e4ce73a48ec81e8686e137bf080387e590a193bd24255f800bb3fa9aa71
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: f1c0da8737894c8f50c20e8730bdb46cdb09324498c35c45867a038cdf93e065
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: 3a27c5867d587dc28cf857e2048194e7652f34b958a6239bf2a554b3b3b8c350
+  elcc:
+    file: elcc.csv
+    sha256: dc7381326e5290a035bdd7033517c942dee97f173592eea04c964f3c5c5d1717
+  ra_requirement:
+    file: ra_requirement.csv
+    sha256: 8268c0ad9e432b35918d58ad50be61cfcf65ea4141c31ead474675ae07ef0537
+  sources:
+    file: ../../data/common/sources.csv
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
