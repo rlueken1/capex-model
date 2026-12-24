@@ -1,6 +1,11 @@
 ## rts_gmlc_x_lcstor — health digest
-FY16   health pass | checks pass 38 warn 0 fail 0 | solve 492.2 s | rows 1327482 cols 1336408 nnz 3749639
+FY16   health pass | checks pass 38 warn 0 fail 0 | solve 8.3 s | rows 1327482 cols 1336408 nnz 3749639
        C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
-X16    health warn | checks pass 39 warn 1 fail 0 | solve 190.6 s | rows 229224 cols 229886 nnz 685495
+X0     health pass | checks pass 38 warn 0 fail 0 | solve 1773.8 s | rows 1859310 cols 1754048 nnz 5440827
+       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
+X0r    health warn | checks pass 38 warn 1 fail 0 | solve 1815.3 s | rows 1859310 cols 1754048 nnz 5440827
+       C1-C9 rows 11 not-pass ['build.range_solve'] | L1 pass | UNEXPLAINED pass value 0.0
+       warn build.range_solve value 12.0 tol 0.0
+X16    health warn | checks pass 39 warn 1 fail 0 | solve 156.8 s | rows 229224 cols 229886 nnz 685495
        C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
        warn ts.fit value 42.0 tol 0.0

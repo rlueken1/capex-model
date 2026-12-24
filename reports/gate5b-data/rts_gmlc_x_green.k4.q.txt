@@ -1,19 +1,15 @@
 # shoulder k = 4
 ## rts_gmlc_x_green
 Q3g: PASS (sum x_X0 = 12,245.3 MW; techs >= 2%: ['gas_cc', 'gas_ct', 'solar_pv']); Z_X0 = 3,590,190,717.98
-      tech measure      x_star  x_min    x_max  unique
-battery_4h      mw    0.000000    0.0 0.040857    True
-battery_4h     mwh    0.000000    0.0 0.163428    True
-    gas_cc      mw 7743.512878    NaN      NaN   False
-    gas_ct      mw 3069.881940    NaN      NaN   False
- ldes_100h      mw    0.000000    0.0      NaN   False
- ldes_100h     mwh    0.000000    0.0      NaN   False
-  solar_pv      mw 1431.902794    NaN      NaN   False
-      wind      mw    0.000000    0.0      NaN   False
-
-X(8): not available
-
-X(12): not available
+      tech measure      x_star       x_min    x_max  unique
+battery_4h      mw    0.000000    0.000000 0.040857    True
+battery_4h     mwh    0.000000    0.000000 0.163428    True
+    gas_cc      mw 7743.512878 7728.108133      NaN   False
+    gas_ct      mw 3069.881940         NaN      NaN   False
+ ldes_100h      mw    0.000000    0.000000      NaN   False
+ ldes_100h     mwh    0.000000    0.000000      NaN   False
+  solar_pv      mw 1431.902794         NaN      NaN   False
+      wind      mw    0.000000    0.000000      NaN   False
 
 ### X(16)  Z = 3,589,628,952.66
 Q2 = 1.565e-04 (limit 0.02) PASS
@@ -24,13 +20,11 @@ gas_ct      3140.358  3069.882  70.476  306.988  True           0.251           
 ldes_100h      0.000     0.000   0.000  244.906  True           0.000           True
 solar_pv    1430.404  1431.903   1.499  244.906  True           0.117           True
 wind           0.000     0.000   0.000  244.906  True           0.000           True
-Q15 = 0.004514 (limit 0.05) PASS; full W1/mean = 0.04136
-Q16 (Z_FY on X0 basis = 3,590,319,817.91; raw FY total 2,122,014,109.90) = 3.596e-05 (limit 0.01, >= 0 by C8) PASS
-Q17 (old, reported) USE_FY = 2,455.2422 MWh vs limit 3,136.2518 (USE_X0 2,456.7901, E_annual 65,264,169) PASS; USE weighted zone-hours FY 13, X0 12
-Q17r (JUDGED) USE_FY - USE_X0 = -1.5479 MWh vs dK*h* = 306.99 MW x 13.033 h = 4,000.8809 MWh (pk = gas_ct, x_pk 3,069.9 MW, sum x 12,245.3 MW, MC 43.32, Cfix 129,762 $/MW-yr; ratio -0.000) PASS; old Q17 above is reported only
+Q15 = 0.004502 (limit 0.05) PASS; full W1/mean = 0.01412
+Q16 (Z_FY on X0 basis = 3,592,182,579.92; raw FY total 2,123,876,871.91) = 5.548e-04 (limit 0.01, >= 0 by C8) PASS
+Q17 (old, reported) USE_FY = 2,642.3288 MWh vs limit 3,136.2518 (USE_X0 2,456.7901, E_annual 65,264,169) PASS; USE weighted zone-hours FY 15, X0 12
+Q17r (JUDGED) USE_FY - USE_X0 = 185.5387 MWh vs dK*h* = 306.99 MW x 13.033 h = 4,000.8809 MWh (pk = gas_ct, x_pk 3,069.9 MW, sum x 12,245.3 MW, MC 43.32, Cfix 129,762 $/MW-yr; ratio 0.046) PASS; old Q17 above is reported only
 Q18 q05 err = -3.553e-15 $/MWh (-7.64e-17 x mean 46.502; limit 0.10), share <= $0: X 0.0000% vs X0 0.0000% (diff 0.000 pp; limit 2) PASS; W1_trim(X, X0)/mean = 0.0002268 (info)
-
-X(24): not available
 
 ## n-convergence (information only)
 ## rts_gmlc_x_green: new MW by tech
@@ -40,3 +34,42 @@ gas_cc       7673.9
 gas_ct       3140.4
 solar_pv     1430.4
 Z: X16 3,589,628,953
+
+## Baseline provenance (G8-1, F7-R-4: refreshed once under the presolve-on default, DECISIONS 103, 120(4))
+X0    presolve=on | status Optimal | health pass | run_id 0f86a06241574e1cb609b7ff4c568d59 | commit 171bc0f38a | highs 1.16.0 | dual_feasibility_tolerance=1e-09, parallel=off, primal_feasibility_tolerance=1e-09, random_seed=0, run_crossover=on, simplex_strategy=1, solver=simplex, threads=1
+X0r   presolve=on | status Optimal | health warn | run_id f9c42e4ada064c209a87dc5f1ab6fa53 | commit 171bc0f38a | highs 1.16.0 | dual_feasibility_tolerance=1e-09, parallel=off, primal_feasibility_tolerance=1e-09, random_seed=0, run_crossover=on, simplex_strategy=1, solver=simplex, threads=1
+X16   presolve=on | status Optimal | health warn | run_id 9668ac80f3294d87b203754ff1a9df5a | commit 171bc0f38a | highs 1.16.0 | dual_feasibility_tolerance=1e-09, parallel=off, primal_feasibility_tolerance=1e-09, random_seed=0, run_crossover=on, simplex_strategy=1, solver=simplex, threads=1
+FY16  presolve=on | status Optimal | health pass | run_id 72df71035cc64081add6cb322197f621 | commit 171bc0f38a | highs 1.16.0 | dual_feasibility_tolerance=1e-09, parallel=off, primal_feasibility_tolerance=1e-09, random_seed=0, run_crossover=on, simplex_strategy=1, solver=simplex, threads=1
+
+## Q20 at (16, k of this file)
+Q20 (R_FY - C_fix)/C_fix = -0.0058 (limit |.| <= 0.15) PASS; pk = gas_ct, X(16) pk 3,140.4 MW, X0 pk 3,069.9 MW, C_fix 129,762 $/MW-yr, R_FY 129,003 $/MW-yr (from rents; from FY prices 129,003); W1[.95,1]/mean 0.0096 (info); health X16/FY16 ok/ok
+
+## Degenerate zone split (DECISIONS 112(3)): where candidates of one tech cost the same in several zones and the links
+between them are slack, the split of that tech's new MW over zones is not unique. Q2/Q3 read system totals by tech;
+FY(n) fixes this X(n) split, so Q15, Q16, Q17r and Q20 can move with it.
+### X16 new MW by tech and zone
+                    new  previous     diff
+tech     zone                             
+gas_cc   r1    3800.241  3798.193    2.049
+         r2    1211.362  1745.964 -534.602
+         r3    2662.319  2129.765  532.554
+gas_ct   r1    1032.888   479.778  553.109
+         r2    1001.216   636.214  365.001
+         r3    1106.255  2024.366 -918.111
+solar_pv r2     646.913   646.913   -0.000
+         r3     783.491   783.491   -0.000
+previous: run_id de75a9e895264ea18c54c9129d0b4c37, presolve=off
+Z rel diff 1.20e-15; MW by tech worst rel diff 7.95e-16; (tech, zone) cells moved > 0.001 MW: 6 -> DEGENERATE ZONE SPLIT (same Z and same MW by tech at rel 1e-6; another optimal vertex)
+### X0 new MW by tech and zone
+                    new  previous      diff
+tech     zone                              
+gas_cc   r1    1947.158  1944.238     2.920
+         r2    3322.161  3329.146    -6.985
+         r3    2474.194  2470.129     4.066
+gas_ct   r1    2293.624  1348.516   945.108
+         r2     324.480    39.354   285.125
+         r3     451.778  1682.012 -1230.234
+solar_pv r2     632.358   632.358     0.000
+         r3     799.545   799.545     0.000
+previous: run_id 977843fd428f491f93579c3ef8358234, presolve=off
+Z rel diff 1.46e-14; MW by tech worst rel diff 6.35e-15; (tech, zone) cells moved > 0.001 MW: 6 -> DEGENERATE ZONE SPLIT (same Z and same MW by tech at rel 1e-6; another optimal vertex)

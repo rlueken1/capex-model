@@ -1,9 +1,7 @@
 # G6-9a `_hgas` gas burn vs base (theorem P2; judged on X0 only)
 tag       base MMBtu/yr    hgas MMBtu/yr  hgas/base  same periods  verdict
-FY12        266679095.4      249789370.7     0.9367  True          reported: <= base
-FY16        265655217.1      250392715.9     0.9425  True          reported: <= base
+FY16        265655217.1      250392103.0     0.9425  True          reported: <= base
 X0          265430924.5      250174827.6     0.9425  True          PASS
 X0r         265430924.5      250174827.6     0.9425  True          PASS
-X12         269266055.5      252387456.5     0.9373  True          reported: <= base
 X16         266867058.3      251701334.3     0.9432  True          reported: <= base
 JUDGED X0: PASS
