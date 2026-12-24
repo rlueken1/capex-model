@@ -1,0 +1,217 @@
+# G7-8 (verifier), docs/gates/gate-7.md section 4 C7-1, section 5 D7-1 / D7-6 / D7-7. Every solve is
+# `python scripts/gate5b_run.py run ...` (only calls `python -m capex run`; records machine block, solve time, peak RSS via wait4,
+# rows/cols/nnz, health). The judge jobs run here because the work session cannot download artifacts (DECISIONS 91); they print
+# the verdict tables to the job log and summary (scripts/g7_8_judge.py, read-only). Nothing is committed from Actions.
+# Triggers: workflow_dispatch once this file is on `main`; until then a push to gate-7 that touches this file or
+# reports/gate7-data/trigger.txt (GitHub cannot dispatch a workflow that the default branch does not have).
+name: gate7-multiyear
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "Which part"
+        required: true
+        type: choice
+        options: [g7-8]
+        default: g7-8
+  push:
+    branches: [gate-7]
+    paths: [".github/workflows/gate7-multiyear.yml", "reports/gate7-data/trigger.txt"]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  X16: "--switch ts.mode=clustered --switch ts.n_periods=16 --switch ts.shoulder.k=4 --switch ts.shoulder.hours=100"
+  FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all"
+
+jobs:
+  c71:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: my,       case: rts_gmlc_x_my,          args: "" }
+          - { name: my_r05,   case: rts_gmlc_x_my,          args: "--switch my.discount_rate=0.05" }
+          - { name: my_r09,   case: rts_gmlc_x_my,          args: "--switch my.discount_rate=0.09" }
+          - { name: my_perp,  case: rts_gmlc_x_my,          args: "--switch my.eoh=perpetuity" }
+          - { name: prm,      case: rts_gmlc_x_my_prm,      args: "" }
+          - { name: prm_r05,  case: rts_gmlc_x_my_prm,      args: "--switch my.discount_rate=0.05" }
+          - { name: prm_r09,  case: rts_gmlc_x_my_prm,      args: "--switch my.discount_rate=0.09" }
+          - { name: prm_perp, case: rts_gmlc_x_my_prm,      args: "--switch my.eoh=perpetuity" }
+          - { name: collapse, case: rts_gmlc_x_my_collapse, args: "" }
+          - { name: single16, case: rts_gmlc_x,             args: "--switch ts.mode=clustered --switch ts.n_periods=16 --switch ts.shoulder.k=4 --switch ts.shoulder.hours=100" }
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - &machine
+        name: Machine record
+        run: python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.${{ github.job }}-${{ strategy.job-index }}.json"
+      - name: Solve
+        run: |
+          /usr/bin/time -v python scripts/gate5b_run.py run "${{ matrix.case }}" --label "c71.${{ matrix.name }}" \
+            --out "$RUNNER_TEMP/out" ${{ matrix.args }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g78-c71-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  xprm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { k: k4, args: "--switch ts.mode=clustered --switch ts.n_periods=16 --switch ts.shoulder.k=4 --switch ts.shoulder.hours=100" }
+          - { k: k0, args: "--switch ts.mode=clustered --switch ts.n_periods=16" }
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - *machine
+      - name: PRM-on X-family variant, X(16) then FY(16) of its fleet
+        run: |
+          python scripts/gate7/make_x_prm.py
+          python scripts/gate5b_run.py run _g7_x_prm --label "xprm.${{ matrix.k }}.X16" --out "$RUNNER_TEMP/out" ${{ matrix.args }}
+          python scripts/gate5b_run.py run _g7_x_prm --label "xprm.${{ matrix.k }}.FY16" --out "$RUNNER_TEMP/out" \
+            $FULL --switch ra.prm=off --fixed-fleet "$RUNNER_TEMP/out/xprm.${{ matrix.k }}.X16"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g78-c71-xprm-${{ matrix.k }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  d77:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [rts_gmlc_x, rts_gmlc_x_ret, rts_gmlc_x_hgas, rts_gmlc_x_green, rts_gmlc_x_green_cp, rts_gmlc_x_lcstor]
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - *machine
+      - name: X(16) k = 4 and FY(16), PRM off
+        run: |
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.X16.k4" --out "$RUNNER_TEMP/out" $X16
+          python scripts/gate5b_run.py run "${{ matrix.case }}" --label "fy.${{ matrix.case }}.FY16.k4" --out "$RUNNER_TEMP/out" \
+            $FULL --fixed-fleet "$RUNNER_TEMP/out/fy.${{ matrix.case }}.X16.k4"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g78-d77-${{ matrix.case }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  x0:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [rts_gmlc_x, rts_gmlc_x_ret, rts_gmlc_x_hgas, rts_gmlc_x_green, rts_gmlc_x_green_cp]
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - *machine
+      - name: X0 (full_blocks, inter_period=all), gate-7 code
+        run: python scripts/gate5b_run.py run "${{ matrix.case }}" --label "x0.${{ matrix.case }}.X0" --out "$RUNNER_TEMP/out" $FULL
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g78-x0-${{ matrix.case }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  judge-c71:
+    needs: [c71, xprm]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: Judge C7-1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/a" -p 'g78-c71-*'
+          python scripts/g7_8_judge.py c71 "$RUNNER_TEMP/a" | tee "$RUNNER_TEMP/c71.md"
+          cat "$RUNNER_TEMP/c71.md" >> "$GITHUB_STEP_SUMMARY"
+
+  judge-d77:
+    needs: [d77]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: Judge D7-7 against the stored Gate 6 runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/new" -p 'g78-d77-*'
+          gh run download 49676351384 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/oldfy" -p 'gate5b-fy-*-k4'
+          gh run download 49195210269 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/oldx0" -p 'gate5b-x0-*'
+          python scripts/gate5b/assemble_roots.py --k 4 "$RUNNER_TEMP/roots/old" "$RUNNER_TEMP/oldfy" "$RUNNER_TEMP/oldx0"
+          python scripts/gate5b/assemble_roots.py --k 4 "$RUNNER_TEMP/roots/new" "$RUNNER_TEMP/new" "$RUNNER_TEMP/oldx0"
+          python scripts/g7_8_judge.py d77 "$RUNNER_TEMP/roots/old" "$RUNNER_TEMP/roots/new" | tee "$RUNNER_TEMP/d77.md"
+          cat "$RUNNER_TEMP/d77.md" >> "$GITHUB_STEP_SUMMARY"
+
+  judge-presolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: Judge D7-1 (stored run 51477912711)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51477912711 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/p" -p 'gate5b-presolve-*'
+          python scripts/g7_8_judge.py presolve "$RUNNER_TEMP/p" | tee "$RUNNER_TEMP/presolve.md"
+          cat "$RUNNER_TEMP/presolve.md" >> "$GITHUB_STEP_SUMMARY"
+
+  judge-x0:
+    needs: [x0]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: Judge fresh X0 against the stored X0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/new" -p 'g78-x0-*'
+          gh run download 49195210269 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/old" -p 'gate5b-x0-*'
+          python scripts/gate5b/assemble_roots.py "$RUNNER_TEMP/roots/old" "$RUNNER_TEMP/old"
+          python scripts/gate5b/assemble_roots.py "$RUNNER_TEMP/roots/new" "$RUNNER_TEMP/new"
+          python scripts/g7_8_judge.py x0 "$RUNNER_TEMP/roots/old" "$RUNNER_TEMP/roots/new" | tee -a "$GITHUB_STEP_SUMMARY"
