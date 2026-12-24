@@ -109,9 +109,9 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 (Finished and dropped prep items: `reports/plan-archive.md`.)
 - [x] P30 Builder [Sonnet], branch `prep`: same probe on `_rep{2,4,7}` and `_tr{2,4,8}` (n = 12) and `_nodal` (n ≤ 12); fit
   t = a·nnz^b per dimension; flag b > 1.5 and LP build > solve. Needs P29 and G5b-2b done; uses the `gate-5b` cases.
-- [~] P31 Data lead [Sonnet], branch `prep`: provenance clean-up — cite (WebSearch, free public sources) every "recalled — verify"
+- [x] P31 Data lead [Sonnet], branch `prep`: provenance clean-up — cite (WebSearch, free public sources) every "recalled — verify"
   value: P15 X7–X9 knobs, the `_hgas` 2022 Henry Hub mean, GitHub runner sizes; script lists blank/`verify` provenance cells over
-  every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`. (claimed 2026-12-24T05:11Z)
+  every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
 
 ## Next
 
@@ -167,4 +167,10 @@ when off). **Next gate item: G7-6** (builder: `ra.prm` code; unskip the T7p toys
 κ highlighted on the Model results tab); all G7-5 xfails flipped; off = Gate 6 LP; fast tier 1706 passed / 0 failed. F-0.8 amendment 3
 (§7.9.6, DECISIONS 109). Open for G7-11: possible double credit of a candidate's nonzero K0 under `multi`. **Next gate item: G7-7a**
 (data lead: `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse`).
+
+**2026-12-24 P31 done (prep, scheduled burst; branch `prep` b387244):** `scripts/provenance_audit.py` + `reports/drafts/provenance-audit-5b.md`
+(4,798 blank/verify cells, mostly repeated "from memory" rts_gmlc_x candidate-cost text). Citations: `_hgas` HH 2022 6.45 vs knob 7.00 (−7.9%);
+runners public 4 CPU/16 GB ok, private 8 GB vs 7 GB in gate-5b.md. **Needs owner (non-blocking, gate review):** X-family battery 4 h cost
+>10% off NREL ATB/cost report (334 vs 412.5 $/kWh, −19%; recommend keep until ATB replaces all costs); wind/PV ATB 2024 borderline (−13% / +10%);
+LDES citation is Nature Energy, not Joule. No prep item left.
 
