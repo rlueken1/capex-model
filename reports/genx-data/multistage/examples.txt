@@ -1,4 +1,4 @@
-GenX clone HEAD (workflow run 51664592409, repo sha 0d6553ee05ad5636c6c81463258c54b4d8d540d8); directories under example_systems/:
+GenX clone HEAD (workflow run 51668418356, repo sha 69e34043a4e4a0ab5ce985921872b73872bbfb2e); directories under example_systems/:
   10_IEEE_9_bus_DC_OPF
   11_three_zones_w_allam_cycle_lox
   1_three_zones

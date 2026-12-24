@@ -1,0 +1,97 @@
+case_id: genx_3zone_ms_growth_myopic
+description: ASSUMED GROWTH VARIANT (stage load x [1.0, 1.15, 1.3], Inv_Cost multipliers by stage; not GenX data) of the GenX example 6_three_zones_w_multistage
+  (3 stages x [10, 10, 10] yr, system discount rate 0.045) at GenX.jl v0.4.5 commit c1000b9, converted by scripts/convert_genx_multistage.py on top of cases/genx_3zone;
+  myopic foresight (my.foresight = myopic, F-0.9); matched options of gate-8.md section 6 (shared 16 x 72 h periods, no UC/expansion/losses/policies/reserves/retirement,
+  cfix_override = GenX annual Inv + FOM as-is, GenX's myopic cost convention); G8-7
+schema_version: S-0.1
+formulation_version: F-0.9
+base_dollar_year: 2024
+model_year: 2021
+dt_h: 1.0
+voll_usd_mwh: 50000.0
+voll_dollar_year: 2024
+finance_default: genx_override_unused
+seed: 0
+solver:
+  name: highs
+switches:
+  ts.mode: clustered
+  ts.n_periods: 16
+  storage.inter_period: 'off'
+  my.mode: multi
+  my.years:
+  - 2021
+  - 2031
+  - 2041
+  my.tail_years: 10
+  my.discount_rate: 0.045
+  my.foresight: myopic
+audit_profile: standard
+source:
+  name: GenX.jl
+  url: https://github.com/GenXProject/GenX.jl
+  tag: v0.4.5
+  tag_object: 8c3d5a7ce42277be8e7c645c9da7fa10a8524dac
+  commit: c1000b9ce47d9c2bb616bf6914b7664f1bced6d0
+  example: example_systems/6_three_zones_w_multistage
+  license: GNU GPL v2 (GPL-2.0; LICENSE at repo root)
+  license_sha256: f45bdfcdb97de639956d7e8ffef5aad10a9cb293ce67d5dbc60a15800df73087
+  data_use: inputs read as data only; no GenX code copied (DECISIONS 1)
+  converter: scripts/convert_genx_multistage.py
+  annualisation_override: 'FLAGGED: cfix_override = GenX Inv_Cost + Fixed_OM as-is (myopic convention)'
+  built_on: cases/genx_3zone (tables referenced and hash-pinned)
+tables:
+  periods:
+    file: ../genx_3zone/periods.csv
+    sha256: 284e801006b4a56e3bc8d3925c6822091358871fb3b3e14d590371099e0af4fc
+  zones:
+    file: ../genx_3zone/zones.csv
+    sha256: 004ce0c719903f44f816176b5d0e155304bb8d1f078fbec8ddcab24d2dbb7140
+  links:
+    file: ../genx_3zone/links.csv
+    sha256: 6c358c25e16bfb560a5f7f2265fbf0db6dc863f1e164452b121f14d963244b08
+  load:
+    file: ../genx_3zone/load.csv
+    sha256: 5ffb4815270cf96041e68f53ae9b543577bccf23dfb897ead9e594a7af22a124
+  load_meta:
+    file: ../genx_3zone/load_meta.csv
+    sha256: 17c973fc89f81bb0b531c7ace635a806fa2d876abbd8cf32a4cd1220b9a0681e
+  resources:
+    file: ../genx_3zone_ms_growth/resources.csv
+    sha256: 54004fbbba349ad31982df768967374d66f1c7f204ebbd21b29489d4923ffebd
+  finance:
+    file: ../genx_3zone/finance.csv
+    sha256: b24a6e99623c0be1c7ece3a6a8ec4ff88ed540c1bbdb13dcbf82650fa45a88a4
+  availability:
+    file: ../genx_3zone/availability.csv.gz
+    sha256: b820f290a5a4f46adf98db9c12495833b2a7bad2cd118455eaa8c44290c6cd32
+  availability_meta:
+    file: ../genx_3zone/availability_meta.csv
+    sha256: f5eeb3467ff67ac29dddda2d767470754f687995389bcf8dead371d24897b202
+  fuel_map:
+    file: ../genx_3zone/fuel_map.csv
+    sha256: 3159b444c0991c6a56d096f3e2f86bdba9f513680ca9e30d212c33d9a2d2b4f2
+  fuel_prices:
+    file: ../genx_3zone/fuel_prices.csv
+    sha256: 18a060c7bcb6de62c59674fff2dd8c7dc42275c5f1eadc7539eaa0639d56f3e6
+  fuel_prices_meta:
+    file: ../genx_3zone/fuel_prices_meta.csv
+    sha256: 262c9c5ace60bee4813daf8dae5b8be41ce7bd6e0a8b540f8dd9b8661ea5d0b7
+  sources:
+    file: ../genx_3zone_ms_growth/sources.csv
+    sha256: 33b12867c9bdc2ad1e7ab01aafca3fb8ea2a7491f4c92957cec661009a9b0a00
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  existing_by_year:
+    file: ../genx_3zone_ms_growth/existing_by_year.csv
+    sha256: b60aa934c27399874182721ae0e763c683d44c6fcdb0e1d0b69d618710db24eb
+  load_by_year:
+    file: ../genx_3zone_ms_growth/load_by_year.csv
+    sha256: 5a85af41547f634729fe675f6cd25a6533ee3fa81e575c7974873efa1915cafc
+  fuel_by_year:
+    file: ../genx_3zone_ms_growth/fuel_by_year.csv
+    sha256: ba28328500b02f4ad2bff6600c4109496fd4a54ffa52f683eb88137d5984164c
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: b75928a5bb68a1febd7cb6884c4607d684ca08ad6a33d6780e803704e64da7c4
