@@ -1,7 +1,7 @@
 # PLAN
 
-STATUS: IN_PROGRESS
-CURRENT GATE: 8 (foresight modes + per-year periods + GenX multi-stage) — criteria to be drafted (G8-0) and approved; branch `gate-8` (from `gate-7`)
+STATUS: AWAITING_OWNER_REVIEW (Gate 8 criteria approval: `docs/gates/gate-8.md` §12, 15 yes/no questions)
+CURRENT GATE: 8 (foresight modes + per-year periods + GenX multi-stage) — criteria drafted (G8-0, `docs/gates/gate-8.md`), awaiting owner approval; branch `gate-8` (from `gate-7`)
 GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
@@ -67,11 +67,11 @@ carries (DECISIONS 120(4)): F7-R-1 N_y = 4 stress solve ≤ 30 min or root cause
 cases; F7-R-3 Q19 for candidate storage by tech at system level; F7-R-4 X-family FY baselines refreshed under presolve on once; C7-P C7-2
 judge (N_y = 6, b) read. Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90);
 every feature has a switch, ablation identity test and complexity-ledger row. Items after G8-0 are written once the criteria are approved.
-- [~] G8-0 (claimed 2026-12-24T18:42Z) Formulation lead [Opus], branch `gate-8`, ≤ 1 subagent: draft `docs/gates/gate-8.md` from gate row 8,
+- [x] G8-0 Formulation lead [Opus], branch `gate-8`, ≤ 1 subagent: draft `docs/gates/gate-8.md` from gate row 8,
   `docs/drafts/multi-year-design.md` and (if done) `docs/drafts/gate-8-outline.md` (P34): foresight modes (myopic, rolling; T7f closed
   form; regret vs perfect foresight), `my.ts=per_year` vs shared vs full-chronology, `my.eoh`, GenX multi-stage cross-check, and the
   carries F7-R-1..R-4 + C7-P with tolerances; work items G8-1…; decision list → STATUS: AWAITING_OWNER_REVIEW (criteria approval) and
-  push the questions to Roger.
+  push the questions to Roger. Done 2026-12-24: `docs/gates/gate-8.md` drafted (F8-0-1..5, toys T8b–g, 15 owner questions; DECISIONS 121).
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -91,6 +91,12 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   Needs P33 done.
 
 ## Next
+
+**2026-12-24 G8-0 done (scheduled): `docs/gates/gate-8.md` drafted → STATUS: AWAITING_OWNER_REVIEW.** Owner answers §12 q1–q15 (all
+recommended yes). Spec findings F8-0-1 (fixed vintages as cost-0 fixed columns, not K0), F8-0-2 (regret via fixed-build PF LP),
+F8-0-3 (myopic truncation = annual comparison), F8-0-4 (optional per-year hourly load), F8-0-5 (perpetuity: vintages alive at y_N pay
+forever). Once approved, G8-1 (F7-R-4 FY baseline refresh) is next. Prep while waiting: P33 (C7-2 judge read; the run's judge job has
+completed). P34 superseded by gate-8.md (drop pending owner q15).
 
 **2026-12-24 Gate 7 approved (owner live, DECISIONS 120, "pass with findings", all 12 review items as recommended; merge now):**
 `gate-7` merged into `main`; branch `gate-8` opened from `gate-7`. **Next gate item: G8-0** (Opus, Gate 8 criteria draft →

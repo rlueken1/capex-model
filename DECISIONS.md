@@ -1071,3 +1071,21 @@
     findings". The C7-2 judge (N_y = 6 health, b over {1,2,4,6}) becomes a post-merge check (prep P33); a failure is a Gate 8 finding, not a
     reopening of Gate 7. (6) Gate 8 (foresight modes + per-year periods + GenX multi-stage) opens on branch `gate-8` from `gate-7`; first
     item G8-0 criteria draft (Opus) → AWAITING_OWNER_REVIEW.
+
+121. **G8-0 Gate 8 criteria draft (formulation lead Opus, 2026-12-24, scheduled; `docs/gates/gate-8.md`).** STATUS →
+    AWAITING_OWNER_REVIEW (criteria approval, §12 q1–q15, all recommended yes). (1) Blocks: `my.foresight` ∈ {perfect, myopic,
+    rolling(k)} (window loop over the Gate 7 builder, truncate at window end, vintage y_j fixed after window j), `my.ts = per_year`
+    (re-cluster per year on the year's load and exogenous-fleet net load), `my.eoh = perpetuity` judged as an option. (2) Spec
+    findings for F-0.9: F8-0-1 earlier vintages enter a window as fixed build columns with cost 0, never folded into K0 (F7-11-1
+    trap); F8-0-2 regret = PF LP with builds fixed at the chain values − Z_PF, cross-checked against the chain sum (rel 1e-7), negative
+    regret a hard fail; F8-0-3 window truncation gives the annual annuity-vs-saving argmin (no separate myopic cost rule); F8-0-4
+    optional `load_hourly_by_year.csv` (RTS-GMLC has one weather year, so per_year is nearly vacuous without shape change);
+    F8-0-5 F-0.8 `perpetuity` gives vintages alive at y_N infinite service for n annuities — fix: they pay forever. (3) New toys
+    with closed forms [D]: T8b (N=3; rolling(2) = PF Z 44.28 M$, myopic 54.28 M$, regret 10.0 M$), T8c rolling k ≥ N ≡ perfect,
+    T8d myopic PRM, T8e per_year identity on the collapse case, T8f per-year weights, T8g perpetuity steady state Z = (1+ρ)/ρ·Z_single;
+    T7f rechecked (39.28 / 43.28 M$, regret 4.0 M$). (4) Cases: C8-1 foresight on `rts_gmlc_x_my` (+`_prm`); C8-2 shared vs
+    per_year vs full-chronology X0^my on `rts_gmlc_x_my` and new `_my_shift` [A] (`_shift_1z` fallback). (5) GenX multi-stage at the
+    v0.4.5 pin: myopic judged per stage at Gate 6 tolerances; perfect by our Z inside GenX's DDP bound bracket; new
+    convention-independent cross-evaluation (GenX builds fixed in our LP ≤ 1e-3 Z). (6) Carries: F7-R-4 first item; F7-R-1 by
+    solver options only or root cause + ruling; F7-R-2 Q20 re-judged, diagnosis on fail, restrictions stay; F7-R-3 Q19 by tech at
+    system level; C7-P via prep P33. (7) P34 (Gate 8 outline) superseded by this draft; drop proposed (q15).

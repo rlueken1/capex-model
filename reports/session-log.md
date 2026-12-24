@@ -800,3 +800,7 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-24 12:44 UTC (scheduled) skipped: nothing claimable. STATUS AWAITING_OWNER_REVIEW; P33 claimed then released — C7-2 run 51566029986
   still in progress (job y6_ipm running since 10:30Z, cap 340 min; judge job not started), so no judge log to read; P34 needs P33. No tests run.
 - 2026-12-24 14:17 UTC (owner live reply in the burst session) Gate 7 approved "pass with findings" (DECISIONS 120); merged `gate-7` into `main`; opened `gate-8` (next G8-0 criteria draft, Opus). No tests changed.
+- 2026-12-24 18:47 UTC (scheduled) G8-0 formulation lead (Opus, main session, no subagent) on `gate-8`: `docs/gates/gate-8.md` drafted
+  (foresight myopic/rolling, per_year periods, perpetuity fix, C8-1/C8-2 RTS runs vs X0^my, GenX multi-stage, carries F7-R-1..4 + C7-P; toys
+  T8b–g closed forms; F8-0-1..5). DECISIONS 121. **STATUS: AWAITING_OWNER_REVIEW** (15 yes/no questions, §12). No tests run (docs only).
+  Owner: approve Gate 8 criteria.
