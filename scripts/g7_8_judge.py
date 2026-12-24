@@ -161,8 +161,10 @@ def recompute(d: Path, name: str, rec: dict) -> tuple[bool, str]:
     # (e) decomposition
     z = float(run_json(d)["z_total_usd_yr"])
     pv = rd(d / "pv_cost_by_year.csv")
-    tot, tot_nz0 = float(pv["pv_usd"].sum()), float(pv.loc[pv["component"] != "Z0", "pv_usd"].sum())
-    gap = min(abs(tot - z), abs(tot_nz0 - z)) / abs(z)
+    total = float(pv.loc[pv["component"] == "total", "pv_usd"].sum())            # data-schema: total row = Z + PV Z0
+    parts = pv[pv["component"] != "total"]
+    z0 = float(parts.loc[parts["component"] == "z0", "pv_usd"].sum())
+    gap = max(abs(parts["pv_usd"].sum() - z0 - z), abs(total - z0 - z)) / abs(z)
     ok = gap <= 1e-9
     ok_all &= ok
     out.append(f"- objective decomposition: sum of pv_cost_by_year vs Z = {z:,.2f}: rel {gap:.1e} (1e-9) {pf(ok)}")
@@ -318,7 +320,7 @@ def judge_c71(root: Path) -> None:
             cp = rd(d / "capacity_price.csv")
             print("### Capacity price kappa_y\n\n" + table(cp[["year", "kappa_mw_yr", "kappa_mw_day", "class", "kappa_lo", "kappa_hi",
                                                              "req_mw", "ucap_mw", "setter_ids"]]) + "\n")
-        pv = rd(d / "pv_cost_by_year.csv").pivot_table(index="component", columns="year", values="pv_usd", aggfunc="sum")
+        pv = rd(d / "pv_cost_by_year.csv").dropna(subset=["year"]).astype({"year": int}).pivot_table(index="component", columns="year", values="pv_usd", aggfunc="sum")
         print("### PV cost by year ($)\n\n" + table(pv.fillna(0.0), ",.0f") + "\n")
 
     print("## 3. Year-collapse check (collapse vs 4 x rts_gmlc_x X(16) k = 4)\n")
