@@ -761,3 +761,4 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   `_my_collapse` + generator + 3 load tests (DECISIONS 110). Smoke N_y=2: 69–102 s, health pass, collapse Z = 2× single exact, κ 220k $/MW-yr.
   Fast tier 1709 passed / 0 failed / 29 xfailed. Owner (non-blocking): ATB/ELCC values recalled, verify; collapse builds degenerate by zone.
 
+- 2026-12-24 07:11 UTC (scheduled, burst (owner 2026-12-23)) skipped: nothing claimable (G7-7b claimed 06:42Z, live; no prep item left).
