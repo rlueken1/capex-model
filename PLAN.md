@@ -101,8 +101,8 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   4.2e-06) — check whether it passed at Gate 6, root-cause, fix, judging tests from the spec; re-run on Actions (`gate5b-expansion.yml` part `presolve`, nodal only).
 - [x] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year).
 - [x] G7-10a Builder [Sonnet], Actions: D7-4 `_lcstor` X0 (presolve → IPM → `_lcstor_1z` route), D7-5 `_hgas` timing (≥ 3 samples).
-- [ ] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
-  performance + complexity ledger rows `my.mode`, `ra.prm`.
+- [~] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
+  performance + complexity ledger rows `my.mode`, `ra.prm`. (claimed 2026-12-24T10:27Z)
 - [ ] G7-11 Formulation lead [Opus]: spec trace `reports/gate-7-spec-trace.md` (A1–A10 for both blocks).
 - [ ] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
 
