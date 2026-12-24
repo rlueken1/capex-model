@@ -1,4 +1,4 @@
-# GenX multi-stage run, perfect (G8-7) -- Actions run 51668418356, commit 69e34043a4e4a0ab5ce985921872b73872bbfb2e
+# GenX multi-stage run, perfect (G8-7) -- Actions run 51669965284, commit 309977d234c7953c0e902cef239ba70e78e11473
 
 Matched settings per docs/gates/gate-8.md section 6 and cases/genx_3zone_ms/genx_matched_options.csv; GenX reads OUR shared
 periods in every stage (genx_inputs/crosscheck_manifest.json). Numbers listed only; judged in G8-9.
@@ -6,7 +6,7 @@ periods in every stage (genx_inputs/crosscheck_manifest.json). Numbers listed on
 ## GenX run info
 ```
 julia 1.10.14
-wall_s 107.5 (includes model build and output writing)
+wall_s 104.1 (includes model build and output writing)
 JuMP 1.33.0
 HiGHS_jll 1.16.1+0
 HiGHS 1.29.1
@@ -14,9 +14,6 @@ MathOptInterface 1.56.1
 ```
 stage demand rule: load_by_year factor x shared-period demand (formulation 7.0.4)
 
-(stage 1: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p1/power_balance_duals.csv')
-(stage 2: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p2/power_balance_duals.csv')
-(stage 3: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p3/power_balance_duals.csv')
 ## GenX objective by stage (costs.csv, $; cTotal first)
 ```
        cost            1            2            3
@@ -50,13 +47,27 @@ ME_natural_gas_combined_cycle   3.0   279.000000   605.900000   605.900000
 ME_battery   3.0 105.79282
 ```
 
+## GenX time-weighted mean price by stage and zone ($/MWh; from the power-balance duals saved by run_genx_ms.jl, divided by the stage's objective multiplier: 1 myopic, DF x OPEXMULT in DDP; conventions.md row 11)
+```
+ stage  year zone  mean_price_usd_mwh  max_price_usd_mwh  hours  objective_multiplier  dual_scale
+     1  2021   z1           31.202592       30792.689985 8760.0              8.268790      1000.0
+     1  2021   z2           28.134029       28489.194339 8760.0              8.268790      1000.0
+     1  2021   z3           31.962205       36818.936785 8760.0              8.268790      1000.0
+     2  2031   z1           34.435153       50000.000000 8760.0              5.324503      1000.0
+     2  2031   z2           31.729401       50000.000000 8760.0              5.324503      1000.0
+     2  2031   z3           36.006777       50000.000000 8760.0              5.324503      1000.0
+     3  2041   z1           34.154254       40574.053377 8760.0              3.428595      1000.0
+     3  2041   z2           30.476960       30356.299455 8760.0              3.428595      1000.0
+     3  2041   z3           34.072145       40574.053377 8760.0              3.428595      1000.0
+```
+
 ## DDP bounds (4 iterations; GenX objective units, and x 1e+06 = $)
 ```
  Iteration_Number   Seconds  Upper_Bound  Lower_Bound  Relative_Gap  upper_bound_usd  lower_bound_usd
-              1.0 19.791158 82493.847504 82128.369014      0.004450     8.249385e+10     8.212837e+10
-              2.0 23.775192 82493.847504 82309.125266      0.002244     8.249385e+10     8.230913e+10
-              3.0 23.851288 82342.520952 82325.174647      0.000211     8.234252e+10     8.232517e+10
-              4.0 20.372056 82342.520952 82335.303902      0.000088     8.234252e+10     8.233530e+10
+              1.0 19.252193 82493.847504 82128.369014      0.004450     8.249385e+10     8.212837e+10
+              2.0 22.697321 82493.847504 82309.125266      0.002244     8.249385e+10     8.230913e+10
+              3.0 23.337220 82342.520952 82325.174647      0.000211     8.234252e+10     8.232517e+10
+              4.0 19.682744 82342.520952 82335.303902      0.000088     8.234252e+10     8.233530e+10
 ```
 
 final: lower 82335303901.914749 $, upper 82342520952.372253 $, relative gap 8.765e-05
@@ -160,5 +171,5 @@ me_natural_gas_combined_cycle  2041      x       0.0   605.900000   605.900000  
                    me_battery  2041     xE       0.0    97.624334    97.624334           2041
 ```
 
-our Z (sum of pv_usd) = 164672962013.715851 $
+our Z (pv_cost_by_year.csv, row total) = 82336481006.857925 $
 
