@@ -1,0 +1,112 @@
+# G7-10b (gate-7.md section 4 C7-2, section 5 D7-6). pjm_scale_synth (all data synthetic) is generated at run time for
+# N_y in {1,2,4,6}. IPM + crossover, presolve on, is the judged route; simplex and IPM presolve off at N_y 1,2 are reported
+# only. Nothing is committed from Actions; scripts/g7/g710b_judge.py writes the verdict to the judge job log.
+name: gate7-g710b
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gate-7]
+    paths: [".github/workflows/gate7-g710b.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  solve:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: y1_ipm, years: 1, cap: 60, opts: "--option solver=ipm --option run_crossover=on --option presolve=on" }
+          - { name: y2_ipm, years: 2, cap: 180, opts: "--option solver=ipm --option run_crossover=on --option presolve=on" }
+          - { name: y4_ipm, years: 4, cap: 300, opts: "--option solver=ipm --option run_crossover=on --option presolve=on" }
+          - { name: y6_ipm, years: 6, cap: 340, opts: "--option solver=ipm --option run_crossover=on --option presolve=on" }
+          - { name: y1_simplex, years: 1, cap: 180, opts: "--option solver=simplex --option presolve=on" }
+          - { name: y2_simplex, years: 2, cap: 330, opts: "--option solver=simplex --option presolve=on" }
+          - { name: y1_ipm_nopresolve, years: 1, cap: 120, opts: "--option solver=ipm --option run_crossover=on --option presolve=off" }
+          - { name: y2_ipm_nopresolve, years: 2, cap: 240, opts: "--option solver=ipm --option run_crossover=on --option presolve=off" }
+    env:
+      JOB: ${{ matrix.name }}
+      CASE: pjm_scale_synth_y${{ matrix.years }}
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Generate the case and size the LP (no solve)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/$JOB"
+          python scripts/gen_pjm_scale_synth.py --years ${{ matrix.years }} --out "cases/$CASE"
+          python scripts/g7/g710b_judge.py size "cases/$CASE" "$RUNNER_TEMP/out/$JOB/size.json"
+          python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/$JOB/machine.json"
+          cat "$RUNNER_TEMP/out/$JOB/machine.json"; echo; nproc; free -g
+      - name: Solve
+        continue-on-error: true
+        run: |
+          o="$RUNNER_TEMP/out/$JOB"
+          nohup bash -c 'while sleep 10; do for p in $(pgrep -f "[c]apex run"); do grep VmHWM /proc/$p/status; done; done' \
+            >> "$o/rss.txt" 2>/dev/null &
+          status=0
+          /usr/bin/time -v timeout -k 60 ${{ matrix.cap }}m python scripts/gate5b_run.py run "$CASE" --label "$JOB" \
+            --out "$o" ${{ matrix.opts }} --slim || status=$?
+          echo "exit $status (124 = time-out at ${{ matrix.cap }} min)"
+          echo "sampled peak: $(sort -k2 -n "$o/rss.txt" | tail -n 1)"
+          python - "$o/$JOB.record.json" <<'PY'
+          import json, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          r = json.loads(p.read_text()) if p.exists() else {}
+          keys = ("label", "status", "median_solve_s", "stage_s", "iterations", "health", "z_total_usd_yr", "rows", "cols", "nnz")
+          print("RESULT", json.dumps({k: r.get(k) for k in keys}))
+          PY
+          tail -n 30 "$o/$JOB.log" || true
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g710b-job-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  judge:
+    needs: [solve]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: g710b-job-*
+          path: ${{ runner.temp }}/root
+          merge-multiple: true
+      - name: Judge C7-2 / D7-6
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/root" "$RUNNER_TEMP/g710a"
+          gh run download 51564821965 -D "$RUNNER_TEMP/g710a" --pattern 'g710a-*' || echo "G7-10a artifacts not readable"
+          python scripts/g7/g710b_judge.py judge "$RUNNER_TEMP/root" --prior-rss "$RUNNER_TEMP/g710a" \
+            --prior-run 51477912711 51544367252 51545730673 51553752807 51556067252 51564821965 \
+            | tee "$RUNNER_TEMP/g710b-verdict.md"
+          head -c 1000000 "$RUNNER_TEMP/g710b-verdict.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: g710b-verdict
+          path: ${{ runner.temp }}/g710b-verdict.md
+          retention-days: 30
