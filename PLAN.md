@@ -71,7 +71,7 @@ every feature has a switch, ablation identity test and complexity-ledger row. It
   decision list for the owner → STATUS: AWAITING_OWNER_REVIEW (criteria approval) and push the questions to Roger.
 Re-planned by scrum 2026-12-23 (smallest one-session items; same order and scope as gate-7.md §8 / DECISIONS 102(13); G7-4, G7-7, G7-10
 split into a/b). Every feature item names the `cases/` toy or case that exercises it, so the Model results tab shows it.
-- [ ] G7-1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (D7-1, not a feature; DECISIONS 90): presolve on as solver
+- [~] G7-1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (D7-1, not a feature; DECISIONS 90): presolve on as solver (claimed 2026-12-24T00:42Z)
   default; re-solve every golden and X-family case ($Z$ rel 1e-9, health/C1–C9/UNEXPLAINED unchanged, canonical outputs equal or degenerate
   vertex explained per file); refresh goldens once (DECISIONS 102(2)); dispatch `_tr4`/`_tr8` Actions timings (≥ 3 samples, a later item
   reads them), > 1.2× = finding. Cases: existing goldens + X-family (no new case). Results refresh (code change) at end.
