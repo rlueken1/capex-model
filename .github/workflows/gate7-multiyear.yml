@@ -157,6 +157,7 @@ jobs:
       - *python
       - *install
       - name: Judge C7-1
+        shell: bash        # -o pipefail: a judge crash must fail the job, not be hidden by tee
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -177,6 +178,7 @@ jobs:
       - *python
       - *install
       - name: Judge D7-7 against the stored Gate 6 runs
+        shell: bash        # -o pipefail: a judge crash must fail the job, not be hidden by tee
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -199,6 +201,7 @@ jobs:
       - *python
       - *install
       - name: Judge D7-1 (stored run 51477912711)
+        shell: bash        # -o pipefail: a judge crash must fail the job, not be hidden by tee
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -219,6 +222,7 @@ jobs:
       - *python
       - *install
       - name: Judge fresh X0 against the stored X0
+        shell: bash        # -o pipefail: a judge crash must fail the job, not be hidden by tee
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
