@@ -1,0 +1,2 @@
+part=discover
+# G8-7: change the first line and push to start genx-multistage.yml on gate-8 (discover | convert | run | all).
