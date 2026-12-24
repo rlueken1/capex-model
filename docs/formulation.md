@@ -18,6 +18,11 @@ carry the section numbers gate-8.md names. (6) Versioning: every new key, value 
 F-0.9`; F-0.9 is a superset of F-0.8. An F-0.8 case is untouched (LP and canonical outputs byte-identical, incl. `perpetuity`, which
 keeps its F-0.8 coefficients there); an F-0.9 case with `my.foresight = perfect`, `my.ts = shared`, `my.eoh = truncate` and no
 `load_hourly_by_year` table has the LP and every canonical output of the same case declared F-0.8 (A10).
+F-0.9 amendment 1 (G8-2a, DECISIONS 129–131; wording only, LP, schema string and version unchanged): **§7.0.15** — the open points of
+the G8-3 tests (F8-3-1..10), the G8-4 build (F8-4-1..12) and the G8-5 tests (F8-5-1..7): which fixed columns exist (ragged build
+block), window audit of fixed columns, chain tables by decision-window rows, fingerprint encoding, `skipped` rows under
+`my.regret: off`, a stopped chain returns with a health fail, M33 judged on the periods, hourly outputs keep `period` and a trailing
+`year`, bit-exactness of the hourly-table path. Builder findings F8-2a-1..3 listed there.
 F-0.8 amendment 4 (G7-8f, DECISIONS 113; audit only, LP, schema and version unchanged): §7.4a.7 binding set $\mathcal K_i$ uses
 $\lvert\mu_l\rvert>\varepsilon_\mu=10^{-7}$ instead of $tol_\pi$.
 F-0.8 amendment 5 (G7-11, DECISIONS 117; wording only): §7.9.7 — storage ELCC class is upstream data; candidate-$K^0$ double credit
@@ -134,7 +139,7 @@ Contents
 4. Price-setter algorithm
 5. Dollar-year, real terms, single annualization function
 6. Scaling plan and numerical conditioning check
-7. Gate 5–16 extensions (§7.0–§7.2, §7.4a, §7.9 full spec; §7.0.11–§7.0.12 foresight and per-year periods — F-0.9)
+7. Gate 5–16 extensions (§7.0–§7.2, §7.4a, §7.9 full spec; §7.0.11–§7.0.12 foresight and per-year periods — F-0.9; §7.0.15 F-0.9 amendment 1)
 8. Audit hooks
 9. Known accuracy risks / open questions
 10. Known-answer toy cases (T1–T4; T5b expansion toys and rule S — F-0.6; T7 — F-0.8; T8 — F-0.9)
@@ -1003,7 +1008,7 @@ that decides year $y$: $j(y_m)=\min(m,J^*)$. With $k\ge N$ there is one window a
 - (e) *Fixed build columns (F8-0-1)* — every earlier vintage $v<y_j$ that is alive in some year of $W_j$ ($\exists y\in W_j$: $s_{r,v,y}=1$)
   keeps its build column with bounds $\hat x_{r,v}\le x\le\hat x_{r,v}$ and **objective coefficient 0** (sunk; its cost enters the chain total,
   item 4, not the LP). $\hat x_{r,v}$ = the unscaled primal value of the column in LP$_{j(v)}$, clipped to $[0,X^{max}_{r,v}]$, carried as
-  float64 without rounding. A vintage dead before $y_j$ gets no column. $\hat x$ is **never folded into $K^0$** (a candidate with
+  float64 without rounding. A vintage dead before $y_j$ gets no column (per resource: the build block is ragged, §7.0.15 item 2). $\hat x$ is **never folded into $K^0$** (a candidate with
   $K^0\ne0$ is the F7-11-1 double count, a `DataError`, §7.0.8); survival and `cap_acc` are unchanged.
 - (f) *Capacity form.* When the case has $N\ge2$, every window (also a one-year window) uses the `cap_acc` form of §7.0.3: the fixed
   and free build columns of a resource meet only in `cap_acc[r,y]`, $K_{r,y}-\sum_{v\le y}s_{r,v,y}x_{r,v}=K^0_{r,y}$. `st_dur_lo/hi[r,v]` rows
@@ -1152,11 +1157,12 @@ for one parameter); `multi` needs exactly one of them. `load.csv` stays required
 
 **6. Outputs.** `periods_by_year.csv` (data-schema §2.1 columns with leading key `year`) replaces `periods.csv`; `block_map.csv`,
 `ts_fit.csv`, `ts_rescale.csv` gain the leading key column `year`; `periods_meta.json` holds one object per year under `by_year`.
-Hourly tables keep `year, period_id, t`; a `period_id` is read through the year's rows. Under `shared` with the hourly table only
+Hourly tables keep their Gate 7 header (period key `period`, `year` as the last column; §7.0.15 item 13); a period id is read
+through the year's rows of `periods_by_year.csv`. Under `shared` with the hourly table only
 `ts_rescale.csv` gains `year` (load series). The fingerprint carries the SHA-256 of `periods_by_year.csv` and the per-year `block_map`.
 
 **7. Mutation hooks.** **M33** the transform of every year fed with the first year's load and fleet (per-year code path, shared
-data): `my.ts_year` and T8f fail. **M34** under `shared` with the hourly table, $s_{z,y}$ replaced by the case-level $s_z$: `ts.data_copy`
+data): `my.ts_year` and T8f fail (T8f through its 2026 periods, not through $Z$: §7.0.15 item 11). **M34** under `shared` with the hourly table, $s_{z,y}$ replaced by the case-level $s_z$: `ts.data_copy`
 and the T8f `shared` value fail.
 
 **8. Identity, versioning (A10).** `my.ts = shared` (or absent) and no hourly table: F-0.8 LP and outputs. `per_year` when every
@@ -1198,6 +1204,149 @@ moves the net-load peak further than the features see (R1); `per_year` is kept a
    (zero profit does not hold year by year, so `excess_rent` is a report, not a test).
 7. *Audit discounting.* The closed-form discount factors of checks (b) and (d) live in the allow-listed `capex.audit.build_cert`
    (§3.1): "no other module computes a discount factor" (§7.0.2) is a rule for model code.
+
+#### 7.0.15 F-0.9 amendment 1 (G8-2a, DECISIONS 129–131; wording only: no LP, schema-string or version change)
+Resolves the open points of the G8-3 tests (F8-3-n), the G8-4 build (F8-4-n, as built in `capex.multiyear.foresight`, `chain`,
+`chain_io`, `chain_health`) and the G8-5 tests (F8-5-n). Where this section and §7.0.11/§7.0.12 differ, this section rules.
+Items 1–10: `my.foresight`; items 11–14: `my.ts`, the hourly table.
+
+**1. Committed switch state of the toys (F8-3-1).** `cases/T7f` is committed with `my.foresight: myopic`, `cases/T8b` with
+`my.foresight: rolling`, `my.foresight_window: 2`; `my.regret` is absent (= `on`) in both. Every other mode of a toy is a test
+fixture (a staged copy with the switches edited), as §10 T8 says for T8c–T8g. Golden numbers are quoted per mode, never per directory.
+
+**2. Which fixed columns exist (F8-3-2, F8-3-3, F8-4-1).** The §7.0.11 item 2e rule is applied **per (resource, column family,
+vintage)**: a build column of an earlier vintage $v<y_j$ exists in LP$_j$ iff that vintage of that resource is alive in at least one
+year of $W_j$. The value of $\hat x$ plays no part: a vintage decided at 0, and a vintage with $X^{max}_{r,v}=0$, keeps its column,
+fixed at 0 (T8b: window 2 of `rolling` 2 has two fixed columns, G@2025 and Nw@2025, both at 0; window 2 of `myopic` has G@2025 at
+100 and Nw@2025 at 0; window 3 has G@2025, G@2026, Nw@2026). The build block of a window is therefore **ragged**: its vintage axis is
+(earlier vintages with at least one live candidate column, ascending; then the years of $W_j$), and a (resource, vintage) pair that
+is dead in every window year has no column and no label (T@2025, $L=1$, is absent from windows 2 and 3 while G@2025 is present).
+Free vintages $v\in W_j$ always form the full resource × $W_j$ block. `n_fixed_cols`/`n_free_cols` of `foresight_chain.csv` count
+these columns over `x`, `xP`, `xE`. `my.chain` leg (i) checks the column set in both directions (missing and extra).
+
+**3. A fixed column in the window's audit and outputs (F8-4-2, F8-4-3).** The window audit treats a fixed column as a vintage with
+$X^{max}_{r,v}=\hat x_{r,v}$ **and cost 0**: in `windows/wNN/builds.csv` it shows `x` = `x_max` = $\hat x$, `c_pv_usd` = 0, `pva` = 0
+(`omega_life` = $\Omega^{(j)}$, `ann_usd` as the case), `status` by the §7.0.14 item 2 rule (`at_max` when $R^{eff}>0$, else
+`at_zero`; never `interior`), no zero-profit condition; build certificates `c_data` = 0. In the LP the column carries
+$\hat x\le x\le\hat x$ (both bounds, scaled by $k_P$); leg (i) compares the scaled bounds with $\hat x\,k_P$ bitwise. Consequently the
+**window objective $Z_j$ and the window's `objective`/`pv_cost_by_year` exclude every sunk annuity and sunk new-build FOM**: they hold
+the free vintages at $c^{(j)}$ and the operating cost of $W_j$ only (plus the window's constant $\sum_{y_k\in W_j}\omega_kZ^0_{y_k}$ where the
+Gate 7 tables carry it). $Z_j$ is not a cost of the system in $W_j$ and windows must not be summed; the system cost is $Z^{chain}$
+(§7.0.11 item 4i), whose term per window is `z_chain_term_usd`.
+
+**4. Top-level (chain) tables: decision-window rows (F8-4-4).** For $J^*>1$ every Gate 7 table at the top level is assembled by one
+rule: (a) a table with a `year` key takes, from each window, the rows of its decided years $\mathcal D_j$; a table keyed by `vintage`
+only takes the rows of the decided vintages (`year` rules where a row has both); (b) a table with neither key is listed per window
+with a leading column `window` (`build_cert_summary.csv`); (c) case echoes — `annualization.csv`, `existing_by_year.csv` and the `ts`
+outputs (`periods*.csv`, `block_map.csv`, `ts_fit.csv`, `ts_rescale.csv`) — are written once (equal in every window); (d) `builds.csv`,
+`objective.csv`, `pv_cost_by_year.csv` are the §7.0.11 item 9 chain accounting (`x`, `pva`, `omega_life`, `c_pv_usd` at the case
+values; `pv_rent_usd` = the **raw** chain PV rent; `x_max`, `status`, `zero_profit_gap_rel` as the decision window wrote them, i.e.
+against $c^{(j)}$); (e) `health.csv`: one row per `check_id` = worst window (worst status, then largest value; the detail ends
+`; worst window wNN`), then the four `my.*` chain rows. `run.json`: `rows`, `cols`, `nnz`, `status`, `scaling` are those of the last
+window; `solve_time_s` sums every solve of the run (PF and evaluation included); `stage_s` `build`/`solve`/`audit` sum the windows only.
+A single window ($k\ge N$) writes the window's own tables unchanged (item 11 of §7.0.11).
+
+**5. `run.json` `windows[]` (F8-3-10).** Exactly one record per **solved** window, in order: length $J^*$ for a finished chain (1 for
+$k\ge N$), the number of finished windows for a stopped chain (item 8). Record: `window`, `years`, `decided`, `rows`, `cols`, `nnz`,
+`status`, `solve_time_s`, `stage_s`, `iterations`, `z_window_usd`, `health`. `window_fingerprints` has the same length and order.
+None of the three keys (`windows`, `window_fingerprints`, `input_fingerprint`) is written under `perfect`.
+
+**6. Fingerprint encoding (F8-3-4, F8-4-7).** $h(\cdot)$ = SHA-256 hex digest of the UTF-8 bytes of the JSON array of its
+arguments, written with sorted keys and Python's default separators (`json.dumps(parts, sort_keys=True, default=str)`).
+- `input_fingerprint` = the §8.10 run fingerprint taken at window 1 (case tables, config, tolerances, window-1 scaling constants,
+  code version and commit, solver and options, packages, seed).
+- window fingerprint$_j=h(\texttt{input\_fingerprint},\ j,\ [y: y\in W_j],\ \mathrm{repr}(T^{end}_j),\ F_j)$, with $T^{end}_j$ the integer year
+  (`inf` under `perpetuity` in window $J^*$) and $F_j$ the fixed vector: the list of `[resource_id, column, vintage, repr(x̂)]` over
+  every fixed column of item 2 (zeros included), `column` ∈ {`x`, `xP`, `xE`}, sorted by that 4-tuple; `repr` of the float64 (so
+  equal fingerprints ⇒ bitwise equal $\hat x$; $-0.0$ is normalised to $0.0$).
+- PF fingerprint $=h(\texttt{input\_fingerprint},\texttt{"pf"})$; evaluation fingerprint $=h(\texttt{input\_fingerprint},\texttt{"eval"},F^{eval})$, $F^{eval}$ =
+  the same list over **every** candidate build column × case vintage at $\hat x$.
+- chain fingerprint (`run.json` `fingerprint`) $=h([\text{fp}_1,\dots,\text{fp}_{J}],\ E)$, $E=[\ ]$ or $[\text{fp}^{PF},\text{fp}^{eval}]$ when the two LPs were solved
+  (`my.regret: on` and $J^*>1$). So `on` and `off` runs of one case have different chain fingerprints (and different
+  `input_fingerprint`, the config differs) but byte-identical chain tables (`builds`, `foresight_chain`, `stranded`, hourly tables).
+- `my.fingerprint` recomputes the chain fingerprint by its own code from `window_fingerprints` and, for $E$, from $\hat x$ re-read
+  from the stored window solutions. Window fingerprints are pairwise different by construction ($j$ is hashed); the check guards
+  against an empty or repeated entry.
+
+**7. `my.regret: off` (F8-3-5/6, F8-4-5).** `my.regret_sign` reads `skipped`. `my.chain` reads **`skipped`** when legs (i)–(iii)
+pass (leg (iv) cannot be judged), and `fail` when any of (i)–(iii) fails; it never reads `pass` under `off`. Its `value` is the
+number of failed legs. `skipped` rows do not fail the run (`run.json` `health` is the worst of the other rows), but a run with a
+skipped g1/g2 is not gate evidence for C8-1. `regret.csv` keeps its columns; the `z_pf_*`, `z_eval_*`, `regret_*` cells are blank;
+`windows/pf` and `windows/eval` are absent; solves = $J^*$.
+*Switch spelling (F8-3-9):* YAML 1.1 reads an unquoted `on`/`off` as a boolean. The loader accepts the strings `on`/`off` and the
+booleans `true` (= on) / `false` for `my.regret`; anything else is a `DataError` naming the key. Committed cases write the quoted
+form (`my.regret: 'off'`, as `ra.prm: 'on'`): the config is hashed as written, so the quoted and unquoted spellings give different
+`input_fingerprint`s for the same LP chain.
+
+**8. A stopped chain returns, it does not raise (F8-3-7/8, F8-4-6).** When the §7.0.11 item 6 precheck finds a deficit $>tol_q$ before
+LP$_j$, the run **ends normally** (no exception; `DataError` stays reserved for load-time faults): `health.csv` holds the rows of
+the finished windows and `my.window_feasible` = `fail` (value = the deficit in MW UCAP, detail = window, year, deficit),
+`run.json` has `health: fail` and `status: "stopped: my.window_feasible, window j"`. Outputs kept: `windows/w01 … w(j−1)` complete,
+and at the top level `foresight_chain.csv` (finished windows with `z_chain_term_usd` blank, plus a last row for window $j$ with
+`status = infeasible: prm <year>` and blank LP columns), `health.csv`, `health_report.md`, `run.json`, `assumptions.md`,
+`conditioning.json`, `periods_meta.json`. No chain
+table (`builds`, hourly tables, `regret`, `stranded`) is written and no PF or evaluation LP is solved: a partial chain is not a
+result. LP$_j$ is not built. Window 1 cannot stop: its precheck is the case-level `prm.precheck` restricted to $W_1$, which is a
+`DataError` at load. Without `ra.prm` the row passes with value 0 ("no reserve margin row").
+**Builder findings (as built at `4efe8b2`; the rule above is the target):** **F8-2a-1** a stopped run with two or more finished
+windows writes each window's health rows, i.e. several rows per `check_id`; rule: one row per `check_id` = worst finished window
+(item 4e). **F8-2a-2** the stopped `foresight_chain.csv` writes its integer columns as floats (`2025.0`, `219.0`) because of the
+blank row; rule: integers, blank where unknown. **F8-2a-3** the stopped `run.json` carries `z_total_usd_yr` = the last finished
+window's $Z_j$; rule: `null` (no chain total exists).
+
+**9. Stranded value and `rent_note` (F8-4-8, F8-4-9).**
+- `stranded.csv` has one row per decided build column with $\hat x>0$ (not for zeros).
+- `pv_rent_chain_usd` is the **effective** chain rent for storage: $\sum_k\omega_ks_{r,v,y_k}R^{(j(y_k))}_{r,y_k}[+\varepsilon\kappa]$ plus the `st_dur` term of §7.0.14 item 1
+  ($-\underline\delta y^{lo}-\overline\delta y^{hi}$ for `xP`, $+y^{lo}+y^{hi}$ for `xE`) read from the vintage's decision window $j(v)$, where
+  that vintage is a free column and the rows exist. For thermal and VRE it equals the raw rent. `builds.csv` `pv_rent_usd` stays raw
+  (§7.0.13 item 4), so the two columns differ for storage by the duration term.
+- **Pinning rule.** The rent of resource $r$ in year $y$ is *pinned* iff some **free** build column of $r$ that is alive in $y$ is
+  `interior` in LP$_{j(y)}$ (for `xE`, the `xP` columns of the same resource are tested: power and energy of a vintage are tied by
+  `st_dur`). $r$ is *at its limit* in $y$ iff in LP$_{j(y)}$, in at least one hour, $\lvert g-A\,K\rvert\le\max(tol_q^{abs},tol_q^{rel}K)$ with
+  $A\,K$ above that slack (storage: $\max(ch,dis)$ against $P$ for `xP`, `soc` against $E$ for `xE`). `rent_note = non-unique` iff, in
+  some year the vintage is alive, $r$ is at its limit and not pinned. Such a row still carries the vertex's numbers (T8b myopic,
+  Nw@2026: the 2027 price may be anywhere in [0, 30]; the returned vertex has 0, hence `stranded_usd` 5.0 M\$, the upper end of the
+  interval [0, 5.0 M\$] that optimal duals allow); it is reported,
+  never judged, and totals of `stranded_usd` must be quoted as "of which non-unique: …".
+- ⚠ Backcast/readout: with fixed fleets most late-year rents are unpinned (no free interior column once a tech stops being
+  built), so stranded value by tech is an interval, not a number, exactly where it is largest.
+
+**10. Mutation injection (F8-3-5).** The spec names faults M30–M32, not a hook. The G8-3 tests inject them at the solver entry
+(the labelled LP of each solve is edited in place); the build exposes the three rule points as functions (`cost_horizon` M30,
+`sunk_cost` M31, `fixed_after` M32). Either seam is valid; a mutation test must carry a vacuity guard (the fault changed at least
+one coefficient or bound). M32 note: the mutation changes what later windows fix, not the reported $\hat x$ of $\mathcal D_j$.
+
+**11. M33 on T8f is judged on the periods, not on $Z$ (F8-5-1).** T8f swaps the peak block between the two years, so feeding 2026 with
+the 2025 data gives the same optimum ($Z=71{,}232{,}000$ either way). M33 must fail (a) `my.ts_year` (2026: the audit's own arg-max
+block is b90, the run's forced period is b40) and (b) the T8f assertion on the 2026 rows of `periods_by_year.csv`
+(`p002` = block 90, `forced_reason` `peak_load|peak_net_load`). The $Z$ value of T8f separates `per_year` from `shared`
+(68,206,330.58) and M34, not M33. General rule: `my.ts_year` is the detector of a wrong per-year selection; objective values are
+not (a symmetric data change leaves $Z$ unchanged).
+
+**12. `my.ts` output layouts (F8-5-3..5).** `periods_by_year.csv` = `year` + the data-schema §2.1 columns in their order, sorted by
+(`year`, `period_id`); `periods.csv` is **not** written under `per_year`. `block_map.csv`, `ts_fit.csv`, `ts_rescale.csv`: `year` is
+the **first** column. `periods_meta.json`: a `by_year` object keyed by the year as a string, each value the single-year meta object.
+Under `shared` with the hourly table: `periods.csv` and a year-less `block_map.csv` stay, only `ts_rescale.csv` gains the leading
+`year` (load series per year; availability and fuel rows repeat). The fingerprint component is the SHA-256 of the bytes of
+`periods_by_year.csv` as written (the rule of today's `periods_sha256`), plus the per-year `block_map` hash.
+
+**13. Hourly outputs: one rule (F8-5-4, F8-5-6).** Every hourly output table (`dispatch`, `zone_hourly`, `flows`, `storage`,
+`price_setter`, `curtail_unserved`) keeps the header its Gate 7 `multi` file has today, under every `my.ts` and `my.foresight`
+value: the period key keeps its Gate 1–7 name (**`period`** in `zone_hourly`, `dispatch`, `flows`; `period_id` in `price_setter`;
+data-schema §7 "key-column names") and **`year` is the last column**. Under `per_year` the pair (`year`, period) is the key: the
+same id (`p002`) names different source blocks in different years and is resolved through `periods_by_year.csv`/`block_map.csv` of
+that year. The **`ts` tables** (item 12) are new or re-keyed files and put `year` first. No rename in this gate: it would break
+the A10 byte identities (T7a carry, T8c, T8e). Tests read the period key by whichever of the two names the file has.
+
+**14. Bit-exactness of the hourly-table path (F8-5-2, F8-5-7).** An hourly table equal to $\lambda_yD_{z,j,h}$ gives the **bit-identical** LP of
+the scalar `load_by_year` case only when the two orders of floating-point operations agree: (a) every $\lambda_{z,y}$ is a power of two
+(scaling by it is exact and commutes with the §7.1.6 factor: $s_{z,y}=s_z$ and $s(\lambda D)=\lambda(sD)$ bit for bit), or (b) no load rescale
+is applied (`ts.mode = full_blocks`, an unclustered case, or `ts.rescale.load` off), provided the table holds the shortest
+round-trip decimal of the float64 product. Otherwise the two LPs agree only to rounding (RHS rel $\le10^{-12}$, $Z$ rel $10^{-9}$) and
+are **not** an A10 identity: the scalar path computes $\lambda\cdot(s_zD)$, the table path $s_{z,y}\cdot(\lambda D)$ with $s_{z,y}$ from the year's own
+sums. The A10 identities of §7.0.12 item 8 are unaffected (T8e: factors exactly 1.0, a byte-identical LP; judged in the fast tier
+on the built LP without a solve, the solved run belongs to the Actions runs). The "F-0.9 `shared`, no table = F-0.8 LP" identity
+holds from the first build that accepts F-0.9 (G8-4), independent of G8-6.
 
 ### 7.1 Representative periods (Gate 5; full spec F-0.5, DECISIONS 63, 64) — `ts.*`
 Settled inputs: DECISIONS 3 (weighted 3-day periods, forced peak/scarcity periods, inter-period linking, no 8760
@@ -2144,7 +2293,7 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
 18. **Foresight, per-year periods, perpetuity (F-0.9, §7.0.11, §7.0.12, §7.0.5).** Under `my.foresight` ∈ {`myopic`, `rolling`}:
    `foresight_chain.csv`, `regret.csv`, `stranded.csv`, `windows/` (per-window output sets, `pf/`, `eval/`); health `my.chain`,
    `my.regret_sign`, `my.fingerprint`, `my.window_feasible`, and every hook 1–17 item per window; `run.json` `windows[]`,
-   `window_fingerprints`, `input_fingerprint`; mutation hooks M30–M32. Under `my.ts = per_year`: `periods_by_year.csv`, `year` key on
+   `window_fingerprints`, `input_fingerprint`; mutation hooks M30–M32; wording of every item: §7.0.15. Under `my.ts = per_year`: `periods_by_year.csv`, `year` key on
    `block_map.csv`, `ts_fit.csv`, `ts_rescale.csv`, `periods_meta.json` `by_year`; health `my.ts_year` and the `ts` family per year;
    mutation hooks M33, M34. `perpetuity` (F-0.9 case): checks (b) and (d) use the §7.0.5 F-0.9 closed form; mutation hook **M35**
    (a vintage alive at $y_N$ charged $n_r$ annuities, the F-0.8 rule, in an F-0.9 case) must fail `my.omega` (b) and T8g.
@@ -2315,7 +2464,7 @@ identities exact. Case directories: `cases/T7f`, `cases/T8b`, `cases/T8f`; T8c, 
 | Case | Data | Answer |
 |---|---|---|
 | `T7f` myopic vs perfect | years 2025, 2026, tail 1, $\rho=0$, $D=100$. G: $a=60{,}000$ (both vintages), $n=L=2$, MC 30. T: $a=80{,}000$, $n=L=1$, MC 30. N: $a=50{,}000$, $n=L=1$, MC 0, $X^{max}_{2025}=0$ (buildable only in 2026) | **perfect:** $x_{T,2025}=100$, $x_{N,2026}=100$, all else 0; $Z^{PF}=8.0+26.28+5.0=39.28$ M\$; block prices $30+80{,}000/8760=39.1324$ (2025), $50{,}000/8760=5.7078$ (2026). **myopic** ($J^*=2$): window 1 = {2025}, $T^{end}_1=2025$, $c^{(1)}_G=60{,}000$ (1 of 2 annuities) $<c^{(1)}_T=80{,}000$ → $x_{G,2025}=100$, $Z_1=32.28$ M\$, price 36.8493; window 2 = {2026}: G fixed at 100 with cost 0, $x_{N,2026}=100$, $Z_2=5.0$ M\$, price 5.7078, G idle. $Z^{chain}=Z^{eval}=12.0+26.28+5.0=43.28$ M\$ ($c^{case}_{G,2025}=120{,}000$); $\mathcal R=4.0$ M\$. `stranded.csv`: G@2025 PV rent 60,000, cost 120,000, net $-60{,}000$ \$/MW, `stranded_usd` 6.0 M\$; N@2026 net 0. `rolling` $k=2$ ≡ perfect (T8c) |
-| `T8b` rolling look-ahead | years 2025, 2026, 2027, tail 1, $\rho=0$, $D=100$. G: $a=60{,}000$, $n=L=3$, MC 30. T: $a=80{,}000$, $n=L=1$, MC 30. Nw: $a=50{,}000$, $n=L=2$, MC 0, $X^{max}_{2025}=0$ | **perfect:** $x_{T,2025}=100$, $x_{Nw,2026}=100$, nothing in 2027; $Z^{PF}=8.0+26.28+10.0=44.28$ M\$. **rolling** $k=2$ ($J^*=2$): window 1 = {2025, 2026}, $T^{end}_1=2026$: $c^{(1)}_{G,2025}=120{,}000$, $c^{(1)}_{T,2025}=80{,}000$, $c^{(1)}_{Nw,2026}=50{,}000$ → T 100 decided (Nw 100 provisional), $Z_1=39.28$ M\$; window 2 = {2026, 2027} (final, case $T^{end}$): T dead (no column), G@2025 fixed at 0, $x_{Nw,2026}=100$, $Z_2=10.0$ M\$; $Z^{chain}=Z^{eval}=44.28$ M\$, $\mathcal R=0$. **myopic** ($J^*=3$): window 1 → G 100 ($Z_1=32.28$ M\$); window 2 → Nw 100 at $c^{(2)}=50{,}000$ ($Z_2=5.0$ M\$); window 3: no build, $Z_3=0$; $Z^{chain}=Z^{eval}=18.0+26.28+10.0=54.28$ M\$; $\mathcal R=10.0$ M\$. `stranded.csv` G@2025: rent 60,000 (2025 only; idle 2026–2027), cost 180,000, `stranded_usd` 12.0 M\$; Nw@2026: `rent_note = non-unique` (2027 price anywhere in [0, 30]), not judged |
+| `T8b` rolling look-ahead | years 2025, 2026, 2027, tail 1, $\rho=0$, $D=100$. G: $a=60{,}000$, $n=L=3$, MC 30. T: $a=80{,}000$, $n=L=1$, MC 30. Nw: $a=50{,}000$, $n=L=2$, MC 0, $X^{max}_{2025}=0$ | **perfect:** $x_{T,2025}=100$, $x_{Nw,2026}=100$, nothing in 2027; $Z^{PF}=8.0+26.28+10.0=44.28$ M\$. **rolling** $k=2$ ($J^*=2$): window 1 = {2025, 2026}, $T^{end}_1=2026$: $c^{(1)}_{G,2025}=120{,}000$, $c^{(1)}_{T,2025}=80{,}000$, $c^{(1)}_{Nw,2026}=50{,}000$ → T 100 decided (Nw 100 provisional), $Z_1=39.28$ M\$; window 2 = {2026, 2027} (final, case $T^{end}$): T dead (no column), G@2025 and Nw@2025 fixed at 0 (two fixed columns, §7.0.15 item 2), $x_{Nw,2026}=100$, $Z_2=10.0$ M\$; $Z^{chain}=Z^{eval}=44.28$ M\$, $\mathcal R=0$. **myopic** ($J^*=3$): window 1 → G 100 ($Z_1=32.28$ M\$); window 2 → Nw 100 at $c^{(2)}=50{,}000$ ($Z_2=5.0$ M\$); window 3: no build, $Z_3=0$; $Z^{chain}=Z^{eval}=18.0+26.28+10.0=54.28$ M\$; $\mathcal R=10.0$ M\$. `stranded.csv` G@2025: rent 60,000 (2025 only; idle 2026–2027), cost 180,000, `stranded_usd` 12.0 M\$; Nw@2026: `rent_note = non-unique` (2027 price anywhere in [0, 30]), not judged |
 | T8c rolling identity (fixture) | `my.foresight: rolling`, `my.foresight_window` $=N$ and $N+1$, on every Gate 7 `multi` toy (`T7b`–`T7i`, `T7q`), `T7f`, `T8b` and `rts_gmlc_x_my` | one window; LP byte-identical to `perfect` (matrix, bounds, costs, labels), $Z$ bit-identical, $\mathcal R=0$ exactly, Gate 7 canonical outputs equal under the §7.0.11 item 11 mask |
 | T8d myopic PRM (fixture) | `T7q` with `my.foresight: myopic` | years separable ($n=L=1$): windows 1, 2 give $Z_1=29{,}087{,}500$, $Z_2=31{,}996{,}250$; builds as T7q ($x_{peak}=31.25$, $34.375$; $x_{base}=100$, $110$); $\kappa_y=62{,}500$ both years, `PRM_MARGINAL_BUILD`; $Z^{chain}=Z^{eval}=Z^{PF}=61{,}083{,}750$, $\mathcal R=0$ (within $10^{-9}$ rel); `my.window_feasible` passes |
 | T7a carry (fixture) | every F-0.8 case and golden, unchanged; and the same staged F-0.9 with explicit `my.foresight: perfect`, `my.ts: shared`, `my.eoh: truncate` | LP and canonical outputs byte-identical to F-0.8 (version, fingerprint and the three keys masked) |

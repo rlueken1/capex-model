@@ -7,6 +7,11 @@ formulation §7.1.10); M1.3 → `info`; trimmed PDC rule; regression ε without 
 All before any Gate 5 or PJM result, so DECISIONS 21 holds.
 G8-2 (2026-12-24, formulation F-0.9, DECISIONS 121–122): §6 row G8 (C8-2 per-year Q2/Q3/Q16/Q17r vs X0^my, `per_year` keep rule, GenX
 multi-stage per stage + DDP bracket + cross-evaluation, Q19 by tech, Q20 re-judge), written before any Gate 8 result (DECISIONS 21).
+G8-2a (2026-12-24, formulation F-0.9 amendment 1 §7.0.15, DECISIONS 129–131; reading rules only, no target changed): in row G8 (a)
+the rent tolerance applies to `stranded.csv` rows with an empty `rent_note` (`non-unique` rows are reported, not judged); M33 on T8f is
+judged on `my.ts_year` and the 2026 rows of `periods_by_year.csv`, not on $Z$; in (b) a run with `my.regret: off` (`my.chain`,
+`my.regret_sign` = `skipped`) or a chain stopped by `my.window_feasible` is not C8-1 evidence; stranded totals are quoted with their
+non-unique share.
 Rule (DECISIONS 21): every target below is fixed **before** any backcast result exists. Changing a target later needs a DECISIONS entry with a reason that is not "the result missed it".
 Targets marked **[P]** = *proposed, owner to confirm* (no literature threshold found). Citations marked **(verify)** were written from memory and must be checked before they are quoted to a client.
 
