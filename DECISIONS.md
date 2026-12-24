@@ -1037,3 +1037,23 @@
     from the spec (22 tests: T7c peaker K0 50 every year / one year, T7h storage-candidate e0 > 0 / blank / 0, every committed `multi`
     case still loads, existing K0/E0 no false positive); 7 failed before the fix, 22 pass after. (3) No committed case changes (none had a
     candidate K0, DECISIONS 117), so no evidence number or dashboard result moves.
+
+119. **G7-12 Gate 7 review (PM + markets reviewer Opus, 2026-12-24, scheduled burst; `reports/gate-7-review.md`).** STATUS →
+    AWAITING_OWNER_REVIEW. Recommendation: **pass with findings**. (1) Read in this item: C7-2 run 51566029986 job logs — `pjm_scale_synth`
+    IPM + crossover, presolve on: N_y = 2 nnz 1,246,854, solve 714 s, 0.75 GiB, health pass; N_y = 4 nnz 2,494,068 (b over {2,4} = 1.000),
+    solve **3,040 s (50.7 min) > 30 min [P]**, 1.25 GiB, health pass; solve ≈ N_y^2.1 at linear nnz. N_y = 6 and the fitted b over
+    {1,2,4,6} wait for the judge job (prep P33). Performance-ledger rows and complexity-ledger `my.mode` cells filled from those logs.
+    (2) Owner decision list (gate-7.md §9; recommendation): (1) T7a identity / A10 both switches [yes]; (2) toys exact [yes]; (3) C7-1
+    both variants incl. collapse [yes]; (4) stress within budget [no as worded — N_y = 4 50.7 min]; (4b) waive the 30-min bar for Gate 7,
+    carry multi-year solve time to Gate 8, provided the judge confirms b ∈ [0.95, 1.10] and N_y = 6 health [yes]; (5) D7-1, D7-3, D7-5,
+    D7-6 met; D7-4 route met, Q19 fails (degenerate zone swap); D7-2 fails (`_lcstor` Q20 −0.214, also 1-zone); D7-7 met on the
+    presolve-off control; (5b) lift DECISIONS 101(3) scarcity-revenue or storage-value/MW restrictions [no — both stay]; (6) ledger rows
+    accepted, `my.mode` default `single` (multi per case) [yes], `ra.prm` default off, on per case with an "assumed requirement" label until
+    PJM IRM/ELCC are cited [yes]; (7) F-0.8 + amendments 1–5 and DECISIONS 103–118 [yes]; (8) merge `gate-7` to `main`, mark DONE, once CI on
+    the G7-11-fix1 head is green and the C7-2 judge result is recorded [yes — owner decides]. New: (9) accept D7-7 on the presolve-off
+    control and refresh X-family FY baselines under presolve on once [yes]; (10) keep presolve on as default despite `_tr4` 1.65× /
+    `_tr8` 1.36×, per-case override allowed [yes]; (11) from Gate 8 judge Q19 for candidate storage by tech at system level [yes];
+    (12) Q20 on storage-heavy and alternate-year cases and the N_y = 4 solve-time bar become Gate 8 criteria [yes]. (3) Markets reviewer:
+    κ 225 / 193 / 190 k$/MW-yr (615 / 528 / 521 $/MW-day UCAP, 2025/30/35) is the net cost of the marginal UCAP MW under a vertical,
+    assumed requirement — not an RPM forecast; PRM-on Z +25% with USE → 0; PRM masks CT MW errors, so the PRM-off regression stays the
+    build-accuracy test. Prep items P33 (C7-2 judge read, Haiku) and P34 (Gate 8 outline draft, Opus) added. Gate not marked DONE.

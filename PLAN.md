@@ -1,6 +1,6 @@
 # PLAN
 
-STATUS: IN_PROGRESS
+STATUS: AWAITING_OWNER_REVIEW
 CURRENT GATE: 7 (multi-year expansion core, perfect foresight) — criteria approved by owner 2026-12-23 (DECISIONS 102, `docs/gates/gate-7.md` frozen); branch `gate-7` (from `gate-6`)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
@@ -107,7 +107,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-11-fix1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding F7-11-1, DECISIONS 90/117, not a feature): loader
   rule — candidate rows of `existing_by_year` need `k0_mw = 0` and `e0_mwh` 0/blank (K0 double-counted under `multi`, N ≥ 2), §7.0.8 spec
   line same commit; verifier writes the T7c K0 = 50 toy as a load-error test from the spec. Fast tier green.
-- [~] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW. (claimed 2026-12-24T11:29Z)
+- [x] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -118,6 +118,13 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P31 Data lead [Sonnet], branch `prep`: provenance clean-up — cite (WebSearch, free public sources) every "recalled — verify"
   value: P15 X7–X9 knobs, the `_hgas` 2022 Henry Hub mean, GitHub runner sizes; script lists blank/`verify` provenance cells over
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
+- [ ] P33 Verifier [Haiku], branch `prep`: read the judge job of C7-2 run 51566029986 (`gh api .../runs/51566029986/jobs`, then the
+  judge log): record N_y = 6 solve / health / RSS, fitted b over {1,2,4,6} and {2,4,6}, and the C7-2 verdict as a draft addendum
+  `reports/drafts/g7-c72-judge.md` (numbers only from the log; no gate-branch edits except this tick). Condition of gate-7 review item (4).
+- [ ] P34 Formulation lead [Opus], branch `prep`: Gate 8 criteria pre-draft outline `docs/drafts/gate-8-outline.md` (draft only, not
+  `docs/gates/`): foresight modes, `my.ts=per_year`, GenX multi-stage; plus the Gate 7 carries F7-R-1 (N_y = 4 solve ≤ 30 min or root
+  cause), F7-R-2 (Q20 storage-heavy + alternate year), F7-R-3 (Q19 by tech at system level), each with a proposed tolerance [P].
+  Needs P33 done.
 
 ## Next
 
@@ -243,3 +250,11 @@ D7-4 read (run 51564821965): `_lcstor` X0 solved (2,268 s); Q2–Q18 pass; **Q19
 candidate rows of `existing_by_year` need `k0_mw = 0`, `e0_mwh` 0/blank (DataError names resource and year). Verifier tests
 `tests/test_g7_11_fix1_candidate_k0.py` 22 pass (7 failed pre-fix); fast tier 1750 passed / 0 failed. No case result moves. **Next gate item: G7-12**
 (review → AWAITING_OWNER_REVIEW).
+
+**2026-12-24 G7-12 done (scheduled burst):** review `reports/gate-7-review.md` (PM + markets reviewer, Opus; DECISIONS 119); STATUS
+AWAITING_OWNER_REVIEW, no gate work until the owner answers. Recommendation: pass with findings. C7-2 logs read: N_y = 2 / 4 IPM solve
+714 / 3,040 s (N_y = 4 **50.7 min > 30 min**), nnz b{2,4} = 1.000, RSS 1.25 GiB, health pass; N_y = 6 + fitted b pending the judge job
+(prep P33). **Top 3 owner decisions:** (4b) waive the C7-2 30-min bar for Gate 7 and carry multi-year solve time to Gate 8 [yes];
+(5b) keep the DECISIONS 101(3) scarcity-revenue and storage-value restrictions (Q20 `_lcstor` −0.214, Q19 zone swap) [yes, keep];
+(8) merge `gate-7` to `main`, pass with findings, once CI on the G7-11-fix1 head is green and the C7-2 judge result is recorded [yes —
+owner decides]. Defaults recommended: `my.mode` `single`, `ra.prm` off. Prep next: P33, then P34.

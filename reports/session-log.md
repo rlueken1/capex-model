@@ -793,3 +793,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-24 11:35 UTC (scheduled, burst (owner 2026-12-23)) G7-11-fix1 builder main session + verifier subagent (Sonnet) on `gate-7`: F7-11-1
   loader rule (candidate K0/E0 in `existing_by_year` must be 0/blank), §7.0.8 line, DECISIONS 118. Verifier tests 22 pass (7 failed pre-fix).
   Fast tier 1750 passed / 0 failed / 29 xfailed. No case result moves. Owner: nothing blocking.
+- 2026-12-24 11:40 UTC (scheduled, burst (owner 2026-12-23)) G7-12 PM + markets reviewer subagent (Opus) on `gate-7`: `reports/gate-7-review.md`, decision
+  list (DECISIONS 119), recommends pass with findings → **STATUS: AWAITING_OWNER_REVIEW**. C7-2: N_y=4 IPM 3,040 s > 30 min budget (b over {2,4} 1.000;
+  N_y=6 + judge pending, prep P33). Q19/Q20 `_lcstor` fail → restrictions stay. No tests run (docs only). Owner: gate review decision list.
