@@ -1,0 +1,74 @@
+# G8-9 judge (gate-8.md section 6; benchmarks.md G8 (d)): GenX multi-stage three-zone cross-check, ours vs GenX.
+# Reads the GenX results committed by genx-multistage.yml (reports/genx-data/multistage/[growth_]{myopic,perfect}/), solves our
+# side (perfect-foresight LP, myopic chain, evaluation LPs; under a minute per variant) and writes the verdict to the job log,
+# the step summary and an artifact (scripts/g8/g89_genx_ms_judge.py). Nothing is committed from Actions: the session that ran the
+# judge commits reports/genx-data/multistage/judge/<variant>/; this workflow reproduces those files on a clean runner.
+# Exit codes of the judge: 0 pass, 1 a judged row fails (job fails), 2 our case does not load yet (plain example before G8-6; listed).
+name: gate8-genx-judge
+
+on:
+  workflow_dispatch:
+    inputs:
+      variants: { description: "growth | example | both", default: "both" }
+  push:
+    branches: [gate-8]
+    paths: [".github/workflows/gate8-genx-judge.yml", "scripts/g8/g89_genx_ms_judge.py"]
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    name: judge_${{ matrix.variant }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [growth, example]
+    env:
+      VARIANT: ${{ matrix.variant }}
+      WANT: ${{ inputs.variants || 'both' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Judge
+        if: env.WANT == 'both' || env.WANT == env.VARIANT
+        run: |
+          rc=0
+          python scripts/g8/g89_genx_ms_judge.py --variant "$VARIANT" --out "$RUNNER_TEMP/judge/$VARIANT" > "$RUNNER_TEMP/judge_$VARIANT.log" 2>&1 || rc=$?
+          tail -n 400 "$RUNNER_TEMP/judge_$VARIANT.log"
+          head -c 400000 "$RUNNER_TEMP/judge/$VARIANT/verdict.md" >> "$GITHUB_STEP_SUMMARY" || true
+          echo "judge exit code $rc"
+          if [ "$rc" = 2 ]; then echo "::warning::$VARIANT: our case does not load yet (NOT RUN)"; exit 0; fi
+          # the committed result must be what a clean runner gets (statuses of every row)
+          if [ -f "reports/genx-data/multistage/judge/$VARIANT/comparison.csv" ]; then
+            python - "$RUNNER_TEMP/judge/$VARIANT/comparison.csv" "reports/genx-data/multistage/judge/$VARIANT/comparison.csv" <<'PY'
+          import sys
+          import pandas as pd
+          a, b = (pd.read_csv(p) for p in sys.argv[1:3])
+          key = ["mode", "section", "metric", "stage", "location"]
+          m = a.merge(b, on=key, how="outer", suffixes=("_runner", "_committed"), indicator=True)
+          bad = m[(m["_merge"] != "both") | (m["status_runner"] != m["status_committed"])]
+          print(f"rows runner {len(a)} committed {len(b)}; rows with a different status or missing: {len(bad)}")
+          if len(bad):
+              print(bad[key + ["status_runner", "status_committed"]].to_string())
+              sys.exit(1)
+          PY
+          fi
+          exit "$rc"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g89-judge-${{ matrix.variant }}
+          path: |
+            ${{ runner.temp }}/judge
+            ${{ runner.temp }}/judge_${{ matrix.variant }}.log
+          retention-days: 30

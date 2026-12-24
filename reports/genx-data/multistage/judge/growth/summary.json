@@ -1,0 +1,18 @@
+{
+  "case": "genx_3zone_ms_growth",
+  "variant": "growth",
+  "z_pf": 82336481006.85791,
+  "ddp_lb": 82335303901.91475,
+  "ddp_ub": 82342520952.37225,
+  "ddp_gap": 8.765438536671743e-05,
+  "z_at_genx_ddp": 82336491620.76527,
+  "z_at_genx_myopic": 82729524777.51926,
+  "z_at_ours_myopic": 82731077651.48488,
+  "genx_final_pass_total": 82336491620.76526,
+  "regret_ours": 394596644.6269684,
+  "regret_genx": 393033156.75398254,
+  "twin_z_chain": 80664348797.17334,
+  "twin_z_pf": 79669672344.97594,
+  "twin_regret": 994676452.1974182,
+  "twin_z_at_genx_myopic": 80664021179.81561
+}
