@@ -739,3 +739,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   + `tests/test_g7_3_multiyear.py` from the spec (64 pass incl. independent scipy LPs of every toy, 81 strict xfail until G7-4a/4b).
   Main session: F-0.8 amendment 1 (DECISIONS 105; `build_year` key rename applied to cases/tests). Fast tier 1544 passed / 0 failed.
   T7 cases skipped in dashboard export until G7-4b; other cases fresh (no model-code change). Owner: nothing blocking.
+- 2026-12-24 03:36 UTC (scheduled, burst (owner 2026-12-23)) G7-4a builder subagent (Sonnet) on `gate-7`: `my.*` multi-year core LP
+  (`src/capex/multiyear/`, `econ.pv_factor`, F-0.8). Verifier toys T7b–e, g, h, i + T7a multi N=1 pass; 25 strict xfail left (G7-4b:
+  checks a–f, mutations, 2 test defects in T7a recorded in DECISIONS 106). Fast tier 1600 passed / 0 failed / 54 xfailed.
+  Dashboard: T7 toys still skipped until G7-4b; no existing case's result changes (single mode unchanged). Owner: nothing blocking.

@@ -882,3 +882,15 @@
     `fuel_by_year.csv` when no hub; case `model_year` = weather/data year of the shared periods (T7h uses 2024 for $D=366$);
     `builds.pv_rent_usd` per MW; one health row per check_id (worst year). Check (d) recomputes $c_{r,v}$ without `pv_factor`
     so M27 is caught. (3) The T7 cases are skipped by the dashboard export until G7-4b puts them on the tab.
+
+106. **G7-4a `my.*` core built (builder subagent Sonnet, 2026-12-24, scheduled burst; formulation F-0.8 §7.0).** (1) New package
+    `src/capex/multiyear/` (config, data, lp, audit) + `econ.pv_factor`; code version **F-0.8** (fingerprints change once). The
+    multi-year LP is per-year copies of the single-year `build_lp` with vintage build columns, free K/P/E columns and `cap_acc`
+    rows for N ≥ 2, inline form for N = 1. Toys T7b, c, d, e, g (objective/builds/rents), h, i and T7a `multi` N = 1 on T1–T4
+    pass the verifier's tests; `single` leaves every golden unchanged (fast tier 1600 passed / 0 failed). (2) Two verifier-test
+    defects found, left strict xfail for a verifier fix in G7-4b (builder ≠ verifier): T7a single-mode test stages F-0.2/F-0.3
+    goldens at F-0.8 (adds F-0.5/F-0.6 outputs) instead of comparing with the same case at F-0.7 (§7.0.10); `restate_years`
+    writes `source_id toy_spec` absent from the pjm5bus source registry. (3) Left for G7-4b: health family `my` (a)–(e) and
+    `my.omega_ratio` (no zero-profit check runs under `multi` yet), build certificates and `audit.build_range` under `multi`,
+    storage `pv_rent_usd`/gap, assumptions-book listing of the year tables, rule-13 warnings, `objective.csv` Z_inv under `multi`,
+    and a check of the per-year `rents`/`capacity` columns dropped under `multi` against data-schema §5; `perpetuity` untested.

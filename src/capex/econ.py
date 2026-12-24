@@ -107,6 +107,14 @@ def atb_pff(tax_rate: float, macrs_class: int, nominal_rate: float) -> float:
     return (1.0 - tax_rate * pvd) / (1.0 - tax_rate)
 
 
+def pv_factor(rho: float, start: int, span: int, base: int) -> float:
+    """sum_{tau=start}^{start+span-1} (1+rho)^-(tau-base), summed left to right from 0.0 (formulation 7.0.2)."""
+    total = 0.0
+    for tau in range(start, start + span):
+        total += (1.0 + rho) ** -(tau - base)
+    return total
+
+
 def annualize(overnight: float, r: float, n: float, profile: Sequence[float] | None = None,
               pff: float = 1.0) -> Annuity:
     """ANN(I) = I * kappa * PFF * CRF(r, n) in $/MW-yr (or $/MWh-yr)."""

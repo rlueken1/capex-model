@@ -5,7 +5,7 @@ import datetime as dt
 import math
 from dataclasses import dataclass
 
-from .. import F05_FORMULATIONS, F07_FORMULATION
+from .. import F05_FORMULATIONS, F07_FORMULATIONS
 from ..errors import DataError
 
 GROUPS = ("load", "wind", "solar", "net_load", "fuel")
@@ -122,8 +122,8 @@ def _int(switches: dict, key: str, low: int, default: int) -> int:
 def _shoulder(switches: dict, version: str) -> tuple[int, int]:
     """(k, H) of 7.1.3a: F-0.7 keys; `ts.shoulder.hours` only with k > 0 (sub-switch rule)."""
     given = [k for k in switches if k in SHOULDER_KEYS]
-    if given and version != F07_FORMULATION:
-        raise DataError(f"switch {', '.join(given)} is an F-0.7 input: requires formulation_version {F07_FORMULATION}")
+    if given and version not in F07_FORMULATIONS:
+        raise DataError(f"switch {', '.join(given)} is an F-0.7 input: requires formulation_version in {F07_FORMULATIONS}")
     k = _int(switches, SHOULDER_K, 0, 0)
     hours = _int(switches, SHOULDER_HOURS, 1, DEFAULT_SHOULDER_HOURS)
     if SHOULDER_HOURS in switches and k == 0:

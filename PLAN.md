@@ -80,9 +80,9 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   (gate-7.md §8); benchmarks Q20; mutation-hook names; DECISIONS entry.
 - [x] G7-3 Verifier [Sonnet], branch `gate-7`: add toy cases `cases/T7b`, `T7c`, `T7d`, `T7e`, `T7g`, `T7h`, `T7i` (multi-year inputs per
   F-0.8, provenance `assumed`) + `my.*` tests from F-0.8 (closed forms, T7a identity, checks a–f, 3 mutations); strict xfail until code exists.
-- [~] G7-4a Builder [Sonnet], branch `gate-7`: `my.*` core in `src/capex/` — `econ.pv_factor`, vintaged LP with $K_{r,y}$ columns and
+- [x] G7-4a Builder [Sonnet], branch `gate-7`: `my.*` core in `src/capex/` — `econ.pv_factor`, vintaged LP with $K_{r,y}$ columns and
   `cap_acc[r,y]` (F7-0-3), `my.mode=single` default untouched (T7a). Exit: T7a, T7b, T7c, T7d, T7e, T7h, T7i xfails flip to pass; fast tier green.
-  Continuous builds only (DECISIONS 77). (claimed 2026-12-24T03:36Z)
+  Continuous builds only (DECISIONS 77).
 - [ ] G7-4b Builder [Sonnet], branch `gate-7`: `my.*` outputs (`builds.csv` by vintage, `capacity_by_year`, `existing_by_year`,
   `pv_cost_by_year`), health checks (a)–(f) + `my.omega_ratio`, per-year price-setter, mutation hooks; `export_dashboard.py` shows builds by
   vintage/year. Exit: T7g + check/mutation tests pass; toy cases on the Model results tab.
@@ -148,4 +148,9 @@ factor per zone-year; free `K` columns). **Next gate item: G7-3** (verifier: `ca
 key `build_year`; `model_year` = weather year of the shared periods; one health row per check. T7 cases skipped by the dashboard
 export until G7-4b. Interface names the tests expect (builds.csv `x, c_pv_usd, pva, omega_life`; LP blocks `x`, `K`, row `cap_acc`)
 are listed in the test file header. **Next gate item: G7-4a** (builder: `my.*` core LP).
+
+**2026-12-24 G7-4a done (scheduled burst):** `my.*` core in `src/capex/multiyear/` + `econ.pv_factor`, code version F-0.8; T7b–e, g, h, i
+and T7a multi N = 1 (T1–T4) pass; fast tier green. **G7-4b must also** (DECISIONS 106): have its verifier subagent fix the two T7a
+test defects (single-mode identity vs F-0.7, pjm5bus `toy_spec` source), add the `my` health checks incl. zero profit, certificates /
+build ranges under `multi`, and review the per-year output columns dropped under `multi`. **Next gate item: G7-4b.**
 

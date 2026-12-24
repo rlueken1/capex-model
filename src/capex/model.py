@@ -399,6 +399,9 @@ def _link_row_bounds(case: Case, rb: dict[str, Block], lo: np.ndarray, hi: np.nd
 
 def build_lp(case: Case, scaling: Scaling = Scaling()) -> LP:
     """Assemble the scaled LP. Power/energy quantities scale by k_P, costs by k_C s_obj / k_P."""
+    if case.my is not None:
+        from .multiyear import lp as multiyear_lp     # imports this module
+        return multiyear_lp.build_lp(case, scaling)
     st = case.storage
     candidate = st.status == "candidate"
     dur_lo_ix = np.flatnonzero(candidate & ~np.isnan(st.dur_lo))

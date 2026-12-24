@@ -57,6 +57,8 @@ class Solved:
 
     @cached_property
     def z0(self) -> float:
+        if self.case.my is not None:
+            return self.case.my.z0
         return float(self.case.gen.fom0.sum() + self.case.storage.fom0.sum())
 
     @cached_property

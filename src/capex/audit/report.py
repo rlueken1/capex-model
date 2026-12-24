@@ -51,13 +51,13 @@ def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> Pric
     return price_setter(sv, eco) if net is None else dcpf_price_setter(sv, eco, net)
 
 
-def run_audit(sv: Solved) -> Audit:
+def run_audit(sv: Solved, certificates: bool = True) -> Audit:
     """Every hook on the main solve; the build-range auxiliary LPs run last and read, never change, the rest."""
-    audit = _main_audit(sv)
+    audit = _main_audit(sv, certificates)
     return replace(audit, build_range=build_ranges(sv)) if build_range_mode(sv.case.switches.get("audit.build_range")) else audit
 
 
-def _main_audit(sv: Solved) -> Audit:
+def _main_audit(sv: Solved, certificates: bool) -> Audit:
     eco = duals.economic_duals(sv)
     net = network_report(sv, eco) if sv.case.dcpf else None
     link = storage_link.linking(sv.case)
@@ -72,7 +72,7 @@ def _main_audit(sv: Solved) -> Audit:
         curtail_unserved=economics.curtailment_unserved(sv),
         price_setter=_setter(sv, eco, net), network=net,
         link=link_report(sv, eco, link) if link else None,
-        build_cert=build_certificates(sv, eco, duality) if sv.case.formulation_version in F06_FORMULATIONS else None)
+        build_cert=build_certificates(sv, eco, duality) if certificates and sv.case.formulation_version in F06_FORMULATIONS else None)
 
 
 def _check(check_id: str, family: str, value: float, tolerance: float, detail: str = "") -> dict:
@@ -164,8 +164,7 @@ def _link_checks(sv: Solved, audit: Audit) -> list[dict]:
                    "soc_hi / soc_lo stationarity: sum_t y^imax = sum_{rep(j)=p} y^hi (likewise imin, lo), relative")]
 
 
-def _conditioning_checks(audit: Audit) -> list[dict]:
-    c = audit.conditioning
+def _conditioning_checks(c: cond.Conditioning) -> list[dict]:
     return [{"check_id": f"conditioning.{k}", "family": "conditioning", "status": status, "value": c.metrics[k],
              "tolerance": cond.THRESHOLDS[k][0], "detail": f"warn>{cond.THRESHOLDS[k][0]:g} fail>{cond.THRESHOLDS[k][1]:g}"}
             for k, status in c.status.items()]
@@ -205,7 +204,7 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
                        "st_soc residual recomputed from case eta_c, eta_d, sigma, MWh"),
         _info("storage.simul_chdis", "storage", n_simul, "hours with simultaneous charge and discharge (not an error)"),
         _check("basis_valid", "price_setter", float(not sv.sol.basis_valid), 0, "basic solution required (section 4)"),
-        *_price_setter_checks(sv, audit), *_conditioning_checks(audit), *(_network_checks(sv, audit) if sv.case.dcpf else []),
+        *_price_setter_checks(sv, audit), *_conditioning_checks(audit.conditioning), *(_network_checks(sv, audit) if sv.case.dcpf else []),
         *(ts_checks(sv) if sv.case.ts is not None else []), *(_link_checks(sv, audit) if audit.link else []),
         *(audit.build_cert.checks if audit.build_cert else []), *(audit.build_range.checks if audit.build_range else [])]
     return _skip_without_basis(sv, pd.DataFrame(checks))
@@ -231,5 +230,8 @@ class HealthReport:
 
 def health_report(sv: Solved) -> HealthReport:
     """Run every audit hook and health check; returns pass/warn/fail per check."""
+    if sv.case.my is not None:
+        from ..multiyear import audit as multiyear_audit     # imports this module
+        return multiyear_audit.health_report(sv)
     audit = run_audit(sv)
     return HealthReport(checks=health_checks(sv, audit), audit=audit)

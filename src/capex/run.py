@@ -97,6 +97,8 @@ def fingerprint_of(sv: Solved, health: HealthReport) -> Fingerprint:
 
 def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
     a = health.audit
+    if sv.case.my is not None:
+        return a.tables
     tables = {
         "dispatch": _dispatch(sv), "zone_hourly": duals.economic_table(sv, a.economics),
         "flows": _flows(sv, a.economics), "capacity": _capacity(sv), "duals_raw": a.raw_duals,

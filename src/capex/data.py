@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, network
+from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, multiyear, network
 from . import ts as tsmod
 from .config import NetworkTolerances, Tolerances
 from .errors import DataError
@@ -35,10 +35,17 @@ SCHEMA: dict[str, tuple[list[str], list[str], list[str]]] = {
     "zones": (["zone_id", "name", "rto"], ["state_shares_ref", "reserve_area"] + PROV + ["est_level"], ["zone_id"]),
     "links": (["link_id", "zone_from", "zone_to", "ntc_fwd_mw", "ntc_rev_mw"] + PROV,
               ["reactance_pu", "base_mva", "link_type", "dollar_year", "est_level"], ["link_id"]),
+    "existing_by_year": (["resource_id", "year", "k0_mw"] + PROV, ["e0_mwh", "est_level"], ["resource_id", "year"]),
+    "load_by_year": (["zone", "year", "load_factor"] + PROV, ["est_level"], ["zone", "year"]),
+    "fuel_by_year": (["fuel_hub", "year", "price_factor"] + PROV, ["est_level"], ["fuel_hub", "year"]),
+    "candidate_by_vintage": (["resource_id", "build_year"] + PROV,
+                             ["capex_usd_mw", "capex_usd_mwh", "fom_usd_mw_yr", "fom_usd_mwh_yr", "cfix_override_usd_mw_yr",
+                              "cfix_e_override_usd_mwh_yr", "xmax_mw", "xmax_mwh", "dollar_year", "est_level"],
+                             ["resource_id", "build_year"]),
     "resources": (["resource_id", "zone", "type", "tech", "status"] + PROV,
                   ["fuel", "k0_mw", "e0_mwh", "xmax_mw", "xmax_mwh", "heat_rate_mmbtu_mwh", "life_yr",
                    "finance_class", "construction_profile_id", "eta_c_frac", "eta_d_frac", "selfdis_frac_h",
-                   "dur_min_h", "dur_max_h", "long_duration", "dollar_year", "est_level"] + RESOURCE_COSTS,
+                   "dur_min_h", "dur_max_h", "long_duration", "tech_life_yr", "dollar_year", "est_level"] + RESOURCE_COSTS,
                   ["resource_id"]),
     "finance": (["finance_class", "mode"] + PROV,
                 ["wacc_real_frac", "wacc_nominal_frac", "inflation_frac", "pff", "debt_frac", "debt_rate_nominal",
@@ -53,13 +60,14 @@ SCHEMA: dict[str, tuple[list[str], list[str], list[str]]] = {
     "deflator": (["year", "gdp_deflator_index", "is_projection"] + PROV, ["est_level"], ["year"]),
     "sources": (["source_id", "description"], [], ["source_id"]),
 }
+MY_TABLES = ("existing_by_year", "load_by_year", "fuel_by_year", "candidate_by_vintage")    # read under my.mode = multi only
 REQUIRED_TABLES = ["periods", "load", "load_meta", "zones", "resources", "finance", "deflator", "sources"]
 NULLABLE = {"links": ["ntc_fwd_mw", "ntc_rev_mw"]}      # blank rating = unlimited (data-schema 3.2)
 TX_MODELS = ("transport", "dcpf")
 DCPF_FORMS = ("angle", "ptdf")
 F06_SOLVER_OPTIONS = ("solver", "simplex_strategy", "presolve", "run_crossover", "parallel", "threads",
                       "ipm_optimality_tolerance", "primal_feasibility_tolerance", "dual_feasibility_tolerance")
-SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
+SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS + multiyear.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
 DC_LINK_MODES = ("controllable", "exclude")
 LINK_TYPES = ("ac", "dc")
 AUDIT_PROFILES = ("exact", "standard")
@@ -154,6 +162,8 @@ class Case:
     block_map: pd.DataFrame | None = None    # F-0.5 cases: block_map.csv (data-schema 2.2)
     phi: dict[str, np.ndarray] = field(default_factory=dict)    # phi_{f,p,t} by hub, base-year $/MMBtu (data copy audit)
 
+    my: object | None = None                 # multiyear.data.MultiYear under my.mode = multi (formulation 7.0)
+
     @property
     def dcpf(self) -> bool:
         """True when the network is modelled as DC power flow (switch `tx.model`, formulation 7.4a.1)."""
@@ -189,6 +199,7 @@ def read_manifest(case_dir: Path) -> dict:
     check_audit_profile(manifest)
     check_solver_options(manifest)
     tsmod.read_config(manifest)
+    multiyear.read_config(manifest)
     return manifest
 
 
@@ -291,6 +302,8 @@ def read_tables(case_dir: Path, manifest: dict) -> dict[str, pd.DataFrame]:
     for name, entry in manifest["tables"].items():
         if name not in SCHEMA:
             raise DataError(f"unknown table '{name}'")
+        if name in MY_TABLES and multiyear.read_config(manifest) is None:
+            continue
         path = case_dir / entry["file"]
         if "sha256" in entry and _sha256(path) != entry["sha256"]:
             raise DataError(f"sha256 mismatch for {entry['file']}")
@@ -342,7 +355,7 @@ def check_provenance(tables: dict[str, pd.DataFrame]) -> None:
     """Provenance fields P on every row of value-bearing tables (data-schema section 6.7)."""
     sources = set(tables["sources"]["source_id"])
     today = date.today()
-    for name in PROVENANCE_TABLES:
+    for name in PROVENANCE_TABLES + list(MY_TABLES):
         if name not in tables:
             continue
         df = tables[name]
@@ -467,7 +480,7 @@ def _num0(df: pd.DataFrame, col: str) -> np.ndarray:
     return np.nan_to_num(_num(df, col), nan=0.0, posinf=np.inf, neginf=-np.inf)
 
 
-def check_resources(res: pd.DataFrame, zones: set[str], finance: set[str], fuel_map: set[str]) -> None:
+def check_resources(res: pd.DataFrame, zones: set[str], finance: set[str], fuel_map: set[str], multi: bool = False) -> None:
     """Gate-1 data rule and referential integrity for resources (data-schema 6.4-6.5)."""
     if not res["zone"].isin(zones).all() or not res["type"].isin(["TH", "VRE", "ST"]).all() \
             or not res["status"].isin(["existing", "candidate"]).all():
@@ -476,17 +489,18 @@ def check_resources(res: pd.DataFrame, zones: set[str], finance: set[str], fuel_
     if (xmax >= XMAX_SENTINEL).any():
         raise DataError("resources: finite xmax >= 1e6 looks like a big-M sentinel; use inf")
     for _, r in res.iterrows():
-        _check_resource_row(r, finance, fuel_map)
+        _check_resource_row(r, finance, fuel_map, multi)
 
 
-def _check_resource_row(r: pd.Series, finance: set[str], fuel_map: set[str]) -> None:
+def _check_resource_row(r: pd.Series, finance: set[str], fuel_map: set[str], multi: bool) -> None:
     rid, kind, existing = r["resource_id"], r["type"], r["status"] == "existing"
     g = lambda c: r.get(c, np.nan)  # noqa: E731
     cap_mw, cap_mwh = np.nan_to_num(g("k0_mw")), np.nan_to_num(g("e0_mwh"))
     xmax_mw, xmax_mwh = np.nan_to_num(g("xmax_mw")), np.nan_to_num(g("xmax_mwh"))
     if existing and not (cap_mw > 0 and xmax_mw == 0 and xmax_mwh == 0):
         raise DataError(f"{rid}: existing needs k0>0 and xmax=0")
-    if not existing and not (cap_mw == 0 and cap_mwh == 0 and xmax_mw > 0 and (kind != "ST" or xmax_mwh > 0)):
+    bounded = multi or (xmax_mw > 0 and (kind != "ST" or xmax_mwh > 0))    # multi: bounds come by vintage
+    if not existing and not (cap_mw == 0 and cap_mwh == 0 and bounded):
         raise DataError(f"{rid}: candidate needs k0=0 and xmax>0")
     if kind == "TH" and pd.isna(g("mc_override_usd_mwh")) and (
             pd.isna(g("heat_rate_mmbtu_mwh")) or g("heat_rate_mmbtu_mwh") <= 0 or g("fuel") not in fuel_map):
@@ -499,7 +513,7 @@ def _check_resource_row(r: pd.Series, finance: set[str], fuel_map: set[str]) -> 
             raise DataError(f"{rid}: selfdis_frac_h outside [0,1)")
         if not pd.isna(g("dur_min_h")) and not pd.isna(g("dur_max_h")) and g("dur_min_h") > g("dur_max_h"):
             raise DataError(f"{rid}: dur_min_h > dur_max_h")
-    if not existing:
+    if not existing and not multi:
         _check_candidate_cost(r, kind, finance)
 
 
@@ -764,7 +778,8 @@ def load_case(case_dir: str | Path) -> Case:
         raise DataError("load: every zone needs load and no unknown zones")
     res = tables["resources"]
     fuel_map = set(tables["fuel_map"]["fuel"]) if "fuel_map" in tables else set()
-    check_resources(res, set(zones), set(tables["finance"]["finance_class"]), fuel_map)
+    my_cfg = multiyear.read_config(manifest)
+    check_resources(res, set(zones), set(tables["finance"]["finance_class"]), fuel_map, my_cfg is not None)
     t_ts = time.perf_counter()
     applied = tsmod.apply(tables, manifest, year, days_in_year(year), zones)
     ts_seconds = time.perf_counter() - t_ts
@@ -776,7 +791,7 @@ def load_case(case_dir: str | Path) -> Case:
     if (load["demand_mw"] < 0).any():
         raise DataError("load: demand_mw must be >= 0")
     factors = _factors(res, deflator, RESOURCE_COSTS, "resources")
-    ann = build_annualization(res, factors, tables)
+    ann = build_annualization(res, factors, tables) if my_cfg is None else pd.DataFrame()    # multi: by vintage
     phi = fuel_price_grid(used, periods, deflator)
     gen, n_zeroed = build_gen(res, factors, ann, used, zone_ix, periods, phi)
     dcpf = (manifest.get("switches") or {}).get("tx.model", "transport") == "dcpf"
@@ -795,6 +810,9 @@ def load_case(case_dir: str | Path) -> Case:
         annualization=ann, conversions=conv, n_avail_zeroed=n_zeroed, audit_profile=manifest.get("audit_profile"),
         excluded_links=excluded, resolved_provenance=resolve_provenance(tables, case_dir, excluded),
         ts=applied.record if applied else None, ts_seconds=ts_seconds, block_map=applied.block_map if applied else None, phi=phi)
+    if my_cfg is not None:
+        from .multiyear import data as multiyear_data     # imports this module
+        case = multiyear_data.attach(case, my_cfg, used, deflator)
     check_build_range_techs(case)
     if case.dcpf:
         check_network(case)
