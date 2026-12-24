@@ -1,0 +1,13 @@
+zone,year,load_factor,source_id,vintage,retrieved,method,basis,confidence
+r1,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r1,2026,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r1,2027,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r1,2028,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r2,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r2,2026,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r2,2027,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r2,2028,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r3,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r3,2026,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r3,2027,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low
+r3,2028,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (year-collapse check): growth 0 %,low

@@ -12,6 +12,10 @@ skip: [raw,                   # raw source data, not a case
        rts_gmlc_x_rep4,        # 12 zones, 595k x 599k LP at X(12); about 4.7x rep2 (128 s) in size, expected > 10 min (rep2 128 s)
        rts_gmlc_x_rep7,        # 21 zones, 1.04M x 1.05M LP at X(12); expected > 20 min
        rts_gmlc_x_tr8,         # 350k x 328k LP at X(12); solved in 675 s on the 2-core box (tr4 178 s), over the ~5 min per-case allowance
+       # G7-7a RTS multi-year cases: 4 model years x X(16), several minutes each; full runs are Actions-only (G7-8):
+       rts_gmlc_x_my,
+       rts_gmlc_x_my_prm,
+       rts_gmlc_x_my_collapse,
        # T7p_c errors by design (prm.precheck DataError):
        T7p_c]
 

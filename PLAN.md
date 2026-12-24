@@ -90,8 +90,8 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   forms, inert, M11/M12, precheck); strict xfail. Needs G7-4a/4b `my.*` toys passing (DECISIONS 102(5)).
 - [x] G7-6 Builder [Sonnet], branch `gate-7`: `ra.prm` in `src/capex/` (hard row `prm[y]`, precheck, ELCC × ICAP), `capacity_price.csv`,
   `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).
-- [~] G7-7a Data lead [Sonnet], branch `gate-7`: `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse` (growth 0, ρ 0, L=n=1); ELCC/IRM and ATB
-  trajectories with provenance (`assumed`, cited); F7-0-2 banner. Smoke: N_y = 2 fast check only (full runs are Actions, G7-8). (claimed 2026-12-24T05:24Z)
+- [x] G7-7a Data lead [Sonnet], branch `gate-7`: `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse` (growth 0, ρ 0, L=n=1); ELCC/IRM and ATB
+  trajectories with provenance (`assumed`, cited); F7-0-2 banner. Smoke: N_y = 2 fast check only (full runs are Actions, G7-8).
 - [ ] G7-7b Data lead [Sonnet], branch `gate-7`: `scripts/gen_pjm_scale_synth.py` (seed fixed) + `cases/pjm_scale_synth_y1` (smallest
   variant, on the tab); N_y ∈ {2,4,6} generated in Actions only.
 - [ ] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs (both variants + collapse check, size bound) + ρ ± 2 pt + D7-7 PRM-off X-family
@@ -173,4 +173,11 @@ when off). **Next gate item: G7-6** (builder: `ra.prm` code; unskip the T7p toys
 runners public 4 CPU/16 GB ok, private 8 GB vs 7 GB in gate-5b.md. **Needs owner (non-blocking, gate review):** X-family battery 4 h cost
 >10% off NREL ATB/cost report (334 vs 412.5 $/kWh, −19%; recommend keep until ATB replaces all costs); wind/PV ATB 2024 borderline (−13% / +10%);
 LDES citation is Nature Energy, not Joule. No prep item left.
+
+**2026-12-24 G7-7a done (scheduled burst):** `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse` (generator `scripts/make_rts_gmlc_x_my.py`;
+2025/30/35 + tail 2040, ρ 7 % real, load +1.5 %/yr, ATB-Moderate-shape multipliers recalled, PJM class ELCC/IRM 17.8 %→20 %; all `assumed/low`;
+DECISIONS 110). Smoke N_y = 2 full size: 69–102 s, health pass; collapse Z = 2 × single-year Z exactly; κ 220k/189k $/MW-yr UCAP. Findings for
+G7-8/G7-11: collapse builds degenerate across zones (judge Z + system totals by tech, not per-zone builds); F7-0-2 banner only in
+`basis`/README (header banner needs `run_header` change). Cases skipped on the tab until the Actions run. **Next gate item: G7-7b**
+(data lead: `scripts/gen_pjm_scale_synth.py` + `cases/pjm_scale_synth_y1`).
 

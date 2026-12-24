@@ -1,0 +1,13 @@
+zone,year,load_factor,source_id,vintage,retrieved,method,basis,confidence
+r1,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r1,2030,1.077284,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r1,2035,1.160541,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r1,2040,1.250232,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r2,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r2,2030,1.077284,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r2,2035,1.160541,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r2,2040,1.250232,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r3,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r3,2030,1.077284,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r3,2035,1.160541,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low
+r3,2040,1.250232,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): +1.5%/yr energy and peak from the 2025 base (= rts_gmlc_x load),low

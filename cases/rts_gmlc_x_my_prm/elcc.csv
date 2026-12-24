@@ -1,0 +1,49 @@
+class,year,elcc_frac,source_id,vintage,retrieved,method,basis,confidence
+nuclear,2025,0.95,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+nuclear,2030,0.96,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+nuclear,2035,0.96,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+nuclear,2040,0.96,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+coal,2025,0.83,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+coal,2030,0.85,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+coal,2035,0.85,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+coal,2040,0.85,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+gas_cc,2025,0.74,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+gas_cc,2030,0.78,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+gas_cc,2035,0.78,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+gas_cc,2040,0.78,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+gas_ct,2025,0.6,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+gas_ct,2030,0.67,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+gas_ct,2035,0.67,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+gas_ct,2040,0.67,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+oil_ct,2025,0.8,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2; oil CT not listed for 2026/27, 2027/28 value used",low
+oil_ct,2030,0.83,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+oil_ct,2035,0.83,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+oil_ct,2040,0.83,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+hydro,2025,0.38,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+hydro,2030,0.35,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+hydro,2035,0.35,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+hydro,2040,0.35,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+wind_onshore,2025,0.41,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+wind_onshore,2030,0.34,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+wind_onshore,2035,0.34,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+wind_onshore,2040,0.34,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+solar_fixed,2025,0.08,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+solar_fixed,2030,0.07,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+solar_fixed,2035,0.07,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+solar_fixed,2040,0.07,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+solar_tracking,2025,0.11,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+solar_tracking,2030,0.1,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+solar_tracking,2035,0.1,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+solar_tracking,2040,0.1,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+storage_3h,2025,0.375,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2; 3-h class = 0.75 x 4-h rating (project assumption)",low
+storage_3h,2030,0.4425,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2; 3-h class = 0.75 x 4-h rating (project assumption)",low
+storage_3h,2035,0.4425,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2; 3-h class = 0.75 x 4-h rating (project assumption)",low
+storage_3h,2040,0.4425,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2; 3-h class = 0.75 x 4-h rating (project assumption)",low
+storage_4h,2025,0.5,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+storage_4h,2030,0.59,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+storage_4h,2035,0.59,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+storage_4h,2040,0.59,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+storage_10h,2025,0.72,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2026/27 BRA class rating [S19] used for 2025, docs/drafts/pjm-rpm-notes.md section 3.2",low
+storage_10h,2030,0.78,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+storage_10h,2035,0.78,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low
+storage_10h,2040,0.78,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,"assumed; verify: PJM 2028/29 BRA class rating [S21] held flat from 2030, docs/drafts/pjm-rpm-notes.md section 3.2",low

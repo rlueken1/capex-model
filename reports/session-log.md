@@ -757,4 +757,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
 - 2026-12-24 05:27 UTC (scheduled, burst (owner 2026-12-23)) P31 data-lead subagent (Sonnet) on `prep`: provenance audit script + report
   (4,798 blank/verify cells; cited HH 2022, runner sizes, PJM load growth, ATB costs). No values changed, no tests (drafts only).
   Owner (non-blocking): battery cost −19% vs NREL, wind/PV borderline — see reports/drafts/provenance-audit-5b.md on `prep`.
+- 2026-12-24 05:38 UTC (scheduled, burst (owner 2026-12-23)) G7-7a data-lead subagent (Sonnet) on `gate-7`: `cases/rts_gmlc_x_my`, `_my_prm`,
+  `_my_collapse` + generator + 3 load tests (DECISIONS 110). Smoke N_y=2: 69–102 s, health pass, collapse Z = 2× single exact, κ 220k $/MW-yr.
+  Fast tier 1709 passed / 0 failed / 29 xfailed. Owner (non-blocking): ATB/ELCC values recalled, verify; collapse builds degenerate by zone.
 

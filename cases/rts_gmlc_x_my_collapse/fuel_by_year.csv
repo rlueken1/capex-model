@@ -1,0 +1,17 @@
+fuel_hub,year,price_factor,source_id,vintage,retrieved,method,basis,confidence
+rts_coal,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_coal,2026,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_coal,2027,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_coal,2028,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_gas,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_gas,2026,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_gas,2027,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_gas,2028,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_nuclear,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_nuclear,2026,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_nuclear,2027,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_nuclear,2028,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_oil,2025,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_oil,2026,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_oil,2027,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
+rts_oil,2028,1.0,rts_gmlc_x_my_assumed,G7-7a,2026-12-24,assumed,assumed (DECISIONS 102(6)): flat real fuel price at the rts_gmlc_x hourly values,low
