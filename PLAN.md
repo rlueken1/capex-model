@@ -78,8 +78,8 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-2 Formulation lead [Opus], branch `gate-7`, no build: F-0.8 — §7.0 multi-year (F7-0-1..3, `cap_acc` column), §7.9 `ra.prm`, toys
   T7a–e, g, h, i, T7p, T7q with their `cases/` layout named (`cases/T7b` … `cases/T7i`, `cases/T7p_*`, `cases/T7q`); data-schema tables
   (gate-7.md §8); benchmarks Q20; mutation-hook names; DECISIONS entry.
-- [ ] G7-3 Verifier [Sonnet], branch `gate-7`: add toy cases `cases/T7b`, `T7c`, `T7d`, `T7e`, `T7g`, `T7h`, `T7i` (multi-year inputs per
-  F-0.8, provenance `assumed`) + `my.*` tests from F-0.8 (closed forms, T7a identity, checks a–f, 3 mutations); strict xfail until code exists.
+- [~] G7-3 Verifier [Sonnet], branch `gate-7`: add toy cases `cases/T7b`, `T7c`, `T7d`, `T7e`, `T7g`, `T7h`, `T7i` (multi-year inputs per
+  F-0.8, provenance `assumed`) + `my.*` tests from F-0.8 (closed forms, T7a identity, checks a–f, 3 mutations); strict xfail until code exists. (claimed 2026-12-24T03:20Z)
 - [ ] G7-4a Builder [Sonnet], branch `gate-7`: `my.*` core in `src/capex/` — `econ.pv_factor`, vintaged LP with $K_{r,y}$ columns and
   `cap_acc[r,y]` (F7-0-3), `my.mode=single` default untouched (T7a). Exit: T7a, T7b, T7c, T7d, T7e, T7h, T7i xfails flip to pass; fast tier green.
   Continuous builds only (DECISIONS 77).
