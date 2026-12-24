@@ -14,7 +14,8 @@ GENX_CLONE is a GenX.jl clone at the pinned tag (v0.4.5, commit c1000b9). OUT_DI
                                        weights of the case (the ts transform of cases/genx_3zone, whose tables the multi-stage case
                                        references), availability and gas prices as our LP sees them, one NSE segment, zero losses;
                                        stage demand = our D_{z,y,p,t} (see `stage_demand`);
-  * inputs/inputs_p<k>/resources       the example's files with Can_Retire = --can-retire (0: no endogenous retirement, which in
+  * inputs/inputs_p<k>/resources       (growth variant only: Inv_Cost x the case's stage_cost_multipliers.csv, ASSUMED;)
+                                       the example's files with Can_Retire = --can-retire (0: no endogenous retirement, which in
                                        GenX also removes lifetime retirement), Min_Power 0, ramps 1; Resource_multistage_data.csv
                                        (WACC, Capital_Recovery_Period, Lifetime) unchanged.
 Stage demand on our periods: load_by_year factor x the period demand when the case has no load_hourly_by_year table. With the
@@ -132,6 +133,12 @@ def build(clone: Path, out: Path, ms_dir: Path, mode: str, tol: float, can_retir
     gix = {r: k for k, r in enumerate(case.gen.ids)}
     avail = np.asarray(case.gen.avail, float)
     phi = {k: np.asarray(v, float).ravel() for k, v in case.phi.items()}
+    mult_path = ms_dir / "stage_cost_multipliers.csv"
+    inv_mult = pd.read_csv(mult_path) if mult_path.exists() else None
+    if inv_mult is not None:
+        changes.append("inputs_p*/resources: Inv_Cost_per_MWyr / MWhyr x stage multiplier of the case's stage_cost_multipliers.csv "
+                       "(ASSUMED growth variant): " + json.dumps({str(y): inv_mult[inv_mult["build_year"] == y].groupby(
+                           inv_mult["x_genx_name"].str.split("_", n=1).str[1])["inv_multiplier"].first().to_dict() for y in years}))
     for k, y in enumerate(years):
         src, dst = ex / "inputs" / f"inputs_p{k + 1}", out / "inputs" / f"inputs_p{k + 1}"
         shutil.copytree(src, dst)
@@ -168,6 +175,13 @@ def build(clone: Path, out: Path, ms_dir: Path, mode: str, tol: float, can_retir
         for f in ("Thermal.csv", "Vre.csv", "Storage.csv"):
             df = pd.read_csv(dst / "resources" / f)
             df["Can_Retire"] = can_retire
+            if inv_mult is not None:                       # assumed growth variant: Inv_Cost by stage, FOM unchanged
+                m = df["Resource"].map(inv_mult[inv_mult["build_year"] == y].set_index("x_genx_name")["inv_multiplier"])
+                if m.isna().any():
+                    raise SystemExit(f"stage_cost_multipliers.csv has no row for {list(df.loc[m.isna(), 'Resource'])} in {y}")
+                for c in ("Inv_Cost_per_MWyr", "Inv_Cost_per_MWhyr"):
+                    if c in df.columns:
+                        df[c] = df[c] * m
             df.to_csv(dst / "resources" / f, index=False, lineterminator="\n")
         if k == 0:
             changes += [f"inputs_p*/system/Demand_data.csv: {P} rep periods x {T} h (our shared periods), 1 NSE segment (Voll {voll:g}); "

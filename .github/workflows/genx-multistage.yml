@@ -8,6 +8,9 @@
 #             myopic and perfect (DDP, ConvergenceTolerance 1e-4, HiGHS), scripts/genx_multistage/summarize_ms.py commits objective,
 #             capacity by stage and zone, prices and DDP bounds to reports/genx-data/multistage/<mode>/.
 #   all       discover + convert + run.
+# Two case variants are converted and run: `example` (cases/genx_3zone_ms, the pinned example as published) and `growth`
+# (cases/genx_3zone_ms_growth: the same plus ASSUMED stage load growth and investment-cost paths, because the example's three stages
+# are identical once the CO2 cap is dropped; results in reports/genx-data/multistage/growth_<mode>/, reported).
 # The judgement (ours vs GenX) is G8-9 (verifier). Sessions cannot download artifacts (DECISIONS 91), so small text results are
 # committed to the run's branch; the full GenX case folders are kept as artifacts.
 # Triggers: workflow_dispatch, and a push to gate-8 that changes this file or the trigger file (GitHub cannot dispatch a workflow
@@ -22,6 +25,11 @@ on:
         type: choice
         options: [discover, convert, run, all]
         default: all
+      variants:
+        description: "Case variants for the run part: both | example | growth"
+        type: choice
+        options: [both, example, growth]
+        default: both
       can_retire:
         description: "GenX Can_Retire in the run part (0 = matched setting; 1 = example's own, reported only)"
         type: choice
@@ -51,6 +59,7 @@ jobs:
     outputs:
       part: ${{ steps.p.outputs.part }}
       can_retire: ${{ steps.p.outputs.can_retire }}
+      variants: ${{ steps.p.outputs.variants }}
     steps:
       - uses: actions/checkout@v6
       - id: p
@@ -61,6 +70,10 @@ jobs:
           cr="${{ inputs.can_retire }}"
           if [ -z "$cr" ]; then cr=$(sed -n 's/^can_retire=//p' "$OUT/trigger.txt" 2>/dev/null | head -n 1); fi
           echo "can_retire=${cr:-0}" | tee -a "$GITHUB_OUTPUT"
+          v="${{ inputs.variants }}"
+          if [ -z "$v" ]; then v=$(sed -n 's/^variants=//p' "$OUT/trigger.txt" 2>/dev/null | head -n 1); fi
+          case "${v:-both}" in example) j='["example"]';; growth) j='["growth"]';; *) j='["example", "growth"]';; esac
+          echo "variants=$j" | tee -a "$GITHUB_OUTPUT"
 
   discover:
     needs: plan
@@ -92,6 +105,7 @@ jobs:
           python -m pip install -r requirements-ci.txt
           python -m pip install -e . --no-deps
           python scripts/convert_genx_multistage.py "$RUNNER_TEMP/genx"
+          python scripts/convert_genx_multistage.py "$RUNNER_TEMP/genx" --variant growth      # assumed stage growth and cost paths (reported)
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -106,6 +120,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$OUT"
           if [ -d cases/genx_3zone_ms ]; then git add cases/genx_3zone_ms cases/genx_3zone_ms_myopic; fi
+          if [ -d cases/genx_3zone_ms_growth ]; then git add cases/genx_3zone_ms_growth cases/genx_3zone_ms_growth_myopic; fi
           git commit -m "genx-multistage: $PART from GenX $GENX_TAG (workflow run $GITHUB_RUN_ID)" || exit 0
           for i in 1 2 3 4 5; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
@@ -122,8 +137,11 @@ jobs:
       fail-fast: false
       matrix:
         mode: [myopic, perfect]
+        variant: ${{ fromJSON(needs.plan.outputs.variants) }}       # growth = the example + assumed stage load growth and investment-cost paths (reported)
     env:
       MODE: ${{ matrix.mode }}
+      VARIANT: ${{ matrix.variant }}
+      CASE: ${{ matrix.variant == 'growth' && 'cases/genx_3zone_ms_growth' || 'cases/genx_3zone_ms' }}
       CAN_RETIRE: ${{ needs.plan.outputs.can_retire }}
     steps:
       - uses: actions/checkout@v6
@@ -147,11 +165,11 @@ jobs:
       - name: Our side (listed only; skipped while the case needs code that is not built yet)
         continue-on-error: true
         run: |
-          case=cases/genx_3zone_ms; [ "$MODE" = myopic ] && case=cases/genx_3zone_ms_myopic
+          case="$CASE"; [ "$MODE" = myopic ] && case="${CASE}_myopic"
           python -m capex run "$case" --out "$RUNNER_TEMP/ours" | tail -n 25
       - name: Build the GenX multi-stage case (matched settings, our shared periods)
         run: |
-          python scripts/genx_multistage/make_genx_ms_case.py "$RUNNER_TEMP/genx" "$RUNNER_TEMP/gxcase" --mode "$MODE" --tolerance 1e-4 --can-retire "$CAN_RETIRE"
+          python scripts/genx_multistage/make_genx_ms_case.py "$RUNNER_TEMP/genx" "$RUNNER_TEMP/gxcase" --mode "$MODE" --case "$CASE" --tolerance 1e-4 --can-retire "$CAN_RETIRE"
       - name: Run GenX multi-stage (HiGHS)
         shell: bash
         run: |
@@ -160,6 +178,7 @@ jobs:
         if: always()
         run: |
           [ "$CAN_RETIRE" = 1 ] && MODE_DIR="${MODE}_can_retire" || MODE_DIR="$MODE"
+          [ "$VARIANT" = growth ] && MODE_DIR="growth_${MODE_DIR}"
           echo "MODE_DIR=$MODE_DIR" >> "$GITHUB_ENV"
           python scripts/genx_multistage/summarize_ms.py "$RUNNER_TEMP/gxcase" "$OUT/$MODE_DIR" --mode "$MODE" --ours "$RUNNER_TEMP/ours" \
             --run-id "$GITHUB_RUN_ID" --sha "$GITHUB_SHA"
@@ -169,7 +188,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: genx-multistage-${{ matrix.mode }}
+          name: genx-multistage-${{ matrix.variant }}-${{ matrix.mode }}
           path: ${{ runner.temp }}/gxcase
           retention-days: 30
       - name: Commit results
@@ -178,7 +197,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$OUT/${MODE_DIR:-$MODE}"
-          git commit -m "genx-multistage: GenX $GENX_TAG multi-stage $MODE on genx_3zone_ms (workflow run $GITHUB_RUN_ID)" || exit 0
+          git commit -m "genx-multistage: GenX $GENX_TAG multi-stage $MODE on ${CASE#cases/} (workflow run $GITHUB_RUN_ID)" || exit 0
           for i in 1 2 3 4 5; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 10

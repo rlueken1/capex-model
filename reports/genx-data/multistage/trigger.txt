@@ -1,2 +1,3 @@
 part=all
-# G8-7: change the first line and push to start genx-multistage.yml on gate-8 (discover | convert | run | all).
+variants=growth
+# G8-7: change these lines and push to start genx-multistage.yml on gate-8 (part: discover | convert | run | all; variants: both | example | growth; optional can_retire=1).

@@ -19,6 +19,9 @@ from capex.econ import pv_factor
 REPO = Path(__file__).resolve().parents[1]
 CASES = REPO / "cases"
 MS, MYOPIC = CASES / "genx_3zone_ms", CASES / "genx_3zone_ms_myopic"
+GROWTH, GROWTH_MYOPIC = CASES / "genx_3zone_ms_growth", CASES / "genx_3zone_ms_growth_myopic"      # assumed stage paths (reported)
+ALL = [MS, MYOPIC, GROWTH, GROWTH_MYOPIC]
+IDS = ["perfect", "myopic", "growth_perfect", "growth_myopic"]
 SETTINGS = REPO / "reports/genx-data/multistage/source/6_three_zones_w_multistage/settings/multi_stage_settings.yml"
 PROV = ["source_id", "vintage", "retrieved", "method", "basis", "confidence"]
 
@@ -26,6 +29,8 @@ pytestmark = pytest.mark.skipif(not (MS / "case.yaml").exists(), reason="Gate 8 
 
 
 def man(case: Path) -> dict:
+    if not (case / "case.yaml").exists():
+        pytest.skip(f"Gate 8 (G8-7): cases/{case.name} not converted yet (genx-multistage.yml)")
     return yaml.safe_load((case / "case.yaml").read_text())
 
 
@@ -33,7 +38,7 @@ def table(case: Path, name: str) -> pd.DataFrame:
     return pd.read_csv(case / man(case)["tables"][name]["file"])
 
 
-@pytest.mark.parametrize("case", [MS, MYOPIC], ids=["perfect", "myopic"])
+@pytest.mark.parametrize("case", ALL, ids=IDS)
 def test_pins_and_stage_structure(case):
     m, gx = man(case), yaml.safe_load(SETTINGS.read_text())
     for name, entry in m["tables"].items():
@@ -51,10 +56,12 @@ def test_pins_and_stage_structure(case):
     for name in ("periods", "zones", "links", "load", "availability", "fuel_prices"):       # shared periods = genx_3zone's
         assert m["tables"][name]["sha256"] == base["tables"][name]["sha256"]
     assert {k: m["switches"][k] for k in base["switches"]} == base["switches"]
-    assert (case is MYOPIC) == (m["switches"].get("my.foresight") == "myopic")
+    assert case.name.endswith("_myopic") == (m["switches"].get("my.foresight") == "myopic")
+    if "growth" in case.name:                                        # the perfect growth case needs no F-0.9 input
+        assert "load_by_year" in m["tables"] and (m["formulation_version"] == "F-0.8") == (not case.name.endswith("_myopic"))
 
 
-@pytest.mark.parametrize("case", [MS, MYOPIC], ids=["perfect", "myopic"])
+@pytest.mark.parametrize("case", ALL, ids=IDS)
 def test_tables_cover_keys_with_provenance(case):
     m = man(case)
     years, res = m["switches"]["my.years"], table(case, "resources")
@@ -75,7 +82,13 @@ def test_tables_cover_keys_with_provenance(case):
     ex, cbv = table(case, "existing_by_year"), table(case, "candidate_by_vintage")
     assert (ex["k0_mw"] == 0).all() and not ex.duplicated(["resource_id", "year"]).any() and len(ex) == len(res) * len(years)
     assert not cbv.duplicated(["resource_id", "build_year"]).any() and len(cbv) == len(res) * len(years)
-    assert cbv["cfix_override_usd_mw_yr"].gt(0).all() and set(cbv["method"]) == {"derived"}
+    growth = "growth" in case.name
+    assert cbv["cfix_override_usd_mw_yr"].gt(0).all() and set(cbv["method"]) == ({"assumed"} if growth else {"derived"})
+    if growth:                                                       # assumed stage paths carry the banner and low confidence
+        lam = table(case, "load_by_year")
+        for df in (cbv, lam):
+            assert set(df["confidence"]) == {"low"} and df["basis"].str.contains("ASSUMED BANNER").all()
+        assert lam.groupby("year")["load_factor"].nunique().eq(1).all() and lam["load_factor"].min() == 1.0
     if "load_hourly_by_year" in m["tables"]:
         hourly, load = table(case, "load_hourly_by_year"), table(case, "load")
         assert list(hourly.columns)[:5] == ["zone", "year", "period_id", "t", "demand_mw"]
@@ -84,15 +97,20 @@ def test_tables_cover_keys_with_provenance(case):
         assert len(first) == len(load) and (first["demand_mw"] == first["demand_mw_base"]).all()     # stage 1 = the base load
 
 
-def test_cost_by_vintage_matches_the_genx_conventions():
-    """override_v x PVA_v = DF_v x AIC x sum_{i<=m} (1+WACC_tech)^-i + FOM x Omega_v (perfect); AIC + FOM as-is (myopic)."""
-    m = man(MS)
+@pytest.mark.parametrize("ms, my", [(MS, MYOPIC), (GROWTH, GROWTH_MYOPIC)], ids=["example", "growth"])
+def test_cost_by_vintage_matches_the_genx_conventions(ms, my):
+    """override_v x PVA_v = DF_v x AIC_v x sum_{i<=m} (1+WACC_tech)^-i + FOM x Omega_v (perfect); AIC_v + FOM as-is (myopic);
+    AIC_v = GenX Inv_Cost x the stage multiplier of stage_cost_multipliers.csv (growth variant; 1 otherwise)."""
+    m = man(ms)
+    mult = pd.read_csv(ms / "stage_cost_multipliers.csv").set_index(["resource_id", "build_year"])["inv_multiplier"] \
+        if (ms / "stage_cost_multipliers.csv").exists() else None
+    assert (mult is not None) == ("growth" in ms.name)
     years, rho, tail = m["switches"]["my.years"], m["switches"]["my.discount_rate"], m["switches"]["my.tail_years"]
     spans = [b - a for a, b in zip(years, years[1:])] + [tail]
     t_end = years[-1] + tail - 1
     omega = [pv_factor(rho, y, d, years[0]) for y, d in zip(years, spans)]
-    res = table(MS, "resources").set_index("resource_id")
-    perfect, myopic = (table(c, "candidate_by_vintage").set_index(["resource_id", "build_year"]) for c in (MS, MYOPIC))
+    res = table(ms, "resources").set_index("resource_id")
+    perfect, myopic = (table(c, "candidate_by_vintage").set_index(["resource_id", "build_year"]) for c in (ms, my))
     for r, row in res.iterrows():
         parts = [("cfix_override_usd_mw_yr", row["x_genx_inv_usd_mw_yr"], row["x_genx_fom_usd_mw_yr"])]
         if row["type"] == "ST":
@@ -100,7 +118,8 @@ def test_cost_by_vintage_matches_the_genx_conventions():
         for k, v in enumerate(years):
             n_pay = min(int(row["life_yr"]), t_end - v + 1)
             occ = sum(aic_unit for aic_unit in ((1.0 + row["x_genx_wacc_frac"]) ** -i for i in range(1, n_pay + 1)))
-            for col, aic, fom in parts:
+            for col, aic0, fom in parts:
+                aic = aic0 * (1.0 if mult is None else float(mult[(r, v)]))
                 genx_pv = pv_factor(rho, v, 1, years[0]) * aic * occ + fom * sum(omega[k:])
                 ours_pv = perfect.loc[(r, v), col] * pv_factor(rho, v, n_pay, years[0])
                 assert ours_pv == pytest.approx(genx_pv, rel=1e-12), (r, v, col)

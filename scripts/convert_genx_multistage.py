@@ -38,6 +38,13 @@ cfix_override per vintage -- the convention match (reports/genx-data/multistage/
     candidate_by_vintage.csv and sets my.foresight = myopic (needs F-0.9 code, G8-4).
 Every value carries source_id / vintage / method / basis / confidence (docs/data-sources.md): GenX numbers `observed`, the
 override `derived` (est_level 1), calendar labels and option choices `assumed`.
+
+--variant growth (cases/genx_3zone_ms_growth, _growth_myopic; ASSUMED stage data, internal test only): the example's stages are
+identical once the CO2 cap is dropped (stage-3 demand differs from stage 1 by 1 MW in one hour), so the plain case cannot show a
+vintage, timing or foresight effect. The growth variant keeps every GenX number and adds two assumed stage paths, applied to BOTH
+models (ours here; GenX's stage files in scripts/genx_multistage/make_genx_ms_case.py, which reads stage_cost_multipliers.csv
+and load_by_year.csv of the case): stage demand = GROWTH_LOAD x the stage-1 demand (uniform, so load_by_year and formulation
+F-0.8) and investment cost by stage = GROWTH_INV x the example's Inv_Cost (FOM unchanged).
 """
 from __future__ import annotations
 
@@ -72,6 +79,11 @@ SOURCE_ROW = (SRC_ID, "GenX example system 6_three_zones_w_multistage (three 10-
               "(DECISIONS 1); multi-stage cross-check cases cases/genx_3zone_ms and cases/genx_3zone_ms_myopic, converted by "
               "scripts/convert_genx_multistage.py")
 PROV = ["source_id", "vintage", "retrieved", "method", "basis", "confidence"]
+# --variant growth: assumed stage paths (not GenX data, not a forecast). Load: +15 % per 10-year stage (about +1.4 %/yr).
+# Investment-cost multipliers by stage: flat gas, declining wind / solar / battery (shape of the rts_gmlc_x_my assumption).
+GROWTH_LOAD = [1.0, 1.15, 1.30]
+GROWTH_INV = {"gas_cc": [1.0, 1.0, 1.0], "wind": [1.0, 0.90, 0.85], "solar_pv": [1.0, 0.80, 0.70], "battery": [1.0, 0.75, 0.65]}
+GROWTH_BANNER = "ASSUMED BANNER (G8-7 growth variant; internal test data, not GenX data, not a forecast): "
 
 
 def sha256(path: Path) -> str:
@@ -96,8 +108,11 @@ def hour_index(load: pd.DataFrame) -> np.ndarray:
 
 
 class MsConv:
-    def __init__(self, clone: Path, retrieved: str, allow_other: bool):
+    def __init__(self, clone: Path, retrieved: str, allow_other: bool, variant: str = "example"):
         self.clone, self.ex, self.retrieved = clone, clone / EX, retrieved
+        self.growth = variant == "growth"
+        self.out = Path(str(OUT) + ("_growth" if self.growth else ""))
+        self.out_myopic = Path(str(self.out) + "_myopic")
         head = None
         try:
             head = subprocess.run(["git", "-C", str(clone), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
@@ -263,6 +278,10 @@ class MsConv:
                            retrieved=self.retrieved))))
         self.stage_summary = pd.DataFrame(rows)
         self.hourly = pd.concat(hourly, ignore_index=True)
+        if self.growth:                # assumed uniform stage factors replace the example's (near-identical) stage demand
+            assert len(GROWTH_LOAD) == self.n
+            self.factor = {(z, p): (GROWTH_LOAD[p - 1], True) for z in ZONES.values() for p in range(1, self.n + 1)}
+            self.need_hourly = False
 
     # ------------------------------------------------------------------ cost by vintage
     def vintage_tables(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -270,14 +289,18 @@ class MsConv:
         y1, rho = self.years[0], self.rho
         omega = [pv_factor(rho, y, d, y1) for y, d in zip(self.years, self.lens)]
         perfect, myopic, audit = [], [], []
+        self.inv_mult: list[dict] = []
         for r in self.res.itertuples():
             st = r.type == "ST"
             g = self.gx.loc[r.x_genx_name]
             w, crp = float(self.msd.loc[r.x_genx_name, "WACC"]), int(self.msd.loc[r.x_genx_name, "Capital_Recovery_Period"])
-            parts = [("P", float(g["Inv_Cost_per_MWyr"]), float(g["Fixed_OM_Cost_per_MWyr"]))]
+            parts0 = [("P", float(g["Inv_Cost_per_MWyr"]), float(g["Fixed_OM_Cost_per_MWyr"]))]
             if st:
-                parts.append(("E", float(g["Inv_Cost_per_MWhyr"]), float(g["Fixed_OM_Cost_per_MWhyr"])))
+                parts0.append(("E", float(g["Inv_Cost_per_MWhyr"]), float(g["Fixed_OM_Cost_per_MWhyr"])))
             for k, v in enumerate(self.years):
+                mult = GROWTH_INV[r.tech][k] if self.growth else 1.0
+                parts = [(comp, aic * mult, fom) for comp, aic, fom in parts0]
+                self.inv_mult.append(dict(resource_id=r.resource_id, x_genx_name=r.x_genx_name, build_year=v, stage=k + 1, inv_multiplier=mult))
                 m = min(crp, self.t_end - v + 1)                    # annuity years inside the horizon (GenX min(CRP, H); ours 7.0.5)
                 pva = pv_factor(rho, v, m, y1)                     # ours: override paid in years v .. v+m-1
                 df_v = pv_factor(rho, v, 1, y1)                    # DF(v)
@@ -291,7 +314,8 @@ class MsConv:
                 for comp, aic, fom in parts:
                     over[comp] = (df_v * aic * occ_factor + fom * big_omega) / pva
                     as_is[comp] = aic + fom
-                    audit.append(dict(resource_id=r.resource_id, component=comp, build_year=v, stage=k + 1, genx_aic=aic, genx_fom=fom,
+                    audit.append(dict(resource_id=r.resource_id, component=comp, build_year=v, stage=k + 1, inv_multiplier=mult,
+                                      genx_aic=aic, genx_fom=fom,
                                       genx_wacc_tech=w, capital_recovery_period=crp, annuity_years_in_horizon=m,
                                       genx_occ_factor=occ_factor, genx_occ=aic * occ_factor, df=df_v, omega_alive=big_omega,
                                       genx_pv_cost_per_unit=df_v * aic * occ_factor + fom * big_omega, pva_ours=pva,
@@ -309,7 +333,9 @@ class MsConv:
                                       fom_usd_mwh_yr=0 if st else None, cfix_override_usd_mw_yr=repr(float(val["P"])),
                                       cfix_e_override_usd_mwh_yr=repr(float(val["E"])) if st else None, xmax_mw="inf",
                                       xmax_mwh="inf" if st else None, dollar_year=2024,
-                                      **prov(basis, "derived", "high", self.retrieved), est_level=1))
+                                      **(prov(GROWTH_BANNER + f"GenX Inv_Cost x {mult} in stage {k + 1} (assumed), then " + basis,
+                                              "assumed", "low", self.retrieved) if self.growth
+                                         else prov(basis, "derived", "high", self.retrieved)), est_level=None if self.growth else 1))
         return pd.DataFrame(perfect), pd.DataFrame(myopic), pd.DataFrame(audit)
 
     # ------------------------------------------------------------------ write
@@ -355,13 +381,13 @@ class MsConv:
         self.demand()
         perfect, myopic, audit = self.vintage_tables()
         base_manifest = yaml.safe_load((BASE / "case.yaml").read_text())
-        for out in (OUT, OUT_MYOPIC):
+        for out in (self.out, self.out_myopic):
             out.mkdir(parents=True, exist_ok=True)
         ret = self.retrieved
         years = self.years
 
         # resources + per-cell provenance + assumptions
-        write_csv(res, OUT / "resources.csv")
+        write_csv(res, self.out / "resources.csv")
         cells = pd.read_csv(BASE / "provenance_cells.csv", dtype=str, keep_default_na=False)
         new_cells = [
             dict(table="resources", row_key="*", column="life_yr", **prov(
@@ -372,7 +398,7 @@ class MsConv:
                 "20 yr (x_genx_lifetime_yr) but GenX enforces lifetime retirement only on Can_Retire = 1 resources and the matched "
                 "setting is Can_Retire = 0 (gate-8.md section 6; conventions.md row 5)", "assumed", "low", ret), est_level=""),
         ]
-        write_csv(pd.concat([cells, pd.DataFrame(new_cells)], ignore_index=True), OUT / "provenance_cells.csv")
+        write_csv(pd.concat([cells, pd.DataFrame(new_cells)], ignore_index=True), self.out / "provenance_cells.csv")
 
         self.note("MS1", "source", "case", f"GenX.jl {PIN_TAG} commit {self.head}, {EX}", "observed", "high",
                   "pinned clone; files and sha256 in source_files.csv; built on cases/genx_3zone after the value checks in conversion_checks.txt")
@@ -393,21 +419,30 @@ class MsConv:
                       "the stage hours (F-0.9 section 7.0.12 item 4) and replaces load_by_year") if self.need_hourly else \
                      "every stage demand is a scalar multiple of the base load: load_by_year carries the factor, no hourly table"
         self.note("MS6", "stage demand", "all zones", "stage_summary.csv", "observed", "high", hourly_txt)
+        if self.growth:
+            self.note("MS8", "stage load growth", "all zones", f"x {GROWTH_LOAD} by stage", "assumed", "low",
+                      GROWTH_BANNER + "uniform factor on the stage-1 demand; written to load_by_year.csv and to GenX's stage Demand_data")
+            self.note("MS9", "investment cost by stage", "all candidates", f"Inv_Cost x {GROWTH_INV}", "assumed", "low",
+                      GROWTH_BANNER + "multiplier on GenX Inv_Cost_per_MWyr / MWhyr of the stage (FOM unchanged); stage_cost_multipliers.csv; "
+                      "applied to GenX's stage resource files by make_genx_ms_case.py and inside cfix_override here")
         self.note("MS7", "stage differences dropped", "case", "CO2 cap by stage", "assumed", "low",
                   "the example's only other stage difference, the tightening CO2 cap (policies/CO2_cap.csv), is dropped by the matched "
                   "options (no policies before Gate 12)")
         ass = pd.concat([pd.read_csv(BASE / "assumptions.csv", dtype=str, keep_default_na=False), pd.DataFrame(self.notes)],
                         ignore_index=True)
-        write_csv(ass, OUT / "assumptions.csv")
+        write_csv(ass, self.out / "assumptions.csv")
 
         own = {"existing_by_year": pd.DataFrame(
             [dict(resource_id=r, year=y, k0_mw=0.0, e0_mwh=None, **prov(
                 f"published test-system value: GenX {EX} Existing_Cap_MW = 0 in every stage (greenfield)", retrieved=ret))
              for r in res["resource_id"] for y in years])}
         if not self.need_hourly:
-            lam_rows = [dict(zone=z, year=years[p - 1], load_factor=repr(lam), **prov(
-                f"derived: stage-{p} Demand_data.csv / base load (cases/genx_3zone load.csv = stage 1), one factor per zone, exact "
-                "to 1e-9 of the peak in every hour", "derived", "high", ret), est_level=1) for (z, p), (lam, _) in self.factor.items()]
+            lam_rows = [dict(zone=z, year=years[p - 1], load_factor=repr(lam), **(prov(
+                GROWTH_BANNER + f"stage demand = {lam} x the stage-1 demand of GenX {EX} (uniform over hours and zones; +15 % per "
+                "10-year stage); the example's own stage demand (stage_summary.csv) is not used", "assumed", "low", ret) if self.growth
+                else prov(f"derived: stage-{p} Demand_data.csv / base load (cases/genx_3zone load.csv = stage 1), one factor per zone, "
+                          "exact to 1e-9 of the peak in every hour", "derived", "high", ret)), est_level=None if self.growth else 1)
+                        for (z, p), (lam, _) in self.factor.items()]
             own["load_by_year"] = pd.DataFrame(sorted(lam_rows, key=lambda d: (list(ZONES.values()).index(d["zone"]), d["year"])))
         own["fuel_by_year"] = pd.DataFrame(
             [dict(fuel_hub=h, year=y, price_factor=1.0, **prov(
@@ -423,49 +458,55 @@ class MsConv:
             tables[name] = {"file": f if f.startswith("..") else f"../genx_3zone/{f}", "sha256": entry["sha256"]}
         write_csv(pd.concat([pd.read_csv(BASE / "sources.csv", dtype=str, keep_default_na=False),
                              pd.DataFrame([dict(source_id=SOURCE_ROW[0], description=SOURCE_ROW[1])])], ignore_index=True),
-                  OUT / "sources.csv")
-        tables["sources"] = {"file": "sources.csv", "sha256": sha256(OUT / "sources.csv")}
-        tables["resources"] = {"file": "resources.csv", "sha256": sha256(OUT / "resources.csv")}
+                  self.out / "sources.csv")
+        tables["sources"] = {"file": "sources.csv", "sha256": sha256(self.out / "sources.csv")}
+        tables["resources"] = {"file": "resources.csv", "sha256": sha256(self.out / "resources.csv")}
         for name, df in own.items():
             fn = f"{name}.csv.gz" if name == "load_hourly_by_year" else f"{name}.csv"
-            write_csv(df, OUT / fn)
-            tables[name] = {"file": fn, "sha256": sha256(OUT / fn)}
+            write_csv(df, self.out / fn)
+            tables[name] = {"file": fn, "sha256": sha256(self.out / fn)}
         version = "F-0.9" if self.need_hourly else "F-0.8"
         switches = {**base_manifest["switches"], "my.mode": "multi", "my.years": years, "my.tail_years": self.lens[-1],
                     "my.discount_rate": self.rho}
         source = {**base_manifest["source"], "example": EX, "commit": self.head, "converter": "scripts/convert_genx_multistage.py",
                   "built_on": "cases/genx_3zone (tables referenced and hash-pinned)",
                   "annualisation_override": "FLAGGED: cfix_override per vintage = GenX DDP present-value cost / our PVA (derived)"}
-        desc = (f"GenX example 6_three_zones_w_multistage ({self.n} stages x {self.lens} yr, system discount rate {self.rho}) at GenX.jl "
+        desc = (("ASSUMED GROWTH VARIANT (stage load x " + str(GROWTH_LOAD) + ", Inv_Cost multipliers by stage; not GenX data) of the "
+                 if self.growth else "") +
+                f"GenX example 6_three_zones_w_multistage ({self.n} stages x {self.lens} yr, system discount rate {self.rho}) at GenX.jl "
                 f"{PIN_TAG} commit c1000b9, converted by scripts/convert_genx_multistage.py on top of cases/genx_3zone; perfect foresight; "
                 "matched options of gate-8.md section 6 (shared 16 x 72 h periods, no UC/expansion/losses/policies/reserves/retirement, "
                 "cfix_override per vintage matched to GenX's DDP cost convention); G8-7")
-        man = {**base_manifest, "case_id": OUT.name, "description": desc, "formulation_version": version, "switches": switches,
+        man = {**base_manifest, "case_id": self.out.name, "description": desc, "formulation_version": version, "switches": switches,
                "source": source, "tables": tables}
-        (OUT / "case.yaml").write_text(yaml.safe_dump(man, sort_keys=False, width=150))
+        (self.out / "case.yaml").write_text(yaml.safe_dump(man, sort_keys=False, width=150))
 
         # myopic twin: every table of genx_3zone_ms except candidate_by_vintage
-        write_csv(myopic, OUT_MYOPIC / "candidate_by_vintage.csv")
+        write_csv(myopic, self.out_myopic / "candidate_by_vintage.csv")
         t2 = {}
         for name, entry in tables.items():
             f = entry["file"]
-            t2[name] = {"file": f if f.startswith("../../") else (f if f.startswith("../genx_3zone/") else f"../genx_3zone_ms/{f}"),
+            t2[name] = {"file": f if f.startswith("../../") else (f if f.startswith("../genx_3zone/") else f"../{self.out.name}/{f}"),
                         "sha256": entry["sha256"]}
-        t2["candidate_by_vintage"] = {"file": "candidate_by_vintage.csv", "sha256": sha256(OUT_MYOPIC / "candidate_by_vintage.csv")}
-        write_csv(pd.read_csv(OUT / "provenance_cells.csv", dtype=str, keep_default_na=False), OUT_MYOPIC / "provenance_cells.csv")
-        write_csv(ass, OUT_MYOPIC / "assumptions.csv")
-        man2 = {**man, "case_id": OUT_MYOPIC.name, "formulation_version": "F-0.9",
+        t2["candidate_by_vintage"] = {"file": "candidate_by_vintage.csv", "sha256": sha256(self.out_myopic / "candidate_by_vintage.csv")}
+        write_csv(pd.read_csv(self.out / "provenance_cells.csv", dtype=str, keep_default_na=False), self.out_myopic / "provenance_cells.csv")
+        write_csv(ass, self.out_myopic / "assumptions.csv")
+        man2 = {**man, "case_id": self.out_myopic.name, "formulation_version": "F-0.9",
                 "description": desc.replace("perfect foresight", "myopic foresight (my.foresight = myopic, F-0.9)").replace(
                     "cfix_override per vintage matched to GenX's DDP cost convention", "cfix_override = GenX annual Inv + FOM as-is, GenX's myopic cost convention"),
                 "switches": {**switches, "my.foresight": "myopic"},
                 "source": {**source, "annualisation_override": "FLAGGED: cfix_override = GenX Inv_Cost + Fixed_OM as-is (myopic convention)"},
                 "tables": t2}
-        (OUT_MYOPIC / "case.yaml").write_text(yaml.safe_dump(man2, sort_keys=False, width=150))
+        (self.out_myopic / "case.yaml").write_text(yaml.safe_dump(man2, sort_keys=False, width=150))
 
         # records
-        write_csv(self.stage_summary, OUT / "stage_summary.csv")
-        write_csv(audit, OUT / "vintage_cost_audit.csv")
-        write_csv(self.matched_options(), OUT / "genx_matched_options.csv")
+        if self.growth:
+            mult = pd.DataFrame(self.inv_mult)
+            write_csv(mult.assign(**prov(GROWTH_BANNER + "investment-cost multiplier by stage on the GenX example value", "assumed", "low", ret)),
+                      self.out / "stage_cost_multipliers.csv")
+        write_csv(self.stage_summary, self.out / "stage_summary.csv")
+        write_csv(audit, self.out / "vintage_cost_audit.csv")
+        write_csv(self.matched_options(), self.out / "genx_matched_options.csv")
         seen, rows = set(), []
         for path, how in self.used + [(self.ex / "settings" / f, "settings: read for the record / matched options")
                                       for f in ("multi_stage_settings.yml", "genx_settings.yml", "time_domain_reduction_settings.yml")] \
@@ -475,14 +516,15 @@ class MsConv:
                 continue
             seen.add(path)
             rows.append(dict(genx_path=str(path.relative_to(self.clone)), sha256=sha256(path), used=how))
-        write_csv(pd.DataFrame(rows), OUT / "source_files.csv")
-        (OUT / "conversion_checks.txt").write_text("\n".join(self.checks) + "\n")
+        write_csv(pd.DataFrame(rows), self.out / "source_files.csv")
+        (self.out / "conversion_checks.txt").write_text("\n".join(self.checks) + "\n")
         REPORT.mkdir(parents=True, exist_ok=True)
-        write_csv(self.stage_summary, REPORT / "stage_summary.csv")
-        (OUT / "README.md").write_text(self.readme(version))
-        (OUT_MYOPIC / "README.md").write_text(
-            f"# cases/{OUT_MYOPIC.name}\n\nMyopic twin of `cases/genx_3zone_ms` (G8-7; gate-8.md section 6). Written by "
-            "`scripts/convert_genx_multistage.py`; do not edit by hand.\nEvery table is the one of `../genx_3zone_ms` (hash-pinned) "
+        if not self.growth:
+            write_csv(self.stage_summary, REPORT / "stage_summary.csv")
+        (self.out / "README.md").write_text(self.readme(version))
+        (self.out_myopic / "README.md").write_text(
+            f"# cases/{self.out_myopic.name}\n\nMyopic twin of `cases/{self.out.name}` (G8-7; gate-8.md section 6). Written by "
+            f"`scripts/convert_genx_multistage.py`; do not edit by hand.\nEvery table is the one of `../{self.out.name}` (hash-pinned) "
             "except `candidate_by_vintage.csv`: `cfix_override` = GenX `Inv_Cost + Fixed_OM` per MW-yr as-is in every vintage, because "
             "GenX's myopic mode keeps annual costs (no discounting, OPEX multiplier 1) while its DDP mode uses truncated overnight "
             "costs (`reports/genx-data/multistage/conventions.md` rows 1-6).\n`my.foresight: myopic` needs formulation F-0.9 code "
@@ -500,7 +542,12 @@ class MsConv:
                     "section 7.0.12 item 4) and replaces `load_by_year.csv`. **Needs formulation F-0.9: the case loads only after "
                     "G8-6.**") if self.need_hourly else \
                    "Every stage demand is one factor per zone times the base load: `load_by_year.csv` carries it; the case is F-0.8."
-        return (f"# cases/{OUT.name} -- GenX multi-stage three-zone example, converted (G8-7)\n\n"
+        growth_txt = ("**ASSUMED GROWTH VARIANT (internal test data; not GenX data, not a forecast).** Every GenX number is kept; two "
+                      f"assumed stage paths are added to both models: stage demand = {GROWTH_LOAD} x the stage-1 demand (uniform; "
+                      f"`load_by_year.csv`) and Inv_Cost multipliers by stage {GROWTH_INV} (`stage_cost_multipliers.csv`; FOM unchanged). "
+                      "The stage table below is the example's own demand, shown for the record and NOT used here. Reported next to the "
+                      "plain case `cases/genx_3zone_ms`; whether it is judged is an owner decision.\n\n") if self.growth else ""
+        return (f"# cases/{self.out.name} -- GenX multi-stage three-zone example, converted (G8-7)\n\n" + growth_txt +
                 "Written by `python scripts/convert_genx_multistage.py GENX_CLONE` (deterministic; run in `genx-multistage.yml`, part "
                 "`convert`); do not edit by hand.\nPurpose: the GenX multi-stage cross-check of Gate 8 (`docs/gates/gate-8.md` section 6). "
                 "Conventions: `reports/genx-data/multistage/conventions.md`.\n\n"
@@ -518,7 +565,7 @@ class MsConv:
                 "technology WACC, + FOM on every stage alive) expressed as our annual override. Factors per row: "
                 "`vintage_cost_audit.csv`. `life_yr` = GenX Capital_Recovery_Period (20); `tech_life_yr` = horizon (30): no retirement, "
                 "because GenX's lifetime retirement exists only for `Can_Retire = 1` and the matched setting is 0.\n"
-                "The myopic twin `cases/genx_3zone_ms_myopic` uses GenX's annual costs as-is.\n\n"
+                f"The myopic twin `cases/{self.out_myopic.name}` uses GenX's annual costs as-is.\n\n"
                 "## Matched options\n`genx_matched_options.csv` (Gate 6 rows + multi-stage rows). Everything dropped or approximated in "
                 "`cases/genx_3zone/README.md` applies here too.\n\nTest system, internal use only.\n")
 
@@ -528,10 +575,11 @@ def main(argv=None) -> int:
     ap.add_argument("clone", type=Path)
     ap.add_argument("--retrieved", default="2026-12-24")
     ap.add_argument("--allow-other-commit", action="store_true")
+    ap.add_argument("--variant", choices=("example", "growth"), default="example")
     a = ap.parse_args(argv)
-    conv = MsConv(a.clone, a.retrieved, a.allow_other_commit)
+    conv = MsConv(a.clone, a.retrieved, a.allow_other_commit, a.variant)
     conv.write()
-    print(f"wrote {OUT} and {OUT_MYOPIC}: years {conv.years}, rho {conv.rho}, hourly-by-year needed: {conv.need_hourly}")
+    print(f"wrote {conv.out} and {conv.out_myopic}: years {conv.years}, rho {conv.rho}, hourly-by-year needed: {conv.need_hourly}")
     print("\n".join(conv.checks))
     print(conv.stage_summary.to_string(index=False))
     return 0
