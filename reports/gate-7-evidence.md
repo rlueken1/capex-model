@@ -400,3 +400,58 @@ Diagnosis from the stored outputs of run 51477912711 (no re-solve; `scripts/g7/n
 - `ac_c11` at limit with μ = 6.281e-3 < tol_π: max |π_n − (λ − Σ H μ)| = 6.28e-3 over the old K, 1.8e-12 (off) / 4.1e-13 (on) with |μ| > 1e-7.
 Fix: F-0.8 amendment 4 (K uses ε_μ = 1e-7). Judging tests `tests/test_g7_8f_loop_binding.py` (verifier, 11 pass; 6 fail pre-fix).
 Re-run of X(12) after the fix: Actions `g7-8f-nodal-diag.yml` job `rerun` — **pending, read by a later session**.
+
+### G7-9 D7-2 Q20 / D7-3 robustness
+
+Workflow `gate7-g79.yml`, run **51556067252** (gate-7 `1ee3048`, success). Judge `scripts/g7/g79_judge.py` (read-only), variants
+`scripts/g7/make_robust_variant.py` (generated at run time, not committed). All cases at (16, 4), PRM off.
+
+**D7-2 Q20** (job 159339496759; no new solves: stored G7-8 runs 51544367252 for presolve on, 51545730673 + Gate 5b X0 49195210269
+for presolve off). Criterion |R^FY_pk - C^fix_pk| / C^fix_pk <= 0.15; `pk` = gas_ct in every case. `_lcstor` has no X0 and is not
+judged here (D7-4). **All five judged cases PASS, with presolve on (the default) and off.**
+
+Presolve on:
+
+| case | pk | X(16) pk MW | X0 pk MW | C_fix $/MW-yr | R_FY $/MW-yr | from | R from FY prices | (R-C)/C | W1[.95,1]/mean | health X16/FY16 | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| rts_gmlc_x | gas_ct | 2,189.7 | 2,170.0 | 129,762 | 130,683 | rents | 147,816 | +0.0071 | 0.0130 | ok/ok | PASS |
+| rts_gmlc_x_ret | gas_ct | 2,189.7 | 2,169.9 | 129,762 | 130,707 | rents | 147,826 | +0.0073 | 0.0131 | ok/ok | PASS |
+| rts_gmlc_x_hgas | gas_ct | 807.3 | 754.4 | 129,762 | 139,429 | rents | 150,204 | +0.0745 | 0.0154 | ok/ok | PASS |
+| rts_gmlc_x_green | gas_ct | 3,140.4 | 3,069.9 | 129,762 | 129,003 | rents | 129,003 | -0.0058 | 0.0096 | ok/ok | PASS |
+| rts_gmlc_x_green_cp | gas_ct | 3,390.8 | 3,386.9 | 129,762 | 139,394 | rents | 139,394 | +0.0742 | 0.0000 | ok/ok | PASS |
+
+Presolve off:
+
+| case | pk | X(16) pk MW | X0 pk MW | C_fix $/MW-yr | R_FY $/MW-yr | from | R from FY prices | (R-C)/C | W1[.95,1]/mean | health X16/FY16 | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| rts_gmlc_x | gas_ct | 2,189.7 | 2,170.0 | 129,762 | 130,683 | rents | 147,875 | +0.0071 | 0.0130 | ok/ok | PASS |
+| rts_gmlc_x_ret | gas_ct | 2,189.7 | 2,169.9 | 129,762 | 130,705 | rents | 147,824 | +0.0073 | 0.0130 | ok/ok | PASS |
+| rts_gmlc_x_hgas | gas_ct | 807.3 | 754.4 | 129,762 | 119,631 | rents | 130,393 | -0.0781 | 0.0269 | ok/ok | PASS |
+| rts_gmlc_x_green | gas_ct | 3,140.4 | 3,069.9 | 129,762 | 129,437 | rents | 129,437 | -0.0025 | 0.0368 | ok/ok | PASS |
+| rts_gmlc_x_green_cp | gas_ct | 3,390.8 | 3,386.9 | 129,762 | 129,437 | rents | 129,437 | -0.0025 | 0.0123 | ok/ok | PASS |
+
+- R^FY moves with the X(16) zone split / dual vertex (DECISIONS 112(3)): `_hgas` +0.074 (on) vs -0.078 (off), `_green_cp` +0.074
+  vs -0.003. The verdict does not change.
+- The column `R from FY prices` in these logs priced at the Q17r `MC_pk`, which blends existing and candidate units of the tech,
+  so it is not comparable with R where existing gas_ct exist (`_x`, `_ret`, `_hgas`). At the candidate's own MC the price-based rent
+  of `rts_gmlc_x` equals `rents` (130,683 $/MW-yr in all three zones, local re-solve). The script now uses that MC (reported column only).
+
+**D7-3 robustness** (jobs 159339497115, 159339497376, 159339497275, 159339497396). **All 4 variants PASS Q2, Q3, Q16, Q17r**
+(Q3g non-vacuous); X0, X(16) and FY(16) health have no failing row and UNEXPLAINED = 0 (`ts.fit` warns on both `_x` X(16) runs).
+
+| variant | Q3g | Q2 | Q3 | Q16 | Q17r |
+|---|---|---|---|---|---|
+| _x stress | PASS | PASS (3.002e-03) | PASS | PASS (1.536e-04) | PASS (value/limit 0.009) |
+| _x altyear | PASS | PASS (3.424e-03) | PASS | PASS (1.718e-03) | PASS (value/limit 0.127) |
+| _green_cp stress | PASS | PASS (2.749e-04) | PASS | PASS (2.772e-08) | PASS (value/limit 0.000) |
+| _green_cp altyear | PASS | PASS (6.261e-04) | PASS | PASS (2.029e-04) | PASS (value/limit -0.192) |
+
+- Definitions used (`assumed`). Stress: every hour x1.05; the top-100 system-load hours get a factor falling linearly by rank from
+  1.10 towards 1.05 (the 1.10 is the total factor, not compounded on 1.05); energy +5.04 %, peak +10.0 %. Alternate year: 7-day
+  chunks from the 1st of each month resampled with replacement within the month, days 29+ kept, seed 1 (fixed before results),
+  one day map for load and availability; energy +0.42 %, peak -1.30 %.
+- **Reported, not a D7-3 criterion: Q20 on the variants** (R-C)/C: _x stress -0.0669 (PASS); _x altyear +0.2011 (FAIL); _green_cp stress +0.0742 (PASS); _green_cp altyear -0.0792 (PASS). On `_x` alternate year Q20 would
+  **fail** (+0.201, W1[.95,1]/mean 0.117). The D7-2 pass is on the base year only; owner should see this before the scarcity-revenue
+  restriction (DECISIONS 101(3)) is lifted.
+- Finding in the G7-8 judge: `g7_8_judge.q_lines` requires leading blanks on Q3 table rows and matches none, so the D7-7 judge
+  never compared the Q3 rows. The D7-7 new-MW-by-tech full-precision check covers the same quantities. `g79_judge.py` parses Q3 itself.
