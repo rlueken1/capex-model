@@ -15,7 +15,7 @@ Read from the pinned source in the workflow log (`src/multi_stage/*.jl`, `src/mo
 | Capital recovery period / lifetime | 20 / 20 years, every resource | same |
 | Minimum retirements | 0 | same |
 | Resources | the ten of `1_three_zones`, same costs in every stage, existing 0, `Can_Retire` 1 | `Thermal.csv`, `Vre.csv`, `Storage.csv` (byte-identical across stages) |
-| What changes by stage | CO2 cap (rate-based, 1.0 → 0.5 → 0.05 t/MWh) and stage-3 demand (stages 1 and 2 = the `1_three_zones` demand) | `policies/CO2_cap.csv`, `system/Demand_data.csv` |
+| What changes by stage | CO2 cap (rate-based, 1.0 → 0.5 → 0.05 t/MWh). Demand: stages 1 and 2 are the `1_three_zones` file; the stage-3 file differs from it in **one hour of one zone by 1 MW** (MA; `stage_summary.csv`), i.e. the three stage demands are the same | `policies/CO2_cap.csv`, `system/Demand_data.csv` |
 | Same in every stage | VRE profiles (= `1_three_zones` file), gas prices, network | `system/` |
 | Example settings we change | `UCommit 2`, `NetworkExpansion 1`, `CO2Cap 2`, `TimeDomainReduction 1`, `ParameterScale 1` | `settings/genx_settings.yml` |
 
@@ -38,9 +38,18 @@ difference, neutralised and recorded); **L** = listed difference (stays; the jud
 | 11 | Prices: stage duals of a DDP stage belong to an objective scaled by DF_p·OPEXMULT_p; of a myopic stage to the unscaled annual objective | π per year = dual / (ω_k·w_p) (§7.0.6) | **L** (to confirm on the run) | compare myopic and DDP `prices_by_stage.csv`: if DDP prices are not rescaled by GenX's writer they equal ours × DF_p·OPEXMULT_p; the judge divides them out |
 | 12 | Time: per-stage time-domain reduction (optionally on concatenated stages) | `my.ts = shared` | **G** | `TimeDomainReduction: 0`; GenX reads our 16 × 72 h periods and weights in every stage; stage demand on those periods by F-0.9 §7.0.12 item 4 (per-year load factor, forced periods unscaled) |
 | 13 | Transmission expansion by stage, line cost converted like row 4 with the line's WACC and recovery period | none before Gate 10 | **G** | `NetworkExpansion: 0` |
-| 14 | CO2 cap by stage | none before Gate 12 | **G**, **L** | `CO2Cap: 0`. **Listed:** without the cap the stages differ only in stage-3 demand, so the multi-stage test is close to stationary |
+| 14 | CO2 cap by stage | none before Gate 12 | **G**, **L** | `CO2Cap: 0`. **Listed (main finding):** the CO2 cap is the example's only real stage difference (demand differs by 1 MW in one hour, costs not at all). With the cap dropped and no retirement the three stages are identical: everything is built in stage 1, myopic = perfect, regret 0. The plain case therefore checks the discounting and cost conventions of rows 2–5 for vintage 1 only. The **growth variant** (below) adds assumed stage paths to both models so that vintages 2 and 3, build timing and foresight are exercised |
 | 15 | `costs_multi_stage.csv`: GenX warns that its multi-stage cost table is approximate (`write_multi_stage_costs`) | – | **L** | not used for judging; objectives come from the per-stage `costs.csv` (myopic) and the DDP bounds (perfect) |
 | 16 | Unit commitment, losses, reserves, minimum power, ramps, demand segments | as Gate 6 | **G** | the Gate 6 matched options (`cases/genx_3zone/genx_matched_options.csv`), unchanged |
+
+## Growth variant (ASSUMED stage data, both models; reported — judging it is an owner decision)
+`cases/genx_3zone_ms_growth` (+ `_growth_myopic`): every GenX number of the example, plus stage demand = 1.0 / 1.15 / 1.30 × the
+stage-1 demand (uniform; `load_by_year.csv`, so the perfect case is formulation F-0.8 and loads today) and investment-cost
+multipliers by stage — gas CC 1 / 1 / 1, wind 1 / 0.90 / 0.85, solar 1 / 0.80 / 0.70, battery 1 / 0.75 / 0.65
+(`stage_cost_multipliers.csv`; FOM unchanged). GenX's stage files get the same demand factor (through our period demand) and the same
+`Inv_Cost` multipliers (`make_genx_ms_case.py`). All `assumed / low` with a banner; not GenX data, not a forecast. This is the
+gate-8.md q11 idea (assumed stage data) applied on top of the existing example instead of `genx_3zone`. Results: `growth_myopic/`,
+`growth_perfect/`.
 
 ## Our cases
 - `cases/genx_3zone_ms` (perfect; rows 1–7, 9, 10, 12) and `cases/genx_3zone_ms_myopic` (row 8), written by
