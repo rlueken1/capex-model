@@ -22,8 +22,10 @@ Judged (tolerances are constants below, not parameters):
      C4 objective effect of all build differences <= 0.5 % (the "unexplained" fail line).
   P  preconditions: GenX pin, tolerance and Can_Retire of the run; stage demand GenX = ours; omega_p = DF_p x OPEXMULT_p;
      fixed columns hold the fixed values; our health checks have no fail.
-Diagnostic (reported): our stage LP on GenX's own history (earlier vintages fixed at GenX's myopic builds); GenX's final forward
-pass total rebuilt from its stage costs vs our evaluation of the same builds.
+Diagnostic (reported, section D): our stage LP on GenX's own history (earlier vintages fixed at GenX's myopic builds), with our
+per-vintage duration rows and with GenX's rule (bounds on total capacity); GenX's final forward pass total rebuilt from its stage
+costs vs our evaluation of the same builds; where a price differs at equal capacity, the dual interval of that zone-hour in
+our LP (one-sided derivatives): a GenX price inside it is another optimal dual, i.e. the price is not unique.
 
 This file imports the model as a library; the only model function it relies on for fixing builds is
 `multiyear.foresight.evaluation_case` / `window_case`, and row P checks the solved columns against the fixed values itself.
@@ -56,6 +58,8 @@ UNEXPLAINED_FAIL_OBJ = 0.005
 TOL_NEG = 1e-7            # Z(x fixed) >= Z* - 1e-7 Z*  (an LP optimum cannot be beaten by a fixed point)
 TOL_FIX_MW = 1e-6
 TOL_DEMAND_MW = 1e-6
+PRICE_DELTA_MW = 0.01      # demand step of the one-sided price derivatives (section D)
+MAX_INTERVAL_HOURS = 12    # the interval diagnostic is run for at most this many zone-hours per stage
 GENX_COMMIT = "c1000b9ce47d9c2bb616bf6914b7664f1bced6d0"
 BLOCKS = ("x", "xP", "xE")
 
@@ -221,8 +225,9 @@ class Rows:
 
 
 def compare_stage(rows: Rows, mode: str, section: str, p: int, year: int, o: dict, g: dict, gx: GenxRun, mult: float,
-                  zone_of: dict[int, str], judged: bool) -> None:
-    """Capacity, energy and price rows of one stage (Gate 6 metric code, per stage)."""
+                  zone_of: dict[int, str], judged: bool) -> dict:
+    """Capacity, energy and price rows of one stage (Gate 6 metric code, per stage). Returns the price sums per zone (for the
+    present-value mean over stages), the hours whose price differs and the largest build difference."""
     tol_cap, tol_e = TOL_CAP_FRAC_PEAK * o["peak"], TOL_ENERGY_FRAC_LOAD * o["load"]
     rows.add(mode, section, "stage_peak_load_mw", p, "system", o["peak"], float(g["demand"].sum(axis=1).max()), TOL_DEMAND_MW, note="info", status="INFO")
     for rid in g["cap"].index:
@@ -238,6 +243,9 @@ def compare_stage(rows: Rows, mode: str, section: str, p: int, year: int, o: dic
     rows.add(mode, section, "unserved_mwh", p, "system", o["use"], float(g["nse"].drop("Total", errors="ignore").sum()), tol_e, judged=False,
              note="reported")
     du = g["duals"].join(gx.tmap)
+    out = {"sums": {}, "mismatch": [], "build_diff": float(max(
+        max(abs(float(o["mw"].get(r, 0.0)) - float(g["cap"].loc[r, "EndCap"])) for r in g["cap"].index),
+        max(abs(float(o["mwh"].get(r, 0.0)) - float(g["cap"].loc[r, "EndEnergyCap"])) for r in g["cap"].index)))}
     for zi, z in zone_of.items():
         price_g = (du[f"dual_z{zi}"] * 1000.0 / (du["omega"] * mult)).to_numpy()
         key = pd.MultiIndex.from_arrays([[z] * len(du), du["period"], du["t"]])
@@ -246,11 +254,76 @@ def compare_stage(rows: Rows, mode: str, section: str, p: int, year: int, o: dic
         assert np.allclose(w, du["omega"].to_numpy()), "GenX hour weights differ from ours"
         for name, ww in (("time_weighted", w), ("load_weighted", w * dem)):
             mo, mg = float((po * ww).sum() / ww.sum()), float((price_g * ww).sum() / ww.sum())
+            out["sums"][(name, z)] = (float((po * ww).sum()), float((price_g * ww).sum()), float(ww.sum()))
             rows.add(mode, section, f"mean_price_{name}_usd_mwh", p, z, mo, mg, TOL_PRICE_REL * abs(mg), judged=judged,
                      note=f"rel diff {abs(mo - mg) / abs(mg):.3e}; tol rel {TOL_PRICE_REL:g}")
         dd = np.abs(po - price_g)
-        rows.add(mode, section, "hourly_price_mismatch_hours", p, z, float((dd > 1e-6 * max(1.0, np.abs(price_g).mean())).sum()), 0.0, 0.0,
+        off = dd > 1e-6 * max(1.0, np.abs(price_g).mean())
+        rows.add(mode, section, "hourly_price_mismatch_hours", p, z, float(off.sum()), 0.0, 0.0,
                  status="INFO", note=f"of {len(dd)} model hours; max |diff| {dd.max():.3e} $/MWh")
+        out["mismatch"] += [(z, du["period"].iloc[i], int(du["t"].iloc[i]), float(po[i]), float(price_g[i]), float(w[i])) for i in np.flatnonzero(off)]
+    return out
+
+
+def price_intervals(rows: Rows, mode: str, p: int, case, z_lp: float, omega: float, k: int, mismatch: list, what: str) -> None:
+    """Section D, for a stage whose price differs from GenX's in some hours although the capacities are the same: the price of a
+    zone-hour is a subgradient of the LP cost in that hour's demand, so every optimal dual lies in [left, right derivative]. Both
+    are measured here by two solves of `case` (model year position k = the stage) with the demand of that zone-hour moved by
+    -/+ PRICE_DELTA_MW; a GenX price inside the interval is another optimal dual of the same LP (non-unique price), outside it is
+    a real difference."""
+    my = case.my
+    for z, period, t, po, pg, weight in mismatch:
+        zi, pi = case.zones.index(z), case.periods.index(period)
+        v = []
+        for sign in (-1.0, 1.0):
+            dem = my.cases[k].demand.copy()
+            dem[zi, pi, t - 1] += sign * PRICE_DELTA_MW
+            cases = tuple(replace(c, demand=dem) if i == k else c for i, c in enumerate(my.cases))
+            v.append(solve(replace(case, my=replace(my, cases=cases))).z_lp)
+        lo, hi = (z_lp - v[0]) / (omega * PRICE_DELTA_MW * weight), (v[1] - z_lp) / (omega * PRICE_DELTA_MW * weight)
+        slack = 1e-4 * max(1.0, abs(pg))
+        inside = lo - slack <= pg <= hi + slack and lo - slack <= po <= hi + slack
+        rows.add(mode, "D", "hourly_price_inside_our_dual_interval", p, f"{z}:{period}:{t}", po, pg, hi - lo, judged=False,
+                 status="ok" if inside else "DIFF",
+                 note=f"{what}: price interval of this zone-hour [{lo:.4f}, {hi:.4f}] $/MWh (one-sided derivatives, demand -/+ {PRICE_DELTA_MW} MW); "
+                      + ("both prices are optimal duals: the price is not unique" if inside else "a price outside the interval is a real difference"))
+
+
+def stage_dispatch_prices(rows: Rows, case_pf, gx: GenxRun, xg: dict[str, np.ndarray], zone_of: dict[int, str]) -> None:
+    """Section D, perfect mode, run when a reported stage price is outside the tolerance. GenX's DDP stage-p prices are duals of
+    the stage-p problem (conventions.md row 11), not of the one perfect-foresight LP. Whatever the cuts are, they must be optimal
+    duals of the stage-p DISPATCH at GenX's own capacity (with capacity through stage p fixed, the stage does not see the
+    future). Our counterpart: the one-year LP of stage p with every vintage up to p fixed at GenX's DDP builds. Its prices are
+    compared with GenX's; hours that still differ get the dual-interval test."""
+    from capex import run
+    from capex.audit import report
+    from capex.multiyear.audit import year_view
+    from capex.multiyear.foresight import Window, window_case
+    my = no_duration(case_pf).my if duration_clips(case_pf, xg)[0] else case_pf.my
+    base = replace(case_pf, my=my)
+    n = len(my.cfg.years)
+    for p, year in enumerate(my.cfg.years, start=1):
+        g = gx.stage(p)
+        df, opx = gx.multiplier(p)
+        carried = {b: np.where(np.arange(len(my.vintages))[None, :] < p, xg[b], np.nan) for b in BLOCKS}
+        stage = window_case(base, Window(p, p - 1, p - 1, my.cfg.years[p - 1:p], p == n), carried)
+        sv = solve(stage)
+        view = year_view(sv, 0)
+        zh = run.output_tables(view, report.HealthReport(checks=pd.DataFrame(), audit=report.run_audit(view, whole_lp=False)))["zone_hourly"]
+        zh = zh.set_index(["zone", "period", "t"])
+        du, mismatch = g["duals"].join(gx.tmap), []
+        for zi, z in zone_of.items():
+            pg = (du[f"dual_z{zi}"] * 1000.0 / (du["omega"] * df * opx)).to_numpy()
+            a = zh.reindex(pd.MultiIndex.from_arrays([[z] * len(du), du["period"], du["t"]]))
+            w, po = a["weight_hours"].to_numpy(), a["lmp_usd_mwh"].to_numpy()
+            mo, mg = float((po * w).sum() / w.sum()), float((pg * w).sum() / w.sum())
+            off = np.abs(po - pg) > 1e-6 * max(1.0, np.abs(pg).mean())
+            rows.add("perfect", "D", "dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh", p, z, mo, mg, TOL_PRICE_REL * abs(mg), status="INFO",
+                     note=f"rel diff {abs(mo - mg) / abs(mg):.3e}; ours = price of our one-year LP of {year} with all capacity fixed at GenX's "
+                          f"DDP builds; {int(off.sum())} of {len(off)} hours differ")
+            mismatch += [(z, du["period"].iloc[i], int(du["t"].iloc[i]), float(po[i]), float(pg[i]), float(w[i])) for i in np.flatnonzero(off)]
+        if 0 < len(mismatch) <= 2 * MAX_INTERVAL_HOURS:
+            price_intervals(rows, "perfect", p, stage, sv.z_lp, float(my.omega[p - 1]), 0, mismatch, f"our dispatch LP of {year} at GenX's capacity")
 
 
 def preconditions(rows: Rows, mode: str, gx: GenxRun, my, tables: dict, zone_of: dict[int, str]) -> None:
@@ -281,7 +354,7 @@ def preconditions(rows: Rows, mode: str, gx: GenxRun, my, tables: dict, zone_of:
 
 
 # ------------------------------------------------------------------------------------------------- the judge
-def judge(variant: str, genx_root: Path) -> tuple[pd.DataFrame, dict]:
+def judge(variant: str, genx_root: Path, cases_root: Path) -> tuple[pd.DataFrame, dict]:
     from capex.audit.report import health_report
     from capex.data import load_case
     from capex.multiyear.chain import totals
@@ -290,9 +363,9 @@ def judge(variant: str, genx_root: Path) -> tuple[pd.DataFrame, dict]:
 
     case_id, prefix = VARIANTS[variant]
     rows = Rows(case_id)
-    case_pf = load_case(REPO / "cases" / case_id)
-    case_my = load_case(REPO / "cases" / f"{case_id}_myopic")
-    res = pd.read_csv(REPO / "cases" / case_id / "resources.csv")
+    case_pf = load_case(cases_root / case_id)
+    case_my = load_case(cases_root / f"{case_id}_myopic")
+    res = pd.read_csv(cases_root / case_id / "resources.csv")
     gname = dict(zip(res["x_genx_name"], res["resource_id"]))
     gx_my, gx_pf = GenxRun(genx_root / f"{prefix}myopic", gname), GenxRun(genx_root / f"{prefix}perfect", gname)
     zid = gx_my.stage(1)["zone"]
@@ -318,14 +391,24 @@ def judge(variant: str, genx_root: Path) -> tuple[pd.DataFrame, dict]:
     rows.add("perfect", "B", "z_pf_inside_ddp_bracket_usd", "", "", z_pf, b["lb"], 0.0, status="PASS" if lo <= z_pf <= hi else "FAIL",
              diff=z_pf - b["lb"], note=f"bracket [{lo:.2f}, {hi:.2f}]; position (Z-LB)/(UB-LB) = {(z_pf - b['lb']) / (b['ub'] - b['lb']):.4f}; "
                                        f"Z/LB-1 = {z_pf / b['lb'] - 1:.3e}, Z/UB-1 = {z_pf / b['ub'] - 1:.3e}")
-    final = 0.0
+    final, pv_sums = 0.0, {}
     for p, year in enumerate(years, start=1):
         g = gx_pf.stage(p)
         df, opx = gx_pf.multiplier(p)
         final += df * opx * float(g["costs"]["cTotal"])
-        compare_stage(rows, "perfect", "B", p, year, our_year(t_pf, year), g, gx_pf, df * opx, zone_of, judged=False)
+        cs = compare_stage(rows, "perfect", "B", p, year, our_year(t_pf, year), g, gx_pf, df * opx, zone_of, judged=False)
+        for key, (so, sg, sw) in cs["sums"].items():
+            acc = pv_sums.setdefault(key, [0.0, 0.0, 0.0])
+            acc[0], acc[1], acc[2] = acc[0] + df * opx * so, acc[1] + df * opx * sg, acc[2] + df * opx * sw
+    for (name, z), (so, sg, sw) in pv_sums.items():
+        rows.add("perfect", "B", f"pv_mean_price_{name}_usd_mwh", "all", z, so / sw, sg / sw, TOL_PRICE_REL * abs(sg / sw), judged=False,
+                 note=f"rel diff {abs(so - sg) / abs(sg):.3e}; stages weighted by omega_p (conventions.md row 11, open point 3: the split of "
+                      "scarcity rent between stages need not be unique, the present-value sum is)")
     rows.add("perfect", "B", "genx_final_pass_total_usd", "", "", z_pf, final, TOL_OBJ_REL * final, judged=False,
              note="GenX: sum_p DF_p x OPEXMULT_p x cTotal_p of the final forward pass (rebuilt here); reported")
+
+    if any(r["status"] == "DIFF" and r["metric"].startswith("mean_price") for r in rows.rows):
+        stage_dispatch_prices(rows, case_pf, gx_pf, xhat_from_genx(case_pf, gx_pf), zone_of)
 
     # ---- our myopic chain (twin case, GenX's annual cost table)
     chain = run_chain(case_my)
@@ -347,7 +430,9 @@ def judge(variant: str, genx_root: Path) -> tuple[pd.DataFrame, dict]:
         zo, zg = w.solved.z_lp / omega + fom, float(g["costs"]["cTotal"])
         rows.add("myopic", "A", "stage_objective_usd_yr", p, "system", zo, zg, TOL_OBJ_REL * zg,
                  note=f"rel diff {abs(zo - zg) / zg:.3e}; ours = Z(W_p)/omega_p {w.solved.z_lp / omega:.2f} + FOM of earlier vintages {fom:.2f}")
-        compare_stage(rows, "myopic", "A", p, year, our_year(w.health.audit.tables, year), g, gx_my, 1.0, zone_of, judged=True)
+        cs = compare_stage(rows, "myopic", "A", p, year, our_year(w.health.audit.tables, year), g, gx_my, 1.0, zone_of, judged=True)
+        if cs["mismatch"] and cs["build_diff"] <= TOL_FIX_MW and len(cs["mismatch"]) <= MAX_INTERVAL_HOURS:
+            price_intervals(rows, "myopic", p, w.solved.case, w.solved.z_lp, omega, 0, cs["mismatch"], "our stage LP")
         carried = {n: np.where(np.arange(len(my.vintages))[None, :] < p - 1, xg_my[n], np.nan) for n in BLOCKS}
         svh = solve(window_case(case_my, window, carried)) if p > 1 else w.solved
         fomg = sum(float(np.nansum(xg_my[n][:, :p - 1].sum(axis=1) * g["fom_mwh" if n == "xE" else "fom_mw"].reindex(my.builds[n].ids).fillna(0.0).to_numpy()))
@@ -443,6 +528,7 @@ def verdict(df: pd.DataFrame, summary: dict) -> str:
              "Rules: docs/gates/gate-8.md section 6, docs/benchmarks.md G8 (d). PASS / FAIL = judged row; ok / DIFF = reported row "
              "inside / outside the myopic tolerance (a DIFF needs an explanation, it is not a fail); INFO = listed.", "",
              "| section | mode | PASS | FAIL | ok | DIFF | INFO |", "|---|---|---|---|---|---|---|"]
+    df = df.assign(stage=df["stage"].astype(str))
     for (sec, mode), part in df.groupby(["section", "mode"], sort=True):
         c = part["status"].value_counts()
         lines.append(f"| {sec} {sections[sec]} | {mode} | " + " | ".join(str(int(c.get(s, 0))) for s in ("PASS", "FAIL", "ok", "DIFF", "INFO")) + " |")
@@ -451,7 +537,7 @@ def verdict(df: pd.DataFrame, summary: dict) -> str:
     lines += ["## Key numbers ($ present value unless noted)", "```"] + [f"{k:28s} {fmt(v)}" for k, v in summary.items()] + ["```", ""]
     for title, sel in (("Failing judged rows", df["status"] == "FAIL"), ("Reported differences (DIFF)", df["status"] == "DIFF")):
         lines += [f"## {title}", ""] + (table(df[sel]) if sel.any() else ["none"]) + [""]
-    key = df["metric"].str.startswith(("stage_objective", "z_pf", "ddp_", "C", "genx_final", "mean_price_time", "ours_health")) | (df["section"] == "P")
+    key = df["metric"].str.startswith(("stage_objective", "z_pf", "ddp_", "C", "genx_final", "mean_price_time", "pv_mean_price", "hourly_price_inside", "dispatch_at_genx", "ours_health")) | (df["section"] == "P")
     lines += ["## Objective, bracket, cross-evaluation, prices and preconditions", ""] + table(df[key]) + [""]
     lines += ["## Capacity and energy rows with a non-zero value", ""]
     cap = df["metric"].isin(["capacity_end_mw", "capacity_end_mwh", "energy_mwh"]) & ((df["ours"].abs() > 1e-6) | (df["genx"].abs() > 1e-6))
@@ -463,12 +549,13 @@ def main() -> int:
     ap.add_argument("--variant", choices=sorted(VARIANTS), required=True)
     ap.add_argument("--genx-root", type=Path, default=GENX_ROOT)
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--cases-root", type=Path, default=REPO / "cases", help="for a provisional run on a scratch copy of the cases")
     a = ap.parse_args()
     out = a.out or GENX_ROOT / "judge" / a.variant
     out.mkdir(parents=True, exist_ok=True)
     from capex.errors import DataError
     try:
-        df, summary = judge(a.variant, a.genx_root)
+        df, summary = judge(a.variant, a.genx_root, a.cases_root)
     except DataError as err:
         (out / "verdict.md").write_text(f"# G8-9 judge: {VARIANTS[a.variant][0]} ({a.variant})\n\n**NOT RUN**: our case does not load: {err}\n")
         print(f"NOT RUN: {err}")

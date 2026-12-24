@@ -5,7 +5,7 @@ Rules: docs/gates/gate-8.md section 6, docs/benchmarks.md G8 (d). PASS / FAIL = 
 | section | mode | PASS | FAIL | ok | DIFF | INFO |
 |---|---|---|---|---|---|---|
 | A myopic per stage | myopic | 84 | 0 | 5 | 0 | 12 |
-| B perfect (bracket judged; stage tables reported) | perfect | 2 | 0 | 86 | 0 | 12 |
+| B perfect (bracket judged; stage tables reported) | perfect | 2 | 0 | 92 | 0 | 12 |
 | C cross-evaluation | both | 1 | 0 | 0 | 0 | 0 |
 | C cross-evaluation | myopic | 4 | 0 | 2 | 0 | 0 |
 | C cross-evaluation | perfect | 1 | 0 | 2 | 0 | 0 |
@@ -75,6 +75,12 @@ none
 | perfect | B | mean_price_time_weighted_usd_mwh | 3 | ma | 34.154254 | 34.154254 | 1.4210855e-14 | 0.34154254 | ok | rel diff 4.161e-16; tol rel 0.01 |
 | perfect | B | mean_price_time_weighted_usd_mwh | 3 | ct | 30.498706 | 30.47696 | 0.021745473 | 0.3047696 | ok | rel diff 7.135e-04; tol rel 0.01 |
 | perfect | B | mean_price_time_weighted_usd_mwh | 3 | me | 34.072145 | 34.072145 | -1.1368684e-13 | 0.34072145 | ok | rel diff 3.337e-15; tol rel 0.01 |
+| perfect | B | pv_mean_price_time_weighted_usd_mwh | all | ma | 32.808279 | 32.808279 | 7.1054274e-15 | 0.32808279 | ok | rel diff 3.807e-16; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is) |
+| perfect | B | pv_mean_price_load_weighted_usd_mwh | all | ma | 38.473349 | 38.473523 | -0.00017393071 | 0.38473523 | ok | rel diff 4.521e-06; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is) |
+| perfect | B | pv_mean_price_time_weighted_usd_mwh | all | ct | 29.739717 | 29.730593 | 0.0091240696 | 0.29730593 | ok | rel diff 3.069e-04; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is) |
+| perfect | B | pv_mean_price_load_weighted_usd_mwh | all | ct | 35.28056 | 35.26915 | 0.011409436 | 0.3526915 | ok | rel diff 3.235e-04; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is) |
+| perfect | B | pv_mean_price_time_weighted_usd_mwh | all | me | 33.652351 | 33.652351 | -2.1316282e-14 | 0.33652351 | ok | rel diff 5.568e-16; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is) |
+| perfect | B | pv_mean_price_load_weighted_usd_mwh | all | me | 39.919182 | 39.919349 | -0.00016641297 | 0.39919349 | ok | rel diff 4.169e-06; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is) |
 | perfect | B | genx_final_pass_total_usd |  |  | 8.2336481e+10 | 8.2336492e+10 | -10613.907 | 82336492 | ok | GenX: sum_p DF_p x OPEXMULT_p x cTotal_p of the final forward pass (rebuilt here); reported |
 | myopic | P | ours_health_fail_count |  |  | 0 | 0 | 0 | 0 | PASS | chain health (windows worst, my.chain, my.regret_sign, my.fingerprint, my.window_feasible) |
 | myopic | P | genx_commit_is_pin |  |  | 1 | 1 | 0 | 0 | PASS |  |
