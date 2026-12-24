@@ -28,12 +28,12 @@ def _rel(value: np.ndarray, expected: np.ndarray) -> float:
 def weights(sv: Solved, own: Recomputed) -> dict:
     """(a) sum w = D/3 (window rule: <=) and the `use` objective coefficient = omega_y w_p VOLL."""
     case = sv.case
-    total, target = float(np.sum(case.w)), days_in_year(case.model_year) / 3
-    window = case.ts is None and total < target and bool((case.w == 1.0).all())
-    identity = 0.0 if window else abs(total - target) / target
+    w, target = np.stack([c.w for c in case.my.cases]), days_in_year(case.model_year) / 3      # w_{y,p} (7.0.12 item 3)
+    window = case.ts is None and bool((w.sum(axis=1) < target).all()) and bool((w == 1.0).all())
+    identity = 0.0 if window else float(np.abs(w.sum(axis=1) - target).max()) / target
     block = sv.lp.cols["use"]
     used = block.view(sv.lp.c * sv.lp.col_scale) / (sv.lp.scaling.k_c * sv.lp.scaling.s_obj)
-    expected = (own.omega[:, None] * case.w[None, :])[None, :, :, None] * case.voll
+    expected = (own.omega[:, None] * w)[None, :, :, None] * case.voll
     worst = max(identity, _rel(used, np.broadcast_to(expected, used.shape)))
     return report._check("my.weights", "my", worst, TOL_WEIGHT, "sum w = D/3 and use coefficient = omega w VOLL")
 

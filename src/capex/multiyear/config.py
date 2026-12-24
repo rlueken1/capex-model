@@ -11,6 +11,7 @@ SWITCH_KEYS = ("my.mode",) + SUB_KEYS
 VERSIONS = ("F-0.8", "F-0.9")
 F09_VERSIONS = ("F-0.9",)
 F09_KEYS = ("my.foresight_window", "my.regret")                       # keys that need an F-0.9 case
+HOURLY_BY_YEAR = "load_hourly_by_year"                               # optional F-0.9 table (7.0.12 item 4; data-schema 3.8)
 F09_VALUES = {"my.foresight": ("myopic", "rolling"), "my.ts": ("per_year",)}    # values that need an F-0.9 case
 
 
@@ -23,6 +24,12 @@ class MyConfig:
     foresight: str = "perfect"
     window: int | None = None          # look-ahead k in model years (myopic: 1); None under perfect foresight
     regret: bool = True                # also solve the perfect-foresight and the evaluation LP (7.0.11 item 4)
+    ts: str = "shared"                 # `shared` periods (7.0.4) or the transform `per_year` (7.0.12)
+    perpetual_annuity: bool = False    # F-0.9 perpetuity rule (7.0.5, F8-0-5); False keeps the F-0.8 coefficients (A10)
+
+    @property
+    def per_year(self) -> bool:
+        return self.ts == "per_year"
 
 
 def _int(value) -> bool:
@@ -94,9 +101,23 @@ def read_config(manifest: dict) -> MyConfig | None:
     eoh = _choice(switches, "my.eoh", ("truncate", "perpetuity"))
     if eoh == "perpetuity" and rho <= 0:
         raise DataError("switch my.eoh = perpetuity needs my.discount_rate > 0")
-    if eoh == "perpetuity" and manifest["formulation_version"] in F09_VERSIONS:
-        raise DataError("switch my.eoh = perpetuity in an F-0.9 case (formulation 7.0.5, F8-0-5 rule) is not built yet (G8-6)")
     foresight = _choice(switches, "my.foresight", ("perfect", "myopic", "rolling"))
-    if _choice(switches, "my.ts", ("shared", "per_year")) == "per_year":
-        raise DataError("switch my.ts = per_year (formulation 7.0.12) is not built yet (G8-6)")
-    return MyConfig(years, tail, float(rho), eoh, foresight, _window(switches, foresight), _regret(switches, foresight))
+    ts = _choice(switches, "my.ts", ("shared", "per_year"))
+    if ts == "per_year" and switches.get("ts.mode", "full_blocks") != "clustered":
+        raise DataError("switch my.ts = per_year requires ts.mode = clustered (formulation 7.0.12)")
+    return MyConfig(years, tail, float(rho), eoh, foresight, _window(switches, foresight), _regret(switches, foresight), ts,
+                    eoh == "perpetuity" and manifest["formulation_version"] in F09_VERSIONS)
+
+
+def check_load_tables(manifest: dict, multi: bool) -> None:
+    """`load_hourly_by_year` needs `my.mode = multi` and an F-0.9 case, and `multi` needs exactly one of the two
+    load-by-year tables (7.0.12 item 4; data-schema section 6 rule 14)."""
+    listed = manifest["tables"]
+    hourly, scalar = HOURLY_BY_YEAR in listed, "load_by_year" in listed
+    if hourly and not multi:
+        raise DataError(f"table {HOURLY_BY_YEAR} is valid only with my.mode = multi")
+    if hourly and manifest["formulation_version"] not in F09_VERSIONS:
+        raise DataError(f"table {HOURLY_BY_YEAR} requires formulation_version in {F09_VERSIONS}")
+    if multi and hourly == scalar:
+        raise DataError(f"my.mode = multi needs exactly one of the tables load_by_year, {HOURLY_BY_YEAR} "
+                        f"(listed: {'both' if hourly else 'neither'})")

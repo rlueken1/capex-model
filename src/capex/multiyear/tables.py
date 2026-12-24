@@ -79,16 +79,18 @@ def _family_investment(my: MultiYear, b: Builds, x: np.ndarray) -> tuple[np.ndar
     not charged to this LP."""
     cfg = my.cfg
     annual, charged, inv, inv_pv, fom, fom_pv = (np.zeros(b.k0.shape) for _ in range(6))
+    endless = cfg.perpetual_annuity and np.isinf(my.spans[-1])        # F-0.9 perpetuity rule (7.0.5)
     for i, j in zip(*np.nonzero(x * (b.ann + b.fom))):
         v, ann, om = my.vintages[j], b.ann[i, j] * x[i, j], b.fom[i, j] * x[i, j]
         own = 0.0 if b.sunk[i, j] else 1.0
+        paying = np.inf if endless and b.survival[i, j, -1] else b.life_econ[i]      # years of annuity from v
         for k, (start, span) in enumerate(zip(cfg.years, my.spans)):
             first = max(start, v)
-            paid = int(min(start + span, v + b.life_econ[i]) - first)
-            if paid > 0 and own:
+            paid = min(start + span, v + paying) - first
+            if paid > 0 and own and ann:
                 inv[i, k] += ann * paid
-                inv_pv[i, k] += ann * econ.pv_factor(cfg.rho, first, paid, my.base_year)
-            if v <= start < v + b.life_econ[i]:
+                inv_pv[i, k] += ann * _pv_years(cfg.rho, first, paid, my.base_year)
+            if v <= start < v + paying:
                 annual[i, k] += ann
                 charged[i, k] += own * ann
             if b.survival[i, j, k]:
@@ -97,6 +99,11 @@ def _family_investment(my: MultiYear, b: Builds, x: np.ndarray) -> tuple[np.ndar
                 fom[i, k] += own * om * my.spans[k] if om else 0.0
                 fom_pv[i, k] += own * om * my.omega[k]
     return annual, charged, inv, inv_pv, fom, fom_pv
+
+
+def _pv_years(rho: float, first: int, paid: float, base: int) -> float:
+    """PV of one unit a year for `paid` years from `first` (for ever when infinite)."""
+    return econ.pv_perpetuity(rho, first, base) if np.isinf(paid) else econ.pv_factor(rho, first, int(paid), base)
 
 
 def investment(my: MultiYear, x: dict[str, np.ndarray]) -> Investment:

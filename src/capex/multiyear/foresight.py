@@ -127,7 +127,7 @@ def _window_builds(my: MultiYear, window: Window, axis: tuple[int, ...], xhat: n
     pva, omega_life = np.zeros(fixed.shape), np.zeros(fixed.shape)
     for i, j in zip(*np.nonzero(b.candidate[:, None] & present)):
         omega_life[i, j] = sum(o for o, s in zip(omega, survival[i, j]) if s)
-        pva[i, j] = annuity_pv(my.cfg.rho, axis[j], b.life_econ[i], t_end, my.base_year)
+        pva[i, j] = annuity_pv(my.cfg, axis[j], b.life_econ[i], t_end, my.base_year, bool(survival[i, j, -1]))
     cost = sunk_cost(np.where(fixed, b.cost[:, pos], b.ann[:, pos] * pva + b.fom[:, pos] * omega_life), fixed)
     return replace(b, xmax=np.where(fixed, xhat[:, pos], b.xmax[:, pos]), ann=b.ann[:, pos], fom=b.fom[:, pos],
                    pva=np.where(fixed, 0.0, pva), omega_life=omega_life, cost=cost, survival=survival, k0=b.k0[:, years],
@@ -225,10 +225,10 @@ def _decide(xhat: dict[str, np.ndarray], my: MultiYear, sv: Solved, years: tuple
     return out
 
 
-def _input_fingerprint(sv: Solved) -> str:
-    """The 8.10 hash of inputs and code alone (`run.json` `input_fingerprint`)."""
+def _input_fingerprint(case: Case, sv: Solved) -> str:
+    """The 8.10 hash of inputs and code alone (`run.json` `input_fingerprint`), on the whole case: every year's periods."""
     s = sv.lp.scaling
-    return run_fingerprint(sv.case, sv.sol, {"k_p": s.k_p, "k_c": s.k_c, "s_obj": s.s_obj}, valid=True).sha256
+    return run_fingerprint(case, sv.sol, {"k_p": s.k_p, "k_c": s.k_c, "s_obj": s.s_obj}, valid=True).sha256
 
 
 def _solve(case: Case) -> tuple[Solved, perf.Stages]:
@@ -256,7 +256,7 @@ def run_chain(case: Case) -> Chain:
             stopped = Infeasible(window, year, deficit)
             break
         sv, stages = _solve(wcase)
-        input_sha = input_sha or _input_fingerprint(sv)
+        input_sha = input_sha or _input_fingerprint(case, sv)
         with stages.stage("audit"):
             health = health_report(sv)
         decided = decided_years(window)

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from ..data import MY_TABLES, PROVENANCE_TABLES, Case
+from ..data import HOURLY_BY_YEAR, MY_TABLES, PROV, PROVENANCE_TABLES, Case
 from ..prm import TABLES as PRM_TABLES
 
 
@@ -80,13 +80,22 @@ def run_header(case: Case, run_id: str, fingerprint: str) -> list[str]:
     return lines + ([TOY_BANNER] if is_toy(case) else [])
 
 
+def hourly_summary(table: pd.DataFrame) -> pd.DataFrame:
+    """`load_hourly_by_year` by zone, year and provenance: hours, energy and peak (the table itself is a case input file)."""
+    by = table.groupby(["zone", "year", *PROV], sort=True)["demand_mw"]
+    return by.agg(hours="size", energy_mwh="sum", peak_mw="max").reset_index()
+
+
 def assumptions_book(case: Case, run_id: str, fingerprint: str) -> str:
     """Markdown assumptions book for one run."""
     sections = [("Provenance mix by parameter family", provenance_mix(case)), ("Dollar-year conversions to base "
                 f"{case.base_dollar_year}$", case.conversions), ("Annualization table (formulation 5.2)",
                 case.annualization), ("Counts", counts(case))]
     if case.my is not None:
-        sections += [(f"Year table {name} (formulation 7.0.8)", case.tables[name]) for name in MY_TABLES]
+        sections += [(f"Year table {name} (formulation 7.0.8)", case.tables[name]) for name in MY_TABLES if name in case.tables]
+        if HOURLY_BY_YEAR in case.tables:
+            sections.append((f"Year table {HOURLY_BY_YEAR} (formulation 7.0.12 item 4; summary by zone and year)",
+                             hourly_summary(case.tables[HOURLY_BY_YEAR])))
     if case.prm is not None:
         sections += [(f"Reserve margin table {name} (formulation 7.9.1)", case.tables[name]) for name in PRM_TABLES]
     parts = [f"# Assumptions book: {case.case_id}", "\n".join(run_header(case, run_id, fingerprint))]

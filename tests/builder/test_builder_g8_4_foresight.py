@@ -66,16 +66,24 @@ def test_read_config_foresight_values():
     ("F-0.9", {"my.regret": "on"}),
     ("F-0.9", {"my.foresight": "myopic", "my.regret": "maybe"}),
     ("F-0.9", {"my.foresight": "sometimes"}),
-    ("F-0.9", {"my.ts": "per_year"}),                       # not built until G8-6
-    ("F-0.9", {"my.eoh": "perpetuity"}),                    # F8-0-5 rule: not built until G8-6
+    ("F-0.9", {"my.ts": "per_year"}),                       # needs ts.mode = clustered (7.0.12)
+    ("F-0.8", {"my.ts": "per_year", "ts.mode": "clustered"}),
 ])
 def test_read_config_rejects(version, switches):
     with pytest.raises(DataError):
         read_config(_manifest(version, **switches))
 
 
-def test_f08_perpetuity_still_loads():
-    assert read_config(_manifest("F-0.8", **{"my.eoh": "perpetuity"})).eoh == "perpetuity"
+def test_perpetuity_rule_follows_the_case_version():
+    """G8-6: the F8-0-5 rule only in an F-0.9 case; an F-0.8 case keeps its coefficients (7.0.5, A10)."""
+    old, new = (read_config(_manifest(v, **{"my.eoh": "perpetuity"})) for v in ("F-0.8", "F-0.9"))
+    assert (old.eoh, old.perpetual_annuity) == ("perpetuity", False) and (new.eoh, new.perpetual_annuity) == ("perpetuity", True)
+    assert not read_config(_manifest()).perpetual_annuity
+
+
+def test_per_year_needs_clustered_periods():
+    cfg = read_config(_manifest(**{"my.ts": "per_year", "ts.mode": "clustered"}))
+    assert cfg.per_year and not read_config(_manifest()).per_year
 
 
 def test_ragged_block_members_positions_and_views():

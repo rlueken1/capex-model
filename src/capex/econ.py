@@ -115,6 +115,12 @@ def pv_factor(rho: float, start: int, span: int, base: int) -> float:
     return total
 
 
+def pv_perpetuity(rho: float, start: int, base: int) -> float:
+    """DF(start) (1 + rho) / rho: one unit a year for ever from `start`, evaluated as `pv_factor(rho, start, 1, base)`
+    times (1 + rho) / rho (formulation 7.0.2 omega_N, 7.0.5 F-0.9 perpetuity rule)."""
+    return pv_factor(rho, start, 1, base) * (1.0 + rho) / rho
+
+
 def annualize(overnight: float, r: float, n: float, profile: Sequence[float] | None = None,
               pff: float = 1.0) -> Annuity:
     """ANN(I) = I * kappa * PFF * CRF(r, n) in $/MW-yr (or $/MWh-yr)."""

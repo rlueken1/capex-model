@@ -1,0 +1,150 @@
+"""Hook 18, `ts` family of a multi-year solve (formulation 7.0.12 item 5): the hook-13 checks per model year against the
+year source data, `ts.data_copy` of the hourly table on shared periods, and `my.ts_year`.
+
+The year source data, the load factor s_{z,y} and the peak blocks are rebuilt here from the case tables; nothing is taken
+from the transform (`multiyear.periods`, `ts.profiles`) that the checks judge."""
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import replace
+
+import numpy as np
+import pandas as pd
+
+from ..audit import ts as audit_ts
+from ..audit.solved import Solved
+from ..data import Case, days_in_year
+from ..ts import shoulder as shoulder_mod
+from ..ts.source import Source, read_source
+from .config import HOURLY_BY_YEAR
+
+SNAP = 1e-12
+PEAK_RULES = ("peak_load", "peak_net_load")
+
+
+def _of_year(case: Case, table: str, key: str, column: str, year: int) -> pd.Series:
+    df = case.tables[table]
+    return df[df["year"] == year].set_index(key)[column]
+
+
+def _year_load(case: Case, year: int) -> pd.DataFrame:
+    """D_{z,y,j,h}: the hourly table of the year, or lambda_{z,y} times `load.csv`."""
+    if HOURLY_BY_YEAR in case.tables:
+        hourly = case.tables[HOURLY_BY_YEAR]
+        return hourly.loc[hourly["year"] == year, ["zone", "period_id", "t", "demand_mw"]].reset_index(drop=True)
+    load = case.tables["load"]
+    return load.assign(demand_mw=load["demand_mw"] * load["zone"].map(_of_year(case, "load_by_year", "zone", "load_factor", year)))
+
+
+def year_source(case: Case, year: int) -> dict[str, pd.DataFrame]:
+    """The year source data of 7.0.12 item 1 from the case tables: load, fuel gamma_{f,y} phi and the fleet K0_{r,y}."""
+    out = {**case.tables, "load": _year_load(case, year)}
+    if "fuel_prices" in out:
+        fuel = out["fuel_prices"]
+        gamma = fuel["fuel_hub"].map(_of_year(case, "fuel_by_year", "fuel_hub", "price_factor", year))
+        out["fuel_prices"] = fuel.assign(price_usd_mmbtu=fuel["price_usd_mmbtu"] * gamma)
+    res = out["resources"]
+    out["resources"] = res.assign(k0_mw=res["resource_id"].map(_of_year(case, "existing_by_year", "resource_id", "k0_mw", year)))
+    return out
+
+
+def year_checks(sv: Solved) -> list[pd.DataFrame]:
+    """`my.ts = per_year`: the hook-13 checks of every model year, each against its own year source data."""
+    case = sv.case
+    return [pd.DataFrame(audit_ts.ts_checks(Solved(replace(yc, tables=year_source(case, y)), sv.lp, sv.sol)))
+            for y, yc in zip(case.my.cfg.years, case.my.cases)]
+
+
+def _load_source(case: Case, year: int) -> Source:
+    tables = {"periods": case.tables["periods"], "load": _year_load(case, year)}
+    return read_source(tables, days_in_year(case.model_year), list(case.zones))
+
+
+def _own_factor(total: np.ndarray, pre: np.ndarray, w: np.ndarray, forced: np.ndarray) -> np.ndarray:
+    """s_{z,y} = (T - F) / C of 7.1.6 on the shared periods, with the C = 0 and snap rules."""
+    part = pre.sum(axis=2) * w
+    c, f = part[:, ~forced].sum(axis=1), part[:, forced].sum(axis=1)
+    s = np.divide(total - f, c, out=np.ones(len(c)), where=c != 0)
+    return np.where(np.abs(s - 1.0) <= SNAP, 1.0, s)
+
+
+def _hourly_copy(case: Case, k: int) -> float:
+    """Year k on shared periods with the hourly table: demand vs the year's table on the representative blocks times the
+    audit's s_{z,y} (non-forced periods), and the `ts_rescale` rows of the year vs that factor."""
+    rec, year_case = case.ts, case.my.cases[k]
+    src = _load_source(case, case.my.cfg.years[k])
+    want = src.blocks(src.demand)[0][:, rec.rep_block].copy()
+    forced = (rec.periods["rep_kind"] == "forced").to_numpy()
+    s = np.ones(len(case.zones))
+    if rec.config.clustered and rec.config.rescale_on("load"):
+        s = _own_factor(src.demand.sum(axis=1), want, case.w, forced)
+        written = year_case.ts.rescale.set_index("series")["s_q"].reindex([f"load:{z}" for z in case.zones]).to_numpy(float)
+        want[:, ~forced] *= s[:, None, None]
+        return max(audit_ts._worst(year_case.demand, want), audit_ts._worst(written, s))
+    return audit_ts._worst(year_case.demand, want)
+
+
+def shared_checks(sv: Solved) -> list[dict]:
+    """Shared periods: the hook-13 checks of the case; with `load_hourly_by_year`, `ts.data_copy` also holds every
+    year's demand copy (the worst year is named)."""
+    case = sv.case
+    rows = audit_ts.ts_checks(Solved(case, sv.lp, sv.sol))
+    if HOURLY_BY_YEAR not in case.tables:
+        return rows
+    years = case.my.cfg.years
+    values = [_hourly_copy(case, k) for k in range(len(years))]
+    worst = int(np.argmax(values))
+    base = next(r for r in rows if r["check_id"] == "ts.data_copy")
+    detail = f"{base['detail']}; {HOURLY_BY_YEAR} demand and s_(z,y) {values[worst]:.3g}, worst year {years[worst]}"
+    merged = audit_ts._hard("ts.data_copy", max(base["value"], values[worst]), audit_ts.TOL_COPY, detail)
+    return [merged if r is base else r for r in rows]
+
+
+def _forced(case: Case, periods: pd.DataFrame) -> dict[int, set[str]]:
+    """0-based source block -> forced reasons, read from the rows of `periods_by_year` (block from `source_start_date`)."""
+    first = dt.date(case.model_year, 1, 1)
+    reasons = periods["forced_reason"].fillna("").astype(str)
+    return {(dt.date.fromisoformat(str(d)) - first).days // 3: set(r.split("|")) for d, r in
+            zip(periods["source_start_date"], reasons) if r}
+
+
+def _net_load(case: Case, year: int, load: np.ndarray, avail: Source) -> np.ndarray:
+    """System net load (J, 72): load less the VRE output of the year's exogenous fleet K0_{r,y}."""
+    res = case.tables["resources"]
+    vre = [r for r in res.loc[res["type"] == "VRE", "resource_id"] if r in avail.avail_ids]
+    k0 = _of_year(case, "existing_by_year", "resource_id", "k0_mw", year).reindex(vre).to_numpy(float)
+    return load - avail.blocks(k0 @ avail.avail[[avail.avail_ids.index(r) for r in vre]])[0] if vre else load
+
+
+def _year_mismatches(case: Case, k: int, avail: Source) -> list[str]:
+    """Rules of year k whose periods are not the recomputed blocks, and the weight identity."""
+    year, year_case = case.my.cfg.years[k], case.my.cases[k]
+    cfg, periods = year_case.ts.config, year_case.ts.periods
+    src = _load_source(case, year)
+    load = src.blocks(src.demand.sum(axis=0))[0]
+    net = _net_load(case, year, load, avail)
+    forced = _forced(case, periods)
+    want = {rule: {int(np.argmax(series.max(axis=1)))} if cfg.forced_on(rule) else set()
+            for rule, series in zip(PEAK_RULES, (load, net))}
+    if cfg.shoulder_k > 0:
+        other = {j for j, reasons in forced.items() if reasons != {shoulder_mod.REASON}}
+        want[shoulder_mod.REASON] = set(audit_ts._audit_select(net, other, cfg.shoulder_hours, cfg.shoulder_k).blocks)
+    got = {rule: {j for j, reasons in forced.items() if rule in reasons} for rule in want}
+    bad = [f"{year} {rule}: blocks {sorted(j + 1 for j in got[rule])} vs recomputed {sorted(j + 1 for j in want[rule])}"
+           for rule in want if got[rule] != want[rule]]
+    total = float(periods["weight_blocks"].sum())
+    if abs(total - days_in_year(case.model_year) / 3) > audit_ts.TOL_WEIGHT:
+        bad.append(f"{year} sum of weights {total!r} != D_y/3")
+    return bad
+
+
+def ts_year_check(sv: Solved) -> dict:
+    """`my.ts_year` (hard): in every year the periods with reasons `peak_load`, `peak_net_load` and `shoulder` are the
+    blocks recomputed from the year's load and exogenous fleet, and sum_p w_{y,p} = D_y/3. Value = mismatches."""
+    case = sv.case
+    avail = read_source({k: v for k, v in case.tables.items() if k != "fuel_prices"}, days_in_year(case.model_year),
+                        list(case.zones))
+    bad = [m for k in range(len(case.my.cfg.years)) for m in _year_mismatches(case, k, avail)]
+    detail = "; ".join(bad[:3]) or "forced peak and shoulder blocks and the weight identity hold in every year"
+    return {"check_id": "my.ts_year", "family": "my", "status": "fail" if bad else "pass", "value": float(len(bad)),
+            "tolerance": 0.0, "detail": detail}

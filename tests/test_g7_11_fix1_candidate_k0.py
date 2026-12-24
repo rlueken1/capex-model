@@ -144,8 +144,6 @@ def test_committed_multi_year_case_loads(name):
     version = cfg["formulation_version"]
     if version not in capex.ACCEPTED_FORMULATIONS:      # G8-7: F-0.9 data cases are committed before the F-0.9 loader (G8-4, G8-6)
         pytest.skip(f"Gate 8 (G8-7): {name} declares {version}; this code's loader accepts {capex.ACCEPTED_FORMULATIONS[-1]} at most")
-    if cfg["switches"].get("my.ts") == "per_year" or "load_hourly_by_year" in cfg["tables"]:   # G8-4 reads F-0.9, G8-6 these inputs
-        pytest.skip(f"Gate 8 (G8-6): {name} needs my.ts = per_year or load_hourly_by_year, built after the G8-4 foresight loader")
     assert load_case(CASES / name).my is not None
 
 

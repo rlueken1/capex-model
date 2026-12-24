@@ -77,3 +77,17 @@ def rescale(src: Source, fleet: Fleet, plan: Plan, cfg: TsConfig, w: np.ndarray,
         phi = _scaled(pre.phi, s, forced)
         rows += _rows("fuel", list(src.hubs), s, np.zeros(len(s)), total)
     return replace(pre, demand=demand, avail=avail, phi=phi), pd.DataFrame(rows, columns=RESCALE_COLUMNS)
+
+
+def sample_load(src: Source, rep_block: np.ndarray, forced: np.ndarray, w: np.ndarray, rescaled: bool
+                ) -> tuple[np.ndarray, pd.DataFrame]:
+    """Demand (Z,P,72) of given periods read from another hourly source on the same blocks, and its `ts_rescale` rows
+    (formulation 7.0.12 item 4): the representative block's hours, times the source's own 7.1.6 load factor on the
+    non-forced periods when `rescaled`."""
+    pre = src.blocks(src.demand)[0][:, rep_block]
+    if not rescaled:
+        return pre, pd.DataFrame(columns=RESCALE_COLUMNS)
+    total = src.demand.sum(axis=1)
+    s = factors(total, pre, w, forced)
+    return _scaled(pre, s, forced), pd.DataFrame(_rows("load", list(src.zones), s, np.zeros(len(s)), total),
+                                                 columns=RESCALE_COLUMNS)

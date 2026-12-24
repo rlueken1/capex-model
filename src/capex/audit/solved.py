@@ -89,6 +89,11 @@ class Solved:
         """w_p broadcast to a block's shape (1 for blocks without a period dimension)."""
         if "period" not in block.dims:
             return np.ones(block.shape)
+        if self.case.my is not None and "year" in block.dims:      # w_{y,p} of the year's own periods (7.0.12 item 3)
+            by_year = np.stack([c.w for c in self.case.my.cases])
+            index = [np.newaxis] * len(block.shape)
+            index[block.dims.index("year")], index[block.dims.index("period")] = slice(None), slice(None)
+            return np.broadcast_to(by_year[tuple(index)], block.shape)
         shape = [1] * len(block.shape)
         shape[block.dims.index("period")] = len(self.case.periods)
         return np.broadcast_to(self.case.w.reshape(shape), block.shape)

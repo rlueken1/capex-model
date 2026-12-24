@@ -205,7 +205,7 @@ def _at_limit(sv: Solved, name: str, k: int) -> np.ndarray:
     total = b.k0[:, k] + np.einsum("rv,rv->r", b.survival[:, :, k].astype(float), sv.var(name))
     slack = np.maximum(tol.tol_q_abs_mw, tol.tol_q_rel * total)[:, None, None]
     if name == "x":
-        limit = sv.case.gen.avail * total[:, None, None]
+        limit = my.cases[k].gen.avail * total[:, None, None]
         hit = np.abs(sv.var("g")[:, k] - limit) <= slack
     else:
         limit = np.broadcast_to(total[:, None, None], sv.var("soc")[:, k].shape)
@@ -267,9 +267,10 @@ def _reported(chain: Chain, pv_rent: dict[str, np.ndarray]) -> dict[str, pd.Data
     last = chain.windows[-1].health.audit.tables
     if chain.single:
         return {name: table for name, table in last.items() if name != "health"}
-    keep = CASE_TABLES + (tuple(ts.output_tables(chain.case)) if chain.case.ts is not None else ())
-    out = {name: last[name] if name in keep else _stacked(chain, name) for name in last if name not in OWN_TABLES}
-    return out | {"builds": builds(chain, pv_rent)} | accounting(chain)
+    periods = ts.output_tables(chain.case) if chain.case.ts is not None else {}      # of every case year (7.0.12 item 6)
+    out = {name: last[name] if name in CASE_TABLES else _stacked(chain, name) for name in last
+           if name not in OWN_TABLES + tuple(periods)}
+    return out | periods | {"builds": builds(chain, pv_rent)} | accounting(chain)
 
 
 def chain_tables(chain: Chain, total: Totals) -> dict[str, pd.DataFrame]:

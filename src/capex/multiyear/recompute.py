@@ -11,6 +11,7 @@ import pandas as pd
 from .. import data as D
 from ..audit.build_cert import cost_parts, pv_closed_form
 from ..data import Case
+from .config import F09_VERSIONS
 from .data import BUILD_BLOCKS
 
 # (capex, override, FOM, vintage bound) columns of each build family
@@ -83,6 +84,7 @@ def _family(case: Case, name: str, omega: np.ndarray, t_end: float) -> Family:
     n = lives(case)["n"].reindex(list(b.ids)).to_numpy(float)
     pva, cost = np.zeros(b.cost.shape), np.zeros(b.cost.shape)
     omega_life = np.where(b.candidate[:, None], (survival * omega).sum(axis=2), 0.0)
+    endless = np.isinf(t_end) and case.formulation_version in F09_VERSIONS         # F-0.9 perpetuity rule (7.0.5)
     for i in np.flatnonzero(b.candidate):
         for j, v in enumerate(my.vintages):
             if v not in my.cfg.years:
@@ -90,6 +92,8 @@ def _family(case: Case, name: str, omega: np.ndarray, t_end: float) -> Family:
             a, fom = _vintage_cost(case, name, b.ids[i], v)
             paid = n[i] if np.isinf(t_end) else min(n[i], t_end - v + 1)
             pva[i, j] = pv_closed_form(my.cfg.rho, v, paid, my.base_year)
+            if endless and survival[i, j, -1]:              # alive at the start of y_N: DF(v) (1 + rho) / rho
+                pva[i, j] = pv_closed_form(my.cfg.rho, v, 1, my.base_year) * (1.0 + my.cfg.rho) / my.cfg.rho
             cost[i, j] = a * pva[i, j] + fom * omega_life[i, j]
     return Family(survival, pva, omega_life, cost)
 

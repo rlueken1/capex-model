@@ -513,7 +513,6 @@ def _check_year_periods(per: pd.DataFrame, year: int, select_year: int | None = 
 
 
 # ---------------------------------------------------------------- T8f per_year
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8f_per_year_objective_builds_no_unserved(run):
     r = t8f(run)
     assert r.z == pytest.approx(Z_T8F_PER_YEAR, rel=Z_REL)
@@ -528,7 +527,6 @@ def test_t8f_per_year_objective_builds_no_unserved(run):
         assert _year_pv(pvc, y) == pytest.approx(Z_T8F_YEAR, rel=Z_REL), y
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8f_periods_by_year_columns_rows_and_weight_identity(run):
     r = t8f(run)
     assert not r.has("periods"), "periods_by_year.csv replaces periods.csv under per_year (7.0.12 item 6)"
@@ -543,7 +541,6 @@ def test_t8f_periods_by_year_columns_rows_and_weight_identity(run):
         assert (rows.weight_blocks[rows.rep_kind == "forced"] == 1.0).all()
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8f_periods_by_year_rows_equal_each_single_year_periods_csv(run):
     per = t8f(run).csv("periods_by_year")
     for y in YEARS:
@@ -551,7 +548,6 @@ def test_t8f_periods_by_year_rows_equal_each_single_year_periods_csv(run):
         pd.testing.assert_frame_equal(per[per.year == y].drop(columns="year").reset_index(drop=True), single)
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8f_block_map_rescale_fit_and_meta_carry_the_year(run):
     r = t8f(run)
     bm, rs, fit = r.csv("block_map"), r.csv("ts_rescale"), r.csv("ts_fit")
@@ -575,7 +571,6 @@ def test_t8f_block_map_rescale_fit_and_meta_carry_the_year(run):
         assert sorted(f["reason"] for f in forced) == ["peak_load", "peak_net_load"]
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8f_per_year_health_ts_year_and_every_check_passes(run):
     r = t8f(run)
     for c in ("my.ts_year", "ts.weights", "ts.assignment", "ts.data_copy", "ts.fit", "my.weights", "my.omega", "my.capacity",
@@ -586,7 +581,6 @@ def test_t8f_per_year_health_ts_year_and_every_check_passes(run):
     assert not ids.duplicated().any(), "one health row per check_id = the worst year (7.0.12 item 5)"
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8f_per_year_rents_and_prices_use_the_year_weights(run):
     """n = L = 1 and both builds interior: R_{r,y} = a_r with R = sum_p w_{y,p} sum_t mu (7.0.12 item 3), and the weighted
     price sums give the screening identities: 12 peak hours pay the peaker, all 8,784 hours pay the base unit."""
@@ -604,7 +598,6 @@ def test_t8f_per_year_rents_and_prices_use_the_year_weights(run):
         assert (peak.weight_hours * (peak.lmp_usd_mwh - 80.0)).sum() == pytest.approx(60_000.0, rel=RENT_REL)
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_fingerprint_carries_periods_by_year_sha(run):
     """7.0.12 item 6. F8-5-5: read as the SHA-256 of the `periods_by_year.csv` bytes, as `periods_sha256` is today."""
     r = t8f(run)
@@ -615,7 +608,6 @@ def test_fingerprint_carries_periods_by_year_sha(run):
 
 
 # ---------------------------------------------------------------- T8f shared (hourly table on the case periods)
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8f_shared_misses_the_moved_peak(run):
     r = t8f(run, "shared")
     assert r.z == pytest.approx(Z_T8F_SHARED, rel=Z_REL)
@@ -629,7 +621,6 @@ def test_t8f_shared_misses_the_moved_peak(run):
     assert zh[zh.year == 2026].demand_mw.max() == pytest.approx(100 * S_2026, rel=1e-12)       # no 150 MW hour in 2026
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8f_shared_outputs_keep_periods_csv_and_rescale_per_year(run):
     r = t8f(run, "shared")
     assert r.has("periods") and not r.has("periods_by_year")
@@ -677,7 +668,6 @@ def _same_every_year(cd, cfg):
     set_table(cd, cfg, "load_hourly_by_year", hourly_table({y: year_series(2025) for y in YEARS}), gz=True)
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8e_small_identical_years_per_year_lp_and_z_equal_shared(tmp_path):
     """T8e on the toy (fast tier): the 2025 series in both years -> every year selects the shared periods; LP byte-identical to
     `shared`, Z bit-identical, `periods_by_year` rows = the `periods.csv` rows of `shared`, same `block_map` every year."""
@@ -696,7 +686,6 @@ def test_t8e_small_identical_years_per_year_lp_and_z_equal_shared(tmp_path):
 COLLAPSE = "rts_gmlc_x_my_collapse"
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t8e_collapse_per_year_lp_is_byte_identical_to_shared(tmp_path):
     """T8e (formulation 10): identical data every year -> every year selects the shared periods; LP byte-identical.
     F8-5-2: load and build only (about 1.3 s per case on the F-0.8 code, so fast tier, no `ci` mark); no solve here
@@ -742,7 +731,6 @@ def _scalar_table(factors: dict[int, float]) -> pd.DataFrame:
     return pd.DataFrame([dict(zone="A", year=y, load_factor=lam, **_prov_row()) for y, lam in factors.items()])
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_hourly_table_equal_to_scaled_profile_is_the_scalar_lp_unclustered(tmp_path):
     """T7b (one 72-h period, lambda = 1.0, 1.2, 1.4): the hourly table lambda_y * D gives the F-0.8 LP exactly."""
     lam = dict(zip(Y3, pd.read_csv(CASES / "T7b" / "load_by_year.csv", float_precision="round_trip").load_factor))
@@ -755,7 +743,6 @@ def test_hourly_table_equal_to_scaled_profile_is_the_scalar_lp_unclustered(tmp_p
     assert hourly.failing() == []
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_hourly_table_equal_to_scaled_profile_is_the_scalar_lp_clustered(tmp_path):
     """T8f under `shared`, lambda = 1, 2 (powers of two, so s_{z,y} = s_z and s (lambda D) = lambda (s D) hold bit for bit):
     the hourly table lambda_y * load.csv gives the LP of the same case with `load_by_year`. The scalar side is declared F-0.8
@@ -843,7 +830,6 @@ BAD = {
 }
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 @pytest.mark.parametrize("fault", sorted(BAD))
 def test_loader_rejects_with_dataerror_and_control_loads(tmp_path, fault):
     from capex.data import load_case
@@ -855,7 +841,6 @@ def test_loader_rejects_with_dataerror_and_control_loads(tmp_path, fault):
         load_case(cd)
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_both_load_tables_error_names_the_tables(tmp_path):
     from capex.data import load_case
     from capex.errors import DataError
@@ -918,7 +903,6 @@ def _m33_seam(monkeypatch, cd: Path):
     return case
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_m33_first_year_data_in_every_year_fails_ts_year_and_t8f(run, tmp_path, monkeypatch):
     control = t8f(run)
     assert control.status("my.ts_year") == "pass" and control.failing() == []
@@ -950,7 +934,6 @@ def _m34_seam(monkeypatch, cd: Path):
     return case
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_m34_case_level_rescale_factor_fails_data_copy_and_t8f_shared(run, tmp_path, monkeypatch):
     control = t8f(run, "shared")
     assert control.status("ts.data_copy") == "pass" and control.failing() == []
@@ -1011,7 +994,6 @@ def test_t8g_single_year_goldens_have_the_spec_objective(tmp_path):
     assert float(_single("T7p_off", tmp_path / "b").z_total) == pytest.approx(27_525_000.0, rel=Z_REL)
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 @pytest.mark.parametrize("name", sorted(T8G))
 def test_t8g_perpetuity_n1_is_the_single_year_lp_times_21(tmp_path, name):
     single = Run(stage(name, tmp_path / "s"), tmp_path / "s" / "out")
@@ -1038,7 +1020,6 @@ def _t7c(tmp: Path, version: str) -> Path:
     return stage("T7c", tmp, switches={"my.eoh": "perpetuity"}, version=version)
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t7c_perpetuity_f09_closed_form(tmp_path):
     r = Run(_t7c(tmp_path, "F-0.9"), tmp_path / "out")
     assert r.z == pytest.approx(677_880_000.0, rel=Z_REL)
@@ -1071,7 +1052,6 @@ def test_a10_f08_perpetuity_case_keeps_the_f08_coefficients(tmp_path):
     assert r.status("my.omega") == "pass"
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_a10_same_case_two_versions_differ_only_by_the_rule(tmp_path):
     """The F-0.8 and F-0.9 copies of T7c-perpetuity: same matrix, bounds and hourly costs; only the cost of the vintage alive
     at y_N differs, by the factor perp / pv_factor(n)."""
@@ -1108,7 +1088,6 @@ def _t7b_perp(tmp: Path) -> Path:
     return stage("T7b", tmp, switches={"my.eoh": "perpetuity"}, version="F-0.9")
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_t7b_perpetuity_f09_coefficients_and_health(run):
     """T7b (n = L = 20, years 2025/2030/2035): every vintage is alive at y_N, so every PVA is DF(v) (1 + rho) / rho."""
     r = run("t7b_perp", _t7b_perp)
@@ -1123,7 +1102,6 @@ def test_t7b_perpetuity_f09_coefficients_and_health(run):
     assert r.failing() == []
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_m35_f08_rule_in_an_f09_case_fails_omega(run, tmp_path, monkeypatch):
     control = run("t7b_perp", _t7b_perp)
     assert control.status("my.omega") == "pass" and control.failing() == []
@@ -1133,7 +1111,6 @@ def test_m35_f08_rule_in_an_f09_case_fails_omega(run, tmp_path, monkeypatch):
     assert b.loc[("peaker", 2030), "pva"] == pytest.approx(pv(RHO, 2030, 20, 2025), rel=1e-9), "the mutant is not the F-0.8 rule"
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 8 G8-6: per_year, load_hourly_by_year and the F-0.9 perpetuity rule are not built yet")
 def test_m35_fails_t8g(tmp_path, monkeypatch):
     """T8g must fail under M35. With N = 1 the pv_factor seam cannot tell PVA from omega_N (same arguments), so the mutant is
     made at the LP: each build column's cost becomes a * pv_factor(rho, y1, n, y1) instead of a * (1 + rho) / rho (cfix

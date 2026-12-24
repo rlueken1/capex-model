@@ -14,7 +14,7 @@ from ..audit.build_range import build_ranges
 from ..audit.duality import duality_report
 from ..audit.solved import Solved
 from ..data import build_range_mode
-from . import health, tables
+from . import health, tables, ts_audit
 from .prm import multi_prm
 from .cert import build_certificates
 from .data import BUILD_BLOCKS
@@ -56,7 +56,7 @@ def _year_audit(sv: Solved) -> tuple[report.Audit, pd.DataFrame]:
     audit = report.run_audit(sv, whole_lp=False)
     checks = report.health_checks(sv, audit)
     skip = checks["check_id"].isin(NOT_PER_YEAR) | (checks["family"] == "conditioning")
-    skip |= checks["check_id"].str.startswith("ts.")    # data copy of the shared periods: once, on the base case
+    skip |= checks["check_id"].str.startswith("ts.")    # the `ts` family is judged on the source data: `_ts_checks`
     return audit, checks[~skip]
 
 
@@ -101,8 +101,17 @@ def _whole_checks(sv: Solved, conditioning: cond.Conditioning) -> list[dict]:
             report._check("comp_slack", "comp_slack", d.comp_slack, tol.comp_slack_scaled),
             report._check("dual_sign", "dual_sign", d.sign_violation, tol.dual_sign_scaled),
             report._check("storage.no_interyear", "storage", _interyear_rows(sv), 0, "rows coupling two model years"),
-            *report._conditioning_checks(conditioning),
-            *(report.ts_checks(Solved(sv.case, sv.lp, sv.sol)) if sv.case.ts is not None else [])]
+            *report._conditioning_checks(conditioning), *_ts_checks(sv)]
+
+
+def _ts_checks(sv: Solved) -> list[dict]:
+    """The `ts` family (7.0.12 item 5): of the shared periods, or under `my.ts = per_year` the worst year of every
+    check and `my.ts_year`."""
+    if sv.case.ts is None:
+        return []
+    if not sv.case.my.cfg.per_year:
+        return ts_audit.shared_checks(sv)
+    return [*_worst(ts_audit.year_checks(sv), sv.case.my.cfg.years).to_dict("records"), ts_audit.ts_year_check(sv)]
 
 
 def _stack(frames: list[pd.DataFrame], years: tuple[int, ...]) -> pd.DataFrame:
