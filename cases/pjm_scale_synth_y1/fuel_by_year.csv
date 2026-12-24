@@ -1,0 +1,4 @@
+fuel_hub,year,price_factor,source_id,vintage,retrieved,method,basis,confidence
+syn_coal,2025,1.0,pjm_scale_synth_assumed,G7-7b,2026-12-24,assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): flat real fuel price",low
+syn_gas,2025,1.0,pjm_scale_synth_assumed,G7-7b,2026-12-24,assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): flat real fuel price",low
+syn_uranium,2025,1.0,pjm_scale_synth_assumed,G7-7b,2026-12-24,assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): flat real fuel price",low

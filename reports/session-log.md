@@ -762,3 +762,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   Fast tier 1709 passed / 0 failed / 29 xfailed. Owner (non-blocking): ATB/ELCC values recalled, verify; collapse builds degenerate by zone.
 
 - 2026-12-24 07:11 UTC (scheduled, burst (owner 2026-12-23)) skipped: nothing claimable (G7-7b claimed 06:42Z, live; no prep item left).
+- 2026-12-24 07:55 UTC (scheduled, burst (owner 2026-12-23)) G7-7b data-lead subagent (Sonnet) on `gate-7`: `scripts/gen_pjm_scale_synth.py`
+  (seed 7702) + `cases/pjm_scale_synth_y1` (SYNTHETIC, 20 zones, 60 thermal incl. 20 candidates, 16 periods, ra.prm on; IPM 157 s, health 42/42;
+  builds 18.0 GW CC + 7.1 GW CT, PRM binds κ 178k $/MW-yr). nnz b = 0.963 over N_y {1,2,4,6} (DECISIONS 111). New source row re-solved every
+  case on the tab (STALE none). Fast tier 1715 passed / 0 failed / 29 xfailed. Owner: nothing blocking (N_y = 4 ≤ 30 min untested).

@@ -92,8 +92,8 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).
 - [x] G7-7a Data lead [Sonnet], branch `gate-7`: `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse` (growth 0, ρ 0, L=n=1); ELCC/IRM and ATB
   trajectories with provenance (`assumed`, cited); F7-0-2 banner. Smoke: N_y = 2 fast check only (full runs are Actions, G7-8).
-- [~] G7-7b Data lead [Sonnet], branch `gate-7`: `scripts/gen_pjm_scale_synth.py` (seed fixed) + `cases/pjm_scale_synth_y1` (smallest
-  variant, on the tab); N_y ∈ {2,4,6} generated in Actions only. (claimed 2026-12-24T06:42:05Z)
+- [x] G7-7b Data lead [Sonnet], branch `gate-7`: `scripts/gen_pjm_scale_synth.py` (seed fixed) + `cases/pjm_scale_synth_y1` (smallest
+  variant, on the tab); N_y ∈ {2,4,6} generated in Actions only.
 - [ ] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs (both variants + collapse check, size bound) + ρ ± 2 pt + D7-7 PRM-off X-family
   regression; evidence A–C.
 - [ ] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year).
@@ -181,3 +181,10 @@ G7-8/G7-11: collapse builds degenerate across zones (judge Z + system totals by 
 `basis`/README (header banner needs `run_header` change). Cases skipped on the tab until the Actions run. **Next gate item: G7-7b**
 (data lead: `scripts/gen_pjm_scale_synth.py` + `cases/pjm_scale_synth_y1`).
 
+
+**2026-12-24 G7-7b done (scheduled burst):** `scripts/gen_pjm_scale_synth.py` (`--years 1|2|4|6`, seed 7702) + `cases/pjm_scale_synth_y1`
+(SYNTHETIC, all `assumed/low`; 20 zones, 26 links, 40 existing + 20 gas candidate thermal clusters = 60, wind/solar/4 h battery candidate
+per zone, 16 given periods, `my.mode=multi`, `ra.prm` on; DECISIONS 111). y1: 207k × 237k, 669k nnz, IPM + crossover 157 s (simplex > 5 min, so
+the case sets `solver: ipm`), 533 MB, health 42/42. LP size N_y 2/4/6: 1.25M/2.49M/3.74M nnz; b = 0.963 over {1,2,4,6} (1.000 over {2,4,6};
+N_y = 1 uses the single-year form). **For G7-8/G7-10b:** N_y = 4 ≤ 30 min untested; "60 thermal clusters" read as incl. the 20 candidates.
+**Next gate item: G7-8** (verifier, Actions: C7-1 judged runs + ρ ± 2 pt + D7-7; also read `gate5b-presolve-*` from run 51477912711).

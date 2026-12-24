@@ -940,3 +940,12 @@
     across zones (tech totals equal, zone split differs) — C7-1 item 3 "builds per vintage rel 1e-6" should be judged on Z and
     system totals by tech, or with a tie-break; the F7-0-2 banner sits in `basis`/README only until `run_header` gets a case banner.
 
+111. **G7-7b `pjm_scale_synth` stress case (data-lead subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §4 C7-2).** (1)
+    `scripts/gen_pjm_scale_synth.py` (seed 7702, `--years 1|2|4|6`) writes a SYNTHETIC, loosely PJM-shaped case (peak 147.8 GW,
+    846 TWh; source `pjm_scale_synth_assumed`, all `assumed/low`): 20 zones, ring + 6 chords (26 links), 60 thermal clusters = 40
+    existing + 20 gas candidates (CC/CT alternating by zone), one wind, solar and 4 h battery candidate per zone, 16 periods given
+    with weights (no clustering), `ra.prm` on. Only `cases/pjm_scale_synth_y1` is committed; N_y = 2, 4, 6 are generated in Actions.
+    (2) Default simplex did not finish in ~5 min on the 2-core box; the case sets `solver.options.solver: ipm` (crossover on), 157 s.
+    (3) nnz fit b = 0.963 over {1,2,4,6} (N_y = 1 is the single-year inline form, which keeps existing units' fixed build columns;
+    b = 1.000 over {2,4,6}) — G7-10b judges b on the Actions runs and should report both. (4) Open (gate review): whether "60
+    thermal clusters" means 60 existing plus candidates; costs/ELCC/IRM reused from the recalled `rts_gmlc_x(_my)` values.

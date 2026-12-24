@@ -1,0 +1,8 @@
+id,parameter,applies_to,value,method,est_level,confidence,source_id,basis,status
+S1,all inputs,case,synthetic,assumed,,low,pjm_scale_synth_assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): no value is a PJM observation; stress case for size and solve time",used
+S2,model_years,case,2025,assumed,,low,pjm_scale_synth_assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): 5-year spans, tail 5 yr, truncate",used
+S3,discount_rate,case,0.07 real,assumed,,low,pjm_scale_synth_assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): assumed, equal to the candidate WACC",used
+S4,load_growth,case,+1.5 %/yr,assumed,,low,pjm_scale_synth_assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): as DECISIONS 102(6)",used
+S5,outage derate,case,"nuclear 0.93, coal 0.87, gas 0.92 availability",assumed,,low,pjm_scale_synth_assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): stylised, verify against GADS",used
+S6,ra.prm,case,"IRM 17.8 % (2025), 20 % after; class ELCC",assumed,,low,pjm_scale_synth_assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): docs/drafts/pjm-rpm-notes.md, verify",used
+S7,retirement,case,none,assumed,,low,pjm_scale_synth_assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): existing fleet flat over the model years",used

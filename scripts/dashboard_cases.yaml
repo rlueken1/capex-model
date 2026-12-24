@@ -6,6 +6,7 @@
 
 default_timeout_s: 900        # one case's solve; on timeout the tab keeps the last good result and marks it stale
 budget_s: 1500                # per refresh; new/changed cases always run, code-stale cases run cheapest first until spent
+# pjm_scale_synth_y1 (G7-7b, SYNTHETIC stress case) is shown as is: not skipped, no override (N_y = 2, 4, 6 are never committed).
 skip: [raw,                   # raw source data, not a case
        # X-family cases too heavy for the 900 s case timeout / 1500 s budget even at 12 periods (G5b-2b; one solve each on a 2-core cloud box):
        rts_gmlc_x_nodal,       # 73 zones, 423k x 487k LP at X(12); no optimum after 45 min of solver time

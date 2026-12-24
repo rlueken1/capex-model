@@ -1,0 +1,2 @@
+year,peak_mw,irm_frac,pool_ucap_frac,area,source_id,vintage,retrieved,method,basis,confidence
+2025,147840.4,0.178,0.7699,system,pjm_scale_synth_assumed,G7-7b,2026-12-24,assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): coincident peak of the synthetic load (147840.4 MW) grown 1.5 %/yr; IRM and pool UCAP factor as scripts/make_rts_gmlc_x_my.py (verify)",low

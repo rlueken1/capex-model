@@ -1,0 +1,4 @@
+fuel_hub,dollar_year,price_basis,license_class,source_id,vintage,retrieved,method,basis,confidence
+syn_gas,2024,nominal_as_reported,open,pjm_scale_synth_assumed,G7-7b,2026-12-24,assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): gas base 3.2 $/MMBtu x season factor x daily lognormal noise (winter peak block x 1.6)",low
+syn_coal,2024,nominal_as_reported,open,pjm_scale_synth_assumed,G7-7b,2026-12-24,assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): flat 2.4 $/MMBtu",low
+syn_uranium,2024,nominal_as_reported,open,pjm_scale_synth_assumed,G7-7b,2026-12-24,assumed,"SYNTHETIC, assumed (G7-7b stress case, scripts/gen_pjm_scale_synth.py, seed 7702): flat 0.7 $/MMBtu",low
