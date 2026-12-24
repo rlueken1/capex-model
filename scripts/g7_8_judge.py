@@ -22,6 +22,13 @@ REPO = Path(__file__).resolve().parents[1]
 REL = 1e-6
 
 
+def case_resources(case: str) -> pd.DataFrame:
+    """The resources table a case actually reads (case.yaml path), indexed by resource_id."""
+    cdir = REPO / "cases" / case
+    cfg = yaml.safe_load((cdir / "case.yaml").read_text())
+    return pd.read_csv((cdir / cfg["tables"]["resources"]["file"]).resolve()).set_index("resource_id")
+
+
 def pf(ok) -> str:
     return "PASS" if ok else "**FAIL**"
 
@@ -469,7 +476,7 @@ def judge_d77(old: Path, new: Path, cases: list[str]) -> None:
     print("## D7-7 PRM-off X-family regression at (16, 4): Gate 6 baseline (stored runs) vs gate-7 code\n")
     summary = []
     for case in cases:
-        res = pd.read_csv(REPO / "cases" / case / "resources.csv").set_index("resource_id")
+        res = case_resources(case)
         print(f"### {case}\n")
         committed = REPO / "reports/gate5b-data" / f"{case}.k4.q.txt"
         t_old, t_new = q_text(case, old), q_text(case, new)
@@ -532,8 +539,7 @@ def judge_presolve(root: Path) -> None:
             print(f"- {name}: missing")
             continue
         case = on["case"]
-        r = pd.read_csv(REPO / "cases" / case / "resources.csv")
-        r = r.set_index("resource_id")
+        r = case_resources(case)
         a, b = rd(d_off / "capacity.csv"), rd(d_on / "capacity.csv")
         sa = a.assign(t=a["resource_id"].map(r["tech"])).groupby("t")[["new_mw", "new_mwh"]].sum()
         sb = b.assign(t=b["resource_id"].map(r["tech"])).groupby("t")[["new_mw", "new_mwh"]].sum()
@@ -564,7 +570,7 @@ def judge_x0(old: Path, new: Path, cases: list[str]) -> None:
         if not ((o / "run.json").exists() and (n / "run.json").exists()):
             print(f"- {case}: run missing")
             continue
-        res = pd.read_csv(REPO / "cases" / case / "resources.csv").set_index("resource_id")
+        res = case_resources(case)
         vals = full_precision(o, n, res)
         bad = [(k, a, b) for k, a, b in vals if abs(a - b) > 1e-6 * max(1.0, abs(a))]
         ok, line = health_report(n)
