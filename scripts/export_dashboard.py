@@ -14,6 +14,8 @@ What it does
    (overrides in dashboard_cases.yaml, e.g. 12 representative periods); the tab says so.
 4. Writes OUT_DIR/res_*.json for upload (one file per dataset, {"rows", "meta"}), and reports/dashboard/manifest.json.
 
+Multi-year cases show builds by vintage and capacity by year; their hourly and annual tables show one model year.
+
 Datasets: cases, highlights (key findings per case, ranked), builds (new capacity by tech), prices, prices_large,
 resources, setters, links, binding, health. Numbers come straight from run outputs; only sums, weighted means, shares
 and differences from the previous export are computed here. Build decisions are linear (DECISIONS 77).
@@ -130,6 +132,49 @@ def solve(case: str, override: dict | None, runs: Path, timeout: int) -> tuple[P
     return out, time.time() - t0
 
 
+# ---------------------------------------------------------------- multi-year (my.mode = multi)
+def report_year(run: Path) -> int | None:
+    """The model year the annual and hourly tables show: y_{N-1} (the last is distorted by the horizon end, design O3);
+    None for a single-year run."""
+    years = sorted({int(r["year"]) for r in rd(run / "capacity_by_year.csv")})
+    return years[-2 if len(years) > 1 else 0] if years else None
+
+
+def rd_year(path: Path, year: int | None) -> list[dict]:
+    rows = rd(path)
+    return rows if year is None else [r for r in rows if "year" not in r or int(r["year"]) == year]
+
+
+def vintage_builds(case: str, run: Path) -> list[dict]:
+    """New capacity by zone x tech x vintage (the tech label carries the vintage); recovery = PV rent / PV cost."""
+    out: dict[tuple, dict] = {}
+    for r in rd(run / "builds.csv"):
+        kind = "ST" if r["column"] != "x" else ""
+        key = (r["zone"], f"{r['tech']} {r['vintage']}")
+        b = out.setdefault(key, {"case": case, "zone": key[0], "tech": key[1], "type": kind, "new_mw": 0.0, "new_mwh": 0.0,
+                                 "candidates": 0, "at_limit": 0, "recovery": None, "rent_usd_mw_yr": None,
+                                 "cfix_usd_mw_yr": None, "vintage": int(r["vintage"])})
+        x = num(r["x"])
+        b["new_mwh" if r["column"] == "xE" else "new_mw"] += x
+        if r["column"] != "xE":
+            b["candidates"] += 1
+            b["at_limit"] += r["status"] == "at_max" and x > 1e-3
+            rec = num(r["pv_rent_usd"]) / num(r["c_pv_usd"]) if num(r["c_pv_usd"]) > 0 else None
+            if rec is not None and r["column"] == "x" and (b["recovery"] is None or rec > b["recovery"]):
+                b["recovery"] = clean(rec, 4)
+    return [{**b, "new_mw": clean(b["new_mw"], 2), "new_mwh": clean(b["new_mwh"], 2)} for b in out.values()]
+
+
+def capacity_line(run: Path) -> str:
+    """Candidate MW alive per model year, for the builds finding."""
+    total: dict[int, float] = defaultdict(float)
+    candidates = {(r["resource_id"], r["column"]) for r in rd(run / "builds.csv")}
+    for r in rd(run / "capacity_by_year.csv"):
+        if r["column"] != "xE":
+            total[int(r["year"])] += num(r["new"]) if (r["resource_id"], r["column"]) in candidates else 0.0
+    return "New capacity in service by year: " + ", ".join(f"{y} {fmt_mw(v)}" for y, v in sorted(total.items()))
+
+
 # ---------------------------------------------------------------- read one run
 def export_case(case: str, run: Path, override: dict | None) -> dict:
     """All dashboard rows for one case, plus a `summary` used for deltas next time."""
@@ -138,13 +183,14 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
     voll = num(cy.get("voll_usd_mwh"), 10000.0)
     res_file = (cy.get("tables") or {}).get("resources", {}).get("file", "resources.csv")  # a case may read a parent's table
     res_in = {r["resource_id"]: r for r in rd((REPO / "cases" / case / res_file).resolve())}
-    zh = rd(run / "zone_hourly.csv")
-    ps = {(r["zone"], r["period_id"], r["t"]): r for r in rd(run / "price_setter.csv")}
+    year = report_year(run)
+    zh = rd_year(run / "zone_hourly.csv", year)
+    ps = {(r["zone"], r["period_id"], r["t"]): r for r in rd_year(run / "price_setter.csv", year)}
     health = rd(run / "health.csv")
-    disp = rd(run / "dispatch.csv")
-    cap = {r["resource_id"]: r for r in rd(run / "capacity.csv")}
-    rents = {r["resource_id"]: r for r in rd(run / "rents.csv")}
-    flows = rd(run / "flows.csv")
+    disp = rd_year(run / "dispatch.csv", year)
+    cap = {r["resource_id"]: r for r in rd_year(run / "capacity.csv", year)}
+    rents = {r["resource_id"]: r for r in rd_year(run / "rents.csv", year)}
+    flows = rd_year(run / "flows.csv", year)
     big = len(res_in) > AGG_THRESHOLD
     T = {k: [] for k in TABLES}
     long = big or len({(r["period"], r["t"]) for r in zh}) > LONG_HOURS  # loaded only when the case is opened
@@ -253,6 +299,8 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
     for b in bk.values():
         b["new_mw"], b["new_mwh"] = clean(b["new_mw"], 2), clean(b["new_mwh"], 2)
         T["builds"].append(b)
+    if year is not None:
+        T["builds"] = vintage_builds(case, run)
 
     zp_fail = [r["resource"] for r in rows if not r["zero_profit_ok"]]
     if big:
@@ -281,9 +329,11 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         r["cf"] = clean(r["energy_mwh"] / (mw * total_h)) if mw > 0 and total_h > 0 and r["type"] != "ST" else None
         r["avg_revenue_usd_mwh"] = clean(r["energy_revenue"] / r["energy_mwh"]) if r["energy_mwh"] > 0 else None
         r["units"] = r.get("units", 1)
+        if year is not None:  # no annual fixed cost or profit by year under my.mode = multi
+            r["fixed_cost"] = r["profit"] = None
         T["resources"].append({k: clean(v, 3) if isinstance(v, float) else v for k, v in r.items()})
 
-    for r in rd(run / "price_setter_summary.csv"):
+    for r in rd_year(run / "price_setter_summary.csv", year):
         T["setters"].append({"case": case, "zone": r["zone"], "class": r["class"], "tech": r["tech"], "fuel": r["fuel"],
                              "hours": clean(num(r["weighted_hours"]), 2), "share": clean(num(r["share_weighted_hours"]))})
 
@@ -302,7 +352,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
                            "avg_abs_flow_mw": clean(a["absf"] / a["wt"], 2) if a["wt"] else None,
                            "max_abs_flow_mw": clean(a["maxf"], 2), "congestion_rent_usd_yr": clean(a["rent"], 0)})
 
-    for r in rd(run / "binding.csv"):
+    for r in rd_year(run / "binding.csv", year):
         T["binding"].append({"case": case, "family": r["family"], "label": FAMILY_LABEL.get(r["family"], r["family"]),
                              "rows": int(num(r["n_rows"])), "binding": int(num(r["n_binding"])),
                              "share": clean(num(r["weighted_share_binding"]))})
@@ -319,9 +369,13 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         "solve_s": num(rj.get("solve_time_s")), "health_fail": sum(r["status"] == "fail" for r in health),
         "lp_rows": rj.get("rows"),
     }
+    why = (override or {}).get("why", "")
+    if year is not None:
+        why = (f"multi-year: hourly and annual tables show {year}; builds are by vintage; total cost is a present value. "
+               + why).strip()
     T["cases"].append({
         "case": case, "description": " ".join(str(cy.get("description", "")).split()),
-        "variant": (override or {}).get("why", ""),
+        "variant": why,
         "features": ", ".join(f"{k}={v}" for k, v in sorted(sw.items())) or "base",
         "formulation": rj.get("formulation_version"), "tx_model": sw.get("tx.model", "transport"),
         "zones": len(zones), "resources": len(res_in), "candidates": len(cand),
@@ -340,7 +394,8 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         "fingerprint": str(rj.get("fingerprint", ""))[:12], "git_commit": str(rj.get("git_commit", ""))[:10],
         "run_at": rj.get("timestamp"),
     })
-    T["_ctx"] = {"voll": voll, "zp_fail": zp_fail, "total_h": total_h}
+    T["_ctx"] = {"voll": voll, "zp_fail": zp_fail, "total_h": total_h,
+                 "by_year": capacity_line(run) if year is not None else ""}
     return {"tables": T, "summary": summary}
 
 
@@ -387,6 +442,8 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
             why + " Prices never pay for entry; check reserve margin, load growth, retirements or a capacity requirement.")
     elif not B:
         add("builds", "info", "Fixed fleet: dispatch only", "No build candidates in this case.")
+    if ctx.get("by_year"):
+        add("builds", "info", ctx["by_year"], "From capacity_by_year.csv (candidates, retirements by technical life).")
     # prices
     if c["avg_lmp"] is not None:
         bits = [f"peak ${c['peak_lmp']:,.0f}"]

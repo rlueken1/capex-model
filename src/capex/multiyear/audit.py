@@ -1,5 +1,5 @@
 """Multi-year audit: each model year is read as a single-year solve (duals / omega_y) and runs the Gate 1-6 hooks
-(formulation 7.0.6-7.0.7); whole-LP checks run on the multi-year solve. The `my.*` checks (a)-(e) are G7-4b."""
+(formulation 7.0.6-7.0.7); whole-LP checks, the `my.*` checks, certificates and ranges run on the multi-year solve."""
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -7,17 +7,22 @@ from dataclasses import dataclass, replace
 import numpy as np
 import pandas as pd
 
-from .. import econ, model, run
+from .. import model, run
 from ..audit import conditioning as cond
 from ..audit import duals, report
+from ..audit.build_range import build_ranges
 from ..audit.duality import duality_report
 from ..audit.solved import Solved
+from ..data import build_range_mode
+from . import health, tables
+from .cert import build_certificates
 from .data import BUILD_BLOCKS
-from .lp import CAP_BLOCKS, year_index
+from .lp import year_index
+from .recompute import Recomputed, recompute
+from .rents import Rents, rents
 
 # per-year checks that do not hold on one year of a multi-year solve (replaced by whole-LP or `my.*` checks)
 NOT_PER_YEAR = ("strong_duality", "comp_slack", "dual_sign", "zero_profit", "storage_reduced_costs", "decomposition")
-RENT_DROP = ["cfix", "fixed_cost", "profit", "build_status", "excess_rent", "zero_profit_ok", "rent_note"]
 
 
 @dataclass(frozen=True)
@@ -44,7 +49,7 @@ def year_view(sv: Solved, k: int) -> Solved:
 
 
 def _year_audit(sv: Solved) -> tuple[report.Audit, pd.DataFrame]:
-    audit = report.run_audit(sv, certificates=False)
+    audit = report.run_audit(sv, whole_lp=False)
     checks = report.health_checks(sv, audit)
     skip = checks["check_id"].isin(NOT_PER_YEAR) | (checks["family"] == "conditioning")
     skip |= checks["check_id"].str.startswith("ts.")    # data copy of the shared periods: once, on the base case
@@ -100,102 +105,37 @@ def _stack(frames: list[pd.DataFrame], years: tuple[int, ...]) -> pd.DataFrame:
     return pd.concat([f.assign(year=y) for f, y in zip(frames, years)], ignore_index=True)
 
 
-def _rent_by_year(audits: list[report.Audit], block: str, ids: tuple) -> np.ndarray:
-    """R_{r,y} (x), R^P (xP) or R^E (xE) over (resources, years), undiscounted."""
-    column = {"x": "rent_cap_usd_mw_yr", "xP": "rent_pwr", "xE": "rent_en"}[block]
-    return np.stack([a.rents.set_index("resource_id")[column].reindex(ids).to_numpy(float) for a in audits], axis=1)
-
-
-def _builds_table(sv: Solved, audits: list[report.Audit]) -> pd.DataFrame:
-    """builds.csv: one row per candidate build column (data-schema 5)."""
-    my, case = sv.case.my, sv.case
-    frames = []
-    for name in BUILD_BLOCKS:
-        b, unit = my.builds[name], case.gen if name == "x" else case.storage
-        x, rent = sv.var(name), _rent_by_year(audits, name, b.ids)
-        pv_rent = np.einsum("y,rvy,ry->rv", my.omega, b.survival.astype(float), rent)
-        tol = np.maximum(case.tolerances.tol_q_abs_mw, case.tolerances.tol_q_rel * x)
-        status = np.where(x <= tol, "at_zero", np.where(x >= b.xmax - tol, "at_max", "interior"))
-        diff = pv_rent - b.cost
-        gap = np.where(status == "interior", np.abs(diff), np.maximum(np.where(status == "at_zero", diff, -diff), 0.0))
-        gap = gap / np.maximum(np.abs(b.cost), 1.0) if name == "x" else np.full(x.shape, np.nan)
-        for i in np.flatnonzero(b.candidate):
-            frames.append(pd.DataFrame({
-                "resource_id": b.ids[i], "vintage": my.cfg.years, "column": name, "zone": case.zones[unit.zone[i]],
-                "tech": unit.tech[i], "x": x[i], "x_max": b.xmax[i], "status": status[i], "ann_usd": b.ann[i],
-                "pva": b.pva[i], "fom_usd": b.fom[i], "omega_life": b.omega_life[i], "c_pv_usd": b.cost[i],
-                "life_econ_yr": b.life_econ[i], "life_tech_yr": b.life_tech[i], "pv_rent_usd": pv_rent[i],
-                "zero_profit_gap_rel": gap[i]}))
-    columns = ["resource_id", "vintage", "column", "zone", "tech", "x", "x_max", "status", "ann_usd", "pva", "fom_usd",
-               "omega_life", "c_pv_usd", "life_econ_yr", "life_tech_yr", "pv_rent_usd", "zero_profit_gap_rel"]
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=columns)
-
-
-def _capacity_by_year(sv: Solved) -> pd.DataFrame:
-    my, frames = sv.case.my, []
-    for name in BUILD_BLOCKS:
-        b = my.builds[name]
-        x = sv.var(name)
-        new = np.einsum("rvy,rv->ry", b.survival.astype(float), x)
-        total = b.k0 + new
-        if CAP_BLOCKS[name] in sv.lp.cols:
-            total[b.candidate] = sv.var(CAP_BLOCKS[name])
-        for i, rid in enumerate(b.ids):
-            alive = [" ".join(str(v) for v, s, q in zip(my.cfg.years, b.survival[i, :, k], x[i]) if s and q > 0)
-                     for k in range(len(my.cfg.years))]
-            frames.append(pd.DataFrame({"resource_id": rid, "year": my.cfg.years, "column": name, "existing": b.k0[i],
-                                        "new": total[i] - b.k0[i], "total": total[i], "alive_vintages": alive}))
-    return pd.concat(frames, ignore_index=True)
-
-
-def _investment(sv: Solved) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """(inv, inv PV, fom, fom PV) per model year: annuities in the calendar years they are paid, FOM while alive."""
-    my = sv.case.my
-    cfg, out = my.cfg, np.zeros((4, len(my.cfg.years)))
-    for name in BUILD_BLOCKS:
-        b, x = my.builds[name], sv.var(name)
-        for i, j in zip(*np.nonzero(x * (b.ann + b.fom))):
-            v = cfg.years[j]
-            for k, (start, span) in enumerate(zip(cfg.years, my.spans)):
-                first = max(start, v)
-                paid = int(min(start + span, v + b.life_econ[i]) - first)
-                if paid > 0:
-                    out[0, k] += b.ann[i, j] * x[i, j] * paid
-                    out[1, k] += b.ann[i, j] * x[i, j] * econ.pv_factor(cfg.rho, first, paid, cfg.years[0])
-                if b.survival[i, j, k]:
-                    out[2, k] += b.fom[i, j] * x[i, j] * my.spans[k]
-                    out[3, k] += b.fom[i, j] * x[i, j] * my.omega[k]
-    return out[0], out[1], out[2], out[3]
-
-
-def _pv_cost(sv: Solved, audits: list[report.Audit]) -> pd.DataFrame:
-    """pv_cost_by_year.csv: components by model year, plus the total row (= Z incl. PV Z0)."""
-    my = sv.case.my
-    inv, inv_pv, fom, fom_pv = _investment(sv)
-    rows = []
-    for k, year in enumerate(my.cfg.years):
-        annual = audits[k].objective.groupby("component")["value_usd_yr"].sum()
-        parts = {"inv": (inv[k], inv_pv[k]), "fom": (fom[k], fom_pv[k])}
-        parts |= {name: (annual.get(src, 0.0) * my.spans[k], annual.get(src, 0.0) * my.omega[k])
-                  for name, src in (("var", "Z_var"), ("use", "Z_use"), ("z0", "Z0"))}
-        rows += [{"year": year, "component": c, "undiscounted_usd": u, "pv_usd": p, "omega": my.omega[k]}
-                 for c, (u, p) in parts.items()]
-    table = pd.DataFrame(rows)
-    total = {"year": "", "component": "total", "undiscounted_usd": table["undiscounted_usd"].sum(),
-             "pv_usd": table["pv_usd"].sum(), "omega": np.nan}
-    return pd.concat([table, pd.DataFrame([total])], ignore_index=True)
-
-
-def _year_tables(views: list[Solved], audits: list[report.Audit], years: tuple[int, ...]) -> dict[str, pd.DataFrame]:
-    """The single-year output tables of every model year, stacked with the key column `year`."""
+def _year_tables(sv: Solved, views: list[Solved], audits: list[report.Audit], rent: Rents) -> dict[str, pd.DataFrame]:
+    """The single-year output tables of every model year, stacked with the key column `year`, and the `my.*` tables."""
+    years = sv.case.my.cfg.years
     per_year = [run.output_tables(v, report.HealthReport(checks=pd.DataFrame(), audit=a)) for v, a in zip(views, audits)]
-    skip = ("annualization", "health", "duals_raw", "reduced_costs", "binding", "binding_bounds", "objective", "capacity")
+    cost = tables.investment(sv)
+    builds = tables.builds(sv, rent)
+    for k, (view, t) in enumerate(zip(views, per_year)):
+        t["rents"], t["capacity"] = tables.year_columns(sv, view, k, t["rents"], t["capacity"], builds, cost)
+    skip = ("annualization", "health", "duals_raw", "reduced_costs", "binding_bounds", "objective")
     out = {name: _stack([t[name] for t in per_year], years) for name in per_year[0]
            if name not in skip and not (views[0].case.ts is not None and name in run.ts.output_tables(views[0].case))}
-    out["rents"] = out["rents"].drop(columns=RENT_DROP)
-    out["capacity"] = _stack([t["capacity"].drop(columns=["at_xmax", "x_reduced_cost_usd_mw_yr"]) for t in per_year], years)
-    out["objective"] = _stack([a.objective for a in audits], years)
-    return out
+    objectives = [a.objective for a in audits]
+    return out | {"builds": builds, "capacity_by_year": tables.capacity_by_year(sv), "existing_by_year": sv.case.my.existing,
+                  "objective": tables.objective(sv, objectives, cost),
+                  "pv_cost_by_year": tables.pv_cost(sv, objectives, cost)}
+
+
+def _my_checks(sv: Solved, own: Recomputed, rent: Rents, out: dict[str, pd.DataFrame], ratio: float) -> list[dict]:
+    return [health.weights(sv, own), health.omega(sv, own, out["builds"]),
+            health.capacity(sv, out["builds"], out["capacity_by_year"]),
+            health.zero_profit(sv, own, rent, out["builds"]),
+            health.decomposition(sv, out["pv_cost_by_year"], out["objective"]),
+            health.omega_ratio(ratio), *health.tech_life_span(sv)]
+
+
+def _per_year_unexplained(checks: pd.DataFrame, audits: list[report.Audit], years: tuple[int, ...]) -> pd.DataFrame:
+    """UNEXPLAINED is also reported per year (formulation 7.0.11 item 5)."""
+    counts = [f"{y}: {a.price_setter.unexplained}" for a, y in zip(audits, years) if a.price_setter is not None]
+    row = checks["check_id"] == "price_setter.unexplained"
+    checks.loc[row, "detail"] = checks.loc[row, "detail"] + f"; per year {', '.join(counts)}"
+    return checks
 
 
 def health_report(sv: Solved) -> report.HealthReport:
@@ -207,15 +147,22 @@ def health_report(sv: Solved) -> report.HealthReport:
     audits = [a for a, _ in results]
     balance = max(float(np.abs(a.balance_residual).max(initial=0.0)) for a in audits)
     conditioning = cond.conditioning_report(sv, balance)
-    checks = pd.concat([_worst([c for _, c in results], years), pd.DataFrame(_whole_checks(sv, conditioning))],
-                       ignore_index=True)
-    tables = _year_tables(views, audits, years)
-    tables["objective"] = tables["objective"].assign(
-        pv_usd=tables["objective"]["value_usd_yr"] * tables["objective"]["year"].map(dict(zip(years, my.omega))))
+    ratio = float(my.omega.max() / my.omega.min())
+    conditioning.metrics["omega_ratio"] = ratio
+    own = recompute(sv.case)
+    rent = rents(sv, views, own)
+    cert = build_certificates(sv, views, own, rent)
+    ranges = build_ranges(sv) if build_range_mode(sv.case.switches.get("audit.build_range")) else None
+    out = _year_tables(sv, views, audits, rent)
+    worst = _per_year_unexplained(_worst([c for _, c in results], years), audits, years)
+    whole = [*_whole_checks(sv, conditioning), *_my_checks(sv, own, rent, out, ratio), *cert.checks,
+             *(ranges.checks if ranges else [])]
+    checks = report._skip_without_basis(sv, pd.concat([worst, pd.DataFrame(whole)], ignore_index=True))
     if sv.case.ts is not None:
-        tables |= run.ts.output_tables(sv.case)
-    tables |= {"duals_raw": duals.raw_duals(sv), "reduced_costs": duals.reduced_costs(sv),
-               "annualization": sv.case.annualization, "builds": _builds_table(sv, audits),
-               "capacity_by_year": _capacity_by_year(sv), "existing_by_year": my.existing,
-               "pv_cost_by_year": _pv_cost(sv, audits), "health": checks}
-    return report.HealthReport(checks=checks, audit=MultiAudit(conditioning, tables))
+        out |= run.ts.output_tables(sv.case)
+    if ranges:
+        out["build_range"] = ranges.table
+    out |= {"duals_raw": duals.raw_duals(sv), "reduced_costs": duals.reduced_costs(sv),
+            "binding_bounds": duals.binding_bounds(sv), "annualization": sv.case.annualization,
+            "build_cert": cert.columns, "build_cert_summary": cert.summary, "health": checks}
+    return report.HealthReport(checks=checks, audit=MultiAudit(conditioning, out))

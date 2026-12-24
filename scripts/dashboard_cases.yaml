@@ -11,8 +11,6 @@ skip: [raw,                   # raw source data, not a case
        rts_gmlc_x_nodal,       # 73 zones, 423k x 487k LP at X(12); no optimum after 45 min of solver time
        rts_gmlc_x_rep4,        # 12 zones, 595k x 599k LP at X(12); about 4.7x rep2 (128 s) in size, expected > 10 min (rep2 128 s)
        rts_gmlc_x_rep7,        # 21 zones, 1.04M x 1.05M LP at X(12); expected > 20 min
-       # Gate 7 multi-year toys (G7-3): F-0.8 inputs the loader rejects until G7-4a; G7-4b removes these to show them
-       T7b, T7c, T7d, T7e, T7g, T7h, T7i,
        rts_gmlc_x_tr8]         # 350k x 328k LP at X(12); solved in 675 s on the 2-core box (tr4 178 s), over the ~5 min per-case allowance
 
 overrides:

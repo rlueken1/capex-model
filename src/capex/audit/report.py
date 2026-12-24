@@ -51,10 +51,12 @@ def _setter(sv: Solved, eco: duals.Economics, net: NetworkReport | None) -> Pric
     return price_setter(sv, eco) if net is None else dcpf_price_setter(sv, eco, net)
 
 
-def run_audit(sv: Solved, certificates: bool = True) -> Audit:
-    """Every hook on the main solve; the build-range auxiliary LPs run last and read, never change, the rest."""
-    audit = _main_audit(sv, certificates)
-    return replace(audit, build_range=build_ranges(sv)) if build_range_mode(sv.case.switches.get("audit.build_range")) else audit
+def run_audit(sv: Solved, whole_lp: bool = True) -> Audit:
+    """Every hook on the main solve; the build-range auxiliary LPs run last and read, never change, the rest.
+    `whole_lp=False` (one year of a multi-year solve) leaves out certificates and ranges, which judge the whole LP."""
+    audit = _main_audit(sv, whole_lp)
+    ranges = whole_lp and build_range_mode(sv.case.switches.get("audit.build_range"))
+    return replace(audit, build_range=build_ranges(sv)) if ranges else audit
 
 
 def _main_audit(sv: Solved, certificates: bool) -> Audit:

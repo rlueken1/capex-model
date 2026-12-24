@@ -934,6 +934,26 @@ F-0.7; the code's version string moves to F-0.8 with the G7-4a build (fingerprin
 5. Health under `multi`: one `health.csv` row per `check_id` (value = worst over years; detail names the worst year); per-year
    Gate 1–6 checks follow the same rule; `UNEXPLAINED` is also reported per year in the price-setter summary.
 
+#### 7.0.12 F-0.8 amendment 2 (G7-4b build; audit and outputs only, LP unchanged)
+1. *Effective rent.* For storage, check (d), `builds.zero_profit_gap_rel`, the status of a column fixed at 0 and C2/C3/C9 use
+   the PV rent plus what the duals of the vintage rows `st_dur_lo/hi[r,v]` carry ($R^{eff}$, F-0.6 amendment 1 item 1):
+   $R^{eff}_{P}=\mathrm{PV}(R^P)-\underline\delta\,y^{lo}-\overline\delta\,y^{hi}$, $R^{eff}_{E}=\mathrm{PV}(R^E)+y^{lo}+y^{hi}$ (raw duals, already
+   present values). `pv_rent_usd` stays the raw PV rent.
+2. *Fixed-at-0 vintages* ($X^{max}_{r,v}=0$): both bounds are active and the reduced cost has no sign, so check (d) and the gap
+   impose no condition; `status` is `at_max` when $R^{eff}>c_{r,v}$, else `at_zero`.
+3. *Certificates.* C5 is the worst year. C6 in present value: $\sum_k\omega_k\sum w\pi D=Z^{LP}+\sum_k\omega_k(\text{existing rents}+CR+BR)_k
+   +\sum_{\text{at\_max }(r,v)}(R^{eff}_{r,v}-c_{r,v})X^{max}_{r,v}$. C1, C7, L1 on the whole LP.
+4. *Build ranges* (`audit.build_range`): groups are (tech, measure, vintage); `build_range.csv` gains column `vintage`.
+5. *Warning row* `my.tech_life_span` (family `my`, status `warn`, never fail), written only when a candidate's `tech_life_yr` is
+   not a multiple of every span (data-schema §6 rule 13).
+6. *`rents` and `capacity` of year $y_k$* keep the single-year columns (equal to them at $N=1$). `cfix` = $a+FOM$ of vintage
+   $y_k$ (storage: P $+\delta$ E); `fixed_cost` = annuities and FOM every alive build pays in $y_k$, plus existing FOM; `profit`
+   and `excess_rent` follow; `build_status` and `at_xmax` are those of vintage $y_k$; `x_reduced_cost_usd_mw_yr` = the vintage
+   column's PV reduced cost $/\,\Omega_{r,y_k}$; `zero_profit_ok` = every vintage of the resource passes the §7.0.6 PV test
+   (zero profit does not hold year by year, so `excess_rent` is a report, not a test).
+7. *Audit discounting.* The closed-form discount factors of checks (b) and (d) live in the allow-listed `capex.audit.build_cert`
+   (§3.1): "no other module computes a discount factor" (§7.0.2) is a rule for model code.
+
 ### 7.1 Representative periods (Gate 5; full spec F-0.5, DECISIONS 63, 64) — `ts.*`
 Settled inputs: DECISIONS 3 (weighted 3-day periods, forced peak/scarcity periods, inter-period linking, no 8760
 capex), 18 (fuel price as a clustering feature, forced extreme events), 23 (block-average scoring), 25/29 (daily fuel

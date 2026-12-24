@@ -743,3 +743,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   (`src/capex/multiyear/`, `econ.pv_factor`, F-0.8). Verifier toys T7b–e, g, h, i + T7a multi N=1 pass; 25 strict xfail left (G7-4b:
   checks a–f, mutations, 2 test defects in T7a recorded in DECISIONS 106). Fast tier 1600 passed / 0 failed / 54 xfailed.
   Dashboard: T7 toys still skipped until G7-4b; no existing case's result changes (single mode unchanged). Owner: nothing blocking.
+- 2026-12-24 04:41 UTC (scheduled, burst (owner 2026-12-23)) G7-4b builder subagent (Sonnet) + verifier subagent (Sonnet) on `gate-7`:
+  `my.*` outputs/health (a)–(f)/omega_ratio/PV zero profit per vintage/certificates + build ranges under multi; T7 toys exported.
+  Verifier fixed the 2 T7a test defects, added tests/test_g7_4b_my_outputs.py (38); all G7 xfails flipped. F-0.8 amendment 2
+  (DECISIONS 107). Fast tier 1669 passed / 0 failed / 29 xfailed. Owner: nothing blocking.

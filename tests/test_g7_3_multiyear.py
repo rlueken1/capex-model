@@ -1,7 +1,7 @@
 """Verifier tests, G7-3: multi-year expansion `my.*` (formulation 7.0, 10 T7; data-schema 3.7, 5, 6 rule 13; gate-7.md 2).
 
-Written from the spec only, before any `my.*` code exists. Every test that needs `my.*` code is a STRICT xfail (it must
-flip to pass when G7-4a/4b build it; an xpass is a failure, so the marker is removed then). The plain tests are the
+Written from the spec only, before any `my.*` code existed (the strict xfail markers were removed as G7-4a/4b built it).
+Besides the product tests there are the
 verifier's own arithmetic: closed forms (not `capex` code), agreement with the spec's numbers, a reference mini-LP built
 from the toy case files with scipy (checks that the files really describe the toys), and harness controls.
 
@@ -39,8 +39,6 @@ HEALTH_IDS = ["my.weights", "my.omega", "my.capacity", "my.zero_profit", "my.dec
               "my.omega_ratio"]
 PROV = ["source_id", "vintage", "retrieved", "method", "basis", "confidence"]
 Z_REL, RENT_REL, COEF_REL, CAP_ABS = 1e-9, 1e-6, 1e-12, 1e-6
-
-needs_my = pytest.mark.xfail(strict=True, reason="Gate 7 G7-4a/4b: my.* not built")
 
 
 def _load_module(name: str, file: str):
@@ -384,7 +382,6 @@ def test_toy_objective(run, name):
     assert run(name).z == pytest.approx(_expected_z(name), rel=Z_REL, abs=1e-6)
 
 
-@needs_my
 @pytest.mark.parametrize("name", TOYS)
 def test_toy_health_a_to_f_and_every_check_passes(run, name):
     r = run(name)
@@ -476,7 +473,6 @@ def test_t7b_t7g_rents_block_prices_and_pv_zero_profit_per_vintage(run, name, rh
             assert pv_rent == pytest.approx(c, rel=RENT_REL), v
 
 
-@needs_my
 @pytest.mark.parametrize("scaling", [True, False], ids=["scaled", "unscaled"])
 def test_t7g_checks_pass_scaled_and_unscaled(run, scaling):
     r = run("T7g", switches={"scaling": scaling})
@@ -620,7 +616,6 @@ def _control_clean(run, name):
     assert r.failing() == []
 
 
-@needs_my
 def test_m25_survival_off_by_one_year_fails_capacity(run, tmp_path, monkeypatch):
     """s = 1 for y <= v + L: in T7c (L = 5, 5-year steps) each cap_acc[y] row also picks up the vintage y - 5."""
     _control_clean(run, "T7c")
@@ -648,7 +643,6 @@ def test_m25_survival_off_by_one_year_fails_capacity(run, tmp_path, monkeypatch)
     assert m.status("my.capacity") == "fail", m.failing()
 
 
-@needs_my
 def test_m26_omega_on_cap_acc_build_terms_fails_capacity(run, tmp_path, monkeypatch):
     """K - omega_y sum s x = K0 (T7b, rho = 5 %)."""
     _control_clean(run, "T7b")
@@ -673,7 +667,6 @@ def test_m26_omega_on_cap_acc_build_terms_fails_capacity(run, tmp_path, monkeypa
     assert m.builds().loc[("peaker", 2030), "x"] != pytest.approx(20, abs=1e-3), "mutation did not change the solution"
 
 
-@needs_my
 def test_m27_pva_without_vintage_offset_fails_omega_and_zero_profit(run, tmp_path, monkeypatch):
     """Vintage annuities discounted from y1: PVA(2030) = pv_factor(rho, y1, 10, y1). Patched at capex.econ.pv_factor and
     every capex module that imported the name. T7b: omega calls have span 5, so only the PVA calls with span > 5 and
@@ -744,7 +737,7 @@ def _masked_components(comp: dict, golden: dict, same_env: bool) -> dict:
     return c
 
 
-@pytest.mark.parametrize("key", ["T1", "T4", "pjm5bus_angle"])
+@pytest.mark.parametrize("key", T7A)
 def test_t7a_harness_control_unswitched_copy_equals_golden(tmp_path, key):
     """Harness self-check (no my.* key): the staging and comparison used below accept the current code."""
     from capex.run import run_case
@@ -752,30 +745,54 @@ def test_t7a_harness_control_unswitched_copy_equals_golden(tmp_path, key):
     compare_with_golden(key, tmp_path / "out")
 
 
-@pytest.mark.xfail(strict=True, reason="Gate 7: stages F-0.2/F-0.3 goldens at F-0.8, which adds the F-0.5/F-0.6 outputs; formulation 7.0.10 compares with F-0.7")
-@pytest.mark.parametrize("key", T7A)
-def test_t7a_single_is_byte_identical_to_golden(tmp_path, key):
+def _run_staged(key: str, root: Path, switches: dict | None, version: str):
     from capex.run import run_case
-    cd = stage_golden(key, tmp_path, switches={"my.mode": "single"}, version="F-0.8")
-    _sv, _h, fp = run_case(cd, tmp_path / "out")
-    compare_with_golden(key, tmp_path / "out")
-    if "_" not in key:
-        g = json.loads((REPO / "tests" / "golden" / "gate2" / key / "components.json").read_text())
-        same = _pj5._same_env(fp.components, g)
-        assert _masked_components(fp.components, g, same) == _masked_components(g, g, same)
+    root.mkdir()
+    out = root / "out"
+    sv, _h, fp = run_case(stage_golden(key, root, switches=switches, version=version), out)
+    return sv, fp, out
 
 
-def restate_years(cd: Path, rho: float) -> None:
-    """Turn a single-year case into `multi`, N = 1, tail 1, with year tables that restate the case data (7.0.10)."""
+@pytest.mark.parametrize("key", T7A)
+def test_t7a_single_is_byte_identical_to_the_same_case_at_f07(tmp_path, key):
+    """Formulation 7.0.10: with `my.mode: single` the LP, the fingerprint (masking my.* keys and version fields) and every
+    canonical output equal the same case at F-0.7. (The goldens themselves are declared F-0.2/F-0.3 and lack the outputs
+    later versions add; the unswitched-golden control above ties the code to them.)"""
+    s7, fp7, a = _run_staged(key, tmp_path / "f07", None, "F-0.7")
+    s8, fp8, b = _run_staged(key, tmp_path / "f08", {"my.mode": "single"}, "F-0.8")
+    assert np.array_equal(s7.lp.a.toarray(), s8.lp.a.toarray())
+    for f in ("c", "row_lo", "row_hi", "col_lo", "col_hi"):
+        assert np.array_equal(getattr(s7.lp, f), getattr(s8.lp, f)), f
+    assert s7.z_total == s8.z_total
+    files = sorted(p.name for p in a.iterdir() if p.name != "run.json")
+    assert files == sorted(p.name for p in b.iterdir() if p.name != "run.json")
+    assert not {"builds.csv", "capacity_by_year.csv", "existing_by_year.csv", "pv_cost_by_year.csv"} & set(files)
+    for f in files:
+        x, y = (a / f).read_bytes(), (b / f).read_bytes()
+        if f in ("assumptions.md", "health_report.md"):                  # run id, fingerprint and version lines
+            x, y = (_mask_version_lines(t.decode()) for t in (x, y))
+        assert x == y, f"{key}/{f}"
+    assert _masked_components(fp7.components, fp7.components, True) == _masked_components(fp8.components, fp7.components, True)
+
+
+def _mask_version_lines(text: str) -> str:
+    skip = ("- run_id:", "- fingerprint", "- formulation")
+    return "\n".join(l for l in text.splitlines() if not l.lower().startswith(skip)).replace("F-0.8", "F-0.7")
+
+
+def restate_years(cd: Path, rho: float, years: list | None = None, life: int = 20) -> None:
+    """Turn a single-year case into `multi` (default N = 1, tail 1) with year tables that restate the case data (7.0.10).
+    The provenance source_id must be in the case's own sources registry (data-schema 6 rule 7)."""
     cfg = _cfg(cd)
-    year = cfg["model_year"]
-    prov = dict(source_id="toy_spec", vintage="F-0.8", retrieved="2026-12-23", method="assumed",
+    years = years or [cfg["model_year"]]
+    registry = pd.read_csv(cd / cfg["tables"]["sources"]["file"])["source_id"].tolist()
+    prov = dict(source_id="toy_spec" if "toy_spec" in registry else registry[0], vintage="F-0.8", retrieved="2026-12-23", method="assumed",
                 basis="docs/formulation.md section 7.0.10 T7a restatement", confidence="low")
     res = pd.read_csv(cd / "resources.csv", float_precision="round_trip")
     cand = res["status"] == "candidate"
     if cand.any():
         res["life_yr"] = res.get("life_yr", pd.Series(np.nan, index=res.index)).astype("float")
-        res.loc[cand & res["life_yr"].isna(), "life_yr"] = 20
+        res.loc[cand & res["life_yr"].isna(), "life_yr"] = life
         res["life_yr"] = res["life_yr"].astype("Int64")
         res.to_csv(cd / "resources.csv", index=False)
 
@@ -784,26 +801,26 @@ def restate_years(cd: Path, rho: float) -> None:
     tables = {
         "existing_by_year": pd.DataFrame(
             [dict(resource_id=r.resource_id, year=year, k0_mw=r.k0_mw, e0_mwh=col(r, "e0_mwh"), **prov)
-             for _, r in res.iterrows()]),
+             for _, r in res.iterrows() for year in years]),
         "load_by_year": pd.DataFrame([dict(zone=z, year=year, load_factor=1.0, **prov)
-                                      for z in pd.read_csv(cd / "zones.csv")["zone_id"]]),
+                                      for z in pd.read_csv(cd / "zones.csv")["zone_id"] for year in years]),
     }
     hubs = (sorted(pd.read_csv(cd / "fuel_prices.csv")["fuel_hub"].unique()) if "fuel_prices" in cfg["tables"] else [])
-    tables["fuel_by_year"] = pd.DataFrame([dict(fuel_hub=h, year=year, price_factor=1.0, **prov) for h in hubs],
+    tables["fuel_by_year"] = pd.DataFrame([dict(fuel_hub=h, year=year, price_factor=1.0, **prov) for h in hubs for year in years],
                                           columns=["fuel_hub", "year", "price_factor", *prov])
     names = ["capex_usd_mw", "capex_usd_mwh", "fom_usd_mw_yr", "fom_usd_mwh_yr", "cfix_override_usd_mw_yr",
              "cfix_e_override_usd_mwh_yr", "xmax_mw", "xmax_mwh", "dollar_year"]
     pv_cols = list(prov)
     tables["candidate_by_vintage"] = pd.DataFrame(
         [dict(resource_id=r.resource_id, build_year=year, **{c: col(r, c) for c in names}, **{c: prov[c] for c in pv_cols})
-         for _, r in res[cand].iterrows()], columns=["resource_id", "build_year", *names, *pv_cols])
+         for _, r in res[cand].iterrows() for year in years], columns=["resource_id", "build_year", *names, *pv_cols])
     for t, df in tables.items():
         df.to_csv(cd / f"{t}.csv", index=False)
         cfg["tables"][t] = {"file": f"{t}.csv", "sha256": hashlib.sha256((cd / f"{t}.csv").read_bytes()).hexdigest()}
     if cand.any():
         cfg["tables"]["resources"]["sha256"] = hashlib.sha256((cd / "resources.csv").read_bytes()).hexdigest()
     cfg["formulation_version"] = "F-0.8"
-    cfg["switches"] = {**(cfg.get("switches") or {}), "my.mode": "multi", "my.years": [year], "my.tail_years": 1,
+    cfg["switches"] = {**(cfg.get("switches") or {}), "my.mode": "multi", "my.years": years, "my.tail_years": 1,
                        "my.discount_rate": rho}
     (cd / "case.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
 
@@ -835,7 +852,7 @@ def single_root(tmp_path_factory):
 
 
 @pytest.mark.parametrize("rho", [0.0, 0.07])
-@pytest.mark.parametrize("key", [pytest.param(k, marks=pytest.mark.xfail(strict=True, reason="Gate 7: restate_years uses source_id toy_spec, absent from pjm5bus sources.csv (data-schema 6.7)")) if k.startswith("pjm5bus") else k for k in T7A])
+@pytest.mark.parametrize("key", T7A)
 def test_t7a_multi_n1_same_lp_and_bit_identical_z(tmp_path, single_root, key, rho):
     from capex.data import load_case
     from capex.run import solve_case

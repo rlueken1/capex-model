@@ -894,3 +894,20 @@
     `my.omega_ratio` (no zero-profit check runs under `multi` yet), build certificates and `audit.build_range` under `multi`,
     storage `pv_rent_usd`/gap, assumptions-book listing of the year tables, rule-13 warnings, `objective.csv` Z_inv under `multi`,
     and a check of the per-year `rents`/`capacity` columns dropped under `multi` against data-schema §5; `perpetuity` untested.
+
+107. **G7-4b `my.*` outputs, health, certificates (builder subagent Sonnet + verifier subagent Sonnet, 2026-12-24, scheduled burst;
+    formulation F-0.8 amendment 2, §7.0.12; audit and outputs only, LP unchanged).** (1) New `src/capex/multiyear/{cert,health,
+    recompute,rents,tables}.py`: outputs `builds.csv` by vintage, `capacity_by_year`, `existing_by_year`, `pv_cost_by_year`; health
+    family `my` (a)–(f) + `my.omega_ratio`; per-vintage PV zero profit; build certificates and `audit.build_range` under `multi`;
+    `objective.csv` Z_inv filled; assumptions book lists the year tables; T7 toys on the Model results tab (builds by vintage/year,
+    hourly/annual tables shown for $y_{N-1}$). (2) Amendment 2 (builder's spec calls, verifier judged from the spec): storage zero
+    profit uses the effective rent (PV rent + `st_dur` duals), `pv_rent_usd` stays raw; $X^{max}=0$ vintages have no zero-profit
+    condition (status at_max if rent > cost else at_zero); C6 money closure in present value, C5 worst year; `build_range` grouped
+    by (tech, measure, vintage) with a `vintage` column (each range may spend the full $10^{-6}Z$ slack); new warn-only row
+    `my.tech_life_span` (rule 13); under `multi` `rents.csv`/`capacity.csv` keep every single-year column (cfix, status, reduced
+    cost from vintage $y_k$); the audit's closed-form discounting lives in allow-listed `build_cert.py` (§7.0.2 "no other module
+    computes a discount factor" vs independent checks (b)/(d)). (3) Verifier: T7a single identity now compares the same golden at
+    F-0.7 with F-0.8 `my.mode=single` (all 9 goldens); pjm5bus restate uses a registered source_id; new
+    `tests/test_g7_4b_my_outputs.py` (38 tests). All G7 strict xfails flipped and removed; fast tier 1669 passed / 0 failed.
+    (4) Open, non-blocking (gate review): C6 meaning of `cfix`/`fixed_cost`/`Z_inv value_usd_yr` when an annuity ends mid-span
+    (toys have none).
