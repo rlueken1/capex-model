@@ -75,7 +75,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   default; re-solve every golden and X-family case ($Z$ rel 1e-9, health/C1–C9/UNEXPLAINED unchanged, canonical outputs equal or degenerate
   vertex explained per file); refresh goldens once (DECISIONS 102(2)); dispatch `_tr4`/`_tr8` Actions timings (≥ 3 samples, a later item
   reads them), > 1.2× = finding. Cases: existing goldens + X-family (no new case). Results refresh (code change) at end.
-- [ ] G7-2 Formulation lead [Opus], branch `gate-7`, no build: F-0.8 — §7.0 multi-year (F7-0-1..3, `cap_acc` column), §7.9 `ra.prm`, toys
+- [~] G7-2 Formulation lead [Opus], branch `gate-7`, no build: F-0.8 — §7.0 multi-year (F7-0-1..3, `cap_acc` column), §7.9 `ra.prm`, toys
   T7a–e, g, h, i, T7p, T7q with their `cases/` layout named (`cases/T7b` … `cases/T7i`, `cases/T7p_*`, `cases/T7q`); data-schema tables
   (gate-7.md §8); benchmarks Q20; mutation-hook names; DECISIONS entry.
 - [ ] G7-3 Verifier [Sonnet], branch `gate-7`: add toy cases `cases/T7b`, `T7c`, `T7d`, `T7e`, `T7g`, `T7h`, `T7i` (multi-year inputs per
