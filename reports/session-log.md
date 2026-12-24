@@ -775,3 +775,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
 limit with μ 6.3e-3 < tol_π dropped from the loop binding set K (loop_alpha 7.7e-3, 1 UNEXPLAINED). Fix F-0.8 amendment 4 (K: |μ| > 1e-7),
 DECISIONS 113; verifier subagent tests 11 pass (6 fail pre-fix); fast tier 1726 passed / 0 failed. X(12) re-run on Actions pending
 (`g7-8f-nodal-diag.yml` rerun). Owner: nothing blocking.
+
+2026-12-24 (scheduled, burst (owner 2026-12-23)) — G7-9 D7-2 Q20 + D7-3 robustness (verifier subagent, Actions run 51556067252). Q20 PASS on 5
+X-family cases (worst 0.078); D7-3 Q2/Q3/Q16/Q17r PASS on 4 variants. Gate review notes: Q20 +0.201 on `_x` alternate year (reported only);
+g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/workflow only). Owner: nothing blocking.

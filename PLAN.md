@@ -99,7 +99,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-8f Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding, DECISIONS 90/112, not a feature): `rts_gmlc_x_nodal`
   X(12) dcpf health fails (`price_setter.unexplained` 1.0, `loop_alpha` 0.00766, presolve on and off; presolve off also `revenue_identity`
   4.2e-06) — check whether it passed at Gate 6, root-cause, fix, judging tests from the spec; re-run on Actions (`gate5b-expansion.yml` part `presolve`, nodal only).
-- [~] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year). (claimed 2026-12-24T09:28Z)
+- [x] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year).
 - [ ] G7-10a Builder [Sonnet], Actions: D7-4 `_lcstor` X0 (presolve → IPM → `_lcstor_1z` route), D7-5 `_hgas` timing (≥ 3 samples).
 - [ ] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
   performance + complexity ledger rows `my.mode`, `ra.prm`.
@@ -206,3 +206,10 @@ passes 6/6 with presolve off → owner/gate-review question (DECISIONS 112). D7-
 verifier tests `tests/test_g7_8f_loop_binding.py` (11 pass, 6 fail pre-fix); fast tier 1726 passed / 0 failed. X(12) re-run dispatched
 (`g7-8f-nodal-diag.yml` job `rerun`, ~75 min): **G7-9 (or the next Actions-reading item) reads its log** (health must pass; else a finding).
 **Next gate item: G7-9** (verifier, Actions: D7-2 Q20 on X-family; D7-3 robustness).
+
+**2026-12-24 G7-9 done (scheduled burst):** Actions run 51556067252 (`gate7-g79.yml`, judge `scripts/g7/g79_judge.py`). **D7-2 Q20 passes** on
+`_x`, `_ret`, `_hgas`, `_green`, `_green_cp` (|R^FY_pk − C^fix_pk|/C ≤ 0.078, presolve on and off; `_lcstor` waits for D7-4 X0). **D7-3 passes**
+(Q2, Q3, Q16, Q17r on `_x`/`_green_cp` × load stress / alternate year; health ok, UNEXPLAINED 0). For the gate review (DECISIONS 114): Q20 on
+`_x` alternate year is +0.201 (reported, not a D7-3 criterion) before lifting the scarcity-revenue restriction; `g7_8_judge.py` `q_lines`
+matched no Q3 rows (D7-7 Q3 covered by MW-by-tech only). **Next gate item: G7-10a** (`_lcstor` X0, `_hgas` timing on Actions);
+also read the G7-8f nodal re-run log (`g7-8f-nodal-diag.yml` job `rerun`).

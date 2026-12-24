@@ -977,3 +977,13 @@
     (5) Re-run X(12) on Actions (`g7-8f-nodal-diag.yml` job `rerun`, presolve on, ~75 min); a later session reads its log. (6) The
     `revenue_identity` 4.2e-6 fail with presolve off (DECISIONS 112(5)) is a different check and is not judged here: presolve on is the
     default and passes it; noted for G7-11.
+
+114. **G7-9 D7-2 Q20 / D7-3 robustness judged on Actions (verifier subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §5; run
+    51556067252).** (1) Q20 passes on the five X-family cases with an X0 (`_x`, `_ret`, `_hgas`, `_green`, `_green_cp`; pk = gas_ct; worst
+    |R−C|/C 0.078, presolve on and off from stored G7-8 runs; R moves with the degenerate zone split, DECISIONS 112(3), verdict unchanged);
+    `_lcstor` waits for D7-4. (2) D7-3: Q2, Q3, Q16, Q17r pass on `_x`, `_green_cp` × (i) load ×1.05 with top-100 hours tapered by rank from
+    ×1.10 total toward ×1.05 and (ii) alternate year = 7-day chunks resampled with replacement within month, seed 1 (verifier readings
+    of the [A] wording, generated at run time by `scripts/g7/make_robust_variant.py`). (3) For the gate review (non-blocking): Q20 on the
+    `_x` alternate-year variant is +0.201 (> 0.15; reported, not a D7-3 criterion) — weigh before lifting the DECISIONS 101(3)
+    scarcity-revenue restriction. (4) Judge defect: `scripts/g7_8_judge.py::q_lines` matches no Q3 table row, so D7-7 compared Q3 only through
+    new MW by tech; for G7-11.
