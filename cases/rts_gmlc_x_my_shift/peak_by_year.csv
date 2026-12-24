@@ -1,0 +1,5 @@
+year,annual_twh,heating_season_energy_share,load_peak_mw,load_peak_date,load_peak_hour,net_load_peak_mw,net_load_peak_date,net_load_peak_hour,top100_net_load_hours_in_heating_season
+2025,65.2642,0.2295,11920.6,2020-08-26,15,10683.0,2020-07-26,18,0
+2030,70.2146,0.2472,12528.7,2020-08-26,15,11128.6,2020-07-26,18,0
+2035,75.6758,0.2659,13167.8,2020-08-26,15,11642.4,2020-07-26,19,11
+2040,81.7149,0.2855,13839.5,2020-08-26,15,12591.4,2020-12-22,19,53
