@@ -51,3 +51,6 @@ with the log kept, `scripts/g8/g810_profile.py`; timing records, not ledger rows
 
 Exponents of N_y over {1, 2, 4}: nnz 0.95, IPM iterations 0.20, seconds per iteration 1.76, total 1.95. Crossover is under
 0.3 % of the solve at every N_y. Presolve off (N_y 1, 2): 194.4 s and 743.9 s, slower than presolve on.
+IPM with crossover off (timing record, no basis, health rows `skipped: no basis`): 4940 s on a Xeon 8370C, 116 iterations.
+Simplex at N_y = 4: dual SIP with 4 threads 5171 s (802,179 iterations, health pass); serial dual, dual PAMI (4 threads),
+primal and the 1e-7 feasibility variants were still running past 100 min when G8-10 reported (run 51662232300, 170-min cap).
