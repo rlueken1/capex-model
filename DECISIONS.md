@@ -1159,3 +1159,23 @@
 128. **P33 C7-2 post-merge check (verifier Fable, 2026-12-24, burst; `prep` `17cd676`, `reports/drafts/g7-c72-judge.md`).** PASS: N_y = 6
     solve 9,402.7 s, health 28/28, RSS 1.79 GiB; nnz 669,257 / 1,246,854 / 2,494,068 / 3,741,522; b = 0.9634 over {1,2,4,6} (margin 0.013),
     1.0002 over {2,4,6}. No Gate 8 finding; solve-time exponent ≈ 2.3 feeds F7-R-1.
+
+129. **G8-3 `my.foresight` tests (verifier Fable, 2026-12-24, burst; `220dad9`).** 113 strict-xfail tests + 21 verifier-own passing tests
+    (own scipy window loop reproduces T7f/T8b numbers); `cases/T7f` (myopic), `cases/T8b` (rolling 2) from `tests/g8_toys.py`; M30–M32
+    injected at the solver entry. Open spec points F8-3-1..10 → amendment G8-2a.
+
+130. **G8-4 `my.foresight` built (builder Fable, 2026-12-24, burst; `4efe8b2`).** Code version F-0.9. Myopic/rolling = J* window LPs over
+    the Gate 7 builder; fixed cost-0 columns, dead vintages no column (ragged build block, F8-4-1); chain, evaluation LP, PF LP, regret; health
+    `my.chain`, `my.regret_sign`, `my.fingerprint`, `my.window_feasible`; outputs per F-0.9; dashboard highlight kind `foresight`.
+    `perfect` byte-identical to F-0.8 on T7 toys, `rts_gmlc_x_my`, `_my_prm` (A10). All G8-3 tests pass (markers removed, no assertion
+    edits); fast tier 2065 passed / 0 failed. Toys: T7f 39.28/43.28, regret 4.0, stranded G 6.0 M$; T8b rolling 44.28 regret 0, myopic 54.28
+    regret 10.0; T8d κ 62,500. `genx_3zone_ms_growth_myopic`: regret 0.995 bn$ = 1.25 % of Z_PF. Builder calls F8-4-1..12 accepted by the
+    coordinator (owner delegation); wording into amendment G8-2a.
+
+131. **G8-5 per_year/perpetuity tests (verifier Fable, 2026-12-24, burst; `0d005b1`).** 13 pass, 36 strict xfail for G8-6, 1 tied to F-0.9
+    acceptance; `cases/T8f`. Findings F8-5-1 (M33 leaves T8f Z unchanged — judged on `periods_by_year`/`my.ts_year`), F8-5-2..7 (seams,
+    assumed output layouts, `period` vs `period_id`, bit-exactness only for power-of-two λ) → amendment G8-2a.
+
+132. **G8-1v / G8-10v verifier pairs (verifier Fable, 2026-12-24, burst; `8c6c7ce`, `d6534eb`).** G8-1 baselines: 94 tests pass, 8 seeded
+    mutations caught, no defect (notes: X0r/X16 health `warn` only; git-history tests skip on depth-1 CI). Q19-by-tech judge: 20 tests pass,
+    no defect. G8-1 and G8-10 now each carry their DECISIONS 90 verifier tests.
