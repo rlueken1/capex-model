@@ -101,3 +101,56 @@ jobs:
             IFS=: read -r label limit opts <<< "$item"
             probe/scripts/p35/solve.sh "$RUNNER_TEMP/HiGHS/build/bin/highs" "$RUNNER_TEMP/y4.mps" "$label" "$limit" ${opts//,/ }
           done
+
+  # End-to-end wiring check: the gate-8 `capex run` (G8-10 stress step, unchanged code) with the published highspy wheel plus
+  # `highspy-extras` (the HiPO dependencies, Apache 2.0, free) and only the F-0.6 option solver=hipo.
+  capex_run:
+    name: capex_run_${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: hipo, opts: "--option solver=hipo --option run_crossover=on --option presolve=on" }
+          - { name: hipo_par4, opts: "--option solver=hipo --option run_crossover=on --option presolve=on --option parallel=on --option threads=4" }
+    env:
+      JOB: y4_${{ matrix.name }}
+      CASE: pjm_scale_synth_y4
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false, ref: gate-8 }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install (pinned environment, then highspy extras)
+        run: |
+          python -m pip install -q -r requirements-ci.txt
+          python -m pip install -q -e . --no-deps
+          python -m pip install "highspy[extras]==1.16.0" || python -m pip install --upgrade "highspy[extras]"
+          python -m pip list 2>/dev/null | grep -i -E "highs|numpy|scipy"
+          python -m pip show -f highspy-extras | head -n 40 || true
+          python -c "import highspy; h = highspy.Highs(); print('highspy', h.version(), 'solver=hipo ->', h.setOptionValue('solver', 'hipo'))"
+          lscpu | grep -E "Model name|^CPU\(s\)"; free -g
+      - name: Generate the case, capex run with solver=hipo
+        run: |
+          o="$RUNNER_TEMP/out/$JOB"; mkdir -p "$o"
+          git log -1 --format='gate-8 %H'
+          python scripts/gen_pjm_scale_synth.py --years 4 --out "cases/$CASE"
+          nohup bash -c 'while sleep 10; do for p in $(pgrep -f "[c]apex run"); do grep VmHWM /proc/$p/status; done; done' \
+            >> "$o/rss.txt" 2>/dev/null &
+          status=0
+          timeout -k 60 120m python scripts/gate5b_run.py run "$CASE" --label "$JOB" --out "$o" ${{ matrix.opts }} --slim \
+            || status=$?
+          echo "exit $status (124 = time-out at 120 min)"
+          python - "$o/$JOB.record.json" <<'PY'
+          import json, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          r = json.loads(p.read_text()) if p.exists() else {}
+          keys = ("label", "status", "valid", "median_solve_s", "stage_s", "iterations", "health", "z_total_usd_yr", "options")
+          print("RESULT", json.dumps({k: r.get(k) for k in keys}))
+          PY
+          echo "peak RSS: $(sort -k2 -n "$o/rss.txt" | tail -n 1)"
+          tail -n 80 "$o/$JOB.log" || true
+          ls -R "$o" | head -n 60
+          for f in "$o/$JOB"/health*.csv "$o/$JOB"/objective.csv; do [ -f "$f" ] && { echo "== $f"; head -n 60 "$f"; }; done
+          exit "$status"
