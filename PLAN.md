@@ -71,7 +71,7 @@ every feature has a switch, ablation identity test and complexity-ledger row. It
   decision list for the owner → STATUS: AWAITING_OWNER_REVIEW (criteria approval) and push the questions to Roger.
 Re-planned by scrum 2026-12-23 (smallest one-session items; same order and scope as gate-7.md §8 / DECISIONS 102(13); G7-4, G7-7, G7-10
 split into a/b). Every feature item names the `cases/` toy or case that exercises it, so the Model results tab shows it.
-- [~] G7-1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (D7-1, not a feature; DECISIONS 90): presolve on as solver (claimed 2026-12-24T00:42Z)
+- [x] G7-1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (D7-1, not a feature; DECISIONS 90): presolve on as solver
   default; re-solve every golden and X-family case ($Z$ rel 1e-9, health/C1–C9/UNEXPLAINED unchanged, canonical outputs equal or degenerate
   vertex explained per file); refresh goldens once (DECISIONS 102(2)); dispatch `_tr4`/`_tr8` Actions timings (≥ 3 samples, a later item
   reads them), > 1.2× = finding. Cases: existing goldens + X-family (no new case). Results refresh (code change) at end.
@@ -131,3 +131,9 @@ Prep P31 still open (runs when a gate item is claimed or STATUS is AWAITING_OWNE
 **2026-12-23 scrum (scheduled, PM):** Gate 7 just opened; only G7-0 done. Items re-cut into 15 one-session items (G7-4, G7-7, G7-10 split a/b;
 toy cases named under `cases/`; dashboard export of vintage builds and κ assigned to the feature items). **Next gate item: G7-1.**
 Report: `reports/scrum-2026-12-23.md`.
+
+**2026-12-23 G7-1 done (scheduled):** presolve on is the solver default; all 9 golden runs re-solved (Z rel ≤ 2e-16, health unchanged,
+degenerate vertices explained per file, `reports/g7-1-presolve-rerun.md`), goldens refreshed once. Finding fixed: boolean on/off solver
+options were silently ignored by HiGHS (DECISIONS 103). X-family on/off re-solve + `_tr4`/`_tr8` timings dispatched on Actions
+(`gate5b-expansion.yml` part `presolve`, run 51477912711); **G7-8 (or the next Actions-reading item) reads `gate5b-presolve-*`**
+(> 1.2× slowdown or any Z/health change = finding). **Next gate item: G7-2** (Opus, F-0.8 multi-year + `ra.prm` spec).

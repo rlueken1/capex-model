@@ -727,3 +727,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   PLAN re-cut to 15 one-session items (G7-4/7/10 split a/b; toy cases `cases/T7*` named; vintage/κ dashboard export inside feature items). Next: G7-1.
   Results: `rts_gmlc_px_cp` re-solved (stale since 12-19 on env errors: no PYTHONPATH, no highspy) — unchanged, 37/37 fresh, 0 health fails; tab repointed.
   No tests run (no src/capex/ change). Owner: nothing blocking; housekeeping d33/d36 and the dead burst scheduled task still open.
+- 2026-12-24 00:41 UTC (scheduled) G7-1 builder (main, Opus) + verifier subagent (Sonnet) on `gate-7`: presolve on is the solver default.
+  9 golden runs re-solved vs old goldens: Z rel ≤ 2e-16, health unchanged, degenerate vertices explained (T2a/T2b storage schedule, T3a Peaker rc 40,500→0); goldens refreshed once.
+  Finding fixed (DECISIONS 103): boolean on/off solver options were silently ignored by HiGHS → mapped to "on"/"off", rejected option raises SolverError.
+  Fast tier 1497 passed / 0 failed (verifier tests `tests/test_g7_1_presolve.py`). Actions `gate5b-expansion` part `presolve` run 51477912711 (X-family on/off + tr timings) — a later item reads it.
