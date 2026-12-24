@@ -1,0 +1,54 @@
+# GenX multi-stage conventions vs ours (G8-7; gate-8.md section 6 "convention table first")
+
+GenX.jl `v0.4.5`, commit `c1000b9`. Example found: **`example_systems/6_three_zones_w_multistage`** (the only directory with a
+`multi_stage_settings.yml`; `examples.txt`, run 51661618764). The q11 fallback is not needed.
+Read from the pinned source in the workflow log (`src/multi_stage/*.jl`, `src/model/core/discharge/investment_discharge.jl`,
+`src/case_runners/case_runner.jl`); file and function are named per row. GenX code is read and run, never copied (DECISIONS 1).
+
+## What the example is (`source/6_three_zones_w_multistage/`, `source_files.csv`)
+| Item | Value | File |
+|---|---|---|
+| Stages | 3, lengths 10, 10, 10 years | `settings/multi_stage_settings.yml` |
+| System discount rate (`WACC`) | 0.045 | same |
+| Mode / DDP tolerance in the example | `Myopic: 1`; `ConvergenceTolerance: 0.01` | same |
+| Technology WACC | gas CC 0.039, solar 0.017, wind 0.024, battery 0.027 | `inputs_p*/resources/Resource_multistage_data.csv` |
+| Capital recovery period / lifetime | 20 / 20 years, every resource | same |
+| Minimum retirements | 0 | same |
+| Resources | the ten of `1_three_zones`, same costs in every stage, existing 0, `Can_Retire` 1 | `Thermal.csv`, `Vre.csv`, `Storage.csv` (byte-identical across stages) |
+| What changes by stage | CO2 cap (rate-based, 1.0 → 0.5 → 0.05 t/MWh) and stage-3 demand (stages 1 and 2 = the `1_three_zones` demand) | `policies/CO2_cap.csv`, `system/Demand_data.csv` |
+| Same in every stage | VRE profiles (= `1_three_zones` file), gas prices, network | `system/` |
+| Example settings we change | `UCommit 2`, `NetworkExpansion 1`, `CO2Cap 2`, `TimeDomainReduction 1`, `ParameterScale 1` | `settings/genx_settings.yml` |
+
+## Convention table
+Status: **S** = matched by our switches; **G** = matched by a GenX setting; **D** = matched by data we derive (a real convention
+difference, neutralised and recorded); **L** = listed difference (stays; the judge must allow for it).
+
+| # | GenX multi-stage rule (source) | Ours (formulation) | Status | How it is matched |
+|---|---|---|---|---|
+| 1 | Stage p has length L_p years and one representative year; builds of stage p are available from its start (`case_runner.jl`, `configure_multi_stage_inputs.jl`) | model years y_k, spans Δ_k, build online from the start of v (§7.0.2, §7.0.3) | **S** | `my.years` = stage starts (2021, 2031, 2041; calendar labels assumed), `my.tail_years` = 10 |
+| 2 | Stage discount factor DF_p = (1+WACC)^-(years before stage p), applied to the whole stage objective in DDP (`initialize_cost_to_go`) | DF(τ) = (1+ρ)^-(τ−y_1) (§7.0.2) | **S** | `my.discount_rate` = 0.045 |
+| 3 | OPEX multiplier OPEXMULT_p = Σ_{l=1..L_p} (1+WACC)^-(l−1): variable cost, unserved energy and FOM of every year of the stage, first year undiscounted (`configure_multi_stage_inputs`) | year multiplier ω_k = `pv_factor`(ρ, y_k, Δ_k, y_1) = DF(y_k)·Σ_{l=1..Δ_k}(1+ρ)^-(l−1) | **S** | identity: ω_k = DF_p·OPEXMULT_p (8.2688, 5.3245, 3.4286 here) |
+| 4 | **Investment cost, DDP:** the input is an annualised cost AIC; GenX turns it into an overnight cost truncated at the horizon, OCC_p = AIC·Σ_{i=1..min(CRP, H_p)} (1+WACC_tech)^-i (payments at year end, discounted at the **technology** WACC; H_p = years from the stage start to the horizon end), paid once at the stage start (`compute_overnight_capital_cost`) | annuity a paid at the start of each of min(n, T_end−v+1) years, discounted at the **system** ρ: a·PVA (§7.0.5, `truncate`; ρ and technology WACC are separate, DECISIONS 22) | **D** | same truncation rule (n = CRP = 20: 20, 20, 10 payment years); the discounting of the payment stream differs, so `cfix_override` per vintage is derived: (DF_v·OCC_v + FOM·Ω_v)/PVA_v (`cases/genx_3zone_ms/vintage_cost_audit.csv`). Size of the effect: override / (AIC+FOM) = gas CC 1.042 / 1.008 / 0.988, solar 1.241 / 1.196 / 1.085, wind 1.187 / 1.109 / 1.044, battery 1.151 / 1.100 / 1.038 by vintage |
+| 5 | FOM: FOM·OPEXMULT_p on all capacity in every stage it exists (`investment_discharge.jl`, FOM pre-multiplied in `configure_multi_stage_inputs`) | with an override the FOM term is 0 and the override is paid n years (§7.0.5) | **D** | FOM·Ω_v (every stage alive) is inside the derived override of row 4 |
+| 6 | **Lifetime retirement:** capacity built in stage r must be retired before stage p when the stages r+1..p cover its `Lifetime` (`get_retirement_stage`, constraint `cLifetimeRet` in `endogenous_retirement.jl`). The constraint exists **only for `Can_Retire = 1` resources** (set `RET_CAP`) | survival s = 1 while v ≤ y < v+L_r, start-of-span rule (§7.0.3); same result as GenX when the life is a multiple of the stage length (20-year unit: stages p, p+1) | **G + D**, **L** | the gate's matched setting `Can_Retire = 0` (row 7) also removes lifetime retirement in GenX, so capacity lives to the horizon end on both sides: `tech_life_yr` = 30 (assumed), `life_yr` = 20. **Listed:** the example's 20-year lifetime is not exercised; our survival rule is covered by the Gate 7 toys only. Variant available, not judged: workflow input `can_retire = 1` |
+| 7 | Endogenous (economic) retirement: `vRETCAP` ≤ existing capacity for `Can_Retire = 1`, saves FOM (`investment_discharge.jl`) | none before Gate 12 | **G** | `Can_Retire = 0` in every stage's resource files (`make_genx_ms_case.py`) |
+| 8 | **Myopic** (`run_myopic_multistage`): stages solved once, in order; each stage minimises its own one-year objective with **annual** costs (no DF, OPEXMULT = 1, AIC not converted): AIC on the stage's new MW + FOM on all MW + variable cost; end capacity becomes the next stage's existing capacity | `my.foresight = myopic`: window = one model year, truncated at the window end, earlier vintages fixed at cost 0 (gate-8.md F8-0-1, F8-0-3): window cost = ω_j·(a·x + variable cost) when n ≥ Δ_j | **S + D** | same argmin with override = AIC + FOM as-is → twin case `cases/genx_3zone_ms_myopic`. Stage objective map for the judge: Z^GenX_p = Z^ours(W_p)/ω_p + Σ_{v<p} FOM·x̂_v. **Listed:** GenX itself uses two cost tables (annual in myopic, truncated overnight in DDP), so GenX's "myopic total" and "DDP total" are not on one basis; regret must be computed by fixing builds in one LP (our `genx_3zone_ms`), as gate-8.md section 6 "cross-evaluation" does |
+| 9 | **Perfect foresight = dual dynamic programming** (`run_ddp`): forward and backward passes with Benders cuts on the capacity links; lower bound = stage-1 objective with cost-to-go, upper bound = Σ_p (stage objective − cost-to-go); stop at (UB−LB)/LB ≤ `ConvergenceTolerance`; one final forward pass | one LP over all years, exact (§7.0) | **G** | `ConvergenceTolerance` 1e-4 (example 0.01); judged: our Z inside [LB, UB] widened by 1e-6. With `ParameterScale: 1` the bounds in `stats_multi_stage.csv` are in million $ (`ddp_bounds.csv` adds the $ columns) |
+| 10 | Horizon end: annuity payments after the last stage are not counted ("fully recoverable", `compute_overnight_capital_cost`) | `my.eoh = truncate` (default) | **S** | default; `perpetuity` has no GenX counterpart |
+| 11 | Prices: stage duals of a DDP stage belong to an objective scaled by DF_p·OPEXMULT_p; of a myopic stage to the unscaled annual objective | π per year = dual / (ω_k·w_p) (§7.0.6) | **L** (to confirm on the run) | compare myopic and DDP `prices_by_stage.csv`: if DDP prices are not rescaled by GenX's writer they equal ours × DF_p·OPEXMULT_p; the judge divides them out |
+| 12 | Time: per-stage time-domain reduction (optionally on concatenated stages) | `my.ts = shared` | **G** | `TimeDomainReduction: 0`; GenX reads our 16 × 72 h periods and weights in every stage; stage demand on those periods by F-0.9 §7.0.12 item 4 (per-year load factor, forced periods unscaled) |
+| 13 | Transmission expansion by stage, line cost converted like row 4 with the line's WACC and recovery period | none before Gate 10 | **G** | `NetworkExpansion: 0` |
+| 14 | CO2 cap by stage | none before Gate 12 | **G**, **L** | `CO2Cap: 0`. **Listed:** without the cap the stages differ only in stage-3 demand, so the multi-stage test is close to stationary |
+| 15 | `costs_multi_stage.csv`: GenX warns that its multi-stage cost table is approximate (`write_multi_stage_costs`) | – | **L** | not used for judging; objectives come from the per-stage `costs.csv` (myopic) and the DDP bounds (perfect) |
+| 16 | Unit commitment, losses, reserves, minimum power, ramps, demand segments | as Gate 6 | **G** | the Gate 6 matched options (`cases/genx_3zone/genx_matched_options.csv`), unchanged |
+
+## Our cases
+- `cases/genx_3zone_ms` (perfect; rows 1–7, 9, 10, 12) and `cases/genx_3zone_ms_myopic` (row 8), written by
+  `scripts/convert_genx_multistage.py` on top of `cases/genx_3zone` after value-by-value checks (`conversion_checks.txt`).
+- GenX side: `scripts/genx_multistage/make_genx_ms_case.py` (settings in `genx_matched_options.csv`), run by
+  `.github/workflows/genx-multistage.yml`, results in `myopic/` and `perfect/` next to this file.
+
+## Open points for G8-9 (judge)
+1. Row 6: decide whether the judged run keeps `Can_Retire = 0` (gate text) or adds the lifetime-retirement variant.
+2. Row 11: confirm the price scaling from the two runs before applying the 1e-2 price tolerance.
+3. Row 8: per-stage myopic objectives need the FOM term of earlier vintages added on our side.
