@@ -766,3 +766,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   (seed 7702) + `cases/pjm_scale_synth_y1` (SYNTHETIC, 20 zones, 60 thermal incl. 20 candidates, 16 periods, ra.prm on; IPM 157 s, health 42/42;
   builds 18.0 GW CC + 7.1 GW CT, PRM binds κ 178k $/MW-yr). nnz b = 0.963 over N_y {1,2,4,6} (DECISIONS 111). New source row re-solved every
   case on the tab (STALE none). Fast tier 1715 passed / 0 failed / 29 xfailed. Owner: nothing blocking (N_y = 4 ≤ 30 min untested).
+- 2026-12-24 08:47 UTC (scheduled, burst (owner 2026-12-23)) G7-8 verifier subagent (Sonnet) on `gate-7`, Actions runs 51544367252, 51545730673:
+  C7-1 passes both variants (collapse Z rel 6e-15, size bound, PV zero profit, κ_y 225→180 k$/MW-yr, ρ±2 pt Z +17/−13.5 %); PRM on closes adequacy;
+  RSS 2.61 GiB. D7-7 fails as worded 5/6 under presolve on (degenerate vertex), 6/6 with presolve off; D7-1 `_tr4` 1.65×/`_tr8` 1.36× slower; nodal
+  health failure → G7-8f (DECISIONS 112). No fast-tier run (scripts/workflows only; CI green). Owner (non-blocking): D7-7 accept on control or refresh baselines.

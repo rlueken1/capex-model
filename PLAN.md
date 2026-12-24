@@ -94,8 +94,11 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   trajectories with provenance (`assumed`, cited); F7-0-2 banner. Smoke: N_y = 2 fast check only (full runs are Actions, G7-8).
 - [x] G7-7b Data lead [Sonnet], branch `gate-7`: `scripts/gen_pjm_scale_synth.py` (seed fixed) + `cases/pjm_scale_synth_y1` (smallest
   variant, on the tab); N_y ∈ {2,4,6} generated in Actions only.
-- [~] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs (both variants + collapse check, size bound) + ρ ± 2 pt + D7-7 PRM-off X-family (claimed 2026-12-24T08:11Z)
+- [x] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs (both variants + collapse check, size bound) + ρ ± 2 pt + D7-7 PRM-off X-family
   regression; evidence A–C.
+- [ ] G7-8f Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding, DECISIONS 90/112, not a feature): `rts_gmlc_x_nodal`
+  X(12) dcpf health fails (`price_setter.unexplained` 1.0, `loop_alpha` 0.00766, presolve on and off; presolve off also `revenue_identity`
+  4.2e-06) — check whether it passed at Gate 6, root-cause, fix, judging tests from the spec; re-run on Actions (`gate5b-expansion.yml` part `presolve`, nodal only).
 - [ ] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year).
 - [ ] G7-10a Builder [Sonnet], Actions: D7-4 `_lcstor` X0 (presolve → IPM → `_lcstor_1z` route), D7-5 `_hgas` timing (≥ 3 samples).
 - [ ] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
@@ -188,3 +191,11 @@ per zone, 16 given periods, `my.mode=multi`, `ra.prm` on; DECISIONS 111). y1: 20
 the case sets `solver: ipm`), 533 MB, health 42/42. LP size N_y 2/4/6: 1.25M/2.49M/3.74M nnz; b = 0.963 over {1,2,4,6} (1.000 over {2,4,6};
 N_y = 1 uses the single-year form). **For G7-8/G7-10b:** N_y = 4 ≤ 30 min untested; "60 thermal clusters" read as incl. the 20 candidates.
 **Next gate item: G7-8** (verifier, Actions: C7-1 judged runs + ρ ± 2 pt + D7-7; also read `gate5b-presolve-*` from run 51477912711).
+
+**2026-12-24 G7-8 done (scheduled burst):** C7-1 judged on Actions (runs 51544367252, 51545730673): both `rts_gmlc_x_my` variants pass health
+(UNEXPLAINED = 0 every year), PV zero profit, C1–C9/L1, collapse (Z rel 6e-15, tech totals 4e-16), size bound, ≤ 5.8 min; κ_y 225/193/190/180
+k$/MW-yr; ρ ±2 pt moves Z +17/−13.5 %, builds little. PRM on closes adequacy on `rts_gmlc_x` (FY USE 0). D7-6 peak RSS 2.61 GiB. **D7-7 fails
+as worded on 5/6 X-family cases under presolve on** (degenerate vertex moves FY metrics; X(16) Z and MW by tech identical; all Q within limits),
+passes 6/6 with presolve off → owner/gate-review question (DECISIONS 112). D7-1: `_tr4` 1.65×, `_tr8` 1.36× slower with presolve on (findings;
+`_tr8` 1 sample only); `nodal` health failure → fix item **G7-8f**. Evidence `reports/gate-7-evidence.md` A–D. **Next gate item: G7-8f.**
+

@@ -949,3 +949,17 @@
     (3) nnz fit b = 0.963 over {1,2,4,6} (N_y = 1 is the single-year inline form, which keeps existing units' fixed build columns;
     b = 1.000 over {2,4,6}) — G7-10b judges b on the Actions runs and should report both. (4) Open (gate review): whether "60
     thermal clusters" means 60 existing plus candidates; costs/ELCC/IRM reused from the recalled `rts_gmlc_x(_my)` values.
+
+112. **G7-8 C7-1 / D7-7 / D7-1 judged on Actions (verifier subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §4–§5).** (1) C7-1 passes
+    for `rts_gmlc_x_my` and `_my_prm` (health, UNEXPLAINED = 0 every year, `capacity_price.unexplained` 0, PV zero profit rel ~3e-15, C1–C9,
+    L1, size bound 1.81M ≤ 2.29M nnz, solve ≤ 5.8 min); collapse judged on Z (rel 6e-15) and system totals by tech/vintage (DECISIONS 110),
+    not per-zone builds. New workflows `gate7-multiyear.yml`, `gate7-d77-control.yml`; judge `scripts/g7_8_judge.py`. (2) Harness fix
+    (scripts only): `stage_variant` in `scripts/gate5_fullyear.py` downgraded F-0.8 cases to F-0.5 when switches were overridden (also used by
+    `export_dashboard.py`). (3) **D7-7 open for the owner (non-blocking, gate review):** PRM off with presolve on (G7-1 default) reproduces X(16)
+    Z and MW by tech but not the FY-based Gate 6 values at rel 1e-6 on `_ret`, `_hgas`, `_green`, `_green_cp`, `_lcstor` (another degenerate
+    zone split; all Q within limits); with presolve off 6/6 pass. Recommendation: accept D7-7 on the presolve-off control and refresh the
+    X-family FY baselines under presolve on once at the gate review; note Q20 (G7-9) depends on the X(N) zone split. (4) D7-1 findings: presolve
+    on is 1.65× slower on `_tr4` and 1.36× on `_tr8` (> 1.2×; `_tr8` has 1 sample per setting, driver stops repeating > 300 s); Z and MW
+    unchanged on all 15 cases. (5) Finding → item G7-8f: `rts_gmlc_x_nodal` X(12) dcpf health fails (`price_setter.unexplained` 1.0,
+    `loop_alpha` 0.00766) with presolve on and off.
+
