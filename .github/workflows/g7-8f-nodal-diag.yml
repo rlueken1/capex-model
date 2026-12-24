@@ -29,5 +29,5 @@ jobs:
         run: |
           gh run download 51477912711 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/p" -n gate5b-presolve-nodal
           find "$RUNNER_TEMP/p" -maxdepth 2 | head -40
-          python -I scripts/g7/nodal_diag.py "$RUNNER_TEMP/p" | tee "$RUNNER_TEMP/diag.md"
+          python -I scripts/g7/nodal_diag.py --case cases/rts_gmlc_x_nodal "$RUNNER_TEMP/p" | tee "$RUNNER_TEMP/diag.md"
           { echo '```'; cat "$RUNNER_TEMP/diag.md"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
