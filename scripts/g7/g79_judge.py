@@ -43,8 +43,14 @@ def q20(root: Path, case: str) -> dict:
     pk_ids = res.index[(res["tech"] == i["pk"]) & (res["status"] == "candidate")]
     new = x.t("capacity").set_index("resource_id")["new_mw"].reindex(pk_ids).fillna(0.0)
     rents = fy.t("rents").set_index("resource_id")["rent_cap_usd_mw_yr"]
-    by_price = pd.Series({r: price_rent(fy, res.loc[r, "zone"], i["mc_pk"]) for r in pk_ids})
     built = new[new > 1e-9]
+    # cross-check MC = the candidate's own FY variable cost per MWh (i["mc_pk"] blends existing units of the same tech)
+    disp = fy.t("dispatch")
+    energy = (disp["g_mw"] * disp["period"].map(fy.w)).groupby(disp["resource"]).sum()
+    var = fy.t("rents").set_index("resource_id")["variable_cost"]
+    mcs = {r: float(var[r] / energy[r]) for r in built.index if energy.get(r, 0.0) > 0}
+    mc_c = float(np.mean(list(mcs.values()))) if mcs else i["mc_pk"]
+    by_price = pd.Series({r: price_rent(fy, res.loc[r, "zone"], mcs.get(r, mc_c)) for r in pk_ids})
     if len(built):
         assert set(built.index) <= set(rents.index), "a built pk resource has no FY rents row"
         r_fy = float((rents.loc[built.index] * built).sum() / built.sum())
