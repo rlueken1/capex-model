@@ -69,19 +69,37 @@ every feature has a switch, ablation identity test and complexity-ledger row. It
   F6-R-1 upper-tail/scarcity-rent metric, F6-R-2 robustness, C6-1 `_lcstor` X0, F6-A-1 `_hgas` cost, presolve-on default switch after a
   goldens/health rerun (incl. `_tr4`/`_tr8` Actions timings, P30), GiB memory target, PRM-off X-family regression with `ts.shoulder` on;
   decision list for the owner → STATUS: AWAITING_OWNER_REVIEW (criteria approval) and push the questions to Roger.
+Re-planned by scrum 2026-12-23 (smallest one-session items; same order and scope as gate-7.md §8 / DECISIONS 102(13); G7-4, G7-7, G7-10
+split into a/b). Every feature item names the `cases/` toy or case that exercises it, so the Model results tab shows it.
 - [ ] G7-1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (D7-1, not a feature; DECISIONS 90): presolve on as solver
   default; re-solve every golden and X-family case ($Z$ rel 1e-9, health/C1–C9/UNEXPLAINED unchanged, canonical outputs equal or degenerate
-  vertex explained per file); refresh goldens once (DECISIONS 102(2)); dispatch `_tr4`/`_tr8` Actions timings (≥ 3 samples), > 1.2× = finding.
-- [ ] G7-2 Formulation lead [Opus]: F-0.8 — §7.0 multi-year (F7-0-1..3), §7.9 `ra.prm`, toys T7a–e, g, h, i, T7p, T7q; data-schema tables
-  (gate-7.md §8); benchmarks Q20; DECISIONS entry.
-- [ ] G7-3 Verifier [Sonnet]: `my.*` tests from F-0.8 (toys, identity, checks a–f, mutations); strict xfail until code exists.
-- [ ] G7-4 Builder [Sonnet]: `my.*` in `src/capex/` (`econ.pv_factor`, vintaged LP with `cap_acc`, outputs, checks); fast tier green.
-- [ ] G7-5 Verifier [Sonnet]: `ra.prm` tests (T7p, T7q, inert, M11/M12, precheck). Needs G7-3/G7-4 `my.*` toys passing.
-- [ ] G7-6 Builder [Sonnet]: `ra.prm` in `src/capex/`, `capacity_price.csv`, dashboard highlight for κ.
-- [ ] G7-7 Data lead [Sonnet]: `rts_gmlc_x_my` (+ `_prm`, collapse variant), ELCC/IRM provenance, `pjm_scale_synth` generator.
-- [ ] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs + ρ sensitivity + D7-7 PRM-off regression; evidence A–C.
-- [ ] G7-9 Verifier [Sonnet], Actions: D7-2 Q20, D7-3 robustness.
-- [ ] G7-10 Builder [Sonnet], Actions: D7-4 `_lcstor` X0, D7-5 `_hgas` timing, C7-2 stress study, D7-6 memory; performance ledger.
+  vertex explained per file); refresh goldens once (DECISIONS 102(2)); dispatch `_tr4`/`_tr8` Actions timings (≥ 3 samples, a later item
+  reads them), > 1.2× = finding. Cases: existing goldens + X-family (no new case). Results refresh (code change) at end.
+- [ ] G7-2 Formulation lead [Opus], branch `gate-7`, no build: F-0.8 — §7.0 multi-year (F7-0-1..3, `cap_acc` column), §7.9 `ra.prm`, toys
+  T7a–e, g, h, i, T7p, T7q with their `cases/` layout named (`cases/T7b` … `cases/T7i`, `cases/T7p_*`, `cases/T7q`); data-schema tables
+  (gate-7.md §8); benchmarks Q20; mutation-hook names; DECISIONS entry.
+- [ ] G7-3 Verifier [Sonnet], branch `gate-7`: add toy cases `cases/T7b`, `T7c`, `T7d`, `T7e`, `T7g`, `T7h`, `T7i` (multi-year inputs per
+  F-0.8, provenance `assumed`) + `my.*` tests from F-0.8 (closed forms, T7a identity, checks a–f, 3 mutations); strict xfail until code exists.
+- [ ] G7-4a Builder [Sonnet], branch `gate-7`: `my.*` core in `src/capex/` — `econ.pv_factor`, vintaged LP with $K_{r,y}$ columns and
+  `cap_acc[r,y]` (F7-0-3), `my.mode=single` default untouched (T7a). Exit: T7a, T7b, T7c, T7d, T7e, T7h, T7i xfails flip to pass; fast tier green.
+  Continuous builds only (DECISIONS 77).
+- [ ] G7-4b Builder [Sonnet], branch `gate-7`: `my.*` outputs (`builds.csv` by vintage, `capacity_by_year`, `existing_by_year`,
+  `pv_cost_by_year`), health checks (a)–(f) + `my.omega_ratio`, per-year price-setter, mutation hooks; `export_dashboard.py` shows builds by
+  vintage/year. Exit: T7g + check/mutation tests pass; toy cases on the Model results tab.
+- [ ] G7-5 Verifier [Sonnet], branch `gate-7`: add `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7q`, `T7p_inert` + `ra.prm` tests (closed
+  forms, inert, M11/M12, precheck); strict xfail. Needs G7-4a/4b `my.*` toys passing (DECISIONS 102(5)).
+- [ ] G7-6 Builder [Sonnet], branch `gate-7`: `ra.prm` in `src/capex/` (hard row `prm[y]`, precheck, ELCC × ICAP), `capacity_price.csv`,
+  `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).
+- [ ] G7-7a Data lead [Sonnet], branch `gate-7`: `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse` (growth 0, ρ 0, L=n=1); ELCC/IRM and ATB
+  trajectories with provenance (`assumed`, cited); F7-0-2 banner. Smoke: N_y = 2 fast check only (full runs are Actions, G7-8).
+- [ ] G7-7b Data lead [Sonnet], branch `gate-7`: `scripts/gen_pjm_scale_synth.py` (seed fixed) + `cases/pjm_scale_synth_y1` (smallest
+  variant, on the tab); N_y ∈ {2,4,6} generated in Actions only.
+- [ ] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs (both variants + collapse check, size bound) + ρ ± 2 pt + D7-7 PRM-off X-family
+  regression; evidence A–C.
+- [ ] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year).
+- [ ] G7-10a Builder [Sonnet], Actions: D7-4 `_lcstor` X0 (presolve → IPM → `_lcstor_1z` route), D7-5 `_hgas` timing (≥ 3 samples).
+- [ ] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
+  performance + complexity ledger rows `my.mode`, `ra.prm`.
 - [ ] G7-11 Formulation lead [Opus]: spec trace `reports/gate-7-spec-trace.md` (A1–A10 for both blocks).
 - [ ] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
 
@@ -109,3 +127,7 @@ Until then runs do prep P31.
 **2026-12-23 owner "Approve" (live, DECISIONS 102):** Gate 7 criteria frozen; STATUS IN_PROGRESS. **Next gate item: G7-1** (presolve-on
 default + golden rerun). Prep P31 runs only when a gate item is claimed.
 Prep P31 still open (runs when a gate item is claimed or STATUS is AWAITING_OWNER_REVIEW).
+
+**2026-12-23 scrum (scheduled, PM):** Gate 7 just opened; only G7-0 done. Items re-cut into 15 one-session items (G7-4, G7-7, G7-10 split a/b;
+toy cases named under `cases/`; dashboard export of vintage builds and κ assigned to the feature items). **Next gate item: G7-1.**
+Report: `reports/scrum-2026-12-23.md`.

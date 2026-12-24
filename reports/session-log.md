@@ -723,3 +723,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   STATUS → AWAITING_OWNER_REVIEW (gate-7.md §10, 14 questions). No src/capex/ or cases/ change; no tests run; no results refresh.
 - 2026-12-23 ~19:20 UTC (owner live reply in the G7-0 session): "Approve" → DECISIONS 102, yes to all 14 gate-7.md §10 questions.
   gate-7.md frozen; G7-1..G7-12 entered in PLAN.md; STATUS → IN_PROGRESS; next gate item G7-1 (presolve default). No code change, no tests.
+- 2026-12-23 23:46 UTC (scheduled) PM scrum (main session, Opus, no subagents) on `gate-7`: `reports/scrum-2026-12-23.md`. Gate 7 ~5% (criteria only).
+  PLAN re-cut to 15 one-session items (G7-4/7/10 split a/b; toy cases `cases/T7*` named; vintage/κ dashboard export inside feature items). Next: G7-1.
+  Results: `rts_gmlc_px_cp` re-solved (stale since 12-19 on env errors: no PYTHONPATH, no highspy) — unchanged, 37/37 fresh, 0 health fails; tab repointed.
+  No tests run (no src/capex/ change). Owner: nothing blocking; housekeeping d33/d36 and the dead burst scheduled task still open.
