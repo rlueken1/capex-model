@@ -540,18 +540,25 @@ Tolerance key and default (`congestion_rent_rel` = 1e-7) unchanged; a value can 
 
 Run on every solve, per $(z,p,t)$, using unscaled primal and economic duals. Requires a
 **basic (vertex) solution**. Solver config therefore forces it: HiGHS `solver=simplex`,
-`simplex_strategy=1` (dual), `presolve=off` by default (presolve changes which degenerate dual vertex is
-returned; with it on, T3a's Peaker reduced cost reads 0 instead of 40,500); if IPM is chosen, `run_crossover=on` is mandatory. The
+`simplex_strategy=1` (dual), `presolve=on` by default since Gate 7 (D7-1, DECISIONS 101(6), 102(2), 103; was `off` through Gate 6,
+DECISIONS 25). Presolve changes which degenerate vertex is returned, never $Z$, prices of non-degenerate hours or health: with it on,
+T3a's Peaker reduced cost reads 0 instead of 40,500 (the Peaker is unbuilt and dual-degenerate; rent ≤ cost holds with equality),
+and T2a/T2b pick another optimal storage schedule. A test that judges one particular degenerate vertex (T3a's 40,500, the T5b_vres
+store-at-bound ties of F5b-1a-1, the F-0.5 identity of that case, scaled-vs-unscaled dual equality on a degenerate toy) sets
+`presolve=off` explicitly; every other test and every case runs the default. If IPM is chosen, `run_crossover=on` is mandatory. The
 adapter reports `basis_valid`; audit rejects a solution without a valid basis (IPM without
 crossover makes every unit look marginal). Solver choice and options enter the fingerprint (§8.10).
 **Solver options (F-0.6, gate-5b.md §8 solver matrix).** `case.yaml` `solver: {name, options}` merges `options` over
-the defaults above (dual simplex, presolve off, crossover on, `parallel` off, 1 thread); every option enters the
+the defaults above (dual simplex, presolve on, crossover on, `parallel` off, 1 thread); every option enters the
 fingerprint. An F-0.6 case may set only `solver`, `simplex_strategy`, `presolve`, `run_crossover`, `parallel`, `threads`,
-`ipm_optimality_tolerance`, `primal_feasibility_tolerance`, `dual_feasibility_tolerance` (any other key is a `DataError`;
+`ipm_optimality_tolerance`, `primal_feasibility_tolerance`, `dual_feasibility_tolerance` (a YAML boolean for `presolve`,
+`run_crossover` or `parallel` — an unquoted `off`/`on` — is read as the string "off"/"on"; an option value HiGHS rejects is a
+`SolverError`, never a silent fall-back to the HiGHS default; G7-1, DECISIONS 103; any other key is a `DataError`;
 earlier versions keep the pass-through). **Reading of gate-5b §8:** its matrix labels S1 "dual simplex, presolve on
-(default)", but the model default is presolve **off** (above; DECISIONS 25). So S2 (presolve off) is the current default
-and the baseline of the solver matrix and the scaling runs; S1 (presolve on) is a candidate change judged by the §8 rule
-(≥ 1.5× on every run, C1–C9 pass, UNEXPLAINED = 0, builds inside the default's ranges) and adopted only by the owner. A run that ends without a valid basis (IPM with
+(default)", but the model default was presolve **off** (DECISIONS 25) through Gate 6. So S2 (presolve off) was the default
+and the baseline of the solver matrix and the scaling runs of Gates 5b–6; S1 (presolve on) was a candidate change judged by the §8 rule
+(≥ 1.5× on every run, C1–C9 pass, UNEXPLAINED = 0, builds inside the default's ranges) and adopted only by the owner. The owner
+adopted it for Gate 7 (DECISIONS 101(6)) after the goldens/health rerun (D7-1, `reports/g7-1-presolve-rerun.md`). A run that ends without a valid basis (IPM with
 `run_crossover=off`, `solver=pdlp`) is a **timing record**: `run.json` `valid=false`; balance, strong duality, C1, C4, C7
 and conditioning run; basis-dependent checks (price-setter, CS, C2/C3/C9, zero-profit) write `skipped: no basis`; never
 judged against build or price tolerances. (Amendment 1, DECISIONS 84(1)–(2) ratified: the skipped rows are `basis_valid`,

@@ -837,3 +837,13 @@
     with tapered peak stretch, alternate year by within-month week resampling. (9) `_lcstor` X0 route presolve → IPM → `_lcstor_1z`.
     (10) Memory 5.0 GiB per job (warn 4.0). (11) Stress: $N_y=4$ ≤ 30 min on Actions, nnz exponent 0.95–1.10. (12) RTS multi-year ≤ 60 min,
     Actions only. (13) Work order G7-1 … G7-12 (gate-7.md §8). (14) F7-0-3: capacity-by-year column + `cap_acc[r,y]` row under `multi`.
+
+103. **G7-1 presolve-on default (builder + verifier, 2026-12-23, scheduled; D7-1, DECISIONS 101(6), 102(2)).** (1) HiGHS `presolve`
+    default "off" → "on" (formulation §4). All 9 golden runs re-solved before the refresh: Z rel ≤ 2e-16, health unchanged, no fail;
+    differing files are degenerate vertices explained per file in `reports/g7-1-presolve-rerun.md` (T2a/T2b storage schedule, T3a
+    unbuilt Peaker reduced cost 40,500 → 0). Goldens refreshed once (gate-boundary refresh). (2) Tests that judge one particular
+    degenerate vertex pin `presolve=off` (T3a known answer, T3a scaled/unscaled duals, T5b_vres fix2a). (3) Finding fixed in the same
+    item (DECISIONS 90): a boolean on/off option (unquoted YAML `off`, `gate5b_run.py --option presolve=off`) was rejected by HiGHS
+    and silently replaced by its default "choose"; booleans now map to "on"/"off" and a rejected option raises `SolverError`.
+    Earlier S1 "presolve on" timings (Gate 5b/6, P30) still measured presolve on. (4) X-family on/off re-solve and `_tr4`/`_tr8`
+    timings (3 samples) run on Actions (`gate5b-expansion.yml` part `presolve`); a later item reads them (> 1.2× = finding).

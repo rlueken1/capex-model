@@ -4,8 +4,8 @@ Overall: **pass**
 | check | status | value | tolerance | detail |
 |---|---|---|---|---|
 | solver.optimal | pass | 0 | 0 | Optimal |
-| balance | pass | 1.42109e-14 | 1e-06 | max |LHS-D| MW |
-| strong_duality | pass | 1.80249e-16 | 1e-07 | primal 39420000.000000 dual 39420000.000000 $ (excl. Z0) |
+| balance | pass | 0 | 1e-06 | max |LHS-D| MW |
+| strong_duality | pass | 0 | 1e-07 | primal 39420000.000000 dual 39420000.000000 $ (excl. Z0) |
 | comp_slack | pass | 0 | 1e-08 |  |
 | dual_sign | pass | 0 | 1e-09 |  |
 | zero_profit | pass | 0 | 0 | all candidates ok |
@@ -25,4 +25,4 @@ Overall: **pass**
 | conditioning.bound_max | pass | 0.1 | 100000 | warn>100000 fail>1e+07 |
 | conditioning.primal_infeasibility | pass | 0 | 1e-07 | warn>1e-07 fail>1e-05 |
 | conditioning.dual_infeasibility | pass | 0 | 1e-07 | warn>1e-07 fail>1e-05 |
-| conditioning.bal_residual_mw | pass | 1.42109e-14 | 0.001 | warn>0.001 fail>0.1 |
+| conditioning.bal_residual_mw | pass | 0 | 0.001 | warn>0.001 fail>0.1 |

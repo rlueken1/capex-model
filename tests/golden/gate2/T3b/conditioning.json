@@ -18,7 +18,7 @@
     "primal_infeasibility": 0.0,
     "dual_infeasibility": 5.329070518200751e-15,
     "bal_residual_mw": 1.4210854715202004e-14,
-    "iterations": 74,
+    "iterations": 0,
     "crossover_ran": false
   },
   "status": {

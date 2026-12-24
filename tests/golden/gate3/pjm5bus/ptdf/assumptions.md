@@ -1,7 +1,7 @@
 # Assumptions book: pjm5bus
 
-- run_id: f3ed3e9d231943919cc63ad470b5678d
-- fingerprint: 55887070bac1319a3c99c385d2144eec845ea409ff34916c9193bf27ddccceff
+- run_id: 64b836b86ffb4db096d9c4b1cee4eb05
+- fingerprint: de18846d7e46cde525690803900460298493f3137c326c134194c3e98e61f37b
 - case: pjm5bus
 - base dollar year: 2024
 

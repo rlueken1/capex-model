@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -21,14 +22,21 @@ def _tree(root: Path, name: str) -> Path:
     return d
 
 
+def _sub_sd(path: Path, value: bytes) -> None:
+    """Replace the value field of the strong_duality row (independent of the literal stored in the golden)."""
+    pat = (rb"(?m)^(strong_duality,strong_duality,pass,)[^,]*" if path.suffix == ".csv"
+           else rb"(?m)^(\| strong_duality \| pass \| )[^|]*?(?= \|)")
+    old = path.read_bytes()
+    new, n = re.subn(pat, lambda m: m.group(1) + value, old)
+    assert n == 1 and new != old
+    path.write_bytes(new)
+
+
 def test_compare_exact_accepts_health_noise_rejects_flip(tmp_path):
     a, b = _tree(tmp_path, "a"), _tree(tmp_path, "b")
     assert cr.compare_exact(a, b) == []
-    for f, old, new in (("health.csv", b"1.7405024881444741e-16", b"0.0"),
-                        ("health_report.md", b"| 1.7405e-16 |", b"| 0 |")):
-        t = (b / f).read_bytes()
-        assert old in t
-        (b / f).write_bytes(t.replace(old, new))
+    _sub_sd(b / "health.csv", b"1.7405024881444741e-16")
+    _sub_sd(b / "health_report.md", b"1.7405e-16")
     assert cr.compare_exact(a, b) == []
     (b / "health.csv").write_bytes((b / "health.csv").read_bytes().replace(b"strong_duality,strong_duality,pass", b"strong_duality,strong_duality,warn"))
     assert any("health.csv" in p for p in cr.compare_exact(a, b))
@@ -36,7 +44,7 @@ def test_compare_exact_accepts_health_noise_rejects_flip(tmp_path):
 
 def test_compare_exact_rejects_value_and_other_file_changes(tmp_path):
     a, b = _tree(tmp_path, "a"), _tree(tmp_path, "b")
-    (b / "health.csv").write_bytes((b / "health.csv").read_bytes().replace(b"1.7405024881444741e-16", b"1e-09"))
+    _sub_sd(b / "health.csv", b"1e-09")
     assert any("health.csv" in p for p in cr.compare_exact(a, b))
     b2 = _tree(tmp_path, "b2")
     d = (b2 / "dispatch.csv").read_bytes()
