@@ -17,6 +17,8 @@ skip: [raw,                   # raw source data, not a case
        rts_gmlc_x_my,
        rts_gmlc_x_my_prm,
        rts_gmlc_x_my_collapse,
+       # G7-10a: reduced-zone fallback of rts_gmlc_x_lcstor (D7-4), judged on Actions only; not a model result of its own:
+       rts_gmlc_x_lcstor_1z,
        # T7p_c errors by design (prm.precheck DataError):
        T7p_c]
 

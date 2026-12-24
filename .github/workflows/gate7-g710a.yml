@@ -1,0 +1,166 @@
+# G7-10a (gate-7.md section 5 D7-4, D7-5, D7-6). Nothing is committed from Actions; scripts/g7/g710a_judge.py writes the verdict.
+#   x0-full / x0-1z: X0 (full_blocks, inter_period=all), presolve on; IPM + crossover only if that fails or times out.
+#   xq:   X(16, 4) and FY(16) of the full case (Q2/Q3/Q16/Q17r/Q19/Q20); x0-1z runs its own.
+#   hgas: rts_gmlc_x_hgas X(16) k = 0 and k = 4, 3 fresh processes each, interleaved on one machine per setting.
+name: gate7-g710a
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  X16: "--switch ts.mode=clustered --switch ts.n_periods=16"
+  SH: "--switch ts.shoulder.k=4 --switch ts.shoulder.hours=100"
+  FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all"
+  IPM: "--option solver=ipm --option run_crossover=on"
+
+jobs:
+  x0-full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { CASE: rts_gmlc_x_lcstor, JOB: rts_gmlc_x_lcstor.x0 }
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - &sampler
+        name: Start RSS sampler (D7-6; also covers runs killed by a time-out)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/rss"
+          nohup bash -c 'while sleep 10; do for p in $(pgrep -f "[c]apex run"); do grep VmHWM /proc/$p/status; done; done' \
+            >> "$RUNNER_TEMP/out/rss/$JOB.txt" 2>/dev/null &
+      - name: X0, presolve on
+        id: presolve
+        continue-on-error: true
+        timeout-minutes: 172
+        run: |
+          o="$RUNNER_TEMP/out/$CASE"
+          timeout -k 60 170m python scripts/gate5b_run.py run "$CASE" --label X0_presolve --out "$o" $FULL || true
+          if grep -q '"status": *"Optimal"' "$o/X0_presolve/run.json"; then echo "solved=1" >> "$GITHUB_OUTPUT"; fi
+      - name: X0, IPM + crossover (only if the presolve route did not finish)
+        if: always() && steps.presolve.outputs.solved != '1'
+        continue-on-error: true
+        timeout-minutes: 172
+        run: timeout -k 60 170m python scripts/gate5b_run.py run "$CASE" --label X0_ipm --out "$RUNNER_TEMP/out/$CASE" $FULL $IPM
+      - &upload
+        name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: g710a-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  x0-1z:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env: { CASE: rts_gmlc_x_lcstor_1z, JOB: rts_gmlc_x_lcstor_1z.x0 }
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - *sampler
+      - name: X(16, 4) and FY(16)
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          o="$RUNNER_TEMP/out/$CASE"
+          python scripts/gate5b_run.py run "$CASE" --label X16 --out "$o" $X16 $SH
+          python scripts/gate5b_run.py run "$CASE" --label FY16 --out "$o" $FULL --fixed-fleet "$o/X16"
+      - name: X0, presolve on
+        id: presolve
+        continue-on-error: true
+        timeout-minutes: 152
+        run: |
+          o="$RUNNER_TEMP/out/$CASE"
+          timeout -k 60 150m python scripts/gate5b_run.py run "$CASE" --label X0_presolve --out "$o" $FULL || true
+          if grep -q '"status": *"Optimal"' "$o/X0_presolve/run.json"; then echo "solved=1" >> "$GITHUB_OUTPUT"; fi
+      - name: X0, IPM + crossover (only if the presolve route did not finish)
+        if: always() && steps.presolve.outputs.solved != '1'
+        continue-on-error: true
+        timeout-minutes: 152
+        run: timeout -k 60 150m python scripts/gate5b_run.py run "$CASE" --label X0_ipm --out "$RUNNER_TEMP/out/$CASE" $FULL $IPM
+      - *upload
+
+  xq:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env: { CASE: rts_gmlc_x_lcstor, JOB: rts_gmlc_x_lcstor.xq }
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - *sampler
+      - name: X(16, 4) and FY(16) of the full case
+        run: |
+          o="$RUNNER_TEMP/out/$CASE"
+          python scripts/gate5b_run.py run "$CASE" --label X16 --out "$o" $X16 $SH
+          python scripts/gate5b_run.py run "$CASE" --label FY16 --out "$o" $FULL --fixed-fleet "$o/X16"
+      - *upload
+
+  hgas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        setting: [presolve, ipm]
+    env:
+      JOB: hgas.${{ matrix.setting }}
+      SETTING: ${{ matrix.setting }}
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - *sampler
+      - name: 3 fresh processes per point, k = 0 and k = 4 alternating
+        run: |
+          opts="--option presolve=on"
+          if [ "$SETTING" = ipm ]; then opts="$IPM"; fi
+          status=0
+          for i in 1 2 3; do
+            for k in 0 4; do
+              sh=""; if [ "$k" = 4 ]; then sh="$SH"; fi
+              timeout -k 60 45m python scripts/gate5b_run.py run rts_gmlc_x_hgas --label "hgas_${SETTING}_k${k}_s${i}" \
+                --out "$RUNNER_TEMP/out/hgas" $X16 $sh $opts --slim || status=1
+            done
+          done
+          exit "$status"
+      - *upload
+
+  judge:
+    needs: [x0-full, x0-1z, xq, hgas]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: g710a-*
+          path: ${{ runner.temp }}/root
+          merge-multiple: true
+      - name: Judge D7-4 / D7-5 / D7-6
+        run: |
+          mkdir -p "$RUNNER_TEMP/root"
+          python scripts/g7/g710a_judge.py "$RUNNER_TEMP/root" | tee "$RUNNER_TEMP/g710a-verdict.md"
+          head -c 1000000 "$RUNNER_TEMP/g710a-verdict.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: g710a-verdict
+          path: ${{ runner.temp }}/g710a-verdict.md
+          retention-days: 30
