@@ -86,7 +86,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-4b Builder [Sonnet], branch `gate-7`: `my.*` outputs (`builds.csv` by vintage, `capacity_by_year`, `existing_by_year`,
   `pv_cost_by_year`), health checks (a)–(f) + `my.omega_ratio`, per-year price-setter, mutation hooks; `export_dashboard.py` shows builds by
   vintage/year. Exit: T7g + check/mutation tests pass; toy cases on the Model results tab.
-- [ ] G7-5 Verifier [Sonnet], branch `gate-7`: add `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7q`, `T7p_inert` + `ra.prm` tests (closed
+- [~] G7-5 Verifier [Sonnet], branch `gate-7`: add `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7q`, `T7p_inert` + `ra.prm` tests (closed (claimed 2026-12-24T04:40Z)
   forms, inert, M11/M12, precheck); strict xfail. Needs G7-4a/4b `my.*` toys passing (DECISIONS 102(5)).
 - [ ] G7-6 Builder [Sonnet], branch `gate-7`: `ra.prm` in `src/capex/` (hard row `prm[y]`, precheck, ELCC × ICAP), `capacity_price.csv`,
   `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).
