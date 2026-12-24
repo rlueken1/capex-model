@@ -1,0 +1,159 @@
+{
+  "item": "G8-7",
+  "case": "genx_3zone_ms_growth",
+  "mode": "perfect",
+  "years": [
+    2021,
+    2031,
+    2041
+  ],
+  "stage_lengths": [
+    10,
+    10,
+    10
+  ],
+  "wacc": 0.045,
+  "convergence_tolerance": 0.0001,
+  "can_retire": 0,
+  "n_periods": 16,
+  "hours_per_period": 72,
+  "genx_example": "example_systems/6_three_zones_w_multistage",
+  "genx_commit": "c1000b9ce47d9c2bb616bf6914b7664f1bced6d0",
+  "stage_demand_rule": "load_by_year factor x shared-period demand (formulation 7.0.4)",
+  "changes": [
+    "settings/genx_settings.yml rewritten: {\"NetworkExpansion\": 0, \"Trans_Loss_Segments\": 1, \"EnergyShareRequirement\": 0, \"CapacityReserveMargin\": 0, \"CO2Cap\": 0, \"StorageLosses\": 1, \"MinCapReq\": 0, \"MaxCapReq\": 0, \"OperationalReserves\": 0, \"ParameterScale\": 1, \"WriteShadowPrices\": 1, \"UCommit\": 0, \"TimeDomainReduction\": 0, \"OutputFullTimeSeries\": 0, \"WriteOutputs\": \"full\", \"MultiStage\": 1}",
+    "settings/multi_stage_settings.yml rewritten: {\"NumStages\": 3, \"StageLengths\": [10, 10, 10], \"WACC\": 0.045, \"ConvergenceTolerance\": 0.0001, \"Myopic\": 0, \"WriteIntermittentOutputs\": 0} (example: {\"NumStages\": 3, \"StageLengths\": [10, 10, 10], \"WACC\": 0.045, \"ConvergenceTolerance\": 0.01, \"Myopic\": 1, \"WriteIntermittentOutputs\": 0})",
+    "settings/highs_settings.yml rewritten: {\"Feasib_Tol\": 1e-07, \"Optimal_Tol\": 1e-07, \"TimeLimit\": 1e+23, \"Pre_Solve\": \"choose\", \"Method\": \"ipm\", \"run_crossover\": \"on\"}",
+    "inputs_p*/resources: Inv_Cost_per_MWyr / MWhyr x stage multiplier of the case's stage_cost_multipliers.csv (ASSUMED growth variant): {\"2021\": {\"battery\": 1.0, \"natural_gas_combined_cycle\": 1.0, \"onshore_wind\": 1.0, \"solar_pv\": 1.0}, \"2031\": {\"battery\": 0.75, \"natural_gas_combined_cycle\": 1.0, \"onshore_wind\": 0.9, \"solar_pv\": 0.8}, \"2041\": {\"battery\": 0.65, \"natural_gas_combined_cycle\": 1.0, \"onshore_wind\": 0.85, \"solar_pv\": 0.7}}",
+    "inputs_p*/system/Demand_data.csv: 16 rep periods x 72 h (our shared periods), 1 NSE segment (Voll 50000); stage demand rule: load_by_year factor x shared-period demand (formulation 7.0.4)",
+    "inputs_p*/system/Generators_variability.csv: VRE = our availability grid; others 1 (same every stage)",
+    "inputs_p*/system/Fuels_data.csv: CO2 row kept; prices = our period grid (same every stage)",
+    "inputs_p*/resources/{Thermal,Vre,Storage}.csv: Can_Retire 0",
+    "inputs_p*/system/Network.csv: Line_Loss_Percentage 0 (limits unchanged; NetworkExpansion 0)",
+    "inputs_p*/resources/Thermal.csv: Min_Power 0, Ramp_Up/Dn_Percentage 1 (our LP has neither without UC)"
+  ],
+  "periods": [
+    {
+      "period_id": "p001",
+      "weight_blocks": 1.0,
+      "sub_weight_h": 72.0
+    },
+    {
+      "period_id": "p002",
+      "weight_blocks": 9.0,
+      "sub_weight_h": 648.0
+    },
+    {
+      "period_id": "p003",
+      "weight_blocks": 11.666666666666666,
+      "sub_weight_h": 840.0
+    },
+    {
+      "period_id": "p004",
+      "weight_blocks": 8.0,
+      "sub_weight_h": 576.0
+    },
+    {
+      "period_id": "p005",
+      "weight_blocks": 14.0,
+      "sub_weight_h": 1008.0
+    },
+    {
+      "period_id": "p006",
+      "weight_blocks": 2.0,
+      "sub_weight_h": 144.0
+    },
+    {
+      "period_id": "p007",
+      "weight_blocks": 10.0,
+      "sub_weight_h": 720.0
+    },
+    {
+      "period_id": "p008",
+      "weight_blocks": 17.0,
+      "sub_weight_h": 1224.0
+    },
+    {
+      "period_id": "p009",
+      "weight_blocks": 13.0,
+      "sub_weight_h": 936.0
+    },
+    {
+      "period_id": "p010",
+      "weight_blocks": 1.0,
+      "sub_weight_h": 72.0
+    },
+    {
+      "period_id": "p011",
+      "weight_blocks": 5.0,
+      "sub_weight_h": 360.0
+    },
+    {
+      "period_id": "p012",
+      "weight_blocks": 8.0,
+      "sub_weight_h": 576.0
+    },
+    {
+      "period_id": "p013",
+      "weight_blocks": 12.0,
+      "sub_weight_h": 864.0
+    },
+    {
+      "period_id": "p014",
+      "weight_blocks": 5.0,
+      "sub_weight_h": 360.0
+    },
+    {
+      "period_id": "p015",
+      "weight_blocks": 4.0,
+      "sub_weight_h": 288.0
+    },
+    {
+      "period_id": "p016",
+      "weight_blocks": 1.0,
+      "sub_weight_h": 72.0
+    }
+  ],
+  "stage_annual_load_mwh": {
+    "2021": 117304609.00000001,
+    "2031": 134900300.35,
+    "2041": 152495991.69999996
+  },
+  "stage_peak_mw": {
+    "2021": 23770.0,
+    "2031": 27335.499999999996,
+    "2041": 30901.000000000004
+  },
+  "files_sha256": {
+    "inputs/inputs_p1/policies/CO2_cap.csv": "fe74c4ae8933c44a6e6e90fa0fdc540268ea53674fd15b73a35a3cd89355850b",
+    "inputs/inputs_p1/resources/Resource_multistage_data.csv": "888f9e2e9f2ebd3dd1e2145105fd209a4fd035c57df9779a1bad4bdf7fa4690b",
+    "inputs/inputs_p1/resources/Storage.csv": "105ce01634d6f3ebfadd208accb7d5c2c84b45e43b5609bdd70098f5e69ef697",
+    "inputs/inputs_p1/resources/Thermal.csv": "701eb229fc092b3774b16ffa7e564269944b314c03455a2ecd6e748cb53b7f85",
+    "inputs/inputs_p1/resources/Vre.csv": "2681d9a76e9317f0895a2b039b989e09d0e1abbae28c68460b6362418f98b896",
+    "inputs/inputs_p1/system/Demand_data.csv": "3d00454d2d75cad970c24073e4c2a2c07f851923088fbb124f3f0dd535ec4e81",
+    "inputs/inputs_p1/system/Fuels_data.csv": "d48e5f0f474e19d6e961f42bb15c902a19bdf39b8adbdcf4e719607bbaab2bca",
+    "inputs/inputs_p1/system/Generators_variability.csv": "18c673a1256b69c09cfd5a7bf91f58e362150a270670066b68d8db29846a81bf",
+    "inputs/inputs_p1/system/Network.csv": "840400f31136a9dbac7abdb4d50c7cd0810ae9d090fe437a02bf9d91e3cba667",
+    "inputs/inputs_p2/policies/CO2_cap.csv": "62179f2a5ed51d6ec7fd52125208e9122b5d1589c7b9621d28a96778a03a70d8",
+    "inputs/inputs_p2/resources/Resource_multistage_data.csv": "888f9e2e9f2ebd3dd1e2145105fd209a4fd035c57df9779a1bad4bdf7fa4690b",
+    "inputs/inputs_p2/resources/Storage.csv": "6c04531c3c2d57fe14bae88630426b93854146041b56a4f06cf648b4e42f05fd",
+    "inputs/inputs_p2/resources/Thermal.csv": "701eb229fc092b3774b16ffa7e564269944b314c03455a2ecd6e748cb53b7f85",
+    "inputs/inputs_p2/resources/Vre.csv": "f3b19f91aa973739dc4b7f9f66c10254a931e4bd49294fcaa5e3c20d752fed4d",
+    "inputs/inputs_p2/system/Demand_data.csv": "3683a003658b1f0427788dd4a6c595373e922994a06245ae9077550e3822cce7",
+    "inputs/inputs_p2/system/Fuels_data.csv": "d48e5f0f474e19d6e961f42bb15c902a19bdf39b8adbdcf4e719607bbaab2bca",
+    "inputs/inputs_p2/system/Generators_variability.csv": "18c673a1256b69c09cfd5a7bf91f58e362150a270670066b68d8db29846a81bf",
+    "inputs/inputs_p2/system/Network.csv": "840400f31136a9dbac7abdb4d50c7cd0810ae9d090fe437a02bf9d91e3cba667",
+    "inputs/inputs_p3/policies/CO2_cap.csv": "f75bc224cd97e4f4553c19b6131d89408090ee36a55b60e0fbc0a6cdf0b47be2",
+    "inputs/inputs_p3/resources/Resource_multistage_data.csv": "888f9e2e9f2ebd3dd1e2145105fd209a4fd035c57df9779a1bad4bdf7fa4690b",
+    "inputs/inputs_p3/resources/Storage.csv": "e3f5dbd394c81ccf514010851b1ce735ce31255ffb2783bcc8af7996201e9a32",
+    "inputs/inputs_p3/resources/Thermal.csv": "701eb229fc092b3774b16ffa7e564269944b314c03455a2ecd6e748cb53b7f85",
+    "inputs/inputs_p3/resources/Vre.csv": "56dac2b1cb05c76e2f071d11dc347185f302c99e80906a9aab3227aa8757a1ec",
+    "inputs/inputs_p3/system/Demand_data.csv": "25fe875152d6b52d78be167de9f3dad8cb2f2559b31ff5f54df46c9a3179aab4",
+    "inputs/inputs_p3/system/Fuels_data.csv": "d48e5f0f474e19d6e961f42bb15c902a19bdf39b8adbdcf4e719607bbaab2bca",
+    "inputs/inputs_p3/system/Generators_variability.csv": "18c673a1256b69c09cfd5a7bf91f58e362150a270670066b68d8db29846a81bf",
+    "inputs/inputs_p3/system/Network.csv": "840400f31136a9dbac7abdb4d50c7cd0810ae9d090fe437a02bf9d91e3cba667",
+    "settings/genx_settings.yml": "067022087c0525a9b41e7e1387ae39dc35f7c4be1d5005fb690c8da3e0c6b68f",
+    "settings/highs_settings.yml": "466d21e60342917712c0583699f61234dfc5e472baf8ac1d01005158fe1aac9f",
+    "settings/multi_stage_settings.yml": "8c919f893fdbc9d8d63778b9a88471dfc1168f8fc52d043183ec4620aacd3c31"
+  }
+}
