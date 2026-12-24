@@ -1,0 +1,46 @@
+case_id: T7p_inert
+description: T7p_inert PRM slack, inert (formulation 10, T7)
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  ra.prm: 'on'
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: b78c23049291621b29e7f6db88c7c377fab0900358da6716abe0fbedabc11418
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: a700ebee0391ec5100bf54a3d7fddea589aedaaab484dcc05198fafb008ec62a
+  resources:
+    file: resources.csv
+    sha256: 87d2cd7094651fd48f2fe198b4f96acc34b037d546ff36f1b0695398fa001245
+  finance:
+    file: finance.csv
+    sha256: bbd5832d364f36aafe6bd2e57e67fa25d0d2a308171888f7ac17bb8b3e122ab0
+  elcc:
+    file: elcc.csv
+    sha256: 2f25a88b323e22375463eef8c9875ed898e2af2271fc868c7075acd77fa25bc9
+  ra_requirement:
+    file: ra_requirement.csv
+    sha256: 95351d3ba02a2021d7b8f6098cddea6ad460c9b2a25720cc10275ac5b6ddd8fa
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

@@ -1,0 +1,46 @@
+case_id: T7p_c
+description: T7p_c PRM infeasible, precheck DataError (formulation 10, T7)
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  ra.prm: 'on'
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: b78c23049291621b29e7f6db88c7c377fab0900358da6716abe0fbedabc11418
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: a700ebee0391ec5100bf54a3d7fddea589aedaaab484dcc05198fafb008ec62a
+  resources:
+    file: resources.csv
+    sha256: a00d7db3b213d6c13664fbd71c915771a6b880e6816b10ad2a7ee30b24117439
+  finance:
+    file: finance.csv
+    sha256: bbd5832d364f36aafe6bd2e57e67fa25d0d2a308171888f7ac17bb8b3e122ab0
+  elcc:
+    file: elcc.csv
+    sha256: 2f25a88b323e22375463eef8c9875ed898e2af2271fc868c7075acd77fa25bc9
+  ra_requirement:
+    file: ra_requirement.csv
+    sha256: 9ceadd2b9f42a1b9cc5c4eae3a022536c6ee3d2c0f4c60687b0e970747c547cf
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

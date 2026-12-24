@@ -86,7 +86,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-4b Builder [Sonnet], branch `gate-7`: `my.*` outputs (`builds.csv` by vintage, `capacity_by_year`, `existing_by_year`,
   `pv_cost_by_year`), health checks (a)–(f) + `my.omega_ratio`, per-year price-setter, mutation hooks; `export_dashboard.py` shows builds by
   vintage/year. Exit: T7g + check/mutation tests pass; toy cases on the Model results tab.
-- [~] G7-5 Verifier [Sonnet], branch `gate-7`: add `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7q`, `T7p_inert` + `ra.prm` tests (closed (claimed 2026-12-24T04:40Z)
+- [x] G7-5 Verifier [Sonnet], branch `gate-7`: add `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7q`, `T7p_inert` + `ra.prm` tests (closed
   forms, inert, M11/M12, precheck); strict xfail. Needs G7-4a/4b `my.*` toys passing (DECISIONS 102(5)).
 - [ ] G7-6 Builder [Sonnet], branch `gate-7`: `ra.prm` in `src/capex/` (hard row `prm[y]`, precheck, ELCC × ICAP), `capacity_price.csv`,
   `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).
@@ -158,3 +158,7 @@ build ranges under `multi`, and review the per-year output columns dropped under
 (a)–(f) + `my.omega_ratio`, per-vintage PV zero profit, certificates and build ranges under `multi`, T7 toys on the Model results tab;
 F-0.8 amendment 2 (§7.0.12, DECISIONS 107). All G7 xfails removed; fast tier 1669 passed / 0 failed. **Next gate item: G7-5**
 (verifier: `ra.prm` toys `cases/T7p_*`, `T7q` + tests, strict xfail).
+
+**2026-12-24 G7-5 done (scheduled burst):** `ra.prm` toys `cases/T7p_off`, `_a`, `_b`, `_c`, `_inert`, `T7q` + `tests/test_g7_5_ra_prm.py`
+(42 pass, 13 strict xfail). G7-6 must answer F7-5-1..3 (DECISIONS 108: M29 zero-profit via recomputed slack; ELCC tables accepted
+when off). **Next gate item: G7-6** (builder: `ra.prm` code; unskip the T7p toys in `scripts/dashboard_cases.yaml`).

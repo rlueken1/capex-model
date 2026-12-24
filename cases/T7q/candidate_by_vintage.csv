@@ -1,0 +1,5 @@
+resource_id,build_year,capex_usd_mw,capex_usd_mwh,fom_usd_mw_yr,fom_usd_mwh_yr,cfix_override_usd_mw_yr,cfix_e_override_usd_mwh_yr,xmax_mw,xmax_mwh,dollar_year,source_id,vintage,retrieved,method,basis,confidence
+base,2025,,,0,,100050,,inf,,2024,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low
+base,2026,,,0,,100050,,inf,,2024,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low
+peaker,2025,,,0,,50000,,inf,,2024,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low
+peaker,2026,,,0,,50000,,inf,,2024,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low

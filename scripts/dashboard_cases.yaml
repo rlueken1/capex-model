@@ -11,7 +11,9 @@ skip: [raw,                   # raw source data, not a case
        rts_gmlc_x_nodal,       # 73 zones, 423k x 487k LP at X(12); no optimum after 45 min of solver time
        rts_gmlc_x_rep4,        # 12 zones, 595k x 599k LP at X(12); about 4.7x rep2 (128 s) in size, expected > 10 min (rep2 128 s)
        rts_gmlc_x_rep7,        # 21 zones, 1.04M x 1.05M LP at X(12); expected > 20 min
-       rts_gmlc_x_tr8]         # 350k x 328k LP at X(12); solved in 675 s on the 2-core box (tr4 178 s), over the ~5 min per-case allowance
+       rts_gmlc_x_tr8,
+       # ra.prm toys (G7-5) need the ra.prm code (G7-6); T7p_c errors by design (prm.precheck DataError):
+       T7p_a, T7p_b, T7p_c, T7p_inert, T7q]         # 350k x 328k LP at X(12); solved in 675 s on the 2-core box (tr4 178 s), over the ~5 min per-case allowance
 
 overrides:
   rts_gmlc_x:

@@ -911,3 +911,13 @@
     `tests/test_g7_4b_my_outputs.py` (38 tests). All G7 strict xfails flipped and removed; fast tier 1669 passed / 0 failed.
     (4) Open, non-blocking (gate review): C6 meaning of `cfix`/`fixed_cost`/`Z_inv value_usd_yr` when an annuity ends mid-span
     (toys have none).
+
+108. **G7-5 `ra.prm` toys (verifier subagent Sonnet, 2026-12-24, scheduled burst; formulation F-0.8 §7.9, §10).** (1) Cases
+    `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7p_inert`, `T7q` (`assumed/low`) + `tests/test_g7_5_ra_prm.py`: 42 pass (verifier
+    closed forms and an independent scipy LP agree with every §10 T7p/T7q number), 13 strict xfail until G7-6. Dashboard export
+    skips the five `ra.prm`-on toys until G7-6 (T7p_c stays skipped: precheck `DataError` by design). (2) Questions for G7-6 (builder
+    reports; formulation lead amends if needed, non-blocking): **F7-5-1** §7.9.5 says M29 must also fail zero profit, but an RHS edit
+    leaves candidate stationarity intact — G7-6 must compute the check against data-recomputed slack (slack ⇒ κ = 0) or the spec is
+    amended; kept as its own strict-xfail test. **F7-5-2** whether `elcc_class`/`elcc`/`ra_requirement` may be present with
+    `ra.prm` off (test assumes yes: loader must accept and ignore them; today's loader rejects them). **F7-5-3** test assumptions: the
+    `DEGENERATE` sub-tag appears in `capacity_price.class`; LP row block `prm`; M28 = E-vs-P accreditation only.
