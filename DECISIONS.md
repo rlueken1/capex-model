@@ -1100,3 +1100,12 @@
     myopic per stage at Gate 6 tolerances, perfect by our Z inside the DDP bracket (GenX tol 1e-4), cross-evaluation ≤ 1e-3 Z.
     (7) F7-R-1 by solver options only, else root cause + owner ruling; F7-R-2 Q20 at 0.15, diagnosis on fail, restrictions stay.
     (8) Prep P34 dropped; work order G8-1 … G8-12 (gate-8.md §10) written into PLAN.md.
+
+123. **Owner, 2026-12-24 20:24 UTC (live): parallel burst until ~04:30 UTC.** "Run continuously and use the Fable model until the end
+    of the day … convene 4 to 8 agents … as much progress as we can over the next 8 hours." For this session only (ends ~04:30 UTC
+    Dec 25), overriding CLAUDE.md where they conflict: (1) subagents run on Fable (`model: fable`), 4–8 at once; (2) independent Gate 8
+    items run in parallel even when an earlier item is still open, provided each item's inputs exist (tests from the F-0.9 spec only after
+    G8-2; builders only after their verifier tests; judges only after the code); (3) more than one deliverable per session. Kept: builder ≠
+    verifier, linear builds (77), spec first, claims, fast tier only locally, solves > 5 min on Actions, never mark a gate done or merge.
+    Coordination: each agent works in its own git worktree and pushes only its own files to `gate-8` (fetch + rebase); the main session
+    alone edits PLAN.md, DECISIONS.md, the session log and the dashboard.
