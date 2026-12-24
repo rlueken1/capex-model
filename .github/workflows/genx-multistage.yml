@@ -22,6 +22,11 @@ on:
         type: choice
         options: [discover, convert, run, all]
         default: all
+      can_retire:
+        description: "GenX Can_Retire in the run part (0 = matched setting; 1 = example's own, reported only)"
+        type: choice
+        options: ["0", "1"]
+        default: "0"
   push:
     branches: [gate-8]
     paths:
@@ -45,6 +50,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       part: ${{ steps.p.outputs.part }}
+      can_retire: ${{ steps.p.outputs.can_retire }}
     steps:
       - uses: actions/checkout@v6
       - id: p
@@ -52,6 +58,9 @@ jobs:
           part="${{ inputs.part }}"
           if [ -z "$part" ]; then part=$(sed -n 's/^part=//p' "$OUT/trigger.txt" 2>/dev/null | head -n 1); fi
           echo "part=${part:-discover}" | tee -a "$GITHUB_OUTPUT"
+          cr="${{ inputs.can_retire }}"
+          if [ -z "$cr" ]; then cr=$(sed -n 's/^can_retire=//p' "$OUT/trigger.txt" 2>/dev/null | head -n 1); fi
+          echo "can_retire=${cr:-0}" | tee -a "$GITHUB_OUTPUT"
 
   discover:
     needs: plan
@@ -96,8 +105,80 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$OUT"
-          [ -d cases/genx_3zone_ms ] && git add cases/genx_3zone_ms
+          if [ -d cases/genx_3zone_ms ]; then git add cases/genx_3zone_ms cases/genx_3zone_ms_myopic; fi
           git commit -m "genx-multistage: $PART from GenX $GENX_TAG (workflow run $GITHUB_RUN_ID)" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1
+
+  run:
+    needs: [plan, discover]
+    if: always() && (needs.plan.outputs.part == 'run' || (needs.plan.outputs.part == 'all' && needs.discover.result == 'success'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [myopic, perfect]
+    env:
+      MODE: ${{ matrix.mode }}
+      CAN_RETIRE: ${{ needs.plan.outputs.can_retire }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: "${{ github.ref_name }}" }     # branch tip: includes the case the convert part has just committed
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install capex
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Clone GenX (pinned)
+        run: |
+          git clone --depth 1 --branch "$GENX_TAG" https://github.com/GenXProject/GenX.jl "$RUNNER_TEMP/genx"
+          test "$(git -C "$RUNNER_TEMP/genx" rev-parse HEAD)" = "$GENX_COMMIT"
+      - uses: julia-actions/setup-julia@v2
+        with: { version: "1.10" }
+      - uses: julia-actions/cache@v2
+      - name: Instantiate GenX environment
+        run: |
+          julia --project="$RUNNER_TEMP/genx" -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); Pkg.status()'
+      - name: Our side (listed only; skipped while the case needs code that is not built yet)
+        continue-on-error: true
+        run: |
+          case=cases/genx_3zone_ms; [ "$MODE" = myopic ] && case=cases/genx_3zone_ms_myopic
+          python -m capex run "$case" --out "$RUNNER_TEMP/ours" | tail -n 25
+      - name: Build the GenX multi-stage case (matched settings, our shared periods)
+        run: |
+          python scripts/genx_multistage/make_genx_ms_case.py "$RUNNER_TEMP/genx" "$RUNNER_TEMP/gxcase" --mode "$MODE" --tolerance 1e-4 --can-retire "$CAN_RETIRE"
+      - name: Run GenX multi-stage (HiGHS)
+        shell: bash
+        run: |
+          julia --project="$RUNNER_TEMP/genx" scripts/genx_crosscheck/run_genx.jl "$RUNNER_TEMP/gxcase" 2>&1 | tee "$RUNNER_TEMP/gxcase/genx_log.txt" | { grep -E "Upper Bound|Lower Bound|Iteration Number|Convergence|Running stage|GenX done|rror|Time elapsed" || true; } | tail -n 400
+      - name: Summarize into reports/genx-data/multistage/<mode>
+        if: always()
+        run: |
+          [ "$CAN_RETIRE" = 1 ] && MODE_DIR="${MODE}_can_retire" || MODE_DIR="$MODE"
+          echo "MODE_DIR=$MODE_DIR" >> "$GITHUB_ENV"
+          python scripts/genx_multistage/summarize_ms.py "$RUNNER_TEMP/gxcase" "$OUT/$MODE_DIR" --mode "$MODE" --ours "$RUNNER_TEMP/ours" \
+            --run-id "$GITHUB_RUN_ID" --sha "$GITHUB_SHA"
+          grep -E "Upper Bound|Lower Bound|Iteration Number|Convergence|Running stage|GenX done|rror" "$RUNNER_TEMP/gxcase/genx_log.txt" | tail -n 300 > "$OUT/$MODE_DIR/genx_log_tail.txt" 2>/dev/null || true
+          tail -n 60 "$RUNNER_TEMP/gxcase/genx_log.txt" >> "$OUT/$MODE_DIR/genx_log_tail.txt" 2>/dev/null || true
+          cat "$OUT/$MODE_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: genx-multistage-${{ matrix.mode }}
+          path: ${{ runner.temp }}/gxcase
+          retention-days: 30
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT/${MODE_DIR:-$MODE}"
+          git commit -m "genx-multistage: GenX $GENX_TAG multi-stage $MODE on genx_3zone_ms (workflow run $GITHUB_RUN_ID)" || exit 0
           for i in 1 2 3 4 5; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 10
