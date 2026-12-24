@@ -101,8 +101,8 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   4.2e-06) — check whether it passed at Gate 6, root-cause, fix, judging tests from the spec; re-run on Actions (`gate5b-expansion.yml` part `presolve`, nodal only).
 - [x] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year).
 - [x] G7-10a Builder [Sonnet], Actions: D7-4 `_lcstor` X0 (presolve → IPM → `_lcstor_1z` route), D7-5 `_hgas` timing (≥ 3 samples).
-- [~] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
-  performance + complexity ledger rows `my.mode`, `ra.prm`. (claimed 2026-12-24T10:27Z)
+- [x] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
+  performance + complexity ledger rows `my.mode`, `ra.prm`.
 - [ ] G7-11 Formulation lead [Opus]: spec trace `reports/gate-7-spec-trace.md` (A1–A10 for both blocks).
 - [ ] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
 
@@ -221,3 +221,10 @@ skipped on the tab). Run **51564821965**: `xq` X(16,4) done (160 s, 2.2 GiB); **
 Actions-reading item) reads the judge job log** of run 51564821965 (D7-4 route + Q2/Q3/Q16/Q17r/Q19/Q20 on `_lcstor`, D7-6 RSS); also still
 unread: G7-8f nodal re-run (run 51555571701, in progress at 10:26Z). Do not edit `gate7-g710a.yml` until the run ends (a push re-triggers it).
 **Next gate item: G7-10b.**
+
+**2026-12-24 G7-10b done (scheduled burst):** workflow `gate7-g710b.yml` (push-triggered) + judge `scripts/g7/g710b_judge.py`; ledger rows `my.mode`,
+`ra.prm` (complexity) and G7 rows (performance; C7-2 cells "pending run 51566029986"). Run **51566029986**: N_y = 1 done (207k × 237k, 669k nnz,
+health pass, Z equal ≤ 1e-11): IPM presolve on 133 s / 0.46 GiB, presolve off 181 s, simplex 429 s. N_y 2/4/6 running (caps 180/300/340 min).
+Also read: **G7-8f nodal X(12) re-run passes** (run 51555571701: UNEXPLAINED 0, health warn = `ts.fit` only, 4,012 s, 1.0 GiB); **`_lcstor_1z`
+X0 solved** with presolve in 204 s (2.97 GiB, health pass); full `_lcstor` X0 still running. **Next gate item: G7-11** (Opus spec trace); the
+next session also reads the judge logs of runs 51564821965 (D7-4) and 51566029986 (C7-2, D7-6) and fills the "pending" ledger cells.

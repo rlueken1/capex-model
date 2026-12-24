@@ -783,3 +783,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-24 10:30 UTC (scheduled, burst (owner 2026-12-23)) G7-10a builder subagent (Sonnet) on `gate-7`: workflow `gate7-g710a.yml` + judge +
   fallback case `rts_gmlc_x_lcstor_1z`; run 51564821965. D7-5 PASS (`_hgas` k4/k0 0.87 presolve, 1.09 IPM). `_lcstor` X0 still running (≤ ~5.8 h).
   Fast tier 1728 passed / 0 failed / 29 xfailed. Model results tab: export finished (STALE none; `_tr4` re-solved). Owner: nothing blocking.
+- 2026-12-24 10:44 UTC (scheduled, burst (owner 2026-12-23)) G7-10b builder subagent (Sonnet) on `gate-7`: stress workflow `gate7-g710b.yml` + judge,
+  ledger rows `my.mode`/`ra.prm`; run 51566029986 (N_y=1: IPM 133 s, simplex 429 s, 0.46 GiB; N_y 2/4/6 running). Read: G7-8f nodal X(12) re-run passes
+  (UNEXPLAINED 0); `_lcstor_1z` X0 204 s. No tested code changed (ledger tests 22 passed). Owner: nothing blocking.

@@ -996,3 +996,11 @@
     means ~170 min per route. Verdict pending (judge job of the run). (3) Judge readings for G7-11/gate review: Q3 is a point test (no X0
     build-range run); Q19 = per-resource storage revenue and cycles within 10 %, no floor (a storage resource built in only one run fails).
 
+116. **G7-10b C7-2 stress study / D7-6 on Actions (builder subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §4–§5; run 51566029986).**
+    (1) N_y ∈ {1,2,4,6} generated at run time, IPM + crossover presolve on (judged); simplex and IPM presolve off at N_y 1, 2 (reported).
+    N_y = 1: IPM 133 s, presolve off 181 s, simplex 429 s, all health pass, RSS ≤ 0.55 GiB. Verdict pending (judge job). (2) Judge readings:
+    C7-2 judged on the IPM jobs; health `warn` counts as pass; b judged over {1,2,4,6}, {2,4,6} reported; an N_y = 4 time-out is a FAIL.
+    (3) Ledger rows `my.mode`, `ra.prm` added (complexity); G7 performance rows, runner "github-hosted ubuntu-24.04", 1 sample each.
+    (4) Read in the same session: G7-8f nodal X(12) re-run (run 51555571701) passes the price-setter checks (UNEXPLAINED 0, health warn
+    only `ts.fit`) — DECISIONS 113 fix confirmed at X(12); `_lcstor_1z` X0 solved with presolve on in 204 s (D7-4 fallback available).
+
