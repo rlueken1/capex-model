@@ -1,0 +1,8 @@
+ParameterScale 1
+CurStage 2
+Myopic 1
+OPEXMULT 1
+DF 0.643927682030043
+objective_multiplier 1.0
+objective_value 3697.0356995187826
+eObj 3697.0356995187803

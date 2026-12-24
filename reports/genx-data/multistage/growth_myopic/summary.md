@@ -1,4 +1,4 @@
-# GenX multi-stage run, myopic (G8-7) -- Actions run 51668418356, commit 69e34043a4e4a0ab5ce985921872b73872bbfb2e
+# GenX multi-stage run, myopic (G8-7) -- Actions run 51669965284, commit 309977d234c7953c0e902cef239ba70e78e11473
 
 Matched settings per docs/gates/gate-8.md section 6 and cases/genx_3zone_ms/genx_matched_options.csv; GenX reads OUR shared
 periods in every stage (genx_inputs/crosscheck_manifest.json). Numbers listed only; judged in G8-9.
@@ -6,7 +6,7 @@ periods in every stage (genx_inputs/crosscheck_manifest.json). Numbers listed on
 ## GenX run info
 ```
 julia 1.10.14
-wall_s 19.5 (includes model build and output writing)
+wall_s 20.5 (includes model build and output writing)
 JuMP 1.33.0
 HiGHS_jll 1.16.1+0
 HiGHS 1.29.1
@@ -14,9 +14,6 @@ MathOptInterface 1.56.1
 ```
 stage demand rule: load_by_year factor x shared-period demand (formulation 7.0.4)
 
-(stage 1: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p1/power_balance_duals.csv')
-(stage 2: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p2/power_balance_duals.csv')
-(stage 3: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p3/power_balance_duals.csv')
 ## GenX objective by stage (costs.csv, $; cTotal first)
 ```
        cost            1            2            3
@@ -48,6 +45,20 @@ ME_natural_gas_combined_cycle   3.0   279.000000   279.000000   320.120806
 ```
   Resource  Zone          2          3
 ME_battery   3.0 351.578675 505.225345
+```
+
+## GenX time-weighted mean price by stage and zone ($/MWh; from the power-balance duals saved by run_genx_ms.jl, divided by the stage's objective multiplier: 1 myopic, DF x OPEXMULT in DDP; conventions.md row 11)
+```
+ stage  year zone  mean_price_usd_mwh  max_price_usd_mwh  hours  objective_multiplier  dual_scale
+     1  2021   z1           34.260222       50000.000000 8760.0                   1.0      1000.0
+     1  2021   z2           31.191660       50000.000000 8760.0                   1.0      1000.0
+     1  2021   z3           35.019835       50000.000000 8760.0                   1.0      1000.0
+     2  2031   z1           34.260222       43971.721575 8760.0                   1.0      1000.0
+     2  2031   z2           29.709446       27643.508973 8760.0                   1.0      1000.0
+     2  2031   z3           34.181828       43971.721575 8760.0                   1.0      1000.0
+     3  2041   z1           34.260222       21196.088078 8760.0                   1.0      1000.0
+     3  2041   z2           31.191660       19861.308998 8760.0                   1.0      1000.0
+     3  2041   z3           34.240400       21196.088078 8760.0                   1.0      1000.0
 ```
 
 ### costs_multi_stage.csv

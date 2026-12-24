@@ -1,5 +1,5 @@
 julia 1.10.14
-wall_s 19.5 (includes model build and output writing)
+wall_s 20.5 (includes model build and output writing)
 JuMP 1.33.0
 HiGHS_jll 1.16.1+0
 HiGHS 1.29.1
