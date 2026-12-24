@@ -11,10 +11,10 @@ GenX side: GenX.jl v0.4.5 `c1000b9`, HiGHS, run 51669965284 (`genx-multistage.ym
 
 | Case | Mode | Judged rows | Result | Run |
 |---|---|---|---|---|
-| `genx_3zone_ms_growth` (assumed growth; DECISIONS 126 ruling) | myopic, per stage | 84 pass / 0 fail | **PASS** | 51685994333 |
+| `genx_3zone_ms_growth` (assumed growth; DECISIONS 126 ruling) | myopic, per stage | 84 pass / 0 fail | **PASS** | 51685994333, 51688022356 |
 | `genx_3zone_ms_growth` | perfect (DDP bracket) | 2 pass / 0 fail; 86 reported rows, 0 outside the myopic tolerances | **PASS** | same |
 | `genx_3zone_ms_growth` | cross-evaluation + regret | 6 pass / 0 fail | **PASS** | same |
-| `genx_3zone_ms` (the example as published; loads since G8-6 `abd289e`) | myopic, per stage | 82 pass / **2 outside tolerance** (stage-3 ME mean price, time- and load-weighted: one zone-hour) | **outside tolerance, explained** (E.4 item 1: non-unique price, proven; objective, capacity, energy exact) | PLACEHOLDER_EXAMPLE_RUN |
+| `genx_3zone_ms` (the example as published; loads since G8-6 `abd289e`) | myopic, per stage | 82 pass / **2 outside tolerance** (stage-3 ME mean price, time- and load-weighted: one zone-hour) | **outside tolerance, explained** (E.4 item 1: non-unique price, proven; objective, capacity, energy exact) | 51688022356 (job red by design: exit 1 on the two rows) |
 | `genx_3zone_ms` | perfect (DDP bracket) | 2 pass / 0 fail; 91 reported rows, 24 price rows outside the myopic tolerances (explained, E.4 item 2) | **PASS** | same |
 | `genx_3zone_ms` | cross-evaluation + regret | 6 pass / 0 fail | **PASS** | same |
 
