@@ -987,3 +987,12 @@
     `_x` alternate-year variant is +0.201 (> 0.15; reported, not a D7-3 criterion) — weigh before lifting the DECISIONS 101(3)
     scarcity-revenue restriction. (4) Judge defect: `scripts/g7_8_judge.py::q_lines` matches no Q3 table row, so D7-7 compared Q3 only through
     new MW by tech; for G7-11.
+
+115. **G7-10a D7-4 / D7-5 on Actions (builder subagent Sonnet, 2026-12-24, scheduled burst; gate-7.md §5; run 51564821965).** (1) D7-5
+    passes: `_hgas` X(16) median of 3 fresh-process solves, k = 4 vs k = 0: 13.89/16.05 s presolve on (0.87×), 16.83/15.51 s IPM (1.09×),
+    both ≤ 1.2×; F6-A-1 closed. (2) D7-4 route: `_lcstor` X0 presolve on (step cap 170 min), then IPM + crossover in the same 6 h job; in
+    parallel the fallback `cases/rts_gmlc_x_lcstor_1z` (one copper-plate zone, load summed, identical thermal/storage candidates merged per
+    tech with limits summed, VRE candidates kept per source zone, existing units re-zoned; changed cells `derived`). "Time-out" therefore
+    means ~170 min per route. Verdict pending (judge job of the run). (3) Judge readings for G7-11/gate review: Q3 is a point test (no X0
+    build-range run); Q19 = per-resource storage revenue and cycles within 10 %, no floor (a storage resource built in only one run fails).
+
