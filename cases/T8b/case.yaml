@@ -1,0 +1,61 @@
+case_id: T8b
+description: 'T8b rolling look-ahead: rolling(2) equals perfect, myopic regret 10 M$ (formulation 10, T8)'
+schema_version: S-0.1
+formulation_version: F-0.9
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2026
+  - 2027
+  my.tail_years: 1
+  my.discount_rate: 0.0
+  my.foresight: rolling
+  my.foresight_window: 2
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: f0f4cf2f0e5b8ea91edf79b4342ba4c371ed738c5a80316b2ef29a902b4c4453
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: 76510775c47567ae2dab2bab4f9bbb56d6c38d61c1248f23459173be5fc553d2
+  resources:
+    file: resources.csv
+    sha256: 2388a2bf4e5461bdc0fdbb160356c867f99bc6692f0860438ba17c3958a7efc6
+  finance:
+    file: finance.csv
+    sha256: e236ac74d6ae082b71ae434d553024ade1b57020c46c24cfe67371a6a4e2cc8f
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: 3c975f40ac5f689420d17480652661eaf03a9a5cb1fdb7d953742610c86a9707
+  load_by_year:
+    file: load_by_year.csv
+    sha256: 18ded628411fc086afcd1a79b560ba0007271d4f41b71485f91127590fd3f530
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: 8414eeccba3cf795ae90d82f41fc96ba574273bcbb3a227be50dab39517b4909
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
+    sha256: 6d204a7f789674321bfa1e22afe6fefc59f2cefbb2a43cb05ff57aef937e579e

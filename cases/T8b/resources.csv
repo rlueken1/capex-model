@@ -1,0 +1,4 @@
+resource_id,zone,type,tech,status,k0_mw,xmax_mw,mc_override_usd_mwh,cfix_override_usd_mw_yr,life_yr,tech_life_yr,dollar_year,source_id,vintage,retrieved,method,basis,confidence
+G,A,TH,G,candidate,0,inf,30,60000,3,3,2024,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+T,A,TH,T,candidate,0,inf,30,80000,1,1,2024,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+Nw,A,TH,Nw,candidate,0,inf,0,50000,2,2,2024,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
