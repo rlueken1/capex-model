@@ -34,3 +34,20 @@ run 51544367252 (judge: `reports/gate-7-evidence.md` section C). Peak RSS in GiB
 | rts_gmlc_x_tr4 | D7-1 presolve on vs off | unchanged | 177.6 vs 107.4 (median of 3) | n.m. | 1.65x: finding F-D71-1 |
 | rts_gmlc_x_tr8 | D7-1 presolve on vs off | unchanged | 709.6 vs 523.1 (1 sample) | n.m. | 1.36x: finding F-D71-1 |
 | pjm_scale_synth_y1, y2, y4, y6 | C7-2 stress, IPM + crossover | pending run 51566029986 | pending run 51566029986 | pending run 51566029986 | simplex and presolve-off at N_y = 1, 2 in the same run |
+
+Gate 8 rows (G8-10, 2026-12-24, F7-R-1 stress study; Actions run 51662232300, judge run 51670715322): `G8-F7R1-y4_*` are one
+`capex run` each of `pjm_scale_synth` N_y = 4 under one HiGHS option set (F-0.6 keys only); previous gate s = the Gate 7
+C7-2 solve (3040 s). No option set meets the 30-min bar: 2554–3719 s, health pass and 9/9 build-certificate rows on every
+one, same Z (389,723,477,830). The same LP and option set took 1981 s in the profile job and 3040–3257 s in two `capex run`
+jobs, so runner-to-runner spread (CPU model, neighbours) is about ±25 % and larger than any option effect measured.
+`ipm_optimality_tolerance` does not change the IPM iteration count (117) with crossover on. IPM profile (one HiGHS solve
+with the log kept, `scripts/g8/g810_profile.py`; timing records, not ledger rows):
+
+| N_y | CPU | nnz | presolved nnz | IPX dense columns | IPM iterations | s / iteration | s / iteration by quarter of the iterations | crossover s | total s |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | EPYC 7763 | 669,257 | 551,243 | 80 | 89 | 1.48 | 1.1, 2.4, 1.3, 1.0 | 0.27 | 131.9 |
+| 2 | EPYC 7763 | 1,246,854 | 1.103 M | 180 | 107 | 6.45 | 3.9, 13.7, 5.2, 2.9 | 0.65 | 690.7 |
+| 4 | EPYC 9V45 | 2,494,068 | 2.206 M | 380 | 117 | 16.91 | 8.1, 47.6, 7.9, 4.3 | 1.18 | 1,981 |
+
+Exponents of N_y over {1, 2, 4}: nnz 0.95, IPM iterations 0.20, seconds per iteration 1.76, total 1.95. Crossover is under
+0.3 % of the solve at every N_y. Presolve off (N_y 1, 2): 194.4 s and 743.9 s, slower than presolve on.
