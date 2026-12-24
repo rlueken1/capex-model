@@ -846,4 +846,7 @@
     item (DECISIONS 90): a boolean on/off option (unquoted YAML `off`, `gate5b_run.py --option presolve=off`) was rejected by HiGHS
     and silently replaced by its default "choose"; booleans now map to "on"/"off" and a rejected option raises `SolverError`.
     Earlier S1 "presolve on" timings (Gate 5b/6, P30) still measured presolve on. (4) X-family on/off re-solve and `_tr4`/`_tr8`
-    timings (3 samples) run on Actions (`gate5b-expansion.yml` part `presolve`); a later item reads them (> 1.2× = finding).
+    timings (3 samples) run on Actions (`gate5b-expansion.yml` part `presolve`); a later item reads them (> 1.2× = finding). (5) CI finding, fixed the same session: the G6-5 ci test "aux ≤ 5× main solve" (DECISIONS 84 target) failed (4.2 s vs 0.7 s)
+    because the main solve got ~3× faster with presolve on while the warm aux route stays presolve off; the test now pins presolve off
+    for both runs (the basis the 5× target was set on). Local dashboard re-solve of all 37 cases: cost and prices unchanged, 0 health
+    fails, most solves 0.0–0.8× the old time; `_tr4` 1.4× slower (one sample, workspace) — the Actions samples decide.
