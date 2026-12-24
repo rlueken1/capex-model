@@ -67,7 +67,7 @@ carries (DECISIONS 120(4)): F7-R-1 N_y = 4 stress solve ≤ 30 min or root cause
 cases; F7-R-3 Q19 for candidate storage by tech at system level; F7-R-4 X-family FY baselines refreshed under presolve on once; C7-P C7-2
 judge (N_y = 6, b) read. Rules: builds linear (DECISIONS 77); a non-feature finding is fixed and tested in one session (DECISIONS 90);
 every feature has a switch, ablation identity test and complexity-ledger row. Items after G8-0 are written once the criteria are approved.
-- [ ] G8-0 Formulation lead [Opus], branch `gate-8`, ≤ 1 subagent: draft `docs/gates/gate-8.md` from gate row 8,
+- [~] G8-0 (claimed 2026-12-24T18:42Z) Formulation lead [Opus], branch `gate-8`, ≤ 1 subagent: draft `docs/gates/gate-8.md` from gate row 8,
   `docs/drafts/multi-year-design.md` and (if done) `docs/drafts/gate-8-outline.md` (P34): foresight modes (myopic, rolling; T7f closed
   form; regret vs perfect foresight), `my.ts=per_year` vs shared vs full-chronology, `my.eoh`, GenX multi-stage cross-check, and the
   carries F7-R-1..R-4 + C7-P with tolerances; work items G8-1…; decision list → STATUS: AWAITING_OWNER_REVIEW (criteria approval) and
