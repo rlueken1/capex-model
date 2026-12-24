@@ -1,9 +1,23 @@
 # Formulation spec — capex-model
 
-Version: **F-0.8** (Gate 7, G7-2, 2026-12-24, DECISIONS 104; F-0.7 was G6-1, 2026-12-12, DECISIONS 95; F-0.6 was G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
+Version: **F-0.9** (Gate 8, G8-2, 2026-12-24, DECISIONS 121–122; F-0.8 was G7-2, 2026-12-24, DECISIONS 104; F-0.7 was G6-1, 2026-12-12, DECISIONS 95; F-0.6 was G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
 56–57; F-0.3 was G3-1, DECISIONS 48; F-0.2 was the Gate 0 patch W3, 2026-11-22; F-0.1 was W1).
 Status: F-0.5 + amendment 1 accepted at the Gate 5 sign-off (DECISIONS 80); the F-0.6 additions are judged at the Gate 5b
 review (criteria `docs/gates/gate-5b.md`, approved DECISIONS 79).
+F-0.9 changes (gate-8.md §2–§4, approved DECISIONS 122; spec findings F8-0-1..F8-0-5 resolved here): **three blocks inside `my.*`,
+all default off; no integer or binary variable in any window (DECISIONS 77).** (1) §7.0.11 **foresight** `my.foresight` ∈
+{`perfect`, `myopic`, `rolling`} with `my.foresight_window` and `my.regret`: a loop of Gate 7 LPs over year windows, truncated at the
+window end, earlier vintages as fixed cost-0 build columns (F8-0-1), chain total vs evaluation LP and regret (F8-0-2), health
+`my.chain`, `my.regret_sign`, `my.fingerprint`, `my.window_feasible`, outputs `foresight_chain.csv`, `regret.csv`, `stranded.csv`,
+mutations M30–M32. (2) §7.0.12 **per-year periods** `my.ts = per_year` and the optional table `load_hourly_by_year.csv` (F8-0-4):
+the `ts` transform once per model year on the year's load and exogenous fleet, `periods_by_year.csv`, health `my.ts_year`,
+mutations M33–M34. (3) §7.0.5 **`perpetuity` made consistent** (F8-0-5): a vintage alive at the start of $y_N$ pays its annuity for
+ever; mutation M35. (4) §0 contract rows, §8 hook 18, §10 toys T7f, T8b–T8g; data-schema §3.8, §5, §6 rule 14; benchmarks row G8.
+(5) Renumbering: F-0.8 amendments 1 and 2 moved from §7.0.11/§7.0.12 to **§7.0.13/§7.0.14** (text unchanged) so that the new blocks
+carry the section numbers gate-8.md names. (6) Versioning: every new key, value and table requires case `formulation_version:
+F-0.9`; F-0.9 is a superset of F-0.8. An F-0.8 case is untouched (LP and canonical outputs byte-identical, incl. `perpetuity`, which
+keeps its F-0.8 coefficients there); an F-0.9 case with `my.foresight = perfect`, `my.ts = shared`, `my.eoh = truncate` and no
+`load_hourly_by_year` table has the LP and every canonical output of the same case declared F-0.8 (A10).
 F-0.8 amendment 4 (G7-8f, DECISIONS 113; audit only, LP, schema and version unchanged): §7.4a.7 binding set $\mathcal K_i$ uses
 $\lvert\mu_l\rvert>\varepsilon_\mu=10^{-7}$ instead of $tol_\pi$.
 F-0.8 amendment 5 (G7-11, DECISIONS 117; wording only): §7.9.7 — storage ELCC class is upstream data; candidate-$K^0$ double credit
@@ -120,10 +134,10 @@ Contents
 4. Price-setter algorithm
 5. Dollar-year, real terms, single annualization function
 6. Scaling plan and numerical conditioning check
-7. Gate 5–16 extensions (§7.1, §7.2, §7.4a full spec)
+7. Gate 5–16 extensions (§7.0–§7.2, §7.4a, §7.9 full spec; §7.0.11–§7.0.12 foresight and per-year periods — F-0.9)
 8. Audit hooks
 9. Known accuracy risks / open questions
-10. Known-answer toy cases (T1–T4; T5b expansion toys and rule S — F-0.6)
+10. Known-answer toy cases (T1–T4; T5b expansion toys and rule S — F-0.6; T7 — F-0.8; T8 — F-0.9)
 
 ---
 
@@ -205,6 +219,20 @@ Gate 3/4 code is refactored into this shape only if A10 stays green; it is not r
 | A8 | no hourly class; §4 per year, `UNEXPLAINED` = 0 every year | no hourly class; annual `capacity_price.csv` classes |
 | A9 | hook 16; `builds.csv`, `capacity_by_year.csv`, `existing_by_year.csv`, `pv_cost_by_year.csv`, `year` keys; M25–M27 | hook 17; `capacity_price.csv`, `capacity_mix.csv`, rents `ucap_mw`/`cap_rev`; M28, M29 |
 | A10 | `single` = F-0.7 goldens (T7a); `multi` $N=1$ = same matrix, $Z$ bit-identical | off = F-0.7 goldens; inert test `T7p_inert` |
+
+**Gate 8 blocks against the contract** (F-0.9; the G8-11 spec trace checks code against this list):
+| Item | `my.foresight` (§7.0.11) | `my.ts = per_year` + `load_hourly_by_year` (§7.0.12) | `my.eoh = perpetuity` (§7.0.5) |
+|---|---|---|---|
+| A1 | `my.foresight` default `perfect` (= off); `my.foresight_window` (int ≥ 1) required with `rolling`, a `DataError` otherwise; `my.regret` default `on`, valid only with `myopic`/`rolling` (default-on sub-switch, recorded in the F-0.9 DECISIONS entry); F-0.9 inputs | `my.ts` default `shared` (= off); `per_year` needs `ts.mode = clustered`; the hourly table has no key: listing it in `tables` turns it on (data-driven, as `links.link_type`); F-0.9 inputs | `my.eoh` default `truncate` (= off); the F-0.9 rule applies only to a case declaring F-0.9 |
+| A2 | none new (reads what `multi` reads) | `load_hourly_by_year.csv` (optional; replaces `load_by_year.csv`); `per_year` reads `existing_by_year` for the features | none |
+| A3 | no new family; earlier vintages are the same build columns with bounds $\hat x\le x\le\hat x$, cost 0 | none (the period index and its data are per year; LP shape as `shared`) | none |
+| A4 | no new family; rows only for the window's years; `cap_acc` form in every window when $N\ge2$ | none new; `st_link` uses the year's `block_map` | none |
+| A5 | window coefficients $c^{(j)}_{r,v}$ (truncated at the window end); chain total $Z^{chain}$ at the case coefficients | $\omega_kw_{y_k,p}$ in the existing terms | $\text{PVA}_{r,v}=\text{DF}(v)(1+\rho)/\rho$ for vintages alive at $y_N$ |
+| A6 | §7.0.6 per window; year $y$ reports the duals of its decision window; fixed column: reduced cost = $-$ window PV rent | §7.0.6 with $w_{y,p}$ | §7.0.6 with the new $c_{r,v}$ |
+| A7 | `my.chain` (g1), `my.regret_sign` (g2), `my.fingerprint` (g3), `my.window_feasible`; every Gate 7 check per window | `my.ts_year`; `ts.weights`, `ts.assignment`, `ts.data_copy`, `ts.shoulder`, `ts.fit` and `my.weights` per year | `my.omega` (b), `my.zero_profit` (d) with the new closed form |
+| A8 | no hourly class; §4 per window-year, `UNEXPLAINED` = 0 in every year of every window | no hourly class; classes unchanged | no hourly class |
+| A9 | hook 18; `foresight_chain.csv`, `regret.csv`, `stranded.csv`, `windows/`; M30–M32 | hook 18; `periods_by_year.csv`, `year` key on the hook-13 files; M33, M34 | M35 |
+| A10 | `perfect` = F-0.8 LP and outputs (T7a carry); `rolling` with $k\ge N$ = one window, LP byte-identical (T8c) | `shared` without the table = F-0.8; `per_year` on identical year data = `shared` LP byte-identical (T8e) | `truncate` = F-0.8; an F-0.8 case under `perpetuity` keeps the F-0.8 coefficients |
 
 ---
 
@@ -799,10 +827,11 @@ and only warns; rule (c) still forbids it, and the builder must not rely on this
 Each sketch item: equations at sketch level, ablation switch (config key), accuracy risk (⚠). Gate numbers are those of
 DECISIONS 43 (renumbered at F-0.5; the sketches were written under the old numbers 7–14).
 
-### 7.0 Multi-year expansion, perfect foresight (Gate 7; full spec F-0.8, DECISIONS 104) — `my.*`
+### 7.0 Multi-year expansion (Gate 7 core, full spec F-0.8, DECISIONS 104; Gate 8 foresight, per-year periods, perpetuity, F-0.9) — `my.*`
 Settled inputs: DECISIONS 43, 75(3) (design `docs/drafts/multi-year-design.md` O1–O12), 102 (gate-7.md approved; F7-0-1..3).
-Nothing here changes the LP when `my.mode = single` (§7.0.10). Builds stay continuous (DECISIONS 77). Foresight modes,
-`my.ts = per_year` and a judged `perpetuity` tail are Gate 8.
+Nothing here changes the LP when `my.mode = single` (§7.0.10). Builds stay continuous (DECISIONS 77). §7.0.1–§7.0.10 describe
+perfect foresight with shared periods (the default); §7.0.11 (foresight modes) and §7.0.12 (per-year periods) are the Gate 8
+variants of the same LP builder, and §7.0.5 carries the F-0.9 `perpetuity` rule.
 
 #### 7.0.1 Switches
 | Key | Values (default) | Meaning |
@@ -811,11 +840,15 @@ Nothing here changes the LP when `my.mode = single` (§7.0.10). Builds stay cont
 | `my.years` | list of int, strictly increasing, $N\ge1$ | model years $y_1<\dots<y_N$; required with `multi` |
 | `my.tail_years` | int ≥ 1 (default $\Delta_{N-1}$; default 1 when $N=1$) | span $\Delta_N$ of the last model year |
 | `my.discount_rate` | float in $(-1,1)$, real (required with `multi`) | $\rho$; a nominal value is not accepted (convert upstream, §5.1) |
-| `my.eoh` | `truncate` \| `perpetuity` (`truncate`) | end-of-horizon rule (§7.0.5); `perpetuity` with $\rho\le0$ is a `DataError` |
-| `my.foresight` | `perfect` (only value in F-0.8) | – |
-| `my.ts` | `shared` (only value in F-0.8) | one period set for every year (§7.0.4) |
+| `my.eoh` | `truncate` \| `perpetuity` (`truncate`) | end-of-horizon rule (§7.0.5); `perpetuity` with $\rho\le0$ is a `DataError`; the coefficient rule depends on the case version (F-0.8 rule in an F-0.8 case, F8-0-5 rule in an F-0.9 case) |
+| `my.foresight` | `perfect` \| `myopic` \| `rolling` (`perfect`) | §7.0.11; `myopic` and `rolling` are F-0.9 values |
+| `my.foresight_window` | int $k\ge1$; required with `rolling`, a `DataError` with `perfect` or `myopic` (F-0.9) | look-ahead in model years, incl. the decided year; `myopic` ≡ `rolling`, $k=1$ |
+| `my.regret` | `on` \| `off` (`on`); valid only with `myopic`/`rolling` (F-0.9) | `on`: also solve the perfect-foresight LP and the evaluation LP (regret, g1 leg iv, g2); `off`: windows only (§7.0.11 item 4) |
+| `my.ts` | `shared` \| `per_year` (`shared`) | `shared`: one period set for every year (§7.0.4); `per_year` (F-0.9): §7.0.12, needs `ts.mode = clustered` |
 Every `my.*` key other than `my.mode` is a `DataError` unless `my.mode = multi` (sub-switch rule, A1). All `my.*` keys require
-case `formulation_version: F-0.8` (§7.1.11 rule; `DataError` naming the key otherwise).
+case `formulation_version: F-0.8` or `F-0.9` (§7.1.11 rule; `DataError` naming the key otherwise); the keys and values marked F-0.9
+and the table `load_hourly_by_year` (§7.0.12) require `F-0.9`. Explicit `my.foresight: perfect` and `my.ts: shared` stay valid in an
+F-0.8 case.
 
 #### 7.0.2 Years, spans, discounting (F7-0-1)
 - Spans $\Delta_k=y_{k+1}-y_k$ ($k<N$), $\Delta_N$ = `my.tail_years`; $S_k=\{y_k,\dots,y_k+\Delta_k-1\}$; horizon end $T^{end}=y_N+\Delta_N-1$.
@@ -825,7 +858,8 @@ case `formulation_version: F-0.8` (§7.1.11 rule; `DataError` naming the key oth
   `annualize`; the static "no annuity math elsewhere" check (§5.1) covers it. No other module computes a discount factor.
 - Year multiplier $\omega_k=$ `pv_factor`$(\rho,y_k,\Delta_k,y_1)$; closed form (used only by check (b)):
   $\omega_k=\text{DF}(y_k)\,\frac{1-(1+\rho)^{-\Delta_k}}{1-(1+\rho)^{-1}}$, and $\omega_k=\Delta_k$ at $\rho=0$.
-- Under `perpetuity` the last multiplier is $\omega_N=\text{DF}(y_N)(1+\rho)/\rho$ and $T^{end}=\infty$ (reported only, §7.0.5).
+- Under `perpetuity` the last multiplier is $\omega_N=\text{DF}(y_N)(1+\rho)/\rho$ and $T^{end}=\infty$ (§7.0.5); it is evaluated as
+  `pv_factor`$(\rho,y_N,1,y_1)\cdot(1+\rho)/\rho$, and `my.tail_years` is not used.
 - $\rho$ (system time preference) is separate from each technology's financing WACC $r$ inside `annualize` (§5.2, DECISIONS 22).
 
 #### 7.0.3 Variables, survival, capacity by year (F7-0-3)
@@ -854,7 +888,8 @@ case `formulation_version: F-0.8` (§7.1.11 rule; `DataError` naming the key oth
 Every Gate 1–6 row family gets the index $y$ (labels `bal[z,y,p,t]`, `gen_max[r,y,p,t]`, …; dual table §3 per year). With
 `my.ts = shared` the period set, weights $w_p$, `block_map` and availability $A_{r,p,t}$ are those of the case for every year
 (the `ts.*` transform runs once). Year data change only through:
-- demand $D_{z,y,p,t}=\lambda_{z,y}\,D_{z,p,t}$ (`load_by_year.csv`; one factor scales energy and peak alike, F7-2-5);
+- demand $D_{z,y,p,t}=\lambda_{z,y}\,D_{z,p,t}$ (`load_by_year.csv`; one factor scales energy and peak alike, F7-2-5); F-0.9: or per-year
+  hourly values from the optional `load_hourly_by_year.csv` sampled on the shared periods (§7.0.12 item 4);
 - fuel $\phi_{f,y,p,t}=\gamma_{f,y}\,\phi_{f,p,t}$ (`fuel_by_year.csv`), so $MC_{r,y,p,t}=HR_r\phi_{f,y,p,t}+VOM_r$; `mc_override` stays
   constant over years;
 - existing capacity $K^0_{r,y},P^0_{r,y},E^0_{r,y}$ (`existing_by_year.csv`; announced and age retirements already applied; VRE
@@ -873,8 +908,20 @@ $$\min Z=\sum_{r,v}c_{r,v}\,x_{r,v}+\sum_k\omega_k\big(Z^{var}_{y_k}+Z^{use}_{y_
   FOM term is 0 (as in §5.2, the override is the whole annual fixed cost). Deflator factors apply as §5.1.
 - Hourly coefficients: $(\omega_k w_p)\cdot MC_{r,y_k,p,t}$, $(\omega_k w_p)\cdot VOM_r$, $(\omega_k w_p)\cdot\text{VOLL}$ (the product $\omega_kw_p$ is
   formed first). $Z^0_{y}=\sum_rFOM_rK^0_{r,y}+\sum_{ST}(FOM^P_rP^0_{r,y}+FOM^E_rE^0_{r,y})$ (existing units' resources.csv FOM).
-- `truncate` (default): annuities after $T^{end}$ are not counted (implicit salvage; design O5). `perpetuity` (reported only): the
-  last span runs to infinity with $\omega_N$ of §7.0.2 and annuities run their full $n_r$ years ($\text{PVA}$ with span $n_r$).
+- `truncate` (default): annuities after $T^{end}$ are not counted (implicit salvage; design O5).
+- `perpetuity`, **F-0.9 rule (F8-0-5, DECISIONS 122(3))**: the last span runs to infinity with $\omega_N$ of §7.0.2, and
+  $$\text{PVA}_{r,v}=\begin{cases}\text{DF}(v)\,(1+\rho)/\rho&\text{if }s_{r,v,y_N}=1\ \text{(alive at the start of }y_N\text{: annuity paid for ever from }v)\\
+  \texttt{pv\_factor}(\rho,v,n_r,y_1)&\text{if }s_{r,v,y_N}=0\ \text{(dead before }y_N\text{: its full }n_r\text{ annuities, as F-0.8)}\end{cases}$$
+  The first case is evaluated as `pv_factor`$(\rho,v,1,y_1)\cdot(1+\rho)/\rho$ (the expression used for $\omega_N$). $\Omega_{r,v}$ is unchanged
+  ($\sum_k\omega_ks_{r,v,y_k}$ with the infinite $\omega_N$), and a `cfix_override` is likewise paid for ever. Reading: by the start-of-span
+  rule a vintage alive at $y_N$ serves the whole infinite last span, so it is charged as perpetual like-for-like replacement at its own
+  annuity; service and cost now have the same length, and with $N=1$ the LP is the single-year LP times $(1+\rho)/\rho$ (T8g).
+  ⚠ With $L_r\ne n_r$ this is the single-year convention (one annuity per year of service), not a replacement-chain present value
+  $\texttt{pv\_factor}(\rho,v,n_r,y_1)/(1-(1+\rho)^{-L_r})$; the two agree when $L_r=n_r$ (the default).
+  **F-0.8 rule (kept only for a case declaring `formulation_version: F-0.8`, so that such a case is byte-identical, A10):** every
+  vintage pays $n_r$ annuities ($\text{PVA}$ with span $n_r$). It gives vintages alive at $y_N$ infinite service for finite cost
+  (F8-0-5); F-0.8 `perpetuity` results (Gate 7 evidence sensitivity rows) are superseded and must not be quoted.
+  `perpetuity` stays an option; the default is `truncate` (gate-8.md §4).
 - ⚠ Builds in the last model year are distorted by the horizon end: results are reported to $y_{N-1}$ (design O3).
 - With $N=1$, $\Delta_1=1$: $\omega_1=\text{PVA}=\Omega=1.0$ exactly, so every coefficient equals the Gate 6 coefficient bit for bit
   ($a+FOM$, or the override; $w_p\,MC$) for any $\rho$ (T7a).
@@ -908,7 +955,7 @@ whole multi-year LP. **Price-setter (§4) runs per year** on $\pi_{z,y,p,t}$, un
 
 #### 7.0.8 Inputs and outputs (data-schema §3.7, §5)
 Inputs (required with `multi`, read and hashed only then; a missing row is a `DataError`): `existing_by_year.csv` (every resource ×
-year), `load_by_year.csv` (every zone × year), `fuel_by_year.csv` (every fuel hub × year), `candidate_by_vintage.csv` (every candidate ×
+year), `load_by_year.csv` (every zone × year; F-0.9: or `load_hourly_by_year.csv` instead, exactly one of the two, §7.0.12 item 4), `fuel_by_year.csv` (every fuel hub × year), `candidate_by_vintage.csv` (every candidate ×
 vintage; replaces the resources.csv cost and $X^{max}$ columns of candidates); `resources.tech_life_yr` optional (default `life_yr`);
 `life_yr` required for every candidate (also with an override).
 A candidate resource (`existing = false`) must have `k0_mw = 0` and `e0_mwh` 0 or blank in every `existing_by_year` row, as
@@ -928,9 +975,201 @@ the same case at F-0.7, on every Gate 6 golden and X-family case at (16, 4). `mu
 that restate the case data (factors 1.0, $K^0_{r,y}$ = `k0_mw`, vintage cost = resources.csv cost): same matrix, bounds, RHS and
 objective coefficients bit for bit, and $Z$ bit-identical (outputs differ only by the `year` columns). F-0.8 is a superset of
 F-0.7; the code's version string moves to F-0.8 with the G7-4a build (fingerprints change once, DECISIONS 64(8)).
+F-0.9 is a superset of F-0.8: an F-0.9 case with `my.foresight = perfect`, `my.ts = shared`, `my.eoh = truncate` (defaults or explicit)
+and no `load_hourly_by_year` table has the LP and every canonical output of the same case declared F-0.8 (version and fingerprint
+masked); F-0.8 cases are untouched, including `perpetuity` (§7.0.5). Identity rules of the new blocks: §7.0.11 item 11, §7.0.12 item 8.
 
 
-#### 7.0.11 F-0.8 amendment 1 (G7-3 verifier questions, DECISIONS 105; wording only, LP unchanged)
+#### 7.0.11 Foresight modes (Gate 8; F-0.9, DECISIONS 121–122; gate-8.md §2) — `my.foresight`
+`perfect` (default) is §7.0.1–§7.0.10 unchanged. `myopic` and `rolling` solve a **chain of Gate 7 LPs over year windows** with the
+same builder and the same rows; nothing is added to the LP form, and every window is a continuous LP (DECISIONS 77). Knowledge inside a
+window is perfect (deterministic data; no forecast error is modelled). Sequential-myopic practice: ReEDS; Poncelet et al. (2016);
+Heuberger et al. (2018) — verify.
+
+**1. Windows.** $k$ = `my.foresight_window` (`myopic`: $k=1$). Number of windows $J^*=\max(1,N-k+1)$. Window $j=1..J^*$ covers
+$W_j=\{y_j,\dots,y_{m_j}\}$, $m_j=\min(j+k-1,N)$. The **decided set** is $\mathcal D_j=\{y_j\}$ for $j<J^*$ and $\mathcal D_{J^*}=W_{J^*}$ (the last
+window contains $y_N$, so nothing new is learnt after it: all its vintages are final and the chain stops; F8-2-1). $j(y)$ = the window
+that decides year $y$: $j(y_m)=\min(m,J^*)$. With $k\ge N$ there is one window and the run is `perfect` (item 11, T8c).
+
+**2. Window LP$_j$** = the §7.0.2–§7.0.6 LP with every enabled block (network, §7.2 linking, `ra.prm`), built on the years $W_j$:
+- (a) *Years.* Rows, dispatch columns and capacity-by-year columns exist only for $y\in W_j$.
+- (b) *Discounting* stays on the case base year $y_1$: every year of $W_j$ keeps its case multiplier $\omega_k$ (the last window year keeps
+  its case span $\Delta_{m_j}$), so each hourly coefficient $\omega_kw_p\,MC$, $\omega_kw_p\text{VOLL}$ equals the perfect-foresight coefficient bit for bit.
+- (c) *Horizon end.* $j<J^*$: $T^{end}_j=y_{m_j+1}-1$ (end of the last span in the window) with `truncate`, whatever `my.eoh` is. $j=J^*$:
+  the case $T^{end}$ and the case `my.eoh`.
+- (d) *Free build columns* $v\in W_j$: bounds $[0,X^{max}_{r,v}]$ (case data) and cost
+  $c^{(j)}_{r,v}=a_{r,v}\,\text{PVA}^{(j)}_{r,v}+FOM_{r,v}\,\Omega^{(j)}_{r,v}$, $\text{PVA}^{(j)}_{r,v}=$ `pv_factor`$(\rho,v,\min(n_r,T^{end}_j-v+1),y_1)$,
+  $\Omega^{(j)}_{r,v}=\sum_{y_k\in W_j}\omega_ks_{r,v,y_k}$ (window $J^*$ under `perpetuity`: the §7.0.5 rule). In window $J^*$, $c^{(J^*)}=c^{case}$.
+- (e) *Fixed build columns (F8-0-1)* — every earlier vintage $v<y_j$ that is alive in some year of $W_j$ ($\exists y\in W_j$: $s_{r,v,y}=1$)
+  keeps its build column with bounds $\hat x_{r,v}\le x\le\hat x_{r,v}$ and **objective coefficient 0** (sunk; its cost enters the chain total,
+  item 4, not the LP). $\hat x_{r,v}$ = the unscaled primal value of the column in LP$_{j(v)}$, clipped to $[0,X^{max}_{r,v}]$, carried as
+  float64 without rounding. A vintage dead before $y_j$ gets no column. $\hat x$ is **never folded into $K^0$** (a candidate with
+  $K^0\ne0$ is the F7-11-1 double count, a `DataError`, §7.0.8); survival and `cap_acc` are unchanged.
+- (f) *Capacity form.* When the case has $N\ge2$, every window (also a one-year window) uses the `cap_acc` form of §7.0.3: the fixed
+  and free build columns of a resource meet only in `cap_acc[r,y]`, $K_{r,y}-\sum_{v\le y}s_{r,v,y}x_{r,v}=K^0_{r,y}$. `st_dur_lo/hi[r,v]` rows
+  exist for free vintages only. Column and row order: §7.0.3 restricted to $W_j$, fixed columns in their vintage position.
+- (g) Solver options, scaling, presolve and the audit are those of the case for every window.
+After LP$_j$ the columns of the vintages in $\mathcal D_j$ are fixed at $\hat x$; the free columns of later vintages in $W_j$ are provisional
+and are decided again in window $j+1$ with their case bounds.
+
+**3. Reported results (the chain).** Year $y$ takes dispatch, flows, storage, prices $\pi$, rents, $\kappa_y$ and price-setter classes from
+LP$_{j(y)}$; builds are $\hat x$. Look-ahead years of a window ($y\in W_j\setminus\mathcal D_j$) are provisional and are written only under `windows/`.
+
+**4. Accounting and regret (F8-0-2).** All totals in PV to $y_1$, without the constant $\sum_k\omega_kZ^0_{y_k}$.
+- (i) **Chain total** $Z^{chain}=\sum_{m=1}^{N}\Big[\sum_rc^{case}_{r,y_m}\hat x_{r,y_m}+\omega_m\big(Z^{var}_{y_m}+Z^{use}_{y_m}\big)^{(j(y_m))}\Big]$, with
+  $c^{case}_{r,v}$ the §7.0.5 coefficient at the **case** $T^{end}$ and `my.eoh` (not the window's) and the operating terms of year $y_m$
+  taken from its decision window (storage: $x^P$, $x^E$ terms alike).
+- (ii) **Evaluation LP** = the perfect-foresight LP of the case with every build column fixed, $\hat x\le x\le\hat x$, costs $c^{case}$ kept;
+  optimum $Z^{eval}$.
+- (iii) **Perfect-foresight LP**, optimum $Z^{PF}$; **regret** $\mathcal R=Z^{eval}-Z^{PF}\ge0$ ($\hat x$ is feasible in the PF LP).
+- Once builds are fixed the years are separable (no inter-year storage, check (f); `prm[y]` and every other row are per year), so the
+  year-$y_m$ dispatch of LP$_{j(y_m)}$ is optimal for the evaluation LP and (i) = (ii) in exact arithmetic.
+- `my.regret = off` (large cases, e.g. the F7-R-1 timing run): (ii) and (iii) are not solved; `regret.csv` carries $Z^{chain}$ only, g1
+  leg (iv) and g2 are written with status `skipped` (never `pass`), and the run is not a regret result. Solves per run: $J^*$ (+2 when on).
+
+**5. Window cost convention (F8-0-3; no separate myopic rule).** With `truncate` at the window end a window charges the annuities that
+fall inside it against the operating savings inside it. For a one-year window with $n_r\ge\Delta_j$: $c^{(j)}_{r,y_j}=\omega_j(a+FOM)$ against
+$\omega_j\times$ annual saving — the annual "annuity vs annual saving" comparison of sequential-myopic models, at any $\rho$. A vintage whose
+economic life ends inside the window pays only its $n_r$ annuities, as in Gate 7. T7f and T8b confirm the convention.
+
+**6. `ra.prm` under foresight.** `prm[y]` exists for $y\in W_j$ with the fixed vintages credited through `K`/`P` (item 2f); $\kappa_y$ is read
+from LP$_{j(y)}$, and the annual setters of year $y$ are the interior **free** columns of that window alive in $y$ (§7.9.4; fixed columns
+never set $\kappa$). Because earlier vintages are fixed below $X^{max}$, a later window can be infeasible although the case-level
+`prm.precheck` passed. Before LP$_j$ is built the precheck is repeated with $\hat x$:
+$\sum_r\varepsilon_{c(r),y}\big(K^0_{r,y}+\sum_{v<y_j}s\,\hat x_{r,v}+\sum_{v\in W_j,v\le y}s\,X^{max}_{r,v}\big)\ge\mathrm{Req}_y$ for every $y\in W_j$; a deficit stops the run with
+health fail `my.window_feasible` (window, year, deficit MW), keeping the finished windows' outputs. `bal` is always feasible (`use`).
+
+**7. Duals, zero profit, stranded value.**
+- Each window is audited with its own duals: §7.0.6 per year of $W_j$, and **PV zero profit per free vintage against the window
+  coefficient** $c^{(j)}_{r,v}$ over the window's years. A fixed column has both bounds active: no zero-profit condition (as §7.0.14
+  item 2); its reduced cost is $0-\sum_{y_k\in W_j}s_{r,v,y_k}\omega_kR_{r,y_k}[-\dots\varepsilon\kappa]$, minus the window PV rent. Build certificates
+  (§3.1) per window: `c_data` $=c^{(j)}_{r,v}$ for free columns and **0 for fixed columns**; C1–C9 and L1 on every window LP.
+- **Stranded value** of a decided build $(r,v)$, over the case horizon under the chain duals:
+  $\text{net}_{r,v}=\sum_k\omega_ks_{r,v,y_k}\big(R_{r,y_k}[+\varepsilon\kappa_{y_k}]\big)^{(j(y_k))}-c^{case}_{r,v}$ (\$ per MW or MWh; storage with the effective-rent
+  terms of §7.0.14 item 1, the `st_dur` duals taken from the decision window $j(v)$); `stranded_usd` $=\max(0,-\text{net}_{r,v})\,\hat x_{r,v}$.
+  Under `perfect` an interior build has net 0; a negative net is investment cost the chain's prices never repay. A report, not a
+  check: per-year rents are pinned only where a free vintage is interior (§7.0.6). `rent_note = non-unique` is set when, in some
+  year the vintage is alive, the resource is at its capacity limit in at least one hour ($g=A\,K$ within $tol_q$, $K>0$; storage: power
+  or energy limit) and no free build column of that resource is interior in that year's decision window; such rows are not judged.
+
+**8. Health checks (every `myopic`/`rolling` run; family `my`; in addition to §7.0.7 per window).**
+| check_id | Rule | Fail |
+|---|---|---|
+| every Gate 1–7 check | on each window LP with the window coefficients: §7.0.7 (a)–(f), per-vintage PV zero profit (item 7), C1–C9, L1 (empty integrality vector), `prm.*`, conditioning; price-setter per year of every window | as defined; `UNEXPLAINED` = 0 in every year of every window. One `health.csv` row per `check_id` = worst window (detail names window and year) |
+| `my.chain` (g1) | recomputed from the stored window solutions and case data: (i) in every window the bounds of each fixed column equal $\hat x_{r,v}$ of LP$_{j(v)}$ **exactly** (bitwise), fixed columns exist exactly for the vintages of item 2e, and their objective coefficient is 0; (ii) every free column carries the case bounds $[0,X^{max}_{r,v}]$; (iii) the window objective $Z_j$ equals its own recompute $\sum_{v\in W_j}c^{(j)}x+\sum_{y_k\in W_j}\omega_k(Z^{var}+Z^{use})$ with $c^{(j)}$ from the check's closed form, within $10^{-9}\max(1,\lvert Z_j\rvert)$; (iv) $\lvert Z^{chain}-Z^{eval}\rvert\le10^{-7}Z^{PF}$ | any of (i)–(iv); (iv) `skipped` under `my.regret = off` |
+| `my.regret_sign` (g2) | $\mathcal R\ge-10^{-7}Z^{PF}$ | hard fail (the PF LP is optimal over a set that contains $\hat x$, so a negative regret is a bug); `skipped` under `my.regret = off` |
+| `my.fingerprint` (g3) | $J^*$ window fingerprints present and pairwise different; the chain fingerprint recomputed from them equals `run.json` `fingerprint` | any |
+| `my.window_feasible` | item 6 precheck for every window | deficit $>tol_q$ |
+Tolerance (iv) is $10^{-7}$ relative to $Z^{PF}$ because three separately solved LPs are compared (gate-8.md §2 [P]); toys use rel $10^{-9}$.
+
+**9. Outputs (data-schema §5).** Top level of `outputs/<run_id>/` = the chain: every Gate 7 table with the item-3 content
+(`builds.csv`: $x=\hat x$, `c_pv_usd` and `pva` at the case coefficients, `pv_rent_usd` = the chain PV rent of item 7, `status` and
+`zero_profit_gap_rel` from the decision window; `capacity_by_year.csv` from $\hat x$; `pv_cost_by_year.csv` and `objective` = the chain
+accounting of item 4(i), total $Z^{chain}$), plus
+- `foresight_chain.csv` — one row per window: years, horizon end, decided and fixed vintages, LP size, window objective, chain term;
+- `regret.csv` — $Z^{PF}$, $Z^{chain}$, $Z^{eval}$, $\mathcal R$ by model year (undiscounted and PV, allocated as `pv_cost_by_year`) and in total;
+  regret by year may be negative, only the total is sign-checked;
+- `stranded.csv` — item 7, one row per decided build column;
+- `windows/w01 … wJ*/` — the full Gate 7 output set of each window LP (window coefficients, provisional years included);
+  `windows/pf/` (the `perfect` run's output set) and `windows/eval/` (`objective`, `pv_cost_by_year`, `health`) when `my.regret = on`.
+Per-window solve times, sizes and iterations go to `run.json` `windows[]` (non-canonical, §8 hook 15).
+
+**10. Mutation hooks (verifier writes the tests; each must fail the named check or toy).**
+- **M30** window end not truncated ($c^{(j)}:=c^{case}$ in every window): T7f and T8b myopic fail (the chain builds T, regret 0), and
+  `my.zero_profit`/C4 fail against the check's window closed form.
+- **M31** a fixed vintage keeps its cost (objective coefficient $c^{case}$ instead of 0): `my.chain` legs (i) and (iii) fail
+  (the argmin is unchanged, so only the accounting legs can see it).
+- **M32** vintage $y_{j+1}$ fixed after window $j$ instead of $y_j$: `my.chain` legs (i) and (ii) fail (rolling, $k\ge2$, T8b).
+
+**11. Identity, versioning, fingerprint (A10; g3).**
+- `my.foresight = perfect` (or absent): no window loop; LP, fingerprint and every canonical output equal F-0.8 (T7a carry). None of the
+  item-9 files or item-8 rows is written.
+- `rolling` with $k\ge N$ (T8c): one window whose LP is the perfect-foresight LP **byte for byte** (matrix, bounds, costs, labels), $Z$
+  bit-identical; no PF or evaluation solve: $Z^{PF}=Z^{eval}=Z^{chain}:=$ the window objective and $\mathcal R=0$ exactly. Every Gate 7 canonical
+  output equals the `perfect` run with the `my.foresight*`/`my.regret` config keys and fingerprint masked; the item-9 files and item-8
+  rows are extra. `rolling` with $k=1$ equals `myopic` under the same mask.
+- Window fingerprint$_j$ = SHA-256 over the §8.10 inputs of the case, the window index $j$, $W_j$, $T^{end}_j$ and the fixed vector (sorted
+  `resource_id, column, vintage`, `repr` of $\hat x$). Chain fingerprint = SHA-256 over the window fingerprints in order (then the PF and
+  evaluation fingerprints when solved) = `run.json` `fingerprint`; `run.json` also lists `window_fingerprints` and `input_fingerprint`
+  (the §8.10 hash of inputs and code alone). ⚠ Later windows depend on earlier solutions, so the chain fingerprint is a function of
+  the solved path, not of the inputs alone: equal chain fingerprints ⇒ byte-identical canonical outputs, but a tie in an early window
+  can give two machines different chains from one `input_fingerprint` (report both; `audit.build_range` per window shows the tie).
+- The `myopic`/`rolling` values, `my.foresight_window`, `my.regret` require case `formulation_version: F-0.9`. The code's version
+  string moves to F-0.9 with the G8-4 build (fingerprints change once, DECISIONS 64(8)).
+
+**12. Accuracy flags.** ⚠ Myopic chains are path-dependent: near-ties in an early window (two techs within the LP tolerance) change
+every later window; read builds by tech with the per-window build ranges. ⚠ `myopic` is the opposite bound to `perfect`, not a forecast of
+developer behaviour (real developers hold expectations; `rolling` $k$ is the only knob, there is no forecast-error model). ⚠ Window
+truncation values an asset at its book annuity at the window end; with falling costs or rising fuel this understates (overstates) the
+value of early (late) entry inside the window. ⚠ Prices and $\kappa$ of year $y$ come from LP$_{j(y)}$, where zero profit holds against
+$c^{(j)}$, not $c^{case}$: chain rents do not satisfy PV zero profit over the case horizon (`stranded.csv` is that gap, by design).
+⚠ A hard `prm` with finite $X^{max}$ can make a myopic chain infeasible (item 6). The backcast scoreboard does not use these modes.
+
+#### 7.0.12 Per-year representative periods and per-year hourly load (Gate 8; F-0.9, DECISIONS 121–122; gate-8.md §3) — `my.ts`
+`shared` (default) is §7.0.4. `per_year` runs the §7.1 transform **once per model year, before any LP** (data transform, no new LP
+family, A3–A5), so that forced peak, scarcity and shoulder periods follow the year's net load (design §1.7 ⚠; risk R1 for the
+exogenous part). It requires `ts.mode = clustered` (`DataError` otherwise: with `full_blocks` every year already has every block).
+
+**1. Year source data** (full blocks $j$, hours $h$; one weather year = the case `model_year` calendar for every model year):
+- load $D_{z,y,j,h}=\lambda_{z,y}D_{z,j,h}$, or the hourly table value (item 4);
+- availability $A_{r,j,h}$ (the case series, same every year) and fuel $\phi_{f,y,j,d}=\gamma_{f,y}\phi_{f,j,d}$;
+- **exogenous fleet of the year**: $K^0_{r,y}$, $P^0_{r,y}$ from `existing_by_year.csv` wherever §7.1.2, §7.1.3 and §7.1.3a read $K^0_r$, $P^0_r$
+  (net load $NL_{z,y,j,h}=D_{z,y,j,h}-\sum_{r\in\mathcal R^{VRE}_z}A_{r,j,h}K^0_{r,y}$, the weights $\kappa_r$, `min_margin`, the default `fuel_hub`).
+  Candidate builds are endogenous and not known before the solve: they never enter the features (⚠ R1 stays for built VRE).
+
+**2. Transform per year.** For each $y\in\mathcal Y$ apply §7.1.2–§7.1.6 and §7.1.3a to the year source data with the case's `ts.*` settings
+(same `ts.n_periods`, features, forced rules, `ts.shoulder.k`/`hours`, rescale switches; `events` dates are weather-year dates and
+apply to every year). Result per year: forced set $\mathcal F_y$, periods $\mathcal P_y$ with ids `p001…` in representative-block order,
+$\mathrm{rep}_y$, weights $w_{y,p}$, rescale factors $s_{q,y}$, period data $D_{z,y,p,t}$, $A_{r,y,p,t}$, $\phi_{f,y,p,t}$. $|\mathcal P_y|=$ `ts.n_periods` in every year
+($k_{c,y}=$ `ts.n_periods` $-n_{F,y}$ may differ), so rows, columns and labels are those of `shared`; only coefficients and RHS change.
+`ts.too_many_forced` and the other §7.1 load errors name the year.
+
+**3. LP.** §7.0.3–§7.0.6 with $w_{y,p}$, $A_{r,y,p,t}$, $D_{z,y,p,t}$ in place of the shared values: hourly objective coefficients
+$(\omega_kw_{y_k,p})\cdot MC$, weight divisor $W=\omega_kw_{y_k,p}$, $\pi_{z,y,p,t}=S\,y/(\omega_kw_{y,p})$, $R_{r,y}=\sum_pw_{y,p}\sum_tA_{r,y,p,t}\mu_{r,y,p,t}$. Linked storage
+(§7.2) uses the year's $\mathrm{rep}_y$ (`block_map` of year $y$), year-cyclic as before; no inter-year state. The price sample, PDC and
+chronological reconstruction (§7.1.10) are per year with the year's weights and map. Under §7.0.11 the transform is done once for all
+years before the first window. `ra.prm` data are unchanged.
+
+**4. Optional per-year hourly load `load_hourly_by_year.csv` (F8-0-4).** Listed in `case.yaml` `tables` ⇒ on (no switch key; valid only
+with `my.mode = multi` and F-0.9). It gives $D_{z,y,j,h}$ for every zone × model year × source period × hour on the source case's periods
+(the $J$ full blocks and, if $r_y>0$, the remainder period). It **replaces** `load_by_year.csv`: listing both is a `DataError` (two sources
+for one parameter); `multi` needs exactly one of them. `load.csv` stays required (it defines the shared periods and the calendar).
+- `my.ts = per_year`: the table is the year load of item 1.
+- `my.ts = shared`: the case-level periods, `block_map` and weights (from `load.csv` and the resources.csv fleet, §7.0.4) are kept for
+  every year and sample each year's hours on the same days: $D_{z,y,p,t}=s_{z,y}\cdot D_{z,y,\mathrm{rep\,block}(p),t}$ for non-forced periods and
+  $D_{z,y,\mathrm{rep\,block}(p),t}$ for forced periods, with the §7.1.6 load factor **per year** on the shared periods,
+  $s_{z,y}=(T_{z,y}-F_{z,y})/C_{z,y}$ ($T$ = the year's annual sum, $F$, $C$ = the weighted sums over forced / non-forced shared periods; snap
+  and $C=0$ rules of §7.1.6; 1 when `ts.rescale.load` is off or `ts.mode = full_blocks`). Availability and fuel keep the shared values.
+- Absent ⇒ the F-0.8 path exactly ($\lambda_{z,y}D_{z,p,t}$ on the rescaled case periods).
+`ra_requirement.peak_mw` stays its own input (test systems: the maximum hourly system load of the year's table, `derived`).
+
+**5. Health checks.** Per year, one `health.csv` row per `check_id` = worst year (§7.0.13 item 5): `ts.weights`, `ts.assignment`,
+`ts.data_copy` (source = the year source data of item 1; under `shared` with the hourly table: the year's table and $s_{z,y}$),
+`ts.shoulder`, `ts.fit`; `my.weights` (a) with $w_{y,p}$. New, hard fail, only under `per_year`:
+| check_id | Recompute (audit's own selection code, from case data) | Fail |
+|---|---|---|
+| `my.ts_year` | for every year: system load and net load from the item-1 year data ($D_{z,y}$, $K^0_{r,y}$), their arg-max blocks, and — with `ts.shoulder.k` $>0$ — the §7.1.3a greedy list; the periods of `periods_by_year.csv` with reasons `peak_load`, `peak_net_load`, `shoulder` must be exactly these blocks in that year, and $\sum_pw_{y,p}=D_y/3$ | any mismatch |
+
+**6. Outputs.** `periods_by_year.csv` (data-schema §2.1 columns with leading key `year`) replaces `periods.csv`; `block_map.csv`,
+`ts_fit.csv`, `ts_rescale.csv` gain the leading key column `year`; `periods_meta.json` holds one object per year under `by_year`.
+Hourly tables keep `year, period_id, t`; a `period_id` is read through the year's rows. Under `shared` with the hourly table only
+`ts_rescale.csv` gains `year` (load series). The fingerprint carries the SHA-256 of `periods_by_year.csv` and the per-year `block_map`.
+
+**7. Mutation hooks.** **M33** the transform of every year fed with the first year's load and fleet (per-year code path, shared
+data): `my.ts_year` and T8f fail. **M34** under `shared` with the hourly table, $s_{z,y}$ replaced by the case-level $s_z$: `ts.data_copy`
+and the T8f `shared` value fail.
+
+**8. Identity, versioning (A10).** `my.ts = shared` (or absent) and no hourly table: F-0.8 LP and outputs. `per_year` when every
+year's source data are identical to the case's (factors 1.0, $K^0_{r,y}$ = `k0_mw`; `rts_gmlc_x_my_collapse`): every year selects the
+shared periods, and the LP is byte-identical to `shared` (T8e; outputs differ by the item-6 files). `per_year` and the table require
+`formulation_version: F-0.9`.
+
+**9. Accuracy flags.** ⚠ Per-year periods make year-to-year differences partly a sampling effect (different medoid days per year):
+compare years through `ts_fit.csv` per year, and judge against the full-chronology reference (benchmarks G8), not by build smoothness.
+⚠ One weather year for all model years (R11): the moving peak comes only from load shape and the exogenous fleet. ⚠ Endogenous VRE
+moves the net-load peak further than the features see (R1); `per_year` is kept as default only by the benchmarks G8 rule.
+
+#### 7.0.13 F-0.8 amendment 1 (G7-3 verifier questions, DECISIONS 105; wording only, LP unchanged; was §7.0.11 until F-0.9)
 1. `candidate_by_vintage.csv` key is `resource_id, build_year` (the build year = vintage $v$ ∈ `my.years`); `vintage` stays the
    provenance field (data release), as in every table. Output tables (`builds.csv`) keep the key name `vintage`.
 2. `fuel_by_year.csv` must be present under `multi`; with no fuel hub in `fuel_prices` it is header-only.
@@ -940,7 +1179,7 @@ F-0.7; the code's version string moves to F-0.8 with the G7-4a build (fingerprin
 5. Health under `multi`: one `health.csv` row per `check_id` (value = worst over years; detail names the worst year); per-year
    Gate 1–6 checks follow the same rule; `UNEXPLAINED` is also reported per year in the price-setter summary.
 
-#### 7.0.12 F-0.8 amendment 2 (G7-4b build; audit and outputs only, LP unchanged)
+#### 7.0.14 F-0.8 amendment 2 (G7-4b build; audit and outputs only, LP unchanged; was §7.0.12 until F-0.9)
 1. *Effective rent.* For storage, check (d), `builds.zero_profit_gap_rel`, the status of a column fixed at 0 and C2/C3/C9 use
    the PV rent plus what the duals of the vintage rows `st_dur_lo/hi[r,v]` carry ($R^{eff}$, F-0.6 amendment 1 item 1):
    $R^{eff}_{P}=\mathrm{PV}(R^P)-\underline\delta\,y^{lo}-\overline\delta\,y^{hi}$, $R^{eff}_{E}=\mathrm{PV}(R^E)+y^{lo}+y^{hi}$ (raw duals, already
@@ -1763,6 +2002,7 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
   `prm.recompute` fails. **M29** (architecture-spec "M12") RHS omits the existing-fleet credit: `prm.recompute` and zero profit fail.
 - A10: off ⇒ identity with the F-0.7 goldens (and with `my.mode` either value). Inert test: Req at or below the UCAP of the
   energy-only optimum → `PRM_SLACK`, $Z$ = off within $10^{-9}$ rel, block-average prices within $tol_\pi$.
+- Foresight modes (F-0.9): `prm[y]` per window, $\kappa_y$ from the decision window, per-window precheck `my.window_feasible` — §7.0.11 item 6.
 - ⚠ Exogenous class ELCC ignores the portfolio effect (class builds can overshoot); a hard row makes $\kappa$ jump between 0 and
   net CONE (RPM-like prices need Gate 16).
 
@@ -1901,6 +2141,13 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
    price-setter and `UNEXPLAINED` count per year; mutation hooks M25–M27 (§7.0.9).
 17. **Planning reserve margin (F-0.8, §7.9; `ra.prm = on` only).** `capacity_price.csv`, `capacity_mix.csv`, rents `ucap_mw`,
    `cap_rev`; health `prm.precheck` (load), `prm.recompute`, `prm.zero_profit`, `capacity_price.unexplained`; mutation hooks M28, M29.
+18. **Foresight, per-year periods, perpetuity (F-0.9, §7.0.11, §7.0.12, §7.0.5).** Under `my.foresight` ∈ {`myopic`, `rolling`}:
+   `foresight_chain.csv`, `regret.csv`, `stranded.csv`, `windows/` (per-window output sets, `pf/`, `eval/`); health `my.chain`,
+   `my.regret_sign`, `my.fingerprint`, `my.window_feasible`, and every hook 1–17 item per window; `run.json` `windows[]`,
+   `window_fingerprints`, `input_fingerprint`; mutation hooks M30–M32. Under `my.ts = per_year`: `periods_by_year.csv`, `year` key on
+   `block_map.csv`, `ts_fit.csv`, `ts_rescale.csv`, `periods_meta.json` `by_year`; health `my.ts_year` and the `ts` family per year;
+   mutation hooks M33, M34. `perpetuity` (F-0.9 case): checks (b) and (d) use the §7.0.5 F-0.9 closed form; mutation hook **M35**
+   (a vintage alive at $y_N$ charged $n_r$ annuities, the F-0.8 rule, in an F-0.9 case) must fail `my.omega` (b) and T8g.
 ---
 
 ## 9. Known accuracy risks / open questions (owner)
@@ -1932,6 +2179,14 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
   the stylised `assumed/low` costs and to VOLL until ATB costs and PRM/ORDC (Gates 7, 9). E3 interior builds make prices
   `INVESTMENT_MARGIN`/non-unique in degenerate hours; compare build ranges and envelopes, not points. E4 certificates trust
   the case tables as data: a wrong `finance.csv` passes C2/C4 consistently (that is a data-provenance question, not an LP one).
+
+- **Gate 8 risks (F-0.9, §7.0.11–§7.0.12, §7.0.5):** Y1 myopic chains are path-dependent and tie-sensitive; a chain fingerprint
+  follows the solved path. Y2 no forecast-error model: `myopic`/`rolling` bracket foresight, they do not predict developers. Y3 chain
+  prices satisfy zero profit against window costs only; per-year rents of fixed vintages are non-unique where no free vintage is
+  interior (`stranded.csv` flags them). Y4 per-year periods mix real year-to-year change with sampling noise; one weather year for all
+  model years. Y5 `perpetuity` charges one annuity per service year (exact replacement value only when $L_r=n_r$); the last model
+  year still absorbs the end effect under `truncate` (results reported to $y_{N-1}$). Y6 a hard `prm` with finite $X^{max}$ can stop
+  a myopic chain (`my.window_feasible`).
 
 ---
 
@@ -2048,6 +2303,27 @@ Tolerances: gate-7.md §2 table ($Z$ rel $10^{-9}$, rents rel $10^{-6}$, T7e rel
 | `T7p_inert` | as a, $m=0$, $\bar\varepsilon=0.8$ (Req 80 < UCAP 90 of the energy optimum) | `PRM_SLACK`, $\kappa=0$; $Z=27{,}525{,}000$ = off within $10^{-9}$; prices = off within $tol_\pi$ |
 | `T7q` | T7p_a over years 2025, 2026, tail 1, $\rho=0$, $n=L=1$; load factor 1.0, 1.1; Req 115, 126.5 | $\kappa_y=62{,}500$ both years; $x_{peak}=31.25$, $34.375$; $x_{base}=100$, $110$; $Z=29{,}087{,}500+31{,}996{,}250=61{,}083{,}750$ |
 
+### T8 — foresight, per-year periods and perpetuity toys (F-0.9, §7.0.11, §7.0.12, §7.0.5; gate-8.md §2–§4, DECISIONS 121–122)
+Conventions as T7 (one zone, one period of 72 h, flat load, $D_y=365$, $w=365/3$, 8,760 h/yr, $A=1$, VOM 0, FOM 0, VOLL 10,000, no
+existing units unless stated, candidate costs by `cfix_override` in `candidate_by_vintage.csv` = annuity $a$ per MW-yr, `life_yr` =
+`tech_life_yr` = $n=L$, MC by `mc_override`, $X^{max}=\infty$ unless stated, provenance `assumed / low`, `audit_profile: exact`),
+`formulation_version: F-0.9`. Numbers are the spec's own derivation (independent `scipy.optimize.linprog` window loop, 2026-12-24);
+the verifier derives them again with its own closed form. Tolerances: $Z$ rel $10^{-9}$, builds rel $10^{-9}$, rents rel $10^{-6}$,
+identities exact. Case directories: `cases/T7f`, `cases/T8b`, `cases/T8f`; T8c, T8d, T8e, T8g are fixtures over existing cases
+(staged with `formulation_version: F-0.9` and the stated switches). Annual energy cost of 100 MW at MC 30: $100\cdot8760\cdot30=26.28$ M\$.
+
+| Case | Data | Answer |
+|---|---|---|
+| `T7f` myopic vs perfect | years 2025, 2026, tail 1, $\rho=0$, $D=100$. G: $a=60{,}000$ (both vintages), $n=L=2$, MC 30. T: $a=80{,}000$, $n=L=1$, MC 30. N: $a=50{,}000$, $n=L=1$, MC 0, $X^{max}_{2025}=0$ (buildable only in 2026) | **perfect:** $x_{T,2025}=100$, $x_{N,2026}=100$, all else 0; $Z^{PF}=8.0+26.28+5.0=39.28$ M\$; block prices $30+80{,}000/8760=39.1324$ (2025), $50{,}000/8760=5.7078$ (2026). **myopic** ($J^*=2$): window 1 = {2025}, $T^{end}_1=2025$, $c^{(1)}_G=60{,}000$ (1 of 2 annuities) $<c^{(1)}_T=80{,}000$ → $x_{G,2025}=100$, $Z_1=32.28$ M\$, price 36.8493; window 2 = {2026}: G fixed at 100 with cost 0, $x_{N,2026}=100$, $Z_2=5.0$ M\$, price 5.7078, G idle. $Z^{chain}=Z^{eval}=12.0+26.28+5.0=43.28$ M\$ ($c^{case}_{G,2025}=120{,}000$); $\mathcal R=4.0$ M\$. `stranded.csv`: G@2025 PV rent 60,000, cost 120,000, net $-60{,}000$ \$/MW, `stranded_usd` 6.0 M\$; N@2026 net 0. `rolling` $k=2$ ≡ perfect (T8c) |
+| `T8b` rolling look-ahead | years 2025, 2026, 2027, tail 1, $\rho=0$, $D=100$. G: $a=60{,}000$, $n=L=3$, MC 30. T: $a=80{,}000$, $n=L=1$, MC 30. Nw: $a=50{,}000$, $n=L=2$, MC 0, $X^{max}_{2025}=0$ | **perfect:** $x_{T,2025}=100$, $x_{Nw,2026}=100$, nothing in 2027; $Z^{PF}=8.0+26.28+10.0=44.28$ M\$. **rolling** $k=2$ ($J^*=2$): window 1 = {2025, 2026}, $T^{end}_1=2026$: $c^{(1)}_{G,2025}=120{,}000$, $c^{(1)}_{T,2025}=80{,}000$, $c^{(1)}_{Nw,2026}=50{,}000$ → T 100 decided (Nw 100 provisional), $Z_1=39.28$ M\$; window 2 = {2026, 2027} (final, case $T^{end}$): T dead (no column), G@2025 fixed at 0, $x_{Nw,2026}=100$, $Z_2=10.0$ M\$; $Z^{chain}=Z^{eval}=44.28$ M\$, $\mathcal R=0$. **myopic** ($J^*=3$): window 1 → G 100 ($Z_1=32.28$ M\$); window 2 → Nw 100 at $c^{(2)}=50{,}000$ ($Z_2=5.0$ M\$); window 3: no build, $Z_3=0$; $Z^{chain}=Z^{eval}=18.0+26.28+10.0=54.28$ M\$; $\mathcal R=10.0$ M\$. `stranded.csv` G@2025: rent 60,000 (2025 only; idle 2026–2027), cost 180,000, `stranded_usd` 12.0 M\$; Nw@2026: `rent_note = non-unique` (2027 price anywhere in [0, 30]), not judged |
+| T8c rolling identity (fixture) | `my.foresight: rolling`, `my.foresight_window` $=N$ and $N+1$, on every Gate 7 `multi` toy (`T7b`–`T7i`, `T7q`), `T7f`, `T8b` and `rts_gmlc_x_my` | one window; LP byte-identical to `perfect` (matrix, bounds, costs, labels), $Z$ bit-identical, $\mathcal R=0$ exactly, Gate 7 canonical outputs equal under the §7.0.11 item 11 mask |
+| T8d myopic PRM (fixture) | `T7q` with `my.foresight: myopic` | years separable ($n=L=1$): windows 1, 2 give $Z_1=29{,}087{,}500$, $Z_2=31{,}996{,}250$; builds as T7q ($x_{peak}=31.25$, $34.375$; $x_{base}=100$, $110$); $\kappa_y=62{,}500$ both years, `PRM_MARGINAL_BUILD`; $Z^{chain}=Z^{eval}=Z^{PF}=61{,}083{,}750$, $\mathcal R=0$ (within $10^{-9}$ rel); `my.window_feasible` passes |
+| T7a carry (fixture) | every F-0.8 case and golden, unchanged; and the same staged F-0.9 with explicit `my.foresight: perfect`, `my.ts: shared`, `my.eoh: truncate` | LP and canonical outputs byte-identical to F-0.8 (version, fingerprint and the three keys masked) |
+| T8e per-year identity (fixture) | `rts_gmlc_x_my_collapse` (identical data every year) with `my.ts: per_year` | every year: `periods_by_year` rows = the shared `periods.csv` rows, same `block_map`; LP byte-identical to `shared`; $Z$ bit-identical |
+| `T8f` per-year weights | full-year source case, `model_year: 2024` ($D_y=366$, $J=122$, no remainder), one zone, no VRE (NL = load), no fuel hub; years 2025, 2026, tail 1, $\rho=0$; candidates per vintage Base $a=150{,}000$, MC 20, Peaker $a=60{,}000$, MC 80, $n=L=1$; `ts.mode: clustered`, `ts.n_periods: 2`, forced rules default, `ts.shoulder.k: 0`. Load via `load_hourly_by_year.csv` (no `load_by_year`): 100 MW in every hour except 150 MW in hours 37–48 of block 40 in **2025** and of block 90 in **2026** (blocks 40 and 90 swapped); `load.csv` = the 2025 series | **`per_year`:** 2025 periods `p001` = b1 (medoid, $w=121$), `p002` = b40 (forced `peak_load\|peak_net_load`, $w=1$); 2026: `p001` = b1 ($w=121$), `p002` = b90 (forced); every $s_{q,y}=1$; $\sum_pw_{y,p}=122$ per year; each vintage Base 100, Peaker 50, USE 0; $Z_y=15.0+3.0+17.568+0.048=35.616$ M\$, $Z=71{,}232{,}000$ = sum of the two single-year optima. **`shared`** (periods of `load.csv`: b1, b40 in both years): 2025 as above; 2026 misses the moved peak: $s_{z,2026}=871{,}800/871{,}200$, Base $100\,s=100.0688705$ MW, Peaker 0, $Z_{2026}=32{,}590{,}330.58$, $Z=68{,}206{,}330.58$ (the model serves a year whose 50 MW × 12 h peak it never sees). M33 → `my.ts_year` fails in 2026; M34 → `ts.data_copy` fails |
+| T8g perpetuity steady state (fixture) | any single-year golden (`T1`, `T5b_screen`, `T7p_off`) as `my.mode: multi`, `my.years: [model_year]`, `my.eoh: perpetuity`, $\rho=5\%$, year tables restating the case | builds = the single-year builds (rel $10^{-9}$); $Z=\frac{1+\rho}{\rho}Z_{single}=21\,Z_{single}$: `T1` 857,304,000; `T7p_off` 578,025,000. M35 → fails |
+| `T7c` under `perpetuity` (fixture, F-0.9) | `T7c` with `my.eoh: perpetuity` ($\rho=5\%$, $n=L=5$) | $x_v=100$ every vintage; vintages 2025, 2030 dead before $y_N$: $\text{PVA}=\omega_1,\omega_2=4.5459505, 3.5618712$; vintage 2035: $c=\text{DF}(2035)\frac{1+\rho}{\rho}a=12.8921783\cdot60{,}000=773{,}530.6995$ (rel $10^{-12}$; the F-0.8 rule gave 167,449.1559); $Z=21\cdot100\cdot(60{,}000+262{,}800)=677{,}880{,}000$ |
+
 ### Rule S — screening curve on the weighted load-duration curve (`rts_gmlc_x_green_cp`; verifier's own code)
 For a single node with no existing units and only thermal candidates (no storage, no VRE), the LP separates by hour, so
 the optimum follows the screening curve (Stoft 2002, ch. 3). Sort the run's own modelled hours by load and give each hour
@@ -2087,3 +2363,7 @@ so $\tau_{CC/CT}=1\,889.74$ h; F5b-1a-4.)
 - Stoft, S. (2002). *Power System Economics.* IEEE Press / Wiley (ch. 3, screening curves).
 - Bertsimas, D., Tsitsiklis, J.N. (1997). *Introduction to Linear Optimization.* Athena Scientific (§5.4, dependence on the cost vector).
 - Barrows, C. et al. (2020). The IEEE Reliability Test System: a proposed 2019 update. *IEEE Trans. Power Syst.* 35(1) (RTS-GMLC fuel curves; verify).
+- Poncelet, K., Delarue, E., Six, D., D'haeseleer, W. (2016). Myopic optimization models for simulation of investment decisions in the electric power sector. *13th Int. Conf. on the European Energy Market (EEM)* (verify).
+- Heuberger, C.F., Staffell, I., Shah, N., Mac Dowell, N. (2018). Impact of myopic decision-making and disruptive events in power systems planning. *Nature Energy* 3 (verify).
+- Lara, C.L., Mallapragada, D.S., Papageorgiou, D.J., Venkatesh, A., Grossmann, I.E. (2018). Deterministic electric power infrastructure planning: mixed-integer programming model and nested decomposition algorithm. *Eur. J. Oper. Res.* 271(3) (dual dynamic programming as used by GenX multi-stage; verify).
+- NREL ReEDS documentation (sequential "myopic" solve windows; verify current version).
