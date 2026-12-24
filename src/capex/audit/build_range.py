@@ -31,17 +31,20 @@ class BuildRange:
 
 def _groups(sv: Solved) -> dict[tuple, np.ndarray]:
     """{(tech, measure): LP column positions} of every candidate build column; storage MW is `mw`, storage MWh `mwh`.
-    Under my.mode = multi the key is (tech, measure, vintage) (formulation 7.0.6)."""
+    Under my.mode = multi the key is (tech, measure, vintage) (formulation 7.0.6); the fixed columns of a foresight
+    window have no range (7.0.11 item 2e)."""
     gen, st, cols = sv.case.gen, sv.case.storage, sv.lp.cols
-    years = sv.case.my.cfg.years if sv.case.my is not None else None
-    n = len(years) if years else 1
+    my = sv.case.my
     out: dict[tuple, list[int]] = {}
     for block, tech, status, measure in (("x", gen.tech, gen.status, "mw"), ("xP", st.tech, st.status, "mw"),
                                          ("xE", st.tech, st.status, "mwh")):
         for i in np.flatnonzero(status == "candidate"):
-            for j in range(n):
-                key = (str(tech[i]), measure) + ((years[j],) if years else ())
-                out.setdefault(key, []).append(cols[block].offset + int(i) * n + j)
+            if my is None:
+                out.setdefault((str(tech[i]), measure), []).append(cols[block].offset + int(i))
+                continue
+            free = my.builds[block].present[i] & ~my.builds[block].fixed[i]
+            for j in np.flatnonzero(free):
+                out.setdefault((str(tech[i]), measure, my.vintages[j]), []).append(int(cols[block].idx(i, j)))
     return {k: np.array(v, dtype=np.int64) for k, v in sorted(out.items())}
 
 

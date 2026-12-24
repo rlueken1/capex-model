@@ -36,7 +36,6 @@ import g8_toys
 
 REPO = Path(__file__).resolve().parents[1]
 CASES = REPO / "cases"
-NEEDS = pytest.mark.xfail(strict=True, reason="Gate 8: needs G8-4 (my.foresight build, formulation 7.0.11)")
 Z_REL, RENT_REL, COEF_REL, CAP_ABS = 1e-9, 1e-6, 1e-12, 1e-6
 H, D, VOLL = 8760.0, 100.0, 10_000.0
 E30 = D * H * 30.0                                     # annual energy cost of 100 MW at MC 30 = 26.28 M$
@@ -527,7 +526,6 @@ def toy_matches(r: Run, e: dict) -> list[str]:
     return bad
 
 
-@NEEDS
 @pytest.mark.parametrize("name,mode", KA + [("T7f", "perfect"), ("T8b", "perfect")])
 def test_toy_builds_by_vintage(run, name, mode):
     r, e = run(name, mode), expect(name, mode)
@@ -538,7 +536,6 @@ def test_toy_builds_by_vintage(run, name, mode):
         assert b.loc[key, "c_pv_usd"] == pytest.approx(e["c_case"][key], rel=COEF_REL), "c_pv_usd is the case coefficient (item 9)"
 
 
-@NEEDS
 @pytest.mark.parametrize("name,mode", KA)
 def test_toy_chain_eval_pf_totals_and_regret(run, name, mode):
     r, e = run(name, mode), expect(name, mode)
@@ -551,7 +548,6 @@ def test_toy_chain_eval_pf_totals_and_regret(run, name, mode):
         assert float(t.loc[t.component == "total", "pv_usd"].iloc[0]) == pytest.approx(want, rel=Z_REL), sub or "top level = chain"
 
 
-@NEEDS
 @pytest.mark.parametrize("name", ["T7f", "T8b"])
 def test_toy_myopic_regret_by_year(run, name):
     """Investment is allocated to the calendar years its annuity is paid (data-schema 5 `pv_cost_by_year`): the myopic chain is
@@ -566,7 +562,6 @@ def test_toy_myopic_regret_by_year(run, name):
         assert t[col].iloc[:-1].sum() == pytest.approx(t.loc["total", col], abs=Z_REL * e["z_pf"]), col
 
 
-@NEEDS
 @pytest.mark.parametrize("name,mode", KA)
 def test_toy_foresight_chain_rows(run, name, mode):
     r, e = run(name, mode), expect(name, mode)
@@ -586,7 +581,6 @@ def test_toy_foresight_chain_rows(run, name, mode):
     assert (c[["rows", "cols", "nnz"]].astype(int) > 0).all().all() and (c["status"] != "").all()
 
 
-@NEEDS
 @pytest.mark.parametrize("name,mode", KA)
 def test_toy_prices_come_from_the_decision_window(run, name, mode):
     r, e = run(name, mode), expect(name, mode)
@@ -599,7 +593,6 @@ def test_toy_prices_come_from_the_decision_window(run, name, mode):
         assert -1e-4 <= r.block_price(2027) <= 30 + 1e-4     # G idle at MC 30, Nw at its limit: any price in [0, 30]
 
 
-@NEEDS
 @pytest.mark.parametrize("name,mode", KA)
 def test_toy_stranded_value(run, name, mode):
     r, e = run(name, mode), expect(name, mode)
@@ -621,7 +614,6 @@ def test_toy_stranded_value(run, name, mode):
             assert float(row["stranded_usd"]) == pytest.approx(max(0.0, -float(row["net_usd_per_unit"])) * float(row["x"]), abs=1e-3)
 
 
-@NEEDS
 @pytest.mark.parametrize("name,mode", KA)
 def test_toy_chain_tables_capacity_and_window_outputs(run, name, mode):
     r, e = run(name, mode), expect(name, mode)
@@ -657,7 +649,6 @@ def test_toy_chain_tables_capacity_and_window_outputs(run, name, mode):
 
 
 # ================================================================ health g1-g3, fingerprints, regret switch
-@NEEDS
 @pytest.mark.parametrize("name,mode", KA + [("T7q", "myopic"), ("T7b", "myopic"), ("T7c", "rolling2")])
 def test_health_g1_g2_g3_and_every_window_check_pass_on_good_runs(run, name, mode):
     r = run(name, mode)
@@ -671,7 +662,6 @@ def test_health_g1_g2_g3_and_every_window_check_pass_on_good_runs(run, name, mod
     assert r.run_json()["health"] == "pass"
 
 
-@NEEDS
 @pytest.mark.parametrize("name,mode,n_win", [("T7f", "myopic", 2), ("T8b", "myopic", 3), ("T8b", "rolling2", 2), ("T8b", "rolling3", 1)])
 def test_fingerprints_per_window_and_chain(run, name, mode, n_win):
     j = run(name, mode).run_json()
@@ -682,7 +672,6 @@ def test_fingerprints_per_window_and_chain(run, name, mode, n_win):
     assert len(j["windows"]) == n_win
 
 
-@NEEDS
 def test_fingerprint_is_reproducible_and_separates_modes(run, tmp_path):
     a = run("T8b", "myopic")
     b = Run(stage("T8b", tmp_path, **MODES["myopic"]), tmp_path / "out")
@@ -695,7 +684,6 @@ def test_fingerprint_is_reproducible_and_separates_modes(run, tmp_path):
         assert (a.out / f).read_bytes() == (b.out / f).read_bytes(), f"canonical output {f} differs between two identical runs"
 
 
-@NEEDS
 def test_regret_off_solves_windows_only(run, tmp_path, solver_hook):
     on, e = run("T8b", "myopic"), expect("T8b", "myopic")
     snaps = solver_hook()
@@ -712,14 +700,12 @@ def test_regret_off_solves_windows_only(run, tmp_path, solver_hook):
         assert (off.out / f).read_bytes() == (on.out / f).read_bytes(), f"{f}: the chain does not depend on my.regret"
 
 
-@NEEDS
 def test_regret_on_solves_j_star_plus_two(tmp_path, solver_hook):
     snaps = solver_hook()
     Run(stage("T8b", tmp_path, **MODES["myopic"]), tmp_path / "out")
     assert len(snaps) == 5, "solves per run: J* (+2 when my.regret = on)"
 
 
-@NEEDS
 def test_rolling_k1_equals_myopic(run):
     a, b = run("T8b", "myopic"), run("T8b", "rolling1")
     for f in (*CHAIN_FILES, "builds.csv", "capacity_by_year.csv", "objective.csv", "pv_cost_by_year.csv", "zone_hourly.csv",
@@ -738,7 +724,6 @@ def _split(snaps, years):
     return sorted(wins, key=lambda s: s.years), pf[0], ev[0]
 
 
-@NEEDS
 @pytest.mark.parametrize("name,mode,k", [("T7f", "myopic", 1), ("T8b", "myopic", 1), ("T8b", "rolling2", 2)])
 def test_window_lp_columns_bounds_costs(tmp_path, solver_hook, name, mode, k):
     snaps = solver_hook()
@@ -779,7 +764,6 @@ def test_window_lp_columns_bounds_costs(tmp_path, solver_hook, name, mode, k):
 
 
 # ================================================================ T8d myopic PRM (fixture over T7q) and my.window_feasible
-@NEEDS
 def test_t8d_myopic_prm_on_t7q(run):
     r = run("T7q", "myopic")
     c = r.chain()
@@ -817,7 +801,6 @@ def test_harness_control_window_feasible_fixture_is_feasible_under_perfect(tmp_p
     assert ucap_2026 >= 126.5 - 1e-6 and b.loc[("base", 2026), "x"] == 0 == b.loc[("peaker", 2026), "x"]
 
 
-@NEEDS
 def test_window_feasible_fails_with_deficit_and_keeps_finished_windows(tmp_path):
     cd = stage("T7q", tmp_path, edit=_strand_the_requirement, **MODES["myopic"])
     r = Run(cd, tmp_path / "out", must_finish=False)
@@ -859,7 +842,6 @@ def assert_same_canonical_outputs(base: Path, other: Path, extra_ok: bool) -> No
         assert a == b, f"{f} differs"
 
 
-@NEEDS
 @pytest.mark.parametrize("extra", [0, 1], ids=["k=N", "k=N+1"])
 @pytest.mark.parametrize("name", G7_TOYS + ["T7f", "T8b"])
 def test_t8c_rolling_k_ge_n_is_perfect_byte_for_byte(tmp_path, solver_hook, name, extra):
@@ -897,7 +879,6 @@ def test_harness_control_rts_gmlc_x_my_lp_is_captured_without_a_solve(tmp_path, 
     assert s.years == [2025, 2030, 2035, 2040] and s.a.shape[0] > 100_000
 
 
-@NEEDS
 @pytest.mark.parametrize("k", [4, 5])
 def test_t8c_rolling_k_ge_n_rts_gmlc_x_my_lp_identity(tmp_path, solver_hook, k):
     """T8c on `rts_gmlc_x_my` (N = 4): the single window LP is the perfect-foresight LP byte for byte. The LP is taken at the
@@ -925,7 +906,6 @@ def test_a10_f08_explicit_defaults_equal_the_committed_case(tmp_path, solver_hoo
     assert_same_canonical_outputs(a.out, b.out, extra_ok=False)
 
 
-@NEEDS
 @pytest.mark.parametrize("explicit", [False, True], ids=["default", "explicit"])
 @pytest.mark.parametrize("name", G7_TOYS)
 def test_a10_f09_perfect_equals_f08(tmp_path, solver_hook, name, explicit):
@@ -982,7 +962,6 @@ SINGLE = {"foresight": {"my.foresight": "myopic"}, "foresight_perfect": {"my.for
           "window": {"my.foresight_window": 2}, "regret": {"my.regret": "off"}}
 
 
-@NEEDS
 @pytest.mark.parametrize("key", sorted(VALID))
 def test_loader_accepts_valid_foresight_configs(tmp_path, key):
     assert _load(tmp_path, "F-0.9", VALID[key]).my is not None
@@ -992,7 +971,6 @@ def test_loader_f08_explicit_perfect_stays_valid(tmp_path):
     assert _load(tmp_path, "F-0.8", {"my.foresight": "perfect"}).my is not None
 
 
-@NEEDS
 @pytest.mark.parametrize("key", sorted(INVALID))
 def test_loader_rejects_invalid_foresight_configs(tmp_path, key):
     from capex.errors import DataError
@@ -1003,7 +981,6 @@ def test_loader_rejects_invalid_foresight_configs(tmp_path, key):
     assert text in str(err.value), f"the DataError names the key: {err.value}"
 
 
-@NEEDS
 @pytest.mark.parametrize("key", sorted(SINGLE))
 def test_loader_rejects_foresight_keys_without_multi(tmp_path, key):
     """Sub-switch rule A1: every my.* key other than my.mode is a DataError unless my.mode = multi (the toy loads as `single`)."""
@@ -1033,7 +1010,6 @@ def _control_clean(run, name, mode):
     assert toy_matches(r, expect(name, mode)) == []
 
 
-@NEEDS
 @pytest.mark.parametrize("name", ["T7f", "T8b"])
 def test_m30_window_end_not_truncated_fails_the_toy_and_zero_profit(run, tmp_path, solver_hook, name):
     """M30: c^(j) := c^case in every window. The myopic chain then builds T (regret 0), and the window's zero-profit check
@@ -1061,7 +1037,6 @@ def test_m30_window_end_not_truncated_fails_the_toy_and_zero_profit(run, tmp_pat
     assert "my.zero_profit" in failing or any(c.startswith("build.") for c in failing), f"my.zero_profit / C4 must fail: {failing}"
 
 
-@NEEDS
 @pytest.mark.parametrize("name", ["T7f", "T8b"])
 def test_m31_fixed_vintage_keeps_its_cost_fails_chain(run, tmp_path, solver_hook, name):
     """M31: a fixed earlier vintage carries c^case instead of 0. The argmin is unchanged; only my.chain (legs i, iii) can see it."""
@@ -1089,7 +1064,6 @@ def test_m31_fixed_vintage_keeps_its_cost_fails_chain(run, tmp_path, solver_hook
         assert b.loc[key, "x"] == pytest.approx(e["builds"].get(key, 0.0), abs=CAP_ABS), "M31 does not change the builds"
 
 
-@NEEDS
 def test_m32_next_vintage_fixed_instead_of_decided_one_fails_chain(run, tmp_path, solver_hook):
     """M32 on T8b rolling(2): after window 1 the vintage 2026 (provisional) is fixed instead of 2025, so in window 2 its columns
     arrive with bounds x = x-provisional and cost 0. my.chain legs (i) (fixed columns exactly those of item 2e) and (ii) (every

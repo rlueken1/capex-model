@@ -127,16 +127,18 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
     return tables
 
 
-def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.Stages | None = None) -> Fingerprint:
+def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.Stages | None = None,
+                  fingerprint: Fingerprint | None = None, extra: dict | None = None) -> Fingerprint:
     """Write all output tables (CSV), conditioning.json, run.json, assumptions.md and health_report.md.
-    The `write` stage of `run.json` covers the output tables (run.json cannot time its own write)."""
+    The `write` stage of `run.json` covers the output tables (run.json cannot time its own write). A foresight chain
+    passes its own `fingerprint` and the `extra` keys of `run.json` (formulation 7.0.11 items 9, 11)."""
     stages = stages or perf.Stages()
     out_dir.mkdir(parents=True, exist_ok=True)
     with stages.stage("write"):
         for name, table in output_tables(sv, health).items():
             table.to_csv(out_dir / f"{name}.csv", index=False)
-    fp = fingerprint_of(sv, health)
-    run = run_json(sv, health, fp, stages)
+    fp = fingerprint or fingerprint_of(sv, health)
+    run = run_json(sv, health, fp, stages) | (extra or {})
     (out_dir / "run.json").write_text(json.dumps(run, indent=2, default=str))
     if sv.case.ts is not None:
         (out_dir / "periods_meta.json").write_text(ts.meta_json(sv.case))
@@ -148,11 +150,16 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.
 
 
 def run_case(case_dir: str | Path, out_dir: str | Path) -> tuple[Solved, HealthReport, Fingerprint]:
+    """Load, solve, audit and write one case. Under `my.foresight = myopic | rolling` the run is a chain of window LPs
+    (formulation 7.0.11): the returned solve is the last window's, the health report and the fingerprint are the chain's."""
     stages = perf.Stages()
     with stages.stage("load"):
         case = load_case(case_dir)
     stages.seconds["ts"] = case.ts_seconds
     stages.seconds["load"] -= case.ts_seconds
+    if case.my is not None and case.my.cfg.foresight != "perfect":
+        from .multiyear import chain_io     # imports this module
+        return chain_io.run_foresight(case, Path(out_dir), stages)
     sv = solve_case(case, stages=stages)
     with stages.stage("audit"):
         health = health_report(sv)

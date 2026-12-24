@@ -1,10 +1,10 @@
-"""Multi-year LP (formulation 7.0.3-7.0.5): per-year copies of the single-year LP, vintage build columns and `cap_acc`."""
+"""Multi-year LP (formulation 7.0.3-7.0.5): per-year copies of the single-year LP, vintage build columns and `cap_acc`.
+A foresight window (7.0.11) is the same LP on the window's years, with earlier vintages as fixed build columns."""
 from __future__ import annotations
 
 from dataclasses import replace
 
 import numpy as np
-import scipy.sparse as sp
 
 from .. import model
 from ..config import Scaling
@@ -15,21 +15,28 @@ CAP_BLOCKS = {"x": "K", "xP": "P", "xE": "E"}
 VINTAGE_ROWS = ("st_dur_lo", "st_dur_hi")     # one pair per vintage, on the build columns
 
 
-def _expand(layout: model._Layout, blocks: dict[str, model.Block], years: tuple[int, ...], vintage: tuple[str, ...]) -> None:
-    """Add every single-year block with a year axis (`vintage` for build families) after its first dimension."""
+def _expand(layout: model._Layout, blocks: dict[str, model.Block], case: Case, vintage: tuple[str, ...]) -> None:
+    """Add every single-year block with a year axis after its first dimension. Build families get the vintage axis of
+    the case (ragged where a vintage has no column); the `vintage` row families get one member per model year."""
+    my = case.my
     for name, b in blocks.items():
-        dim = "vintage" if name in vintage else "year"
-        layout.add(name, (b.dims[0], dim, *b.dims[1:]), (b.ids[0], years, *b.ids[1:]))
+        if name in BUILD_BLOCKS:
+            layout.add(name, (b.dims[0], "vintage"), (b.ids[0], my.vintages), my.builds[name].present)
+        else:
+            dim = "vintage" if name in vintage else "year"
+            layout.add(name, (b.dims[0], dim, *b.dims[1:]), (b.ids[0], my.cfg.years, *b.ids[1:]))
 
 
 def year_index(single: dict[str, model.Block], multi: dict[str, model.Block], size: int, n_years: int, k: int) -> np.ndarray:
-    """Position in the multi-year LP of every member of the single-year layout, for year (or vintage) k."""
+    """Position in the multi-year LP of every member of the single-year layout, for year k (build columns: the year's
+    own vintage, which follows any earlier fixed vintage on the vintage axis)."""
     out = np.empty(size, dtype=np.int64)
     for name, b in single.items():
         rest = int(np.prod(b.shape[1:]))
         i = np.arange(b.size)
         if b.size:
-            out[b.offset:b.offset + b.size] = multi[name].offset + (i // rest * n_years + k) * rest + i % rest
+            width = multi[name].shape[1]
+            out[b.offset:b.offset + b.size] = multi[name].at((i // rest * width + width - n_years + k) * rest + i % rest)
     return out
 
 
@@ -55,8 +62,8 @@ def _capacity_parts(case: Case, cols: model._Layout, rows: model._Layout) -> tup
         ri, yi = np.indices((len(cand), n))
         rid = row + ri * n + yi
         parts.append((rid, cap.idx(ri, yi), 1.0))
-        ri3, vi, yi3 = np.indices((len(cand), n, n))
-        parts.append((row + ri3 * n + yi3, build.idx(cand[ri3], vi), -b.survival[cand].astype(float)))
+        ri3, vi, yi3 = np.nonzero(b.survival[cand])
+        parts.append((row + ri3 * n + yi3, build.idx(cand[ri3], vi), -1.0))
         rhs.append(b.k0[cand].ravel())
         row += rid.size
     return parts, np.concatenate(rhs)
@@ -76,7 +83,7 @@ def _year_parts(case: Case, lp: model.LP, rows: model._Layout, cols: model._Layo
     """Matrix triplets of year k; under N >= 2 capacity expressions use the K/P/E columns instead of the build columns."""
     a = lp.a.tocoo()
     r, c, v = rmap[a.row], cmap[a.col], a.data
-    if len(case.my.cfg.years) == 1:
+    if not case.my.accounted:
         return r, c, v
     build, vintage = np.zeros(lp.n_cols, bool), np.zeros(lp.n_rows, bool)
     for blocks, names, mask in ((lp.cols, BUILD_BLOCKS, build), (lp.rows, VINTAGE_ROWS, vintage)):
@@ -89,13 +96,26 @@ def _year_parts(case: Case, lp: model.LP, rows: model._Layout, cols: model._Layo
 
 
 def _layouts(case: Case, lp: model.LP) -> tuple[model._Layout, model._Layout]:
-    years = case.my.cfg.years
     cols, rows = model._Layout(), model._Layout()
-    _expand(cols, lp.cols, years, BUILD_BLOCKS)
-    _expand(rows, lp.rows, years, VINTAGE_ROWS)
-    if len(years) > 1:
+    _expand(cols, lp.cols, case, BUILD_BLOCKS)
+    _expand(rows, lp.rows, case, VINTAGE_ROWS)
+    if case.my.accounted:
         _capacity_blocks(case, cols, rows)
     return cols, rows
+
+
+def _put(vec: np.ndarray, block: model.Block, values: np.ndarray) -> None:
+    vec[block.offset:block.offset + block.size] = block.members(values)
+
+
+def _build_columns(case: Case, cols: model._Layout, scaling: Scaling, c: np.ndarray, col_lo: np.ndarray,
+                   col_hi: np.ndarray) -> None:
+    """Cost and bounds of the build columns: 0 <= x <= X^max, or x = x^ for a fixed column (7.0.11 item 2e)."""
+    for name in BUILD_BLOCKS:
+        b, blk = case.my.builds[name], cols.blocks[name]
+        _put(c, blk, b.cost * scaling.cost_factor)
+        _put(col_hi, blk, b.xmax * scaling.k_p)
+        _put(col_lo, blk, np.where(b.fixed, b.xmax, 0.0) * scaling.k_p)
 
 
 def build_lp(case: Case, scaling: Scaling) -> model.LP:
@@ -112,11 +132,8 @@ def build_lp(case: Case, scaling: Scaling) -> model.LP:
         c[cmap] = model._costs(weighted, _as_layout(lp)) * scaling.cost_factor
         col_lo[cmap], col_hi[cmap], row_lo[rmap], row_hi[rmap] = lp.col_lo, lp.col_hi, lp.row_lo, lp.row_hi
         parts.append(_year_parts(case, lp, rows, cols, rmap, cmap, k))
-    for name in BUILD_BLOCKS:
-        b, blk = my.builds[name], cols.blocks[name]
-        blk.view(c)[:] = b.cost * scaling.cost_factor
-        blk.view(col_hi)[:] = b.xmax * scaling.k_p
-    if n > 1:
+    _build_columns(case, cols, scaling, c, col_lo, col_hi)
+    if my.accounted:
         cap, rhs = _capacity_parts(case, cols, rows)
         parts += cap
         blk = rows.blocks["cap_acc"]

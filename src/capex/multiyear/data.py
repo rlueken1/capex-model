@@ -29,17 +29,28 @@ class Builds:
     life_tech: np.ndarray      # (R,)
     survival: np.ndarray       # (R,V,Y) s_{r,v,y}
     k0: np.ndarray             # (R,Y)
+    present: np.ndarray        # (R,V) the build column exists (a foresight window drops vintages dead before it, 7.0.11)
+    fixed: np.ndarray          # (R,V) column fixed at `xmax` (an earlier window's decision, or the evaluation LP)
+    sunk: np.ndarray           # (R,V) fixed columns whose cost is not in this LP's objective (cost 0; 7.0.11 item 2e)
 
 
 @dataclass(frozen=True)
 class MultiYear:
-    cfg: MyConfig
+    cfg: MyConfig                      # of this LP: a foresight window carries its own years, last span and horizon end
     spans: np.ndarray                  # (Y,) calendar years; inf for the last under perpetuity
     omega: np.ndarray                  # (Y,)
     cases: tuple[D.Case, ...]          # one single-year case per model year (original period weights)
     builds: dict[str, Builds]
     existing: pd.DataFrame             # existing_by_year as loaded
     z0: float                          # sum_y omega_y Z0_y
+    vintages: tuple[int, ...]          # (V,) vintage axis of the build columns: the model years, after any earlier fixed vintage
+    base_year: int                     # y_1 of the case: every discount factor is to this year (7.0.2, 7.0.11 item 2b)
+    accounted: bool                    # capacity-by-year columns and `cap_acc` rows (case N >= 2; 7.0.3, 7.0.11 item 2f)
+
+    @property
+    def year_pos(self) -> np.ndarray:
+        """(Y,) position on the vintage axis of each model year's own vintage."""
+        return np.array([self.vintages.index(y) for y in self.cfg.years], dtype=np.int64)
 
 
 def _complete(df: pd.DataFrame, keys: list[str], values: list[tuple], name: str) -> pd.DataFrame:
@@ -135,6 +146,12 @@ def _calendar(cfg: MyConfig) -> tuple[np.ndarray, np.ndarray, float]:
     return spans, omega, np.inf
 
 
+def annuity_pv(rho: float, vintage: int, n: float, t_end: float, base: int) -> float:
+    """PVA_{r,v} of formulation 7.0.5: the annuity years of a vintage inside the horizon, discounted to `base`."""
+    paid = int(n) if np.isinf(t_end) else int(min(n, t_end - vintage + 1))
+    return econ.pv_factor(rho, vintage, paid, base)
+
+
 def _builds(block: str, res: pd.DataFrame, cfg: MyConfig, omega: np.ndarray, t_end: float, ann: pd.DataFrame,
             bounds: pd.DataFrame, k0: np.ndarray) -> Builds:
     years, y1 = cfg.years, cfg.years[0]
@@ -153,12 +170,12 @@ def _builds(block: str, res: pd.DataFrame, cfg: MyConfig, omega: np.ndarray, t_e
             override = row["basis"] == "cfix_override"
             a[i, j] = row["cfix"] if override else row["ann"]
             fom[i, j] = 0.0 if override else row["fom"]
-            paid = int(n[i]) if np.isinf(t_end) else int(min(n[i], t_end - v + 1))
-            pva[i, j] = econ.pv_factor(cfg.rho, v, paid, y1)
+            pva[i, j] = annuity_pv(cfg.rho, v, n[i], t_end, y1)
             surv[i, j] = [v <= y < v + life[i] for y in years]
             om_life[i, j] = sum(o for o, s in zip(omega, surv[i, j]) if s)
             xmax[i, j] = lim.loc[(ids[i], v), xmax_col]
-    return Builds(tuple(ids), cand, xmax, a, fom, pva, om_life, a * pva + fom * om_life, n, life, surv, k0)
+    return Builds(tuple(ids), cand, xmax, a, fom, pva, om_life, a * pva + fom * om_life, n, life, surv, k0,
+                  present=np.ones(shape, bool), fixed=np.zeros(shape, bool), sunk=np.zeros(shape, bool))
 
 
 def _year_case(case: D.Case, used: dict[str, pd.DataFrame], k: int, demand_factor: np.ndarray, phi: dict, res: pd.DataFrame,
@@ -202,5 +219,5 @@ def attach(case: D.Case, cfg: MyConfig, used: dict[str, pd.DataFrame], deflator:
     cases = tuple(_year_case(case, used, k, demand_factor, {h: case.phi[h] * price[i, k] for i, h in enumerate(hubs)},
                              res, factors, builds) for k in range(len(years)))
     z0 = float(sum(o * (c.gen.fom0.sum() + c.storage.fom0.sum()) for o, c in zip(omega, cases)))
-    record = MultiYear(cfg, spans, omega, cases, builds, tables["existing_by_year"], z0)
+    record = MultiYear(cfg, spans, omega, cases, builds, tables["existing_by_year"], z0, years, years[0], len(years) > 1)
     return replace(case, my=record, annualization=ann)

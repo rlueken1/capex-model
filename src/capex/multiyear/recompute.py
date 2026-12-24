@@ -35,9 +35,10 @@ class Recomputed:
 
 
 def _calendar(case: Case) -> tuple[np.ndarray, float]:
-    """(omega, T_end) of formulation 7.0.2."""
+    """(omega, T_end) of formulation 7.0.2 for the years of this LP, discounted to the case base year; a foresight window
+    ends with the last span it holds (7.0.11 item 2c)."""
     cfg = case.my.cfg
-    years, rho, y1 = cfg.years, cfg.rho, cfg.years[0]
+    years, rho, y1 = cfg.years, cfg.rho, case.my.base_year
     spans = [b - a for a, b in zip(years, years[1:])] + [cfg.tail]
     omega = np.array([pv_closed_form(rho, y, d, y1) for y, d in zip(years, spans)])
     if cfg.eoh == "truncate":
@@ -56,9 +57,9 @@ def lives(case: Case) -> pd.DataFrame:
 
 def alive(case: Case, ids: tuple[str, ...]) -> np.ndarray:
     """s_{r,v,y} = 1 if v <= y < v + L_r: (resources, vintages, years)."""
-    years = np.asarray(case.my.cfg.years)
+    years, vintages = np.asarray(case.my.cfg.years), np.asarray(case.my.vintages)
     life = lives(case)["life"].reindex(list(ids)).to_numpy(float)
-    age = years[None, :] - years[:, None]
+    age = years[None, :] - vintages[:, None]
     return (age[None] >= 0) & (age[None] < np.nan_to_num(life)[:, None, None])
 
 
@@ -76,16 +77,19 @@ def _vintage_cost(case: Case, name: str, resource: str, vintage: int) -> tuple[f
 
 
 def _family(case: Case, name: str, omega: np.ndarray, t_end: float) -> Family:
-    cfg, b = case.my.cfg, case.my.builds[name]
+    """A vintage that is not a model year of this LP is an earlier window's decision: sunk, cost 0 (7.0.11 item 2e)."""
+    my, b = case.my, case.my.builds[name]
     survival = alive(case, b.ids)
     n = lives(case)["n"].reindex(list(b.ids)).to_numpy(float)
     pva, cost = np.zeros(b.cost.shape), np.zeros(b.cost.shape)
     omega_life = np.where(b.candidate[:, None], (survival * omega).sum(axis=2), 0.0)
     for i in np.flatnonzero(b.candidate):
-        for j, v in enumerate(cfg.years):
+        for j, v in enumerate(my.vintages):
+            if v not in my.cfg.years:
+                continue
             a, fom = _vintage_cost(case, name, b.ids[i], v)
             paid = n[i] if np.isinf(t_end) else min(n[i], t_end - v + 1)
-            pva[i, j] = pv_closed_form(cfg.rho, v, paid, cfg.years[0])
+            pva[i, j] = pv_closed_form(my.cfg.rho, v, paid, my.base_year)
             cost[i, j] = a * pva[i, j] + fom * omega_life[i, j]
     return Family(survival, pva, omega_life, cost)
 

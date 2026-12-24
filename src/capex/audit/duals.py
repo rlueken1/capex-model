@@ -68,7 +68,7 @@ def balance_residuals(sv: Solved) -> np.ndarray:
 
 
 def _frame(block: Block, **columns: np.ndarray) -> pd.DataFrame:
-    return block.frame().assign(**{k: v.ravel() for k, v in columns.items()})
+    return block.frame().assign(**{k: block.members(v) for k, v in columns.items()})
 
 
 def raw_duals(sv: Solved) -> pd.DataFrame:
@@ -76,10 +76,10 @@ def raw_duals(sv: Solved) -> pd.DataFrame:
     frames = [_frame(b, dual=sv.row_dual(n), slack=sv.row_slack(n), weight=sv.weights(b)) for n, b in sv.lp.rows.items()]
     for label, (col, side) in BOUND_FAMILIES.items():
         blk, x, s = sv.lp.cols[col], sv.var(col), sv.col_dual(col)
-        bound = (sv.col_hi if side == "hi" else sv.col_lo)[blk.offset:blk.offset + blk.size].reshape(blk.shape)
+        bound = blk.view(sv.col_hi if side == "hi" else sv.col_lo)
         dual = np.minimum(s, 0.0) if side == "hi" else np.maximum(s, 0.0)
         slack = np.abs(bound - x)
-        finite = np.isfinite(bound).ravel()
+        finite = blk.members(np.isfinite(bound))
         frame = _frame(blk, dual=dual, slack=slack, weight=sv.weights(blk))[finite]
         frames.append(frame.assign(label=label))
     return pd.concat([*frames, *_theta_reduced_costs(sv)], ignore_index=True)
@@ -115,7 +115,7 @@ def _binding_rows(sv: Solved, tol: float) -> list[tuple[str, np.ndarray, np.ndar
         out.append((name, sv.row_slack(name) <= tol, sv.weights(blk)))
     for label, (col, side) in BOUND_FAMILIES.items():
         blk = sv.lp.cols[col]
-        lo, hi = (v[blk.offset:blk.offset + blk.size].reshape(blk.shape) for v in (sv.col_lo, sv.col_hi))
+        lo, hi = blk.view(sv.col_lo), blk.view(sv.col_hi)
         bound = hi if side == "hi" else lo
         # a bound of zero (xmax=0, D=0, NTC=0) is trivially binding and carries no information
         present = np.isfinite(bound) & ((hi > 0) if side == "hi" else (lo < 0))
@@ -143,5 +143,5 @@ def binding_bounds(sv: Solved) -> pd.DataFrame:
     for name, binding, _ in _binding_rows(sv, tol):
         if name in BOUND_FAMILIES and binding.any():
             blk = sv.lp.cols[BOUND_FAMILIES[name][0]]
-            frames.append(blk.frame()[binding.ravel()].assign(label=name))
+            frames.append(blk.frame()[blk.members(binding)].assign(label=name))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["label"])

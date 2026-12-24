@@ -26,7 +26,7 @@ def _duration_duals(sv: Solved, row: str) -> np.ndarray:
     block = sv.lp.rows.get(row)
     if block is not None and block.size:
         index = [list(st.ids).index(r) for r in block.ids[0]]
-        out[index] = sv.row_dual(row).reshape(len(index), -1)
+        out[np.ix_(index, sv.case.my.year_pos)] = sv.row_dual(row).reshape(len(index), -1)
     return out
 
 

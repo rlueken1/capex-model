@@ -10,7 +10,7 @@ import pandas as pd
 from .errors import DataError
 
 TABLES = ("elcc", "ra_requirement")       # read under ra.prm = on only
-VERSIONS = ("F-0.8",)
+VERSIONS = ("F-0.8", "F-0.9")
 AREA = "system"
 
 
@@ -67,13 +67,19 @@ def _ratings(tables: dict[str, pd.DataFrame], ids: tuple[str, ...], year: int) -
     return out
 
 
-def _precheck(case, record: Prm) -> None:
-    """`prm.precheck`: the accredited fleet at every build bound covers Req (unbounded candidates pass)."""
+def ucap_deficit(case, record: Prm) -> float:
+    """Req minus the accredited fleet at every build bound, MW UCAP (<= 0: feasible; unbounded candidates pass)."""
     gen, st = case.gen, case.storage
     best = sum(float(np.where(eps > 0, cap, 0.0) @ eps) for eps, cap in
                ((record.eps_gen, gen.k0 + gen.xmax), (record.eps_st, st.p0 + st.xp_max)))
-    if best < record.req - case.tolerances.tol_q_abs_mw:
-        raise DataError(f"prm.precheck: year {record.year} UCAP deficit {record.req - best:.6g} MW "
+    return record.req - best
+
+
+def _precheck(case, record: Prm) -> None:
+    """`prm.precheck`: the accredited fleet at every build bound covers Req (unbounded candidates pass)."""
+    deficit = ucap_deficit(case, record)
+    if deficit > case.tolerances.tol_q_abs_mw:
+        raise DataError(f"prm.precheck: year {record.year} UCAP deficit {deficit:.6g} MW "
                         f"(requirement {record.req:.6g} MW)")
 
 

@@ -31,7 +31,7 @@ def _family(sv: Solved, own: Recomputed, rent: Rents, name: str) -> tuple[np.nda
 
 
 def _columns(sv: Solved, own: Recomputed, rent: Rents, states: list[prm.State], builds: pd.DataFrame) -> pd.DataFrame:
-    """One row per candidate build column (r, v) with X^max > 0; `unit` indexes generators then storage."""
+    """One row per free candidate build column (r, v) with X^max > 0 (7.0.11 item 6); `unit` indexes generators then storage."""
     my = sv.case.my
     status = builds.set_index(["column", "resource_id", "vintage"])["status"]
     paid = np.stack([s.acc.eps * s.kappa * (s.slack > s.tol_q) for s in states], axis=1)    # (units, Y)
@@ -39,9 +39,9 @@ def _columns(sv: Solved, own: Recomputed, rent: Rents, states: list[prm.State], 
     for name in ("x", "xP"):
         b = my.builds[name]
         cost, pv = _family(sv, own, rent, name)
-        open_ = b.candidate[:, None] & (b.xmax > sv.case.tolerances.tol_q_abs_mw)
+        open_ = b.candidate[:, None] & (b.xmax > sv.case.tolerances.tol_q_abs_mw) & ~b.fixed   # fixed columns never set kappa
         r, v = np.nonzero(open_)
-        ids, vintages = np.asarray(b.ids, dtype=object)[r], np.asarray(my.cfg.years)[v]
+        ids, vintages = np.asarray(b.ids, dtype=object)[r], np.asarray(my.vintages)[v]
         slack_rev = np.einsum("y,rvy,ry->rv", own.omega, own.families[name].survival.astype(float),
                               paid[first:first + len(b.ids)])
         frames.append(pd.DataFrame({

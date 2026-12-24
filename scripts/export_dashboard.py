@@ -41,7 +41,7 @@ import yaml
 REPO = Path(__file__).resolve().parents[1]
 # Bump when export_case() changes what it reads or the table shapes: forces a re-solve of every case.
 # Changes to highlights() need no bump: findings are recomputed from the cached tables on every export.
-EXPORT_VERSION = "2"
+EXPORT_VERSION = "3"      # 3: regret.csv of a foresight chain (G8-4)
 CACHE = REPO / "reports" / "dashboard"
 CONFIG = REPO / "scripts" / "dashboard_cases.yaml"
 AGG_THRESHOLD = 60      # more resources than this -> aggregate by zone x tech, prices go to prices_large
@@ -184,6 +184,26 @@ def capacity_price_finding(rows: list[dict]) -> tuple[str, str]:
                        + (f", set by {r['setter_ids'].replace(';', ', ')}" if r["setter_ids"] else "")
                        + f", requirement {num(r['req_mw']):,.0f} MW vs {num(r['ucap_mw']):,.0f} MW accredited" for r in rows)
     return "Capacity price κ " + head, detail
+
+
+def regret_finding(rows: list[dict], foresight: str) -> tuple[str, str, str] | None:
+    """(severity, headline, detail) of the regret of a myopic or rolling chain (regret.csv `total` row, formulation
+    7.0.11 item 4); None for a single window, which is the perfect-foresight run."""
+    total = next((r for r in rows if r["year"] == "total"), None)
+    if total is None:
+        return None
+    name = (foresight or "myopic").capitalize()
+    chain = num(total["z_chain_pv_usd"])
+    if total["z_pf_pv_usd"] in ("", None):
+        return "info", f"{name} chain cost {chain / 1e6:,.1f} M$ (regret not computed)", "my.regret = off: windows only."
+    pf, regret = num(total["z_pf_pv_usd"]), num(total["regret_pv_usd"])
+    if regret == 0 and chain == pf:
+        return None
+    share = regret / pf if pf else 0.0
+    by_year = "; ".join(f"{r['year']} {num(r['regret_pv_usd']) / 1e6:+,.1f}" for r in rows if r["year"] != "total")
+    return ("warn" if share > 0.01 else "info", f"{name} regret {regret / 1e6:,.1f} M$ ({share:.1%} of {pf / 1e6:,.1f} M$)",
+            f"Present-value cost of the {name.lower()} builds re-dispatched with full knowledge, minus the perfect-foresight "
+            f"cost. By model year, M$ PV: {by_year}. Stranded cost by build is in stranded.csv.")
 
 
 # ---------------------------------------------------------------- read one run
@@ -411,7 +431,9 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
     })
     T["_ctx"] = {"voll": voll, "zp_fail": zp_fail, "total_h": total_h,
                  "by_year": capacity_line(run) if year is not None else "",
-                 "capacity_price": rd(run / "capacity_price.csv") if (run / "capacity_price.csv").exists() else []}
+                 "capacity_price": rd(run / "capacity_price.csv") if (run / "capacity_price.csv").exists() else [],
+                 "regret": rd(run / "regret.csv") if (run / "regret.csv").exists() else [],
+                 "foresight": rj.get("foresight")}
     return {"tables": T, "summary": summary}
 
 
@@ -462,6 +484,9 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
         add("builds", "info", ctx["by_year"], "From capacity_by_year.csv (candidates, retirements by technical life).")
     if ctx.get("capacity_price"):
         add("prices", "info", *capacity_price_finding(ctx["capacity_price"]))
+    regret = regret_finding(ctx.get("regret") or [], ctx.get("foresight"))
+    if regret:
+        add("foresight", *regret)
     # prices
     if c["avg_lmp"] is not None:
         bits = [f"peak ${c['peak_lmp']:,.0f}"]
@@ -524,7 +549,7 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
         add("change", "warn" if moved else "good", "Changed since last export" if moved else "Same result as last export",
             ", ".join(d))
     rank = {"bad": 0, "warn": 1, "info": 2, "good": 3}
-    order = ["health", "economics", "builds", "prices", "binding", "congestion", "setters", "change", "size"]
+    order = ["health", "economics", "builds", "foresight", "prices", "binding", "congestion", "setters", "change", "size"]
     H.sort(key=lambda h: (rank[h["sev"]] if h["sev"] in ("bad", "warn") else 2, order.index(h["kind"])))
     for i, h in enumerate(H, 1):
         h["rank"] = i
