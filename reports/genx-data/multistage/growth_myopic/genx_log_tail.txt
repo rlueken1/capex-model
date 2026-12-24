@@ -1,0 +1,67 @@
+Running stage 1...
+P-D objective error :  0.0000000000e+00
+Running stage 2...
+P-D objective error :  1.8447990277e-16
+Running stage 3...
+P-D objective error :  5.8220460998e-17
+GenX done in 19.5 s
+0.001848852
+Time elapsed for writing storage is
+0.00986241
+Time elapsed for writing curtailment is
+0.028588106
+Time elapsed for writing nse is
+0.011883539
+Time elapsed for writing power balance is
+0.013030609
+Time elapsed for writing transmission flows is
+0.00263158
+Time elapsed for writing transmission losses is
+0.010593035
+Time elapsed for writing emissions is
+0.01364579
+Time elapsed for writing reliability is
+0.002929971
+Time elapsed for writing storage duals is
+0.004626038
+Time elapsed for writing fuel consumption is
+0.010711671
+Time elapsed for writing co2 is
+0.013500948
+Wrote outputs to /home/runner/work/_temp/gxcase/results/results_p2
+Time elapsed for writing costs is
+0.025652584
+Time elapsed for writing capacity is
+0.00035486
+Time elapsed for writing power is
+0.012675388
+Time elapsed for writing charge is
+0.01015588
+Time elapsed for writing capacity factor is
+0.001989981
+Time elapsed for writing storage is
+0.010129602
+Time elapsed for writing curtailment is
+0.01339601
+Time elapsed for writing nse is
+0.012626548
+Time elapsed for writing power balance is
+0.01273586
+Time elapsed for writing transmission flows is
+0.0025259
+Time elapsed for writing transmission losses is
+0.009768617
+Time elapsed for writing emissions is
+0.013147025
+Time elapsed for writing reliability is
+0.002957944
+Time elapsed for writing storage duals is
+0.011568166
+Time elapsed for writing fuel consumption is
+0.010557336
+Time elapsed for writing co2 is
+0.01331546
+Wrote outputs to /home/runner/work/_temp/gxcase/results/results_p3
+┌ Warning: The cost calculation of the multi-stage GenX is approximate currently, and we will be refining it more in one of the future releases.
+└ @ GenX ~/work/_temp/genx/src/multi_stage/write_multi_stage_costs.jl:54
+GenX done in 19.5 s
