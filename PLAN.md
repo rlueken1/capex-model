@@ -88,8 +88,8 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   vintage/year. Exit: T7g + check/mutation tests pass; toy cases on the Model results tab.
 - [x] G7-5 Verifier [Sonnet], branch `gate-7`: add `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7q`, `T7p_inert` + `ra.prm` tests (closed
   forms, inert, M11/M12, precheck); strict xfail. Needs G7-4a/4b `my.*` toys passing (DECISIONS 102(5)).
-- [ ] G7-6 Builder [Sonnet], branch `gate-7`: `ra.prm` in `src/capex/` (hard row `prm[y]`, precheck, ELCC × ICAP), `capacity_price.csv`,
-  `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).
+- [~] G7-6 Builder [Sonnet], branch `gate-7`: `ra.prm` in `src/capex/` (hard row `prm[y]`, precheck, ELCC × ICAP), `capacity_price.csv`,
+  `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).  (claimed 2026-12-24T05:11Z)
 - [ ] G7-7a Data lead [Sonnet], branch `gate-7`: `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse` (growth 0, ρ 0, L=n=1); ELCC/IRM and ATB
   trajectories with provenance (`assumed`, cited); F7-0-2 banner. Smoke: N_y = 2 fast check only (full runs are Actions, G7-8).
 - [ ] G7-7b Data lead [Sonnet], branch `gate-7`: `scripts/gen_pjm_scale_synth.py` (seed fixed) + `cases/pjm_scale_synth_y1` (smallest
