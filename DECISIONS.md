@@ -1109,3 +1109,53 @@
     verifier, linear builds (77), spec first, claims, fast tier only locally, solves > 5 min on Actions, never mark a gate done or merge.
     Coordination: each agent works in its own git worktree and pushes only its own files to `gate-8` (fetch + rebase); the main session
     alone edits PLAN.md, DECISIONS.md, the session log and the dashboard.
+
+124. **G8-1 F7-R-4 baseline refresh (builder Fable, 2026-12-24, burst; FY run 51661462166, X0/X0r run 51661476006, summary run
+    51679137961 → `12e5966`; harness `27eee02`).** All six X-family cases at (16, 4) re-solved once under presolve on (gate-8 @171bc0f);
+    new accepted baselines in `reports/gate5b-data/*.k4.*` and gate-8 scoreboard rows (gate-6 rows unchanged). Q2, Q3, Q15, Q16, Q17r, Q18
+    pass on all six; Q20 passes on five (worst +0.0745) and fails on `_lcstor` (−0.2136, the F7-R-2 carry). Z and MW by tech equal the
+    Gate 6 presolve-off baselines (rel ≤ 5e-11); five cases differ only by a degenerate zone split (noted per file), `_green_cp` identical;
+    `_lcstor` has an X0 baseline for the first time. `q_lines` Q3 regex fixed (114(4), 117(4)). Judgment calls: old presolve-off X(12)
+    sections dropped from the files (kept in history); derived files (inventory, health digests, gas burn) refreshed with the same runs.
+    Verifier tests: item G8-1v (builder had no spawn tool).
+
+125. **G8-2 formulation F-0.9 (formulation lead Fable, 2026-12-24, burst; `4563886`; gate-8.md §2–§4).** (1) §7.0.11 `my.foresight` ∈
+    {perfect, myopic, rolling} + `my.foresight_window`: J* = max(1, N−k+1) windows (the window holding y_N decides all its vintages,
+    F8-2-1); window LP on the case discount base (F8-2-3), truncated at the window end; earlier vintages as fixed cost-0 build columns, never
+    in K0; `cap_acc` form in every window when N ≥ 2 (F8-2-4). (2) Chain total = evaluation LP (rel 1e-7 Z_PF), regret ≥ 0 hard; health
+    `my.chain` (four legs, F8-2-6), `my.regret_sign`, `my.fingerprint` (input + window fingerprints, F8-2-8), `my.window_feasible` (per-window
+    PRM precheck, F8-2-7); outputs `foresight_chain.csv`, `regret.csv`, `stranded.csv`, `windows/`; M30–M32. New default-on sub-switch
+    `my.regret` (off = windows only; needed for timing runs, F8-2-5). (3) §7.0.12 `my.ts = per_year` (needs `ts.mode = clustered`);
+    `periods_by_year.csv`; `my.ts_year`; M33–M34; optional `load_hourly_by_year.csv` replaces `load_by_year` (exactly one, F8-2-10).
+    (4) §7.0.5 perpetuity F8-0-5 only in F-0.9 cases (F-0.8 byte-identical, F8-2-9); M35. (5) F-0.8 amendments 1–2 renumbered §7.0.13/14.
+    (6) Toys verified by an independent LP: T7f 39.28/43.28 M$; T8b 44.28/54.28; T8f 71,232,000 per_year vs 68,206,330.58 shared;
+    T8g 21·Z_single at 5 %. (7) benchmarks row G8 (definitions F8-2-12); data-schema §3.8, §5, rule 14. Code version moves to F-0.9 in G8-4.
+    All F8-2-n calls accepted by the coordinator under the owner's delegation ("do not wait on me", 2026-12-24 live).
+
+126. **G8-7 data (data lead Fable, 2026-12-24, burst; last `1d2bbc3`; runs 51661618764, 51664592409, 51669965284).** (1)
+    `rts_gmlc_x_my_shift` + `_shift_1z` (F-0.9; heating season Dec–Feb; existing wind/PV ×1.5/×2.0, CSP/hydro flat). Finding: the load
+    peak stays in August; the net-load peak moves to winter only in tail year 2040 (11 of top-100 NL hours winter in 2035). (2) GenX v0.4.5
+    has `6_three_zones_w_multistage` (3 × 10 yr, 4.5 %) → `genx_3zone_ms` (+`_myopic`); `cfix_override` per vintage = (DF·OCC + FOM·Ω)/PVA
+    so our coefficient equals GenX's DDP cost; conventions in `reports/genx-data/multistage/conventions.md` (16 rows). (3) `Can_Retire = 0`
+    also removes GenX lifetime retirement. (4) The example's stages are identical without the CO2 cap (myopic = perfect), so an assumed
+    growth variant `genx_3zone_ms_growth` (load ×1.0/1.15/1.30, cost paths) was added. (5) GenX multi-stage prices from saved balance duals.
+    (6) First runs: our Z inside the DDP bracket on both cases. **Coordinator rulings (owner delegation):** (a) the growth variant is judged
+    in G8-9 alongside the plain example (the plain example cannot discriminate foresight); (b) the frozen `_shift` case stays as the judged
+    C8-2 case; a stronger `_shift` variant is not added this gate (criteria frozen) — its weak peak shift is a review note.
+
+127. **G8-10 Gate 7 carries (builder Fable, 2026-12-24, burst; runs 51662232300, 51664712063, 51677295016; `61f284a`…`995df90`).**
+    (1) F7-R-1 **not met**: no solver-option set solves `pjm_scale_synth` N_y = 4 within 30 min (best 42.6 min IPM + crossover, tol 1e-4;
+    simplex ≥ 86 min; all health and C1–C9 pass). Root cause: IPX time per iteration ∝ N_y^1.76 at linear nnz (iterations ∝ N_y^0.20),
+    crossover < 0.3 %, tolerance/thread options without effect, HiPO missing from the highspy 1.16 wheel, runner spread ±25 %.
+    **Coordinator ruling (owner delegation, per the gate text "root cause + ruling"):** root cause accepted; the monolithic N_y = 4 bar is
+    recorded as not met and carried to Gate 20 (PJM zonal runtime); myopic/rolling N_y = 4 time is reported in G8-8; new prep item P35
+    (HiPO-enabled HiGHS build probe). (2) F7-R-2 **not met**: Q20 −0.214 (`_lcstor`, `_lcstor_1z`), +0.201 (`_x` alt year). `_lcstor`: the
+    FY peaker rent is non-unique at a kink (one-sided values contain C_fix) — a degenerate dual, not a scarcity miss; alt year: a real miss
+    of ~10 MW CT (0.5 %). DECISIONS 101(3) restrictions stay; remedies (Q20 on the FY rent interval, gap in MW, larger `ts.shoulder` k/H on
+    the alt year) in `reports/drafts/g8-q20-diagnosis.md`, proposed for Gate 9 scoping. (3) F7-R-3 Q19 by tech: PASS on `_lcstor`, `_x`,
+    `_ret`, `_hgas` (`_green*` no storage); the `_lcstor_1z` fallback (outside the criterion list) fails on its co-located existing unit,
+    reported. Verifier tests: item G8-10v.
+
+128. **P33 C7-2 post-merge check (verifier Fable, 2026-12-24, burst; `prep` `17cd676`, `reports/drafts/g7-c72-judge.md`).** PASS: N_y = 6
+    solve 9,402.7 s, health 28/28, RSS 1.79 GiB; nnz 669,257 / 1,246,854 / 2,494,068 / 3,741,522; b = 0.9634 over {1,2,4,6} (margin 0.013),
+    1.0002 over {2,4,6}. No Gate 8 finding; solve-time exponent ≈ 2.3 feeds F7-R-1.
