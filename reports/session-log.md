@@ -735,3 +735,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   §7.0 `my.*` multi-year (pv_factor, vintages, `cap_acc` for N≥2, PV zero profit per vintage, checks a–f, M25–M27), §7.9 `ra.prm`
   (M28/M29), §10 T7 toys with closed forms + case dirs; data-schema §3.7/§5/§6.13; benchmarks Q20; DECISIONS 104 (findings F7-2-1..6).
   Docs only, no tests run. Owner: nothing blocking.
+- 2026-12-24 03:20 UTC (scheduled, burst (owner 2026-12-23)) G7-3 verifier subagent (Sonnet) on `gate-7`: toy cases T7b–T7i (F-0.8)
+  + `tests/test_g7_3_multiyear.py` from the spec (64 pass incl. independent scipy LPs of every toy, 81 strict xfail until G7-4a/4b).
+  Main session: F-0.8 amendment 1 (DECISIONS 105; `build_year` key rename applied to cases/tests). Fast tier 1544 passed / 0 failed.
+  T7 cases skipped in dashboard export until G7-4b; other cases fresh (no model-code change). Owner: nothing blocking.

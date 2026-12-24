@@ -1,0 +1,58 @@
+case_id: T7c
+description: T7c end-of-life rebuild (formulation 10, T7)
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2030
+  - 2035
+  my.tail_years: 5
+  my.discount_rate: 0.05
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: b78c23049291621b29e7f6db88c7c377fab0900358da6716abe0fbedabc11418
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: a700ebee0391ec5100bf54a3d7fddea589aedaaab484dcc05198fafb008ec62a
+  resources:
+    file: resources.csv
+    sha256: 7ddb9eeaeefb35ed674a654c65c2c3beaabe99182f528a01067f3bdac8a0363f
+  finance:
+    file: finance.csv
+    sha256: bbd5832d364f36aafe6bd2e57e67fa25d0d2a308171888f7ac17bb8b3e122ab0
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: 797c444a82f1ce5996386177f88daec505e86607ae31da9f522d5b3f950e7bc8
+  load_by_year:
+    file: load_by_year.csv
+    sha256: f2f00c757b85b0b29764ca32739ee444e8cc4afbe5d57b5d673c70749e30b2b9
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: f09522abe4edb3b7bb17e59734e241ac7964639babc87fa056358c747be9631e
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

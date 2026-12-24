@@ -871,3 +871,14 @@
     years, FOM term 0), as §5.2 already treats it. **F7-2-5** load growth is one factor per zone-year (energy and peak alike, as
     C7-1's +1.5 %/yr needs); separate energy/peak growth waits for PJM data. **F7-2-6** `K` columns are free (no bound) so the
     `cap_acc` dual equals the PV rent $\omega_yR_{r,y}$ exactly. (3) Non-blocking; no owner question.
+
+105. **G7-3 verifier toys + F-0.8 amendment 1 (2026-12-24, scheduled burst; verifier subagent Sonnet wrote cases and tests from
+    the spec).** (1) Cases `cases/T7b`, `T7c`, `T7d`, `T7e`, `T7g`, `T7h`, `T7i` (F-0.8, `assumed/low`) and
+    `tests/test_g7_3_multiyear.py`: 64 pass today (verifier closed forms agree with every §10 T7 number; an independent scipy LP
+    built from the case files reproduces Z and builds; manifests/provenance), 81 strict xfail until G7-4a/4b (identity T7a on
+    T1–T4 + pjm5bus, toys, checks a–f, M25–M27, `pv_factor`). X-family/RTS T7a identity left to Actions. (2) Formulation
+    amendment 1 (§7.0.11; wording only, LP unchanged) answers the verifier's five questions: `candidate_by_vintage` key renamed
+    `build_year` (it collided with the provenance field `vintage`; main session renamed it in the 7 cases and tests); header-only
+    `fuel_by_year.csv` when no hub; case `model_year` = weather/data year of the shared periods (T7h uses 2024 for $D=366$);
+    `builds.pv_rent_usd` per MW; one health row per check_id (worst year). Check (d) recomputes $c_{r,v}$ without `pv_factor`
+    so M27 is caught. (3) The T7 cases are skipped by the dashboard export until G7-4b puts them on the tab.

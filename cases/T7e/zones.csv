@@ -1,0 +1,2 @@
+zone_id,name,rto,source_id,vintage,retrieved,method,basis,confidence
+A,toy zone A,PJM,toy_spec,F-0.8,2026-12-23,assumed,docs/formulation.md section 10 T7; docs/gates/gate-7.md section 2,low

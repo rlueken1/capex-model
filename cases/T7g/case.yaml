@@ -1,0 +1,58 @@
+case_id: T7g
+description: T7g = T7b at rho 7% (duals; formulation 10, T7)
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2030
+  - 2035
+  my.tail_years: 5
+  my.discount_rate: 0.07
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: b78c23049291621b29e7f6db88c7c377fab0900358da6716abe0fbedabc11418
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: a700ebee0391ec5100bf54a3d7fddea589aedaaab484dcc05198fafb008ec62a
+  resources:
+    file: resources.csv
+    sha256: 230398984071c56238dad45f41f877800a5c416cedef3f5404cffe3a41c82d88
+  finance:
+    file: finance.csv
+    sha256: bbd5832d364f36aafe6bd2e57e67fa25d0d2a308171888f7ac17bb8b3e122ab0
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: 5b80f4bd1a8046bf95097577e37aa23cf27ddc0ac364ea6811aac0a3f3066d8b
+  load_by_year:
+    file: load_by_year.csv
+    sha256: 84517bd0d6bbbafa3137099a0e43654eb94a05325ef91604724dc58766a598c9
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: f09522abe4edb3b7bb17e59734e241ac7964639babc87fa056358c747be9631e
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

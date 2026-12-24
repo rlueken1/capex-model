@@ -1,0 +1,64 @@
+case_id: T7h
+description: T7h no inter-year storage (formulation 10, T7)
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2024
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2026
+  my.tail_years: 1
+  my.discount_rate: 0.0
+  storage.inter_period: all
+tables:
+  periods:
+    file: periods.csv
+    sha256: 3ca996cc30ddcb8ce06e31a787526cfa8f20cae0eed4e01c64f9bc28110ed9b0
+  zones:
+    file: zones.csv
+    sha256: b78c23049291621b29e7f6db88c7c377fab0900358da6716abe0fbedabc11418
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: 68160ee0893336a3bb94ca3e6352041ced539b48d37c89da22e17345daaecf9e
+  resources:
+    file: resources.csv
+    sha256: cf01e03afc6ff0a3f2d4aae086ad7ad8e37fd5ec712f4671b4ff4049d36ac819
+  finance:
+    file: finance.csv
+    sha256: bbd5832d364f36aafe6bd2e57e67fa25d0d2a308171888f7ac17bb8b3e122ab0
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: 03011ebbc912f22bdee1bf5add6d654f51c25020b4d09cbdb9c6be5ed1b9e58c
+  load_by_year:
+    file: load_by_year.csv
+    sha256: 6257923fd7e08ab53dbf1ea4e55a9b478093a49fda9ed2b173ceb78246c870d9
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: 03c8edc7e3f0e6785e70c781b96788699cdf043d7c92cdfa3b2dd35bcf0b71cd
+  availability:
+    file: availability.csv
+    sha256: 3e351824196e8058fb5c9a73b4ec1224c8bf188c98c48d9b4fadd0370bbb9d85
+  availability_meta:
+    file: availability_meta.csv
+    sha256: 9d3749bc33ca2f21e58990e423efac99c36fdc10d6390199907297cf0f1fa5eb
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

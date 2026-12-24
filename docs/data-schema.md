@@ -217,8 +217,8 @@ Read and hashed only when the block is on (A2); a missing key row is a `DataErro
 |---|---|---|---|---|
 | `existing_by_year.csv` | `resource_id,year` | `k0_mw` (ST: $P^0$), `e0_mwh` (ST), P | $K^0_{r,y},P^0_{r,y},E^0_{r,y}$ (retirements applied) | `my.mode: multi`; every resource × `my.years` |
 | `load_by_year.csv` | `zone,year` | `load_factor` (> 0), P | $\lambda_{z,y}$: $D_{z,y,p,t}=\lambda D_{z,p,t}$ | `multi`; every zone × year |
-| `fuel_by_year.csv` | `fuel_hub,year` | `price_factor` (≥ 0), P | $\gamma_{f,y}$ on the hourly hub prices | `multi`; every hub in `fuel_prices` × year (none if no hub) |
-| `candidate_by_vintage.csv` | `resource_id,vintage` | `capex_usd_mw`, `capex_usd_mwh` (ST), `fom_usd_mw_yr`, `fom_usd_mwh_yr` (ST), `cfix_override_usd_mw_yr`, `cfix_e_override_usd_mwh_yr` (ST; = annuity $a$ paid $n$ years, FOM term 0), `xmax_mw`, `xmax_mwh` (ST), `dollar_year`, P | $I_{r,v}$, $FOM_{r,v}$, $a_{r,v}$, $X^{max}_{r,v}$; replaces the resources.csv cost and `xmax` columns of candidates | `multi`; every candidate × vintage (`vintage` ∈ `my.years`) |
+| `fuel_by_year.csv` | `fuel_hub,year` | `price_factor` (≥ 0), P | $\gamma_{f,y}$ on the hourly hub prices | `multi`; file always present; every hub in `fuel_prices` × year (header-only if no hub) |
+| `candidate_by_vintage.csv` | `resource_id,build_year` (F-0.8 amendment 1) | `capex_usd_mw`, `capex_usd_mwh` (ST), `fom_usd_mw_yr`, `fom_usd_mwh_yr` (ST), `cfix_override_usd_mw_yr`, `cfix_e_override_usd_mwh_yr` (ST; = annuity $a$ paid $n$ years, FOM term 0), `xmax_mw`, `xmax_mwh` (ST), `dollar_year`, P | $I_{r,v}$, $FOM_{r,v}$, $a_{r,v}$, $X^{max}_{r,v}$; replaces the resources.csv cost and `xmax` columns of candidates | `multi`; every candidate × build year (`build_year` ∈ `my.years`) |
 | `resources.csv` `tech_life_yr` | – | int ≥ 1, optional (default `life_yr`) | $L_r$ survival | `multi`; `life_yr` then required for every candidate, also with an override |
 | `resources.csv` `elcc_class` | – | str | $c(r)$ | `ra.prm: on`; every resource |
 | `elcc.csv` | `class,year` | `elcc_frac` ∈ [0,1], P | $\varepsilon_{c,y}$ | `ra.prm: on`; every used class × year (`model_year` single-year) |

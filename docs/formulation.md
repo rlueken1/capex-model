@@ -894,7 +894,7 @@ $$\min Z=\sum_{r,v}c_{r,v}\,x_{r,v}+\sum_k\omega_k\big(Z^{var}_{y_k}+Z^{use}_{y_
 | `my.weights` (a) | per year: $\sum_pw_p=D/3$ (or the window rule) and the hourly objective coefficient of `use` $=\omega_kw_p\text{VOLL}$ | rel $>10^{-9}$ |
 | `my.omega` (b) | $\omega_k$ and every $\text{PVA}_{r,v}$, $\Omega_{r,v}$ by the geometric closed form, vs the values used (`builds.csv`) | rel $>10^{-12}$ |
 | `my.capacity` (c) | $K^0_{r,y}+\sum_v s_{r,v,y}x_{r,v}$ from `builds.csv` and the case lives $L_r$ (own survival code) vs `capacity_by_year.csv` and the `K` column values | abs $>tol_q$ (exact: $10^{-6}$ MW) |
-| `my.zero_profit` (d) | PV zero profit per vintage (§7.0.6) with $R$ from the hourly $\mu$ (not from $y^{acc}$); plus $\lvert -S y^{acc}_{r,y}-\omega_yR_{r,y}\rvert$ | rel $>10^{-6}$ of $c_{r,v}$ |
+| `my.zero_profit` (d) | PV zero profit per vintage (§7.0.6) with $R$ from the hourly $\mu$ (not from $y^{acc}$) and $c_{r,v}$ recomputed from case data with the check's own closed-form PVA/$\Omega$ (never via `pv_factor`); plus $\lvert -S y^{acc}_{r,y}-\omega_yR_{r,y}\rvert$ | rel $>10^{-6}$ of $c_{r,v}$ |
 | `my.decomposition` (e) | objective by year, undiscounted and PV (`pv_cost_by_year.csv`), sums to $Z$ (+ $\sum\omega Z^0$) | rel $>10^{-9}$ |
 | `storage.no_interyear` (f) | structural: no row has nonzeros on dispatch/SOC columns of two different years; only `cap_acc` and `st_dur` touch build columns | any |
 | `my.omega_ratio` | $\max_k\omega_k/\min_k\omega_k$ (also in `conditioning.json`) | warn $>10^2$, never fail |
@@ -922,6 +922,17 @@ the same case at F-0.7, on every Gate 6 golden and X-family case at (16, 4). `mu
 that restate the case data (factors 1.0, $K^0_{r,y}$ = `k0_mw`, vintage cost = resources.csv cost): same matrix, bounds, RHS and
 objective coefficients bit for bit, and $Z$ bit-identical (outputs differ only by the `year` columns). F-0.8 is a superset of
 F-0.7; the code's version string moves to F-0.8 with the G7-4a build (fingerprints change once, DECISIONS 64(8)).
+
+
+#### 7.0.11 F-0.8 amendment 1 (G7-3 verifier questions, DECISIONS 105; wording only, LP unchanged)
+1. `candidate_by_vintage.csv` key is `resource_id, build_year` (the build year = vintage $v$ ∈ `my.years`); `vintage` stays the
+   provenance field (data release), as in every table. Output tables (`builds.csv`) keep the key name `vintage`.
+2. `fuel_by_year.csv` must be present under `multi`; with no fuel hub in `fuel_prices` it is header-only.
+3. Case `model_year` under `multi` is the weather/data year of the shared periods: it fixes $D_y$ (365/366) and the `load_meta`
+   year for every model year; it need not be in `my.years` (T7h: `model_year: 2024`, $D=366$, years 2025–2026).
+4. `builds.csv` `pv_rent_usd` is per MW (MWh for `xE`): $\sum_k\omega_ks_{r,v,y_k}(R_{r,y_k}[+\varepsilon\kappa_{y_k}])$, the left side of the PV identity.
+5. Health under `multi`: one `health.csv` row per `check_id` (value = worst over years; detail names the worst year); per-year
+   Gate 1–6 checks follow the same rule; `UNEXPLAINED` is also reported per year in the price-setter summary.
 
 ### 7.1 Representative periods (Gate 5; full spec F-0.5, DECISIONS 63, 64) — `ts.*`
 Settled inputs: DECISIONS 3 (weighted 3-day periods, forced peak/scarcity periods, inter-period linking, no 8760
@@ -1973,7 +1984,7 @@ Tolerances: gate-7.md §2 table ($Z$ rel $10^{-9}$, rents rel $10^{-6}$, T7e rel
 | `T7d` | years 2025, 2030, 2035, tail 5; load factor 1.0, 1.2, 1.2 on 100 MW; existing gas 100 MW MC 30; candidate MC 30, $n=L=20$, $a_{2025}=100{,}000$, $a_{2030}=a_{2025}(1+\omega_1/(\omega_2+\omega_3))$ at $\rho^*=5\%$ $=171{,}559.4526$ (stored at full double precision), $X^{max}_{2035}=0$; $\rho=5\%$ | tie: fixtures `early` ($X^{max}_{2030}=0$) and `late` ($X^{max}_{2025}=0$) give the same $Z$ (rel $10^{-9}$); at $\rho=5.5\%$ late (20 MW in 2030) and at $4.5\%$ early (20 MW in 2025) are the unique optimum |
 | `T7e` | years 2025, 2035, 2045, tail 10 ($T^{end}=2054$), $\rho=7\%$; load 100, existing gas 100 MW MC 30; candidate by `capex_usd_mw` $I=10^6$, `finance_class` `simple_crf` $r=7\%$, PFF 1, no construction profile, $n=L=20$ | `builds.csv` coefficient $c_{r,v}$: 2025 $=(1+\rho)I\,\text{DF}=1{,}070{,}000$; 2035 $=543{,}933.7426$; 2045 (truncated) $=(1+\rho)I\,\text{DF}(2045)-\text{PV(annuities 2055–2064)}=183{,}318.5022$ (untruncated 276,508.3330) |
 | `T7g` | `T7b` at $\rho=7\%$; solved with scaling on and off | builds as T7b; $Z=305{,}102{,}206.02$; $\pi=S\,y/(\omega w)$: block price 2030/2035 $=36.8493$; checks (a)–(f) pass both ways; M26, M27 fail (c) / (b),(d) |
-| `T7h` | years 2025, 2026, tail 1, $\rho=0$; $D_y=366$, one period, $w=122$; load 100; wind (MC 0, $A=1$) existing $K^0=150$ in 2025, 50 in 2026 (the T5a A/B blocks as fleet by year, F7-2-3); gas 100 MW MC 50; storage existing $P^0=100$, $E^0=1{,}800$, $\eta=1$, `long_duration`, `storage.inter_period: all` | $Z=0+21{,}960{,}000$ = sum of the two single-year optima; $\pi=0$ (2025), 50 (2026); `storage.no_interyear` passes |
+| `T7h` | years 2025, 2026, tail 1, $\rho=0$; `model_year: 2024` so $D_y=366$ (amendment 1), one period, $w=122$; load 100; wind (MC 0, $A=1$) existing $K^0=150$ in 2025, 50 in 2026 (the T5a A/B blocks as fleet by year, F7-2-3); gas 100 MW MC 50; storage existing $P^0=100$, $E^0=1{,}800$, $\eta=1$, `long_duration`, `storage.inter_period: all` | $Z=0+21{,}960{,}000$ = sum of the two single-year optima; $\pi=0$ (2025), 50 (2026); `storage.no_interyear` passes |
 | `T7i` | T1 data (§10 T1) for years 2025, 2026, 2027, tail 1, $\rho=0$, $n=L=1$, factors 1.0 | each vintage Base 120, Peaker 30; $Z=3\times40.824$ M $=122{,}472{,}000$; per-year block prices = T1's |
 | `T7p_off` | $D=100$; candidates Base $a=100{,}050$, MC 20, class `base` $\varepsilon=0.9$; Peaker $a=50{,}000$, MC 60, class `peak` $\varepsilon=0.8$; `ra.prm` off | $x_{base}=100$, $x_{peak}=0$; $Z=27{,}525{,}000$; mean price $20+100{,}050/8760=31.4212$ |
 | `T7p_a` | as off, `ra.prm` on, $\hat D=100$, $m=0.15$, $\bar\varepsilon=1$ (Req 115) | $x_{base}=100$, $x_{peak}=31.25$ ($g=0$); $\kappa=62{,}500$ (171.23 \$/MW-day), `PRM_MARGINAL_BUILD` (peaker, base); mean price 25.00; $Z=29{,}087{,}500$ |

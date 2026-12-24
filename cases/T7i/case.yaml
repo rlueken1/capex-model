@@ -1,0 +1,58 @@
+case_id: T7i
+description: T7i separable years, T1 data (formulation 10, T7)
+schema_version: S-0.1
+formulation_version: F-0.8
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2026
+  - 2027
+  my.tail_years: 1
+  my.discount_rate: 0.0
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: b78c23049291621b29e7f6db88c7c377fab0900358da6716abe0fbedabc11418
+  load:
+    file: load.csv
+    sha256: 92c0059127322a67b08a6ba5e3be49608c9bcb94669a4739c970f87a9e358ccd
+  load_meta:
+    file: load_meta.csv
+    sha256: a700ebee0391ec5100bf54a3d7fddea589aedaaab484dcc05198fafb008ec62a
+  resources:
+    file: resources.csv
+    sha256: dd79d22f429a3fed22233e6780c268bcf3d9309753f17b0b206b3f4fe5c02c61
+  finance:
+    file: finance.csv
+    sha256: bbd5832d364f36aafe6bd2e57e67fa25d0d2a308171888f7ac17bb8b3e122ab0
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: eb15abeb8953cf91daceb3f70963d1417e9efabaed9ff7571ca3431932d2f6c4
+  load_by_year:
+    file: load_by_year.csv
+    sha256: e770b0cdd0e7d163d3ee91f19edcf7898330235de3987b5a8e3bcd4a6d17b271
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: c307669add4323584c3b7ca731ee5e0e54840bfe693ca0c7216e98b50701a74d
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
