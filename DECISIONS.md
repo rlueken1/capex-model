@@ -1057,3 +1057,17 @@
     κ 225 / 193 / 190 k$/MW-yr (615 / 528 / 521 $/MW-day UCAP, 2025/30/35) is the net cost of the marginal UCAP MW under a vertical,
     assumed requirement — not an RPM forecast; PRM-on Z +25% with USE → 0; PRM masks CT MW errors, so the PRM-off regression stays the
     build-accuracy test. Prep items P33 (C7-2 judge read, Haiku) and P34 (Gate 8 outline draft, Opus) added. Gate not marked DONE.
+
+120. **Owner, 2026-12-24 (live reply to the G7-12 run): Gate 7 approved — "Pass with findings"** (all 12 items of
+    `reports/gate-7-review.md` §5 as recommended). (1) q1–q3, q6, q7 yes: T7a/A10 identity, toys, `rts_gmlc_x_my` (+`_prm`) checks
+    accepted; ledger rows accepted; defaults `my.mode` = `single` (multi per case) and `ra.prm` off (on per case, κ labelled "assumed
+    requirement" until PJM IRM/ELCC are cited); F-0.8 + amendments 1–5 and DECISIONS 103–118 accepted. (2) q4 no as worded, q4b yes: the
+    C7-2 30-min bar is waived for Gate 7 (N_y = 4 took 50.7 min) and carried to Gate 8 (F7-R-1). (3) q5/q5b: D7-1, D7-3, D7-5, D7-6, D7-7
+    (on the presolve-off control) met; D7-2 Q20 and D7-4 Q19 fail on `_lcstor`; the DECISIONS 101(3) scarcity-revenue and storage-value/MW
+    restrictions stay. (4) q9–q12 yes: refresh X-family FY baselines under presolve on once (F7-R-4); presolve stays on by default with a
+    per-case override (F7-R-5); from Gate 8 Q19 judges candidate storage by tech at system level (F7-R-3); Q20 on storage-heavy and
+    alternate-year cases and the N_y = 4 solve-time bar are Gate 8 criteria (F7-R-1, F7-R-2). (5) q8 yes, **merge now** (owner chose this
+    when asked, with CI green on `6fc0229` and the C7-2 N_y = 6 job still running): `gate-7` merged into `main`, Gate 7 DONE "pass with
+    findings". The C7-2 judge (N_y = 6 health, b over {1,2,4,6}) becomes a post-merge check (prep P33); a failure is a Gate 8 finding, not a
+    reopening of Gate 7. (6) Gate 8 (foresight modes + per-year periods + GenX multi-stage) opens on branch `gate-8` from `gate-7`; first
+    item G8-0 criteria draft (Opus) → AWAITING_OWNER_REVIEW.

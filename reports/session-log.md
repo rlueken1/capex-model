@@ -799,3 +799,4 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   2026-12-24 (same run) CI fix: G7-12 ledger rows used thousands separators (ledger parse test failed on b0fb374); stripped, test_g4_ledger_rows 22 pass.
 - 2026-12-24 12:44 UTC (scheduled) skipped: nothing claimable. STATUS AWAITING_OWNER_REVIEW; P33 claimed then released — C7-2 run 51566029986
   still in progress (job y6_ipm running since 10:30Z, cap 340 min; judge job not started), so no judge log to read; P34 needs P33. No tests run.
+- 2026-12-24 14:17 UTC (owner live reply in the burst session) Gate 7 approved "pass with findings" (DECISIONS 120); merged `gate-7` into `main`; opened `gate-8` (next G8-0 criteria draft, Opus). No tests changed.
