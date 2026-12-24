@@ -1,0 +1,111 @@
+# G8-10 judge (gate-8.md section 7: F7-R-1, F7-R-2, F7-R-3). No solve: reads stored run artifacts and writes the verdicts
+# to the job log and step summary (scripts/g8/g810_judge.py). Nothing is committed from Actions.
+#   xfam run   X-family X(16, 4) / FY(16) (`g78-d77-*`) and X0 (`g78-x0-*`) under presolve on
+#   lcstor run `_lcstor` and `_lcstor_1z` X(16, 4), FY(16), X0 (gate7-g710a.yml artifacts)
+#   g810 run   gate8-g810.yml: stress option sets, IPM profile, `_x` alternate-year variant
+# Job `interval` is the one part that solves (F7-R-2 diagnosis): FY(16) of the X(16, 4) fleet with the pk tech shifted by
+# +-1 and +-10 MW, to read the one-sided values of a pk MW (a kink of the FY cost at the X(N) fleet makes the FY rent non-unique).
+name: gate8-g810-judge
+
+on:
+  workflow_dispatch:
+    inputs:
+      xfam_run: { description: "run id with g78-d77-* and g78-x0-* artifacts", default: "51544367252" }
+      lcstor_run: { description: "run id with g710a-x* artifacts", default: "51564821965" }
+      g810_run: { description: "gate8-g810 run id", default: "51662232300" }
+  push:
+    branches: [gate-8]
+    paths: [".github/workflows/gate8-g810-judge.yml", "scripts/g8/g810_judge.py", "scripts/g8/g810_roots.sh"]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  XFAM_RUN: ${{ inputs.xfam_run || '51544367252' }}
+  LCSTOR_RUN: ${{ inputs.lcstor_run || '51564821965' }}
+  G810_RUN: ${{ inputs.g810_run || '51662232300' }}
+  XFAM: "rts_gmlc_x rts_gmlc_x_ret rts_gmlc_x_hgas rts_gmlc_x_green rts_gmlc_x_green_cp"
+  LCSTOR: "rts_gmlc_x_lcstor rts_gmlc_x_lcstor_1z"
+  ALT: "_g7_rob_rts_gmlc_x_altyear"
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - &roots
+        name: Download the stored runs
+        run: bash scripts/g8/g810_roots.sh "$RUNNER_TEMP"
+      - name: F7-R-3 Q19 by tech
+        if: always()
+        run: |
+          { echo "# F7-R-3 Q19 by tech (X-family run $XFAM_RUN, lcstor run $LCSTOR_RUN)"; echo
+            python scripts/g8/g810_judge.py q19 "$RUNNER_TEMP/roots" $XFAM $LCSTOR; echo; } | tee "$RUNNER_TEMP/q19.md"
+          head -c 300000 "$RUNNER_TEMP/q19.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: F7-R-2 Q20 and hour-class split
+        if: always()
+        run: |
+          python scripts/g7/make_robust_variant.py rts_gmlc_x altyear
+          { echo "# F7-R-2 Q20 (lcstor run $LCSTOR_RUN, alt-year from run $G810_RUN)"; echo
+            python scripts/g8/g810_judge.py q20 "$RUNNER_TEMP/roots" $LCSTOR "$ALT"; echo; } | tee "$RUNNER_TEMP/q20.md"
+          head -c 300000 "$RUNNER_TEMP/q20.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: F7-R-1 stress study
+        if: always()
+        run: |
+          { echo "# F7-R-1 stress study (run $G810_RUN)"; echo
+            python scripts/g8/g810_judge.py stress "$RUNNER_TEMP/stress"; echo; } | tee "$RUNNER_TEMP/stress.md"
+          head -c 300000 "$RUNNER_TEMP/stress.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g810-verdict
+          path: |
+            ${{ runner.temp }}/q19.md
+            ${{ runner.temp }}/q20.md
+            ${{ runner.temp }}/stress.md
+          retention-days: 30
+
+  interval:
+    name: interval_${{ matrix.case }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [rts_gmlc_x_lcstor, rts_gmlc_x_lcstor_1z, _g7_rob_rts_gmlc_x_altyear]
+    env:
+      CASE: ${{ matrix.case }}
+      FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all"
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - *roots
+      - name: FY(16) with the pk tech shifted, one-sided values of a pk MW
+        run: |
+          r="$RUNNER_TEMP/roots"; o="$RUNNER_TEMP/pert"; mkdir -p "$o"
+          python scripts/g7/make_robust_variant.py rts_gmlc_x altyear
+          for step in m1:-1 p1:1 m10:-10 p10:10; do
+            tag="${step%%:*}"; delta="${step##*:}"
+            python scripts/g8/g810_judge.py perturb "$r" "$CASE" "$delta" "$o/fleet_$tag"
+            python scripts/gate5b_run.py run "$CASE" --label "FY16_$tag" --out "$o" $FULL --fixed-fleet "$o/fleet_$tag" --slim \
+              || echo "FY16_$tag exit $?"
+            ln -sfn "$o/FY16_$tag" "$r/$CASE/FY16_$tag"
+          done
+          { echo "# F7-R-2 diagnosis: FY value of a pk MW, one-sided ($CASE)"; echo
+            python scripts/g8/g810_judge.py interval "$r" "$CASE"; echo; } | tee "$RUNNER_TEMP/interval.md"
+          cat "$RUNNER_TEMP/interval.md" >> "$GITHUB_STEP_SUMMARY"
