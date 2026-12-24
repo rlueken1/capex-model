@@ -1,4 +1,4 @@
-# GenX multi-stage run, perfect (G8-7) -- Actions run 51664592409, commit 0d6553ee05ad5636c6c81463258c54b4d8d540d8
+# GenX multi-stage run, perfect (G8-7) -- Actions run 51669965284, commit 309977d234c7953c0e902cef239ba70e78e11473
 
 Matched settings per docs/gates/gate-8.md section 6 and cases/genx_3zone_ms/genx_matched_options.csv; GenX reads OUR shared
 periods in every stage (genx_inputs/crosscheck_manifest.json). Numbers listed only; judged in G8-9.
@@ -6,7 +6,7 @@ periods in every stage (genx_inputs/crosscheck_manifest.json). Numbers listed on
 ## GenX run info
 ```
 julia 1.10.14
-wall_s 230.3 (includes model build and output writing)
+wall_s 180.5 (includes model build and output writing)
 JuMP 1.33.0
 HiGHS_jll 1.16.1+0
 HiGHS 1.29.1
@@ -14,9 +14,6 @@ MathOptInterface 1.56.1
 ```
 stage demand rule: formulation F-0.9 7.0.12 item 4 (my.ts = shared), computed in make_genx_ms_case.py: stage hours of load_hourly_by_year at the shared representative blocks, non-forced periods x s_{z,y} (capex.ts.profiles.factors), forced periods as they are
 
-(stage 1: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p1/prices.csv')
-(stage 2: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p2/prices.csv')
-(stage 3: could not read a result table: [Errno 2] No such file or directory: '/home/runner/work/_temp/gxcase/results/results_p3/prices.csv')
 ## GenX objective by stage (costs.csv, $; cTotal first)
 ```
        cost            1            2            3
@@ -44,18 +41,32 @@ ME_natural_gas_combined_cycle   3.0   275.127855   275.127855   275.127855
                    ME_battery   3.0     0.000000     0.000000     0.000000
 ```
 
+## GenX time-weighted mean price by stage and zone ($/MWh; from the power-balance duals saved by run_genx_ms.jl, divided by the stage's objective multiplier: 1 myopic, DF x OPEXMULT in DDP; conventions.md row 11)
+```
+ stage  year zone  mean_price_usd_mwh  max_price_usd_mwh  hours  objective_multiplier  dual_scale
+     1  2021   z1           33.059427       46330.114678 8760.0              8.268790      1000.0
+     1  2021   z2           30.260110       46330.114678 8760.0              8.268790      1000.0
+     1  2021   z3           33.538929       50000.000000 8760.0              8.268790      1000.0
+     2  2031   z1           26.922746        5722.582185 8760.0              5.324503      1000.0
+     2  2031   z2           24.123428        5722.582185 8760.0              5.324503      1000.0
+     2  2031   z3           32.037811       50000.000000 8760.0              5.324503      1000.0
+     3  2041   z1           30.368322       20814.205202 8760.0              3.428595      1000.0
+     3  2041   z2           27.569004       20814.205202 8760.0              3.428595      1000.0
+     3  2041   z3           33.760599       50000.000000 8760.0              3.428595      1000.0
+```
+
 ## DDP bounds (9 iterations; GenX objective units, and x 1e+06 = $)
 ```
  Iteration_Number   Seconds  Upper_Bound  Lower_Bound  Relative_Gap  upper_bound_usd  lower_bound_usd
-              1.0 21.611885 73896.590692 73133.525215      0.010434     7.389659e+10     7.313353e+10
-              2.0 23.171431 73896.590692 73330.834959      0.007715     7.389659e+10     7.333083e+10
-              3.0 26.456430 73896.590692 73451.151321      0.006064     7.389659e+10     7.345115e+10
-              4.0 25.716812 73859.300130 73715.213359      0.001955     7.385930e+10     7.371521e+10
-              5.0 20.922975 73787.213667 73730.915431      0.000764     7.378721e+10     7.373092e+10
-              6.0 20.517571 73787.213667 73737.021646      0.000681     7.378721e+10     7.373702e+10
-              7.0 21.381715 73764.538600 73739.838606      0.000335     7.376454e+10     7.373984e+10
-              8.0 22.495431 73763.777284 73741.102564      0.000307     7.376378e+10     7.374110e+10
-              9.0 24.476621 73745.198109 73742.098267      0.000042     7.374520e+10     7.374210e+10
+              1.0 16.925756 73896.590692 73133.525215      0.010434     7.389659e+10     7.313353e+10
+              2.0 17.652304 73896.590692 73330.834959      0.007715     7.389659e+10     7.333083e+10
+              3.0 20.265599 73896.590692 73451.151321      0.006064     7.389659e+10     7.345115e+10
+              4.0 20.000323 73859.300130 73715.213359      0.001955     7.385930e+10     7.371521e+10
+              5.0 16.453350 73787.213667 73730.915431      0.000764     7.378721e+10     7.373092e+10
+              6.0 15.888532 73787.213667 73737.021646      0.000681     7.378721e+10     7.373702e+10
+              7.0 16.315099 73764.538600 73739.838606      0.000335     7.376454e+10     7.373984e+10
+              8.0 17.084292 73763.777284 73741.102564      0.000307     7.376378e+10     7.374110e+10
+              9.0 19.128799 73745.198109 73742.098267      0.000042     7.374520e+10     7.374210e+10
 ```
 
 final: lower 73742098266.802368 $, upper 73745198108.851395 $, relative gap 4.204e-05
