@@ -779,3 +779,4 @@ DECISIONS 113; verifier subagent tests 11 pass (6 fail pre-fix); fast tier 1726 
 2026-12-24 (scheduled, burst (owner 2026-12-23)) — G7-9 D7-2 Q20 + D7-3 robustness (verifier subagent, Actions run 51556067252). Q20 PASS on 5
 X-family cases (worst 0.078); D7-3 Q2/Q3/Q16/Q17r PASS on 4 variants. Gate review notes: Q20 +0.201 on `_x` alternate year (reported only);
 g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/workflow only). Owner: nothing blocking.
+2026-12-24 (scheduled, burst) — Model results tab stale since e45c264: export_dashboard stopped at the session time limit (partial cache fe416c7); next run finishes and uploads.
