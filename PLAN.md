@@ -107,7 +107,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-11-fix1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding F7-11-1, DECISIONS 90/117, not a feature): loader
   rule — candidate rows of `existing_by_year` need `k0_mw = 0` and `e0_mwh` 0/blank (K0 double-counted under `multi`, N ≥ 2), §7.0.8 spec
   line same commit; verifier writes the T7c K0 = 50 toy as a load-error test from the spec. Fast tier green.
-- [ ] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
+- [~] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW. (claimed 2026-12-24T11:29Z)
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
