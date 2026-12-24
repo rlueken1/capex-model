@@ -366,7 +366,10 @@ def judge_c71(root: Path) -> None:
             print(f"- {name}: run missing")
             continue
         m, s, n = recs[f"c71.{name}"], recs[single], 4
-        rc = len(rd(runs[single] / "build_cert.csv"))
+        # |R^cand| = build columns of the single-year LP (formulation §7.0.3): x per TH/VRE candidate, xP and xE per storage
+        r = case_resources("rts_gmlc_x")
+        cand = r[r["status"] == "candidate"]
+        rc = int(len(cand) + (cand["type"] == "ST").sum())
         nnz_lim = n * s["nnz"] + rc * n * (n + 3) // 2
         extra = rc * n if name == "prm" else 0
         rows_lim, cols_lim = n * s["rows"] + 2 * rc * n, n * s["cols"] + 2 * rc * n
