@@ -1004,3 +1004,27 @@
     (4) Read in the same session: G7-8f nodal X(12) re-run (run 51555571701) passes the price-setter checks (UNEXPLAINED 0, health warn
     only `ts.fit`) — DECISIONS 113 fix confirmed at X(12); `_lcstor_1z` X0 solved with presolve on in 204 s (D7-4 fallback available).
 
+
+117. **G7-11 Gate 7 spec trace (formulation lead Opus, 2026-12-24, scheduled burst; `reports/gate-7-spec-trace.md`): formulation
+    F-0.8 amendment 5 (§7.9.7) — wording only, no code, LP, schema or version change.** (1) Contract A1–A10 traced for `my.*` (§7.0,
+    amendments 1, 2, 4) and `ra.prm` (§7.9, amendment 3): MATCH on every row except A4 of both blocks (latent MISMATCH, item 2) and a
+    wording GAP in `ra.prm` A2 (item 3). New evidence: `rts_gmlc_x` at (16, 4) builds a bit-identical LP (matrix, costs, bounds;
+    198,102 × 198,764, nnz 571,411) at F-0.7 and at F-0.8 with `my.mode: single`, `ra.prm: off` (A10 at RTS scale). G7 fast tests 207
+    passed. (2) **F7-11-1, real latent defect (DECISIONS 109(3) confirmed):** under `multi`, $N\ge2$, a candidate's $K^0_{r,y}$ is
+    credited twice: in `cap_acc` (so in $K_{r,y}$) and in the RHS of `gen_max`/`st_pwr`/`st_emax` and `prm[y]`. Toy: `T7c` with
+    candidate $K^0=50$ MW in every year builds 0 MW (right answer 50) and dispatches 100 MW on 50 MW reported, and every health row
+    passes. No repo case has such a row, so no Gate 7 number moves. Non-feature fix **G7-11-fix1** (DECISIONS 90): loader rule
+    "candidate rows of `existing_by_year` need `k0_mw = 0`, `e0_mwh` 0/blank" + §7.0.8 line in the same commit; verifier [Sonnet]
+    writes the toy as a load-error test from the spec. (3) Amendment 5 (1): the §7.9.1 storage-duration class rule is upstream
+    data preparation (loader reads `elcc_class`); a sub-4 h unit takes a case class flagged `assumed`. (4) Carried items closed:
+    113(6) `_nodal` X(12) presolve-off C5/`revenue_identity` 4.2e-6 = solver tolerance (default passes, same Z and MW), accepted;
+    114(4) `q_lines` Q3 regex confirmed broken (needs leading whitespace), no D7-7 impact (Q3 rows derive from X(16) and X0 MW by
+    tech, both compared at rel 1e-6), scripts-only fix; 110(3) banner is in the assumptions book as `existing_by_year` table text,
+    no A2 impact, accepted; 115(3) and 116(2) judge readings faithful to gate-5b/6/7 wording. (5) D7-4 (run 51564821965): `_lcstor`
+    X0 solved (presolve on, 2,268 s, 3.14 GiB); Q3g/Q2/Q3/Q15/Q16/Q17r/Q18 pass; **Q19 FAIL** as worded (new 4 h batteries swap zone
+    r1/r3 between X(16) and X0, system 382 vs 387 MW, energy 1,528 vs 1,549 MWh: plausibly a degenerate zone split) and **Q20 FAIL**
+    (gas_ct −0.214, same −0.2135 on `_lcstor_1z`: a representative-period scarcity miss with cheap storage, not degeneracy). D7-5,
+    D7-6 pass. So D7-2 does not pass on all judged cases: the DECISIONS 101(3) scarcity-revenue and storage-value restrictions stay.
+    (6) For G7-12 (owner questions, non-blocking for the review itself): Q19 for candidate storage judged by tech at system level
+    from Gate 8 on [recommend yes]; Q20 on storage-heavy systems carried to Gate 8 [recommend yes]; G7-11-fix1 before or as a
+    condition of sign-off [recommend before].

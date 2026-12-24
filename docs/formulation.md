@@ -6,6 +6,8 @@ Status: F-0.5 + amendment 1 accepted at the Gate 5 sign-off (DECISIONS 80); the 
 review (criteria `docs/gates/gate-5b.md`, approved DECISIONS 79).
 F-0.8 amendment 4 (G7-8f, DECISIONS 113; audit only, LP, schema and version unchanged): §7.4a.7 binding set $\mathcal K_i$ uses
 $\lvert\mu_l\rvert>\varepsilon_\mu=10^{-7}$ instead of $tol_\pi$.
+F-0.8 amendment 5 (G7-11, DECISIONS 117; wording only): §7.9.7 — storage ELCC class is upstream data; candidate-$K^0$ double credit
+under `multi` confirmed (fix item G7-11-fix1).
 F-0.8 changes (DECISIONS 104; gate-7.md §2–§3, approved DECISIONS 102): **two feature blocks, both default off.**
 (1) §7.0 **multi-year expansion** `my.*` (perfect foresight, shared periods, truncated tail): model years with discounted year
 multipliers $\omega_k$ (`capex.econ.pv_factor`, base year undiscounted, F7-0-1), build columns per vintage, survival by technical life,
@@ -1775,6 +1777,17 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
   hour has primary class `CAPACITY_RENT` or flag `DEGENERATE`, never a sub-tag without a basis; UCAP − Req $<-tol_q$ is UNEXPLAINED.
 - Open (gate review): under `multi`, $N\ge2$, a candidate with nonzero $K^0$ in `existing_by_year` would be credited twice (K column and
   RHS); the same pattern may exist in `gen_max`. No case has it; a loader rule "candidate $K^0=0$" is proposed.
+
+#### 7.9.7 F-0.8 amendment 5 (G7-11 spec trace, DECISIONS 117; wording only, no code, LP, schema or version change)
+1. *Storage ELCC class (§7.9.1).* The duration rule ("existing storage class from $E^0/P^0$ rounded down to 4/6/8/10 h") is a
+   data-preparation rule applied upstream when `resources.elcc_class` is filled; the loader reads `elcc_class` and does not derive
+   or check it. A unit shorter than the smallest class (RTS-GMLC `313_storage_1`, 3 h) takes a case-defined class with
+   `method = assumed` in `elcc.csv` (as `rts_gmlc_x_my_prm`).
+2. *Candidate $K^0$ under `multi` (§7.9.6 open item).* Confirmed by the G7-11 trace (F7-11-1): with $N\ge2$ the code keeps a
+   candidate's $K^0_{r,y}$ both in `cap_acc` and in the RHS of the hourly capacity rows (`gen_max`, `st_pwr`, `st_emax`) and of
+   `prm[y]`, whereas §7.0.3 / §7.9.2 credit it once; no health check sees it. No case has it. The fix item G7-11-fix1 adds, in one
+   commit with its spec line in §7.0.8, the loader rule "candidate rows of `existing_by_year` need `k0_mw = 0` and `e0_mwh` 0 or
+   blank" (as resources.csv already requires for a single year).
 
 ---
 

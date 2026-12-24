@@ -455,3 +455,12 @@ Presolve off:
   restriction (DECISIONS 101(3)) is lifted.
 - Finding in the G7-8 judge: `g7_8_judge.q_lines` requires leading blanks on Q3 table rows and matches none, so the D7-7 judge
   never compared the Q3 rows. The D7-7 new-MW-by-tech full-precision check covers the same quantities. `g79_judge.py` parses Q3 itself.
+
+### G7-10a D7-4 `_lcstor` X0 / D7-5 / D7-6 (judge job of run 51564821965, read by G7-11 session 2026-12-24)
+- D7-4 route: full `rts_gmlc_x_lcstor` X0 solved with presolve on (2,268 s solve, 3.14 GiB, health pass); IPM route not needed.
+  Judged on the full case: Q3g, Q2 (2.6e-3), Q3, Q15 (0.0042), Q16 (6.0e-6), Q17r (ratio 0.004), Q18 **PASS**.
+  **Q19 FAIL** as worded: new 4 h batteries `x_r1` / `x_r3` swap their zone split between X(16) and X0 (revenue rel 1.55 / 0.67;
+  system battery_4h 382 vs 387 MW, 1,528 vs 1,549 MWh); existing `313_storage_1` passes. **Q20 FAIL**: gas_ct (R−C)/C = −0.214.
+  Fallback `_lcstor_1z` (information): X0 204 s; Q2–Q18 pass; Q20 −0.2135 (so not the zone split); Q19 fails only on existing storage cycles 0.12.
+  Spec-trace reading: DECISIONS 117 (Q19/Q20 → gate-review owner questions; DECISIONS 101(3) restrictions stay).
+- D7-5 PASS (`_hgas` median k4/k0 0.87 presolve, 1.09 IPM). D7-6 peak RSS ≤ 3.14 GiB on every G7-10a job PASS.

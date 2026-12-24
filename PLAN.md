@@ -103,7 +103,10 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-10a Builder [Sonnet], Actions: D7-4 `_lcstor` X0 (presolve → IPM → `_lcstor_1z` route), D7-5 `_hgas` timing (≥ 3 samples).
 - [x] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
   performance + complexity ledger rows `my.mode`, `ra.prm`.
-- [~] G7-11 Formulation lead [Opus]: spec trace `reports/gate-7-spec-trace.md` (A1–A10 for both blocks). (claimed 2026-12-24T11:11Z)
+- [x] G7-11 Formulation lead [Opus]: spec trace `reports/gate-7-spec-trace.md` (A1–A10 for both blocks).
+- [ ] G7-11-fix1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding F7-11-1, DECISIONS 90/117, not a feature): loader
+  rule — candidate rows of `existing_by_year` need `k0_mw = 0` and `e0_mwh` 0/blank (K0 double-counted under `multi`, N ≥ 2), §7.0.8 spec
+  line same commit; verifier writes the T7c K0 = 50 toy as a load-error test from the spec. Fast tier green.
 - [ ] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
@@ -228,3 +231,10 @@ health pass, Z equal ≤ 1e-11): IPM presolve on 133 s / 0.46 GiB, presolve off 
 Also read: **G7-8f nodal X(12) re-run passes** (run 51555571701: UNEXPLAINED 0, health warn = `ts.fit` only, 4,012 s, 1.0 GiB); **`_lcstor_1z`
 X0 solved** with presolve in 204 s (2.97 GiB, health pass); full `_lcstor` X0 still running. **Next gate item: G7-11** (Opus spec trace); the
 next session also reads the judge logs of runs 51564821965 (D7-4) and 51566029986 (C7-2, D7-6) and fills the "pending" ledger cells.
+
+**2026-12-24 G7-11 done (scheduled burst):** `reports/gate-7-spec-trace.md` — both blocks MATCH A1–A10 except **F7-11-1** (latent A4 mismatch:
+a candidate's nonzero K0 under `multi`, N ≥ 2, is counted twice, in `cap_acc`/K and on the capacity/`prm` RHS; no repo case has it, health
+passes silently) → fix item **G7-11-fix1**. F-0.8 amendment 5 (§7.9.7 wording, storage class rule). Carried items closed (DECISIONS 117):
+`_nodal` presolve-off revenue_identity = tolerance; `q_lines` defect confirmed (D7-7 verdict unchanged); banner ok; judge readings faithful.
+D7-4 read (run 51564821965): `_lcstor` X0 solved (2,268 s); Q2–Q18 pass; **Q19 and Q20 (−0.214) fail** → gate-review owner questions, DECISIONS
+101(3) restrictions stay. Still pending: C7-2 N_y 4/6 jobs of run 51566029986 (fill "pending" ledger cells). **Next gate item: G7-11-fix1**, then G7-12.

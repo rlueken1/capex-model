@@ -786,3 +786,7 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-24 10:44 UTC (scheduled, burst (owner 2026-12-23)) G7-10b builder subagent (Sonnet) on `gate-7`: stress workflow `gate7-g710b.yml` + judge,
   ledger rows `my.mode`/`ra.prm`; run 51566029986 (N_y=1: IPM 133 s, simplex 429 s, 0.46 GiB; N_y 2/4/6 running). Read: G7-8f nodal X(12) re-run passes
   (UNEXPLAINED 0); `_lcstor_1z` X0 204 s. No tested code changed (ledger tests 22 passed). Owner: nothing blocking.
+- 2026-12-24 11:25 UTC (scheduled, burst (owner 2026-12-23)) G7-11 formulation-lead subagent (Opus) on `gate-7`: `reports/gate-7-spec-trace.md`;
+  A1–A10 MATCH for `my.*` and `ra.prm` except latent F7-11-1 (candidate K0 double-counted under `multi`) → item G7-11-fix1; F-0.8 amendment 5
+  (wording); DECISIONS 117. Read D7-4 (run 51564821965): `_lcstor` X0 2,268 s, Q2–Q18 pass, Q19/Q20 (−0.214) FAIL → gate-review owner questions.
+  G7 tests 207 passed (no src change). Owner: nothing blocking.
