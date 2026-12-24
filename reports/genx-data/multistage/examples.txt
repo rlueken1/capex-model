@@ -1,0 +1,12 @@
+GenX clone HEAD (workflow run 51661618764, repo sha 35b4adf042ac351a24b0ea392f0fd91d1ed9ad88); directories under example_systems/:
+  10_IEEE_9_bus_DC_OPF
+  11_three_zones_w_allam_cycle_lox
+  1_three_zones
+  2_three_zones_w_electrolyzer
+  3_three_zones_w_co2_capture
+  4_three_zones_w_policies_slack
+  5_three_zones_w_piecewise_fuel
+  6_three_zones_w_multistage   <-- multi_stage_settings.yml present
+  7_three_zones_w_colocated_VRE_storage
+  8_three_zones_w_colocated_VRE_storage_electrolyzers
+  9_three_zones_w_retrofit
