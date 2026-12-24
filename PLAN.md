@@ -118,9 +118,9 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P31 Data lead [Sonnet], branch `prep`: provenance clean-up — cite (WebSearch, free public sources) every "recalled — verify"
   value: P15 X7–X9 knobs, the `_hgas` 2022 Henry Hub mean, GitHub runner sizes; script lists blank/`verify` provenance cells over
   every `cases/*/`; values unchanged (a cited value > 10% off → "Needs owner") → `reports/drafts/provenance-audit-5b.md`.
-- [~] P33 Verifier [Haiku], branch `prep`: read the judge job of C7-2 run 51566029986 (`gh api .../runs/51566029986/jobs`, then the
+- [ ] P33 Verifier [Haiku], branch `prep`: read the judge job of C7-2 run 51566029986 (`gh api .../runs/51566029986/jobs`, then the
   judge log): record N_y = 6 solve / health / RSS, fitted b over {1,2,4,6} and {2,4,6}, and the C7-2 verdict as a draft addendum
-  `reports/drafts/g7-c72-judge.md` (numbers only from the log; no gate-branch edits except this tick). Condition of gate-7 review item (4). (claimed 2026-12-24T12:42Z)
+  `reports/drafts/g7-c72-judge.md` (numbers only from the log; no gate-branch edits except this tick). Condition of gate-7 review item (4).
 - [ ] P34 Formulation lead [Opus], branch `prep`: Gate 8 criteria pre-draft outline `docs/drafts/gate-8-outline.md` (draft only, not
   `docs/gates/`): foresight modes, `my.ts=per_year`, GenX multi-stage; plus the Gate 7 carries F7-R-1 (N_y = 4 solve ≤ 30 min or root
   cause), F7-R-2 (Q20 storage-heavy + alternate year), F7-R-3 (Q19 by tech at system level), each with a proposed tolerance [P].

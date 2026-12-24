@@ -797,3 +797,5 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   list (DECISIONS 119), recommends pass with findings → **STATUS: AWAITING_OWNER_REVIEW**. C7-2: N_y=4 IPM 3,040 s > 30 min budget (b over {2,4} 1.000;
   N_y=6 + judge pending, prep P33). Q19/Q20 `_lcstor` fail → restrictions stay. No tests run (docs only). Owner: gate review decision list.
   2026-12-24 (same run) CI fix: G7-12 ledger rows used thousands separators (ledger parse test failed on b0fb374); stripped, test_g4_ledger_rows 22 pass.
+- 2026-12-24 12:44 UTC (scheduled) skipped: nothing claimable. STATUS AWAITING_OWNER_REVIEW; P33 claimed then released — C7-2 run 51566029986
+  still in progress (job y6_ipm running since 10:30Z, cap 340 min; judge job not started), so no judge log to read; P34 needs P33. No tests run.
