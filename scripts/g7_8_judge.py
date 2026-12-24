@@ -437,7 +437,7 @@ def q_lines(text: str) -> dict[str, str]:
         m = re.match(r"(Q2|Q15|Q16|Q17r|Q18|Q3g|Q3)\b", line.strip())
         if m:
             out[m.group(1)] = line.strip()
-        row = re.match(r"\s+(\w+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+(True|False)", line)
+        row = re.match(r"\s*(\w+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+([\d.]+)\s+([\d.]+)\s+(True|False)\b", line)
         if row:
             out[f"Q3 {row.group(1)}"] = line.strip()
     return out
