@@ -22,7 +22,7 @@ MS, MYOPIC = CASES / "genx_3zone_ms", CASES / "genx_3zone_ms_myopic"
 SETTINGS = REPO / "reports/genx-data/multistage/source/6_three_zones_w_multistage/settings/multi_stage_settings.yml"
 PROV = ["source_id", "vintage", "retrieved", "method", "basis", "confidence"]
 
-pytestmark = pytest.mark.skipif(not (MS / "case.yaml").exists(), reason="cases/genx_3zone_ms not converted yet (genx-multistage.yml)")
+pytestmark = pytest.mark.skipif(not (MS / "case.yaml").exists(), reason="Gate 8 (G8-7): cases/genx_3zone_ms not converted yet (genx-multistage.yml)")
 
 
 def man(case: Path) -> dict:
