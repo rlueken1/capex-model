@@ -104,7 +104,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
   performance + complexity ledger rows `my.mode`, `ra.prm`.
 - [x] G7-11 Formulation lead [Opus]: spec trace `reports/gate-7-spec-trace.md` (A1–A10 for both blocks).
-- [ ] G7-11-fix1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding F7-11-1, DECISIONS 90/117, not a feature): loader
+- [~] G7-11-fix1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding F7-11-1, DECISIONS 90/117, not a feature): loader (claimed 2026-12-24T11:22Z)
   rule — candidate rows of `existing_by_year` need `k0_mw = 0` and `e0_mwh` 0/blank (K0 double-counted under `multi`, N ≥ 2), §7.0.8 spec
   line same commit; verifier writes the T7c K0 = 50 toy as a load-error test from the spec. Fast tier green.
 - [ ] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
