@@ -1,0 +1,6 @@
+NumStages: 3
+StageLengths: [10, 10, 10]
+WACC: 0.045
+ConvergenceTolerance: 0.0001
+Myopic: 1
+WriteIntermittentOutputs: 0
