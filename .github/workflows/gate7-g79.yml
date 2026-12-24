@@ -1,0 +1,81 @@
+# G7-9 (verifier), docs/gates/gate-7.md section 5 D7-2 (Q20) and D7-3 (robustness). Nothing is committed from Actions.
+# q20: no solve; judges the stored G7-8 runs (presolve on: run 51544367252; presolve off: control run 51545730673 with the
+#      stored Gate 5b X0, run 49195210269).
+# robust: X0, X(16) k = 4 and FY(16) of generated load variants (scripts/g7/make_robust_variant.py), judged in the same job.
+name: gate7-g79
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gate-7]
+    paths: [".github/workflows/gate7-g79.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  CASES: "rts_gmlc_x rts_gmlc_x_ret rts_gmlc_x_hgas rts_gmlc_x_green rts_gmlc_x_green_cp"
+  X16: "--switch ts.mode=clustered --switch ts.n_periods=16 --switch ts.shoulder.k=4 --switch ts.shoulder.hours=100"
+  FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all"
+
+jobs:
+  q20:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Q20 on the stored G7-8 runs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51544367252 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/on" -p 'g78-d77-*'
+          gh run download 51544367252 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/onx0" -p 'g78-x0-*'
+          gh run download 51545730673 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/off" -p 'g78-ctl-*'
+          gh run download 49195210269 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/offx0" -p 'gate5b-x0-*'
+          python scripts/gate5b/assemble_roots.py --k 4 "$RUNNER_TEMP/roots/on" "$RUNNER_TEMP/on" "$RUNNER_TEMP/onx0"
+          python scripts/gate5b/assemble_roots.py --k 4 "$RUNNER_TEMP/roots/off" "$RUNNER_TEMP/off" "$RUNNER_TEMP/offx0"
+          for s in on off; do
+            { echo "## D7-2 Q20, presolve $s"; echo; python scripts/g7/g79_judge.py q20 "$RUNNER_TEMP/roots/$s" $CASES; echo; } \
+              | tee -a "$RUNNER_TEMP/q20.md"
+          done
+          cat "$RUNNER_TEMP/q20.md" >> "$GITHUB_STEP_SUMMARY"
+
+  robust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [rts_gmlc_x, rts_gmlc_x_green_cp]
+        kind: [stress, altyear]
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: X(16), FY(16), X0 of the variant, then judge
+        shell: bash
+        run: |
+          v="_g7_rob_${{ matrix.case }}_${{ matrix.kind }}"
+          r="$RUNNER_TEMP/roots/$v"; o="$RUNNER_TEMP/out"; mkdir -p "$r"
+          python scripts/g7/make_robust_variant.py "${{ matrix.case }}" "${{ matrix.kind }}" | tee "$RUNNER_TEMP/variant.txt"
+          python scripts/gate5b_run.py run "$v" --label X16 --out "$r" $X16
+          python scripts/gate5b_run.py run "$v" --label FY16 --out "$r" $FULL --fixed-fleet "$r/X16"
+          python scripts/gate5b_run.py run "$v" --label X0 --out "$r" $FULL
+          { echo "## D7-3 ${{ matrix.case }} ${{ matrix.kind }}"; cat "$RUNNER_TEMP/variant.txt"; echo
+            python scripts/g7/g79_judge.py robust "$RUNNER_TEMP/roots" "$v"
+            echo; echo "Q20 on this variant (reported only, not a D7-3 criterion):"; echo
+            python scripts/g7/g79_judge.py q20 "$RUNNER_TEMP/roots" "$v"; } | tee "$RUNNER_TEMP/robust.md"
+          cat "$RUNNER_TEMP/robust.md" >> "$GITHUB_STEP_SUMMARY"
