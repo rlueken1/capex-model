@@ -173,7 +173,7 @@ jobs:
       - name: Run GenX multi-stage (HiGHS)
         shell: bash
         run: |
-          julia --project="$RUNNER_TEMP/genx" scripts/genx_crosscheck/run_genx.jl "$RUNNER_TEMP/gxcase" 2>&1 | tee "$RUNNER_TEMP/gxcase/genx_log.txt" | { grep -E "Upper Bound|Lower Bound|Iteration Number|Convergence|Running stage|GenX done|rror|Time elapsed" || true; } | tail -n 400
+          julia --project="$RUNNER_TEMP/genx" scripts/genx_multistage/run_genx_ms.jl "$RUNNER_TEMP/gxcase" 2>&1 | tee "$RUNNER_TEMP/gxcase/genx_log.txt" | { grep -E "Upper Bound|Lower Bound|Iteration Number|Convergence|Running stage|GenX done|rror|wrapping|dump_duals" || true; } | tail -n 400
       - name: Summarize into reports/genx-data/multistage/<mode>
         if: always()
         run: |
@@ -182,7 +182,7 @@ jobs:
           echo "MODE_DIR=$MODE_DIR" >> "$GITHUB_ENV"
           python scripts/genx_multistage/summarize_ms.py "$RUNNER_TEMP/gxcase" "$OUT/$MODE_DIR" --mode "$MODE" --ours "$RUNNER_TEMP/ours" \
             --run-id "$GITHUB_RUN_ID" --sha "$GITHUB_SHA"
-          grep -E "Upper Bound|Lower Bound|Iteration Number|Convergence|Running stage|GenX done|rror" "$RUNNER_TEMP/gxcase/genx_log.txt" | tail -n 300 > "$OUT/$MODE_DIR/genx_log_tail.txt" 2>/dev/null || true
+          grep -E "Upper Bound|Lower Bound|Iteration Number|Convergence|Running stage|GenX done|rror|wrapping|dump_duals" "$RUNNER_TEMP/gxcase/genx_log.txt" | tail -n 300 > "$OUT/$MODE_DIR/genx_log_tail.txt" 2>/dev/null || true
           tail -n 60 "$RUNNER_TEMP/gxcase/genx_log.txt" >> "$OUT/$MODE_DIR/genx_log_tail.txt" 2>/dev/null || true
           cat "$OUT/$MODE_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7

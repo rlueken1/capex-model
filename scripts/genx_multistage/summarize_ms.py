@@ -10,7 +10,9 @@ stats_multi_stage.csv = DDP bounds per iteration, ...), the generated settings a
 when given. Writes four listed-number tables and summary.md:
   objective_by_stage.csv   GenX cTotal and cost parts per stage (as GenX writes them, $)
   capacity_by_stage.csv    end capacity MW / MWh per resource, zone and stage
-  prices_by_stage.csv      weighted mean price per zone and stage ($/MWh as GenX writes it; see conventions.md row 8)
+  prices_by_stage.csv      time-weighted mean price per zone and stage, $/MWh, from the power-balance duals that
+                           run_genx_ms.jl saves (GenX writes no prices.csv in multi-stage mode; conventions.md row 11);
+                           hourly values in genx_results/results_p<k>/prices_from_duals.csv
   ddp_bounds.csv           perfect only: iteration, upper and lower bound, relative gap (GenX objective units) and the same in $
 Numbers are listed only; the judgement against gate-8.md section 6 is G8-9 (verifier).
 """
@@ -90,14 +92,22 @@ def main(argv=None) -> int:
                 keep = [x for x in ("Resource", "Zone", "StartCap", "RetCap", "NewCap", "EndCap", "StartEnergyCap", "RetEnergyCap",
                                     "NewEnergyCap", "EndEnergyCap") if x in cp.columns]
                 cap += [dict(stage=k, year=year, **{x: r[x] for x in keep}) for _, r in cp.iterrows() if str(r["Resource"]) != "Total"]
-                pr = pd.read_csv(d / "prices.csv")
-                tw = pd.read_csv(d / "time_weights.csv") if (d / "time_weights.csv").exists() else None
-                zc = [x for x in pr.columns if x != "Zone"]
-                wts = tw["Weight"].to_numpy(float) if tw is not None and len(tw) == len(pr) else None
-                for z in zc:
-                    v = pr[z].to_numpy(float)
-                    price.append(dict(stage=k, year=year, zone=z, mean_price=float((v * wts).sum() / wts.sum()) if wts is not None else float(v.mean()),
-                                      weighted=wts is not None, max_price=float(v.max())))
+                # GenX v0.4.5 writes no prices.csv in multi-stage mode: prices come from the power-balance duals saved by
+                # run_genx_ms.jl. $/MWh = dual x S / (omega x M); S = 1000 under ParameterScale 1, M = objective multiplier.
+                du = pd.read_csv(d / "power_balance_duals.csv")
+                meta = dict(line.split(" ", 1) for line in (d / "power_balance_duals_meta.txt").read_text().splitlines() if " " in line)
+                scale = 1000.0 if float(meta.get("ParameterScale", 0)) == 1 else 1.0
+                mult = float(meta["objective_multiplier"])
+                om = du["omega"].to_numpy(float)
+                pt = pd.DataFrame({"t": du["t"], "omega_h": om})
+                for z in [c for c in du.columns if c.startswith("dual_z")]:
+                    v = du[z].to_numpy(float) * scale / (om * mult)
+                    pt[z.replace("dual_", "price_")] = v
+                    price.append(dict(stage=k, year=year, zone=z.replace("dual_", ""), mean_price_usd_mwh=float((v * om).sum() / om.sum()),
+                                      max_price_usd_mwh=float(v.max()), hours=float(om.sum()), objective_multiplier=mult, dual_scale=scale))
+                pt.to_csv(rep / "genx_results" / d.name / "prices_from_duals.csv", index=False, lineterminator="\n")
+                for f in ("power_balance_duals.csv", "power_balance_duals_meta.txt"):
+                    shutil.copy2(d / f, rep / "genx_results" / d.name / f)
             except Exception as e:  # noqa: BLE001 -- report, never fail the summary
                 lines += [f"(stage {k}: could not read a result table: {e})"]
         tables = {"objective_by_stage.csv": pd.DataFrame(obj), "capacity_by_stage.csv": pd.DataFrame(cap),
@@ -126,7 +136,8 @@ def main(argv=None) -> int:
                     lines += ["## GenX end energy capacity by stage (MWh)",
                               md(e.pivot_table(index=["Resource", "Zone"], columns="stage", values="EndEnergyCap", sort=False).reset_index()), ""]
         if price:
-            lines += ["## GenX mean price by stage and zone (as written by GenX; DDP stages carry the stage discounting, conventions.md row 8)",
+            lines += ["## GenX time-weighted mean price by stage and zone ($/MWh; from the power-balance duals saved by run_genx_ms.jl, "
+                      "divided by the stage's objective multiplier: 1 myopic, DF x OPEXMULT in DDP; conventions.md row 11)",
                       md(tables["prices_by_stage.csv"]), ""]
         if "ddp_bounds.csv" in tables and len(tables["ddp_bounds.csv"]):
             s = tables["ddp_bounds.csv"]
