@@ -159,7 +159,7 @@ def main(argv=None) -> int:
                 lines += [f"### {f}", md(pd.read_csv(a.ours / f), 80), ""]
         try:
             pv = pd.read_csv(a.ours / "pv_cost_by_year.csv")
-            lines += [f"our Z (sum of pv_usd) = {pv['pv_usd'].sum():.6f} $", ""]
+            lines += [f"our Z (pv_cost_by_year.csv, row total) = {float(pv.loc[pv['component'] == 'total', 'pv_usd'].iloc[0]):.6f} $", ""]
         except Exception:  # noqa: BLE001
             pass
     else:
