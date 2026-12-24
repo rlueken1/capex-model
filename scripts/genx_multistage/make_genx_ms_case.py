@@ -18,10 +18,10 @@ GENX_CLONE is a GenX.jl clone at the pinned tag (v0.4.5, commit c1000b9). OUT_DI
                                        GenX also removes lifetime retirement), Min_Power 0, ramps 1; Resource_multistage_data.csv
                                        (WACC, Capital_Recovery_Period, Lifetime) unchanged.
 Stage demand on our periods: load_by_year factor x the period demand when the case has no load_hourly_by_year table. With the
-table: --ours-demand CSV (year, zone, period_id, t, demand_mw exported from our run) if given; otherwise the stage's hours at the
-shared representative blocks, non-forced periods rescaled to the stage's annual energy with the model's own rule
-(capex.ts.profiles.factors, formulation 7.1.6). The rule used is recorded in the manifest (`stage_demand_rule`); G8-9 must
-confirm it equals what the F-0.9 loader builds.
+table: formulation F-0.9 section 7.0.12 item 4 (`my.ts = shared`), computed here from the case files -- the stage's hours at the
+shared representative blocks, non-forced periods rescaled with the per-year factor s_{z,y} (capex.ts.profiles.factors, the
+model's own 7.1.6 function), forced periods as they are. --ours-demand CSV (year, zone, period_id, t, demand_mw exported from our
+run) overrides it. The rule used is recorded in the manifest (`stage_demand_rule`); G8-9 confirms it against the G8-6 loader.
 A manifest (`crosscheck_manifest.json`) records periods, weights, every change and the sha256 of every written file.
 Deterministic; no network. GenX files are used as data only (DECISIONS 1).
 """
@@ -51,9 +51,9 @@ HOURS = 72
 def stage_demand(case, ms_dir: Path, man: dict, years: list[int], ours_demand: Path | None) -> tuple[np.ndarray, str]:
     """(Y, Z, P, T) MW on the shared periods, and the rule used."""
     zones, P, T = list(case.zones), len(case.periods), HOURS
-    lam = pd.read_csv(ms_dir / man["tables"]["load_by_year"]["file"]).set_index(["zone", "year"])["load_factor"]
-    out = np.stack([np.stack([float(lam[(z, y)]) * case.demand[i] for i, z in enumerate(zones)]) for y in years])
     if "load_hourly_by_year" not in man["tables"]:
+        lam = pd.read_csv(ms_dir / man["tables"]["load_by_year"]["file"]).set_index(["zone", "year"])["load_factor"]
+        out = np.stack([np.stack([float(lam[(z, y)]) * case.demand[i] for i, z in enumerate(zones)]) for y in years])
         return out, "load_by_year factor x shared-period demand (formulation 7.0.4)"
     if ours_demand is not None:
         df = pd.read_csv(ours_demand)
@@ -65,6 +65,8 @@ def stage_demand(case, ms_dir: Path, man: dict, years: list[int], ours_demand: P
             raise SystemExit(f"{ours_demand}: does not cover every year x zone x period x t")
         return out, f"our run's per-year period demand, read from {ours_demand.name}"
     hourly = pd.read_csv(ms_dir / man["tables"]["load_hourly_by_year"]["file"])
+    if "hour" not in hourly.columns:                       # F-0.9 key (zone, year, period_id, t) -> hour of the source year
+        hourly = hourly.assign(hour=(hourly["period_id"].str[1:].astype(int) - 1) * T + hourly["t"], load_mw=hourly["demand_mw"])
     rep = np.asarray(case.ts.rep_block, int)
     forced = case.ts.periods["rep_kind"].eq("forced").to_numpy()
     w = np.asarray(case.w, float)
@@ -78,8 +80,8 @@ def stage_demand(case, ms_dir: Path, man: dict, years: list[int], ours_demand: P
             out[k, i] = s[: n_full * T].reshape(n_full, T)[rep]
         f = factors(np.array([hourly[(hourly["year"] == y) & (hourly["zone"] == z)]["load_mw"].sum() for z in zones]), out[k], w, forced)
         out[k][:, ~forced] *= f[:, None, None]
-    return out, ("FALLBACK (not our loader): stage hours of load_hourly_by_year at the shared representative blocks, non-forced periods "
-                 "rescaled to the stage's annual energy (capex.ts.profiles.factors, formulation 7.1.6); confirm against F-0.9 7.0.12")
+    return out, ("formulation F-0.9 7.0.12 item 4 (my.ts = shared), computed in make_genx_ms_case.py: stage hours of load_hourly_by_year "
+                 "at the shared representative blocks, non-forced periods x s_{z,y} (capex.ts.profiles.factors), forced periods as they are")
 
 
 def build(clone: Path, out: Path, ms_dir: Path, mode: str, tol: float, can_retire: int, ours_demand: Path | None) -> dict:

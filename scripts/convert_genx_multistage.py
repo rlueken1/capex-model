@@ -17,8 +17,9 @@ hash-pinned, after this script has checked value by value that the multi-stage e
                             horizon: GenX applies lifetime retirement only to Can_Retire = 1 resources, and the matched setting is
                             Can_Retire = 0, conventions.md row 5)
   existing_by_year.csv      greenfield: 0 for every resource and year
-  load_by_year.csv          stage demand / base demand when that is one factor per zone, else 1.0 and
-  load_hourly_by_year.csv   the stage's 8,760 hourly values (F-0.9 section 7.0.12; then the case needs formulation F-0.9)
+  load_by_year.csv          stage demand / base demand when that is one factor per zone in every stage (case stays F-0.8); else
+  load_hourly_by_year.csv.gz  the stages' 8,760 hourly values on the source periods (key zone, year, period_id, t; F-0.9 section
+                            7.0.12 item 4; replaces load_by_year.csv; the case then needs formulation F-0.9, i.e. G8-6)
   fuel_by_year.csv          1.0 (the stages' Fuels_data.csv are equal, checked)
   candidate_by_vintage.csv  cfix_override per vintage (see below)
 Model years = stage starts (2021, 2031, 2041: calendar labels assumed, as the 2021 label of genx_3zone), spans = stage lengths,
@@ -254,7 +255,12 @@ class MsConv:
                                  peak_hour=int(d.argmax()) + 1, energy_ratio_to_base=lam, min_hourly_ratio=float(ratio.min()),
                                  max_hourly_ratio=float(ratio.max()), scalar_multiple_of_base=scalar,
                                  hours_different_from_base=int((d != b).sum())))
-                hourly.append(pd.DataFrame(dict(year=self.years[p - 1], zone=z, hour=np.arange(1, HOURS + 1), load_mw=d)))
+                h0 = np.arange(HOURS)
+                hourly.append(pd.DataFrame(dict(
+                    zone=z, year=self.years[p - 1], period_id=[f"p{j + 1:03d}" for j in h0 // T], t=h0 % T + 1, demand_mw=d,
+                    **prov(f"published test-system value: GenX {EX}/inputs/inputs_p{p}/system/Demand_data.csv Demand_MW_z{n} (MW, "
+                           "hourly); GenX Time_Index h -> (period, t) by consecutive 72-h blocks, as load.csv (genx_3zone G3)",
+                           retrieved=self.retrieved))))
         self.stage_summary = pd.DataFrame(rows)
         self.hourly = pd.concat(hourly, ignore_index=True)
 
@@ -384,7 +390,7 @@ class MsConv:
                   "assumed", "low", "matched option of gate-8.md section 6: no endogenous retirement; GenX then has no lifetime "
                   "retirement either (constraints exist only for Can_Retire = 1), so capacity lives to the horizon end on both sides")
         hourly_txt = ("stage demand is not a scalar multiple of the base load in at least one zone: load_hourly_by_year.csv carries "
-                      "the stage hours (F-0.9 section 7.0.12), load_by_year is 1.0") if self.need_hourly else \
+                      "the stage hours (F-0.9 section 7.0.12 item 4) and replaces load_by_year") if self.need_hourly else \
                      "every stage demand is a scalar multiple of the base load: load_by_year carries the factor, no hourly table"
         self.note("MS6", "stage demand", "all zones", "stage_summary.csv", "observed", "high", hourly_txt)
         self.note("MS7", "stage differences dropped", "case", "CO2 cap by stage", "assumed", "low",
@@ -398,29 +404,18 @@ class MsConv:
             [dict(resource_id=r, year=y, k0_mw=0.0, e0_mwh=None, **prov(
                 f"published test-system value: GenX {EX} Existing_Cap_MW = 0 in every stage (greenfield)", retrieved=ret))
              for r in res["resource_id"] for y in years])}
-        lam_rows = []
-        for (z, p), (lam, scalar) in self.factor.items():
-            if self.need_hourly:
-                lam_rows.append(dict(zone=z, year=years[p - 1], load_factor=1.0, **prov(
-                    "assumed: 1.0 placeholder; the stage demand is read per hour from load_hourly_by_year.csv (F-0.9 section 7.0.12), "
-                    f"energy ratio to the base load {lam!r} for information", "assumed", "low", ret)))
-            else:
-                lam_rows.append(dict(zone=z, year=years[p - 1], load_factor=repr(lam), **prov(
-                    f"derived: stage-{p} Demand_data.csv / base load (cases/genx_3zone load.csv = stage 1), one factor per zone, exact "
-                    "to 1e-9 of the peak in every hour", "derived", "high", ret), est_level=1))
-        own["load_by_year"] = pd.DataFrame(sorted(lam_rows, key=lambda d: (list(ZONES.values()).index(d["zone"]), d["year"])))
+        if not self.need_hourly:
+            lam_rows = [dict(zone=z, year=years[p - 1], load_factor=repr(lam), **prov(
+                f"derived: stage-{p} Demand_data.csv / base load (cases/genx_3zone load.csv = stage 1), one factor per zone, exact "
+                "to 1e-9 of the peak in every hour", "derived", "high", ret), est_level=1) for (z, p), (lam, _) in self.factor.items()]
+            own["load_by_year"] = pd.DataFrame(sorted(lam_rows, key=lambda d: (list(ZONES.values()).index(d["zone"]), d["year"])))
         own["fuel_by_year"] = pd.DataFrame(
             [dict(fuel_hub=h, year=y, price_factor=1.0, **prov(
                 f"published test-system value: GenX {EX} Fuels_data.csv is byte-identical in every stage", retrieved=ret))
              for h in self.hubs for y in years])
         own["candidate_by_vintage"] = perfect
         if self.need_hourly:
-            own["load_hourly_by_year"] = self.hourly
-            own["load_hourly_by_year_meta"] = pd.DataFrame(
-                [dict(zone=z, year=years[p - 1], hours=HOURS, **prov(
-                    f"published test-system value: GenX {EX}/inputs/inputs_p{p}/system/Demand_data.csv Demand_MW_z{n} (MW, hourly, "
-                    "8,760 h); hour = GenX Time_Index = (period - 1) x 72 + t of the case's source blocks (genx_3zone G3)", retrieved=ret))
-                 for p in range(1, self.n + 1) for n, z in ZONES.items()])
+            own["load_hourly_by_year"] = self.hourly          # replaces load_by_year (exactly one of the two, 7.0.12 item 4)
 
         tables = {}
         for name, entry in base_manifest["tables"].items():
@@ -501,9 +496,9 @@ class MsConv:
         s = self.stage_summary
         lines = [f"| {r.stage} | {r.year} | {r.zone} | {r.annual_mwh / 1e6:.3f} | {r.peak_mw:,.0f} | {r.energy_ratio_to_base:.6f} | "
                  f"{r.min_hourly_ratio:.4f}-{r.max_hourly_ratio:.4f} | {r.scalar_multiple_of_base} |" for r in s.itertuples()]
-        load_txt = ("`load_hourly_by_year.csv.gz` (+ `_meta`) carries the stage hours (`year, zone, hour, load_mw`; hour 1..8760 = "
-                    "(period - 1) x 72 + t); `load_by_year` is 1.0. **Needs formulation F-0.9 (section 7.0.12): the case loads only "
-                    "after G8-6.**") if self.need_hourly else \
+        load_txt = ("`load_hourly_by_year.csv.gz` carries the stage hours on the source periods (key `zone, year, period_id, t`; F-0.9 "
+                    "section 7.0.12 item 4) and replaces `load_by_year.csv`. **Needs formulation F-0.9: the case loads only after "
+                    "G8-6.**") if self.need_hourly else \
                    "Every stage demand is one factor per zone times the base load: `load_by_year.csv` carries it; the case is F-0.8."
         return (f"# cases/{OUT.name} -- GenX multi-stage three-zone example, converted (G8-7)\n\n"
                 "Written by `python scripts/convert_genx_multistage.py GENX_CLONE` (deterministic; run in `genx-multistage.yml`, part "
