@@ -94,7 +94,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   trajectories with provenance (`assumed`, cited); F7-0-2 banner. Smoke: N_y = 2 fast check only (full runs are Actions, G7-8).
 - [x] G7-7b Data lead [Sonnet], branch `gate-7`: `scripts/gen_pjm_scale_synth.py` (seed fixed) + `cases/pjm_scale_synth_y1` (smallest
   variant, on the tab); N_y ∈ {2,4,6} generated in Actions only.
-- [ ] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs (both variants + collapse check, size bound) + ρ ± 2 pt + D7-7 PRM-off X-family
+- [~] G7-8 Verifier [Sonnet], Actions: C7-1 judged runs (both variants + collapse check, size bound) + ρ ± 2 pt + D7-7 PRM-off X-family (claimed 2026-12-24T08:11Z)
   regression; evidence A–C.
 - [ ] G7-9 Verifier [Sonnet], Actions: D7-2 Q20 on X-family; D7-3 robustness (`_x`, `_green_cp`; load ×1.05, alternate year).
 - [ ] G7-10a Builder [Sonnet], Actions: D7-4 `_lcstor` X0 (presolve → IPM → `_lcstor_1z` route), D7-5 `_hgas` timing (≥ 3 samples).
