@@ -1089,3 +1089,14 @@
     convention-independent cross-evaluation (GenX builds fixed in our LP ≤ 1e-3 Z). (6) Carries: F7-R-4 first item; F7-R-1 by
     solver options only or root cause + ruling; F7-R-2 Q20 re-judged, diagnosis on fail, restrictions stay; F7-R-3 Q19 by tech at
     system level; C7-P via prep P33. (7) P34 (Gate 8 outline) superseded by this draft; drop proposed (q15).
+
+122. **Owner, 2026-12-24 (live reply to the G8-0 run): Gate 8 criteria approved — "Approve"** = yes to all 15 questions of
+    `docs/gates/gate-8.md` §12, all as recommended. `gate-8.md` is frozen. (1) Scope as §1; no new accuracy feature for Q20 this gate.
+    (2) F7-R-4 FY/X0 baseline refresh under presolve on is the first item (G8-1) and the only baseline change. (3) F8-0-1..F8-0-5
+    accepted (fixed cost-0 vintage columns; regret by fixed-build PF LP, chain cross-check rel 1e-7, negative regret hard fail; window
+    truncation; optional `load_hourly_by_year.csv`; perpetuity: vintages alive at y_N pay forever). (4) Toys T8b–T8g added to T7f.
+    (5) `rts_gmlc_x_my_shift` [A]; X0^my in one 340-min Actions job, `_shift_1z` on time-out; `per_year` default-on only at ≥ 20 % Q16
+    regret cut or a failing Q turned to pass. (6) GenX: v0.4.5 multi-stage example, else `genx_3zone` in GenX multi-stage mode;
+    myopic per stage at Gate 6 tolerances, perfect by our Z inside the DDP bracket (GenX tol 1e-4), cross-evaluation ≤ 1e-3 Z.
+    (7) F7-R-1 by solver options only, else root cause + owner ruling; F7-R-2 Q20 at 0.15, diagnosis on fail, restrictions stay.
+    (8) Prep P34 dropped; work order G8-1 … G8-12 (gate-8.md §10) written into PLAN.md.

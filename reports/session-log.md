@@ -804,3 +804,4 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   (foresight myopic/rolling, per_year periods, perpetuity fix, C8-1/C8-2 RTS runs vs X0^my, GenX multi-stage, carries F7-R-1..4 + C7-P; toys
   T8b–g closed forms; F8-0-1..5). DECISIONS 121. **STATUS: AWAITING_OWNER_REVIEW** (15 yes/no questions, §12). No tests run (docs only).
   Owner: approve Gate 8 criteria.
+- 2026-12-24 19:03 UTC (owner live reply) Gate 8 criteria approved "Approve" (DECISIONS 122, yes to all 15); gate-8.md frozen; G8-1..G8-12 in PLAN, P34 dropped; STATUS IN_PROGRESS. No tests changed.

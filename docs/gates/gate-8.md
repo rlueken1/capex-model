@@ -1,7 +1,7 @@
 # Gate 8 — Foresight modes + per-year periods + GenX multi-stage + Gate 7 carry: exit criteria
 
-Status: **DRAFT for owner approval** (G8-0, formulation lead, Opus, 2026-12-24, scheduled). Once approved it is frozen —
-criteria do not move (docs/gates/README.md). Branch `gate-8` (from `gate-7`, DECISIONS 120(6)). Spec base: F-0.8 + amendments 1–5;
+Status: **APPROVED by owner 2026-12-24 (DECISIONS 122, "Approve": yes to all 15 §12 questions as recommended). Frozen** —
+criteria do not move (docs/gates/README.md). Drafted in G8-0 (formulation lead, Opus, 2026-12-24, scheduled). Branch `gate-8` (from `gate-7`, DECISIONS 120(6)). Spec base: F-0.8 + amendments 1–5;
 the Gate 8 blocks land as **F-0.9** (G8-2). Inputs: PLAN gate row 8, `docs/drafts/multi-year-design.md` §1.6–§1.7, §1.10(g), §3 T7f,
 §4 (O1–O12 approved, DECISIONS 43, 75(3)), formulation §7.0, Gate 7 carries (DECISIONS 120(2)–(5)). `docs/drafts/gate-8-outline.md`
 (prep P34) was not written before this item; this draft replaces it (P34 dropped, owner q15). Tags: **[P]** proposed tolerance, owner
