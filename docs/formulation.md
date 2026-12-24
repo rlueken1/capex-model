@@ -1,9 +1,22 @@
 # Formulation spec — capex-model
 
-Version: **F-0.7** (Gate 6, G6-1, 2026-12-12, DECISIONS 95; F-0.6 was G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
+Version: **F-0.8** (Gate 7, G7-2, 2026-12-24, DECISIONS 104; F-0.7 was G6-1, 2026-12-12, DECISIONS 95; F-0.6 was G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
 56–57; F-0.3 was G3-1, DECISIONS 48; F-0.2 was the Gate 0 patch W3, 2026-11-22; F-0.1 was W1).
 Status: F-0.5 + amendment 1 accepted at the Gate 5 sign-off (DECISIONS 80); the F-0.6 additions are judged at the Gate 5b
 review (criteria `docs/gates/gate-5b.md`, approved DECISIONS 79).
+F-0.8 changes (DECISIONS 104; gate-7.md §2–§3, approved DECISIONS 102): **two feature blocks, both default off.**
+(1) §7.0 **multi-year expansion** `my.*` (perfect foresight, shared periods, truncated tail): model years with discounted year
+multipliers $\omega_k$ (`capex.econ.pv_factor`, base year undiscounted, F7-0-1), build columns per vintage, survival by technical life,
+capacity-by-year columns with accounting rows `cap_acc[r,y]` when $N\ge2$ (F7-0-3), per-year rows and duals, PV zero profit per
+vintage, health family `my` (a)–(f) + `my.omega_ratio`, mutations M25–M27. (2) §7.9 **planning reserve margin** `ra.prm`
+(architecture-spec §B as approved): one hard row `prm[y]` per year, ELCC class × ICAP, `prm.precheck`, annual capacity price-setter
+`capacity_price.csv`, mutations M28–M29. (3) §0 contract rows, §8 hooks 16–17, §10 toys T7a–e, g, h, i, T7p, T7q; data-schema §3.7
+and §5; benchmarks Q20 (D7-2). (4) Spec findings resolved here (DECISIONS 104): F7-2-1 the architecture-spec mutation names M11/M12
+were already taken (§7.2, §7.1) → M28/M29; F7-2-2 `cap_acc` columns only for $N\ge2$, so `multi` with $N=1$ is the Gate 6 matrix;
+F7-2-3 T7h realised with the wind fleet by year (shared periods carry no per-year availability); F7-2-4 FOM by vintage, constant over
+life; an override is the whole annual fixed cost; F7-2-5 one load factor per zone-year (energy and peak alike); F7-2-6 `K` columns
+free so the `cap_acc` dual equals the PV rent exactly. (5) Versioning: `my.*` and `ra.prm` require case `formulation_version:
+F-0.8`; F-0.8 is a superset of F-0.7, and with `my.mode = single` and `ra.prm` off an F-0.8 case is A10-identical to F-0.7.
 F-0.7 changes (DECISIONS 95; gate-6.md §2–§3, approved DECISIONS 94): **one data-transform block, the LP form is unchanged**
 (no new variable, row, bound or objective term; builds stay continuous, DECISIONS 77). (1) §7.1.3a **peak-shoulder periods**
 `ts.shoulder` (A1): the $H$ highest system net-load hours are covered greedily by up to $k$ extra forced blocks ($w=1$,
@@ -174,6 +187,20 @@ Gate 3/4 code is refactored into this shape only if A10 stays green; it is not r
 | A8 | no hourly class; classes unchanged (shoulder periods only change which hours are modelled) |
 | A9 | hook 13 additions (`periods_meta.json` `shoulder`, `ts_fit.csv` `nl_tail_err_h`, `periods.csv` reason `shoulder`); mutations M23, M24 |
 | A10 | $k=0$: `periods.csv`, `block_map.csv`, LP fingerprint and every canonical output byte-identical to the same case at F-0.6 / Gate 5b (version and git fields masked) on every X-family case, C(n\*) and T6a–i |
+
+**Gate 7 blocks against the contract** (F-0.8; the G7-11 spec trace checks code against this list):
+| Item | `my.*` (§7.0) | `ra.prm` (§7.9) |
+|---|---|---|
+| A1 | `my.mode` default `single`; sub-keys `my.years`, `my.tail_years`, `my.discount_rate`, `my.eoh`, `my.foresight`, `my.ts` valid only with `multi`; F-0.8 inputs | `ra.prm` default `off`; F-0.8 input |
+| A2 | `existing_by_year.csv`, `load_by_year.csv`, `fuel_by_year.csv`, `candidate_by_vintage.csv`; `resources.tech_life_yr` | `elcc.csv`, `ra_requirement.csv`; `resources.elcc_class` |
+| A3 | build columns per vintage (replace `x`, `xP`, `xE` in place); `K`, `P`, `E` per candidate-year (free, $N\ge2$) | none |
+| A4 | every row family indexed by $y$ ($W=\omega_yw_p$ hourly); `cap_acc[r,y]` ($W=\omega_y$; H2 via the year columns) | `prm[y]` ($\ge$, $W=\omega_y$; H2: reads the capacity expressions) |
+| A5 | $c_{r,v}$ (PVA, $\Omega$); hourly terms × $\omega_k$; objective by year (`pv_cost_by_year.csv`) | none |
+| A6 | §7.0.6 (per-year $\pi$, $\mu$; `cap_acc` = PV rent) | §7.9.3 ($\kappa_y=S\tilde y/\omega_y$) |
+| A7 | `my.weights`, `my.omega`, `my.capacity`, `my.zero_profit`, `my.decomposition`, `storage.no_interyear`, `my.omega_ratio` | `prm.precheck`, `prm.recompute`, `prm.zero_profit`, `capacity_price.unexplained` |
+| A8 | no hourly class; §4 per year, `UNEXPLAINED` = 0 every year | no hourly class; annual `capacity_price.csv` classes |
+| A9 | hook 16; `builds.csv`, `capacity_by_year.csv`, `existing_by_year.csv`, `pv_cost_by_year.csv`, `year` keys; M25–M27 | hook 17; `capacity_price.csv`, `capacity_mix.csv`, rents `ucap_mw`/`cap_rev`; M28, M29 |
+| A10 | `single` = F-0.7 goldens (T7a); `multi` $N=1$ = same matrix, $Z$ bit-identical | off = F-0.7 goldens; inert test `T7p_inert` |
 
 ---
 
@@ -763,10 +790,138 @@ and only warns; rule (c) still forbids it, and the builder must not rely on this
 
 ---
 
-## 7. Gate 5–16 extensions (§7.1–§7.2 and §7.4a full spec; the rest sketch)
+## 7. Gate 5–16 extensions (§7.0–§7.2, §7.4a and §7.9 full spec; the rest sketch)
 
 Each sketch item: equations at sketch level, ablation switch (config key), accuracy risk (⚠). Gate numbers are those of
 DECISIONS 43 (renumbered at F-0.5; the sketches were written under the old numbers 7–14).
+
+### 7.0 Multi-year expansion, perfect foresight (Gate 7; full spec F-0.8, DECISIONS 104) — `my.*`
+Settled inputs: DECISIONS 43, 75(3) (design `docs/drafts/multi-year-design.md` O1–O12), 102 (gate-7.md approved; F7-0-1..3).
+Nothing here changes the LP when `my.mode = single` (§7.0.10). Builds stay continuous (DECISIONS 77). Foresight modes,
+`my.ts = per_year` and a judged `perpetuity` tail are Gate 8.
+
+#### 7.0.1 Switches
+| Key | Values (default) | Meaning |
+|---|---|---|
+| `my.mode` | `single` \| `multi` (`single`) | `single` = the Gate 6 LP (off state) |
+| `my.years` | list of int, strictly increasing, $N\ge1$ | model years $y_1<\dots<y_N$; required with `multi` |
+| `my.tail_years` | int ≥ 1 (default $\Delta_{N-1}$; default 1 when $N=1$) | span $\Delta_N$ of the last model year |
+| `my.discount_rate` | float in $(-1,1)$, real (required with `multi`) | $\rho$; a nominal value is not accepted (convert upstream, §5.1) |
+| `my.eoh` | `truncate` \| `perpetuity` (`truncate`) | end-of-horizon rule (§7.0.5); `perpetuity` with $\rho\le0$ is a `DataError` |
+| `my.foresight` | `perfect` (only value in F-0.8) | – |
+| `my.ts` | `shared` (only value in F-0.8) | one period set for every year (§7.0.4) |
+Every `my.*` key other than `my.mode` is a `DataError` unless `my.mode = multi` (sub-switch rule, A1). All `my.*` keys require
+case `formulation_version: F-0.8` (§7.1.11 rule; `DataError` naming the key otherwise).
+
+#### 7.0.2 Years, spans, discounting (F7-0-1)
+- Spans $\Delta_k=y_{k+1}-y_k$ ($k<N$), $\Delta_N$ = `my.tail_years`; $S_k=\{y_k,\dots,y_k+\Delta_k-1\}$; horizon end $T^{end}=y_N+\Delta_N-1$.
+- Discount factor of calendar year $\tau$ (base year undiscounted; owner q3, DECISIONS 102(3)): $\text{DF}(\tau)=(1+\rho)^{-(\tau-y_1)}$.
+- **`capex.econ.pv_factor(rho, start, span, base)`** $=\sum_{\tau=start}^{start+span-1}(1+\rho)^{-(\tau-base)}$, evaluated as an explicit
+  left-to-right sum over $\tau$ starting from 0.0 (so `pv_factor(rho, y1, 1, y1)` is exactly 1.0). It lives in `capex/econ.py` next to
+  `annualize`; the static "no annuity math elsewhere" check (§5.1) covers it. No other module computes a discount factor.
+- Year multiplier $\omega_k=$ `pv_factor`$(\rho,y_k,\Delta_k,y_1)$; closed form (used only by check (b)):
+  $\omega_k=\text{DF}(y_k)\,\frac{1-(1+\rho)^{-\Delta_k}}{1-(1+\rho)^{-1}}$, and $\omega_k=\Delta_k$ at $\rho=0$.
+- Under `perpetuity` the last multiplier is $\omega_N=\text{DF}(y_N)(1+\rho)/\rho$ and $T^{end}=\infty$ (reported only, §7.0.5).
+- $\rho$ (system time preference) is separate from each technology's financing WACC $r$ inside `annualize` (§5.2, DECISIONS 22).
+
+#### 7.0.3 Variables, survival, capacity by year (F7-0-3)
+- Build columns per vintage $v\in\mathcal Y$: `x[r,v]` ($r\in\mathcal R^{TH}\cup\mathcal R^{VRE}$), `xP[r,v]`, `xE[r,v]` ($r\in\mathcal R^{ST}$),
+  $0\le x_{r,v}\le X^{max}_{r,v}$ (MW, MWh) from `candidate_by_vintage.csv`. A build in $v$ is online from the start of $v$.
+  Column order: each single-year build column is replaced in place by its $N$ vintage columns in year order.
+- Survival: $s_{r,v,y}=1$ if $v\le y<v+L_r$, else 0. $L_r$ = technical life (`resources.tech_life_yr`, default $=n_r$ = `life_yr`).
+  Start-of-span rule: a unit alive at the start of $y_k$ counts for the whole span $S_k$ (design O12, ⚠ lumpy when $L_r$ is not a
+  multiple of the spans).
+- **Capacity-by-year columns (only when $N\ge2$; F7-2-2).** For each candidate resource and year: `K[r,y]` (TH, VRE), `P[r,y]`, `E[r,y]`
+  (ST), **free** (no bounds; F7-2-6), objective coefficient 0, appended after all block-0 and earlier-block columns, and one
+  accounting row per column:
+  $$\texttt{cap\_acc[r,y]}:\quad K_{r,y}-\sum_{v\le y}s_{r,v,y}\,x_{r,v}=K^0_{r,y}\qquad(\text{same for }P,E\text{ with }x^P,x^E,P^0,E^0)$$
+  Weight divisor $W=\omega_y$ (an annual row). Every row of every block that uses the capacity expression of a candidate
+  ($K^0_r+x_r$, $P^0_r+x^P_r$, $E^0_r+x^E_r$ — `gen_max`, `st_pwr`, `st_emax`, the §7.2 `st_link_hi`/`st_imax` rows, later H2 users)
+  uses the year's column instead: e.g. `gen_max[r,y,p,t]`: $g_{r,y,p,t}-A_{r,p,t}K_{r,y}\le0$. Existing-only resources get no column:
+  their rows keep $A\,K^0_{r,y}$ on the RHS. `st_dur_lo/hi[r,v]` stay on the build columns, one pair per vintage.
+- **$N=1$ (inline form).** With one model year no `K/P/E` column and no `cap_acc` row is created; rows use $K^0_{r,y_1}+x_{r,y_1}$ as in
+  Gate 6, so the matrix equals the single-year matrix (T7a).
+- Size: columns $\le N\times$ single-year $+\;N|\mathcal R^{cand}|$, rows $\le N\times$ single-year $+\;N|\mathcal R^{cand}|$, nnz $\le
+  N\times$ single-year $+\;|\mathcal R^{cand}|N(N+3)/2$, where $|\mathcal R^{cand}|$ counts build columns of the single-year LP
+  (`x`, `xP`, `xE`). These are the gate-7.md §4 C7-1 bound 4 numbers.
+- Dispatch is per resource, not per vintage (design O8): HR, VOM, η, availability are the same for every vintage.
+
+#### 7.0.4 Per-year rows and data (shared periods)
+Every Gate 1–6 row family gets the index $y$ (labels `bal[z,y,p,t]`, `gen_max[r,y,p,t]`, …; dual table §3 per year). With
+`my.ts = shared` the period set, weights $w_p$, `block_map` and availability $A_{r,p,t}$ are those of the case for every year
+(the `ts.*` transform runs once). Year data change only through:
+- demand $D_{z,y,p,t}=\lambda_{z,y}\,D_{z,p,t}$ (`load_by_year.csv`; one factor scales energy and peak alike, F7-2-5);
+- fuel $\phi_{f,y,p,t}=\gamma_{f,y}\,\phi_{f,p,t}$ (`fuel_by_year.csv`), so $MC_{r,y,p,t}=HR_r\phi_{f,y,p,t}+VOM_r$; `mc_override` stays
+  constant over years;
+- existing capacity $K^0_{r,y},P^0_{r,y},E^0_{r,y}$ (`existing_by_year.csv`; announced and age retirements already applied; VRE
+  fleet by year enters here);
+- candidate cost and bound by vintage (`candidate_by_vintage.csv`).
+Storage is year-cyclic per year (§7.2 `st_link` with $B_{r,y,J+1}=B_{r,y,1}$; cyclic `st_soc` per period and year); **no row
+couples state across years** (design O7, check (f)). Network rows (`flow`, §7.4a) are per year with the same link data.
+
+#### 7.0.5 Objective (present value to $y_1$, base-year real \$)
+$$\min Z=\sum_{r,v}c_{r,v}\,x_{r,v}+\sum_k\omega_k\big(Z^{var}_{y_k}+Z^{use}_{y_k}\big)\quad\big[+\textstyle\sum_k\omega_k Z^0_{y_k}\ \text{constant}\big]$$
+- Investment and FOM coefficient of a build column (storage: $x^P$ with the P part, $x^E$ with the E part):
+  $c_{r,v}=a_{r,v}\cdot\text{PVA}_{r,v}+FOM_{r,v}\cdot\Omega_{r,v}$, with
+  $\text{PVA}_{r,v}=$ `pv_factor`$(\rho,v,\min(n_r,T^{end}-v+1),y_1)$ (annuity years inside the horizon) and $\Omega_{r,v}=\sum_k\omega_k s_{r,v,y_k}$.
+  $a_{r,v}=\text{ANN}(I_{r,v})$ by the single annualization function (§5.2) with the vintage's overnight cost; $FOM_{r,v}$ is the vintage's
+  FOM, constant over its life (F7-2-4). With a `cfix_override` for $(r,v)$: $a_{r,v}$ = the override, paid for $n_r$ years, and the
+  FOM term is 0 (as in §5.2, the override is the whole annual fixed cost). Deflator factors apply as §5.1.
+- Hourly coefficients: $(\omega_k w_p)\cdot MC_{r,y_k,p,t}$, $(\omega_k w_p)\cdot VOM_r$, $(\omega_k w_p)\cdot\text{VOLL}$ (the product $\omega_kw_p$ is
+  formed first). $Z^0_{y}=\sum_rFOM_rK^0_{r,y}+\sum_{ST}(FOM^P_rP^0_{r,y}+FOM^E_rE^0_{r,y})$ (existing units' resources.csv FOM).
+- `truncate` (default): annuities after $T^{end}$ are not counted (implicit salvage; design O5). `perpetuity` (reported only): the
+  last span runs to infinity with $\omega_N$ of §7.0.2 and annuities run their full $n_r$ years ($\text{PVA}$ with span $n_r$).
+- ⚠ Builds in the last model year are distorted by the horizon end: results are reported to $y_{N-1}$ (design O3).
+- With $N=1$, $\Delta_1=1$: $\omega_1=\text{PVA}=\Omega=1.0$ exactly, so every coefficient equals the Gate 6 coefficient bit for bit
+  ($a+FOM$, or the override; $w_p\,MC$) for any $\rho$ (T7a).
+
+#### 7.0.6 Duals per year, rents, PV zero profit per vintage
+- Every hourly row: economic value $=S\,y/(\omega_kw_p)$ (\$/MWh real, undiscounted, in year $y_k$): $\pi_{z,y,p,t}$, $\mu$ of `gen_max`,
+  the storage rows. Annual rows (`cap_acc`, `prm`, later `rps`): divide by $\omega_k$ only.
+- Annual energy rent of a resource in year $y$: $R_{r,y}=\sum_pw_p\sum_tA_{r,p,t}\,\mu_{r,y,p,t}$ (\$/MW-yr; storage $R^P_{r,y}$, $R^E_{r,y}$ as §3).
+- `cap_acc[r,y]` (equality, raw $y^{acc}$): because $K_{r,y}$ is free with cost 0, its reduced cost is 0 and
+  $-S\,y^{acc}_{r,y}=\omega_y R_{r,y}$ (PV rent of year $y$; economic $\psi_{r,y}=-S\,y^{acc}/\omega_y=R_{r,y}$).
+- Stationarity of a build column: $s_{x_{r,v}}=c_{r,v}-\sum_y s_{r,v,y}\,\omega_yR_{r,y}$ [$-\sum_y s_{r,v,y}\omega_y\varepsilon_{c(r),y}\kappa_y$ with `ra.prm`].
+  **PV zero profit per vintage:** $0<x_{r,v}<X^{max}_{r,v}$ ⇒ $\sum_k\omega_ks_{r,v,y_k}(R_{r,y_k}[+\varepsilon\kappa_{y_k}])=c_{r,v}$; at 0: $\le$; at
+  $X^{max}$: $\ge$. It does not hold year by year (design §1.9); per-year rents of a vintage are unique only where a later vintage
+  is interior in that year, so per-year capacity rents are scored on averages (DECISIONS 23).
+- Build certificates (§3.1) apply per build column $(r,v)$: `c_data` $=c_{r,v}$ recomputed from case data, `rent` = the PV rent sum
+  above; `build_cert.csv` gains key column `vintage` under `multi`.
+
+#### 7.0.7 Health checks (family `my`; every `multi` solve; tolerances per `audit_profile` where not stated)
+| check_id | Recompute (from case data, never from matrix coefficients) | Fail |
+|---|---|---|
+| `my.weights` (a) | per year: $\sum_pw_p=D/3$ (or the window rule) and the hourly objective coefficient of `use` $=\omega_kw_p\text{VOLL}$ | rel $>10^{-9}$ |
+| `my.omega` (b) | $\omega_k$ and every $\text{PVA}_{r,v}$, $\Omega_{r,v}$ by the geometric closed form, vs the values used (`builds.csv`) | rel $>10^{-12}$ |
+| `my.capacity` (c) | $K^0_{r,y}+\sum_v s_{r,v,y}x_{r,v}$ from `builds.csv` and the case lives $L_r$ (own survival code) vs `capacity_by_year.csv` and the `K` column values | abs $>tol_q$ (exact: $10^{-6}$ MW) |
+| `my.zero_profit` (d) | PV zero profit per vintage (§7.0.6) with $R$ from the hourly $\mu$ (not from $y^{acc}$); plus $\lvert -S y^{acc}_{r,y}-\omega_yR_{r,y}\rvert$ | rel $>10^{-6}$ of $c_{r,v}$ |
+| `my.decomposition` (e) | objective by year, undiscounted and PV (`pv_cost_by_year.csv`), sums to $Z$ (+ $\sum\omega Z^0$) | rel $>10^{-9}$ |
+| `storage.no_interyear` (f) | structural: no row has nonzeros on dispatch/SOC columns of two different years; only `cap_acc` and `st_dur` touch build columns | any |
+| `my.omega_ratio` | $\max_k\omega_k/\min_k\omega_k$ (also in `conditioning.json`) | warn $>10^2$, never fail |
+Every Gate 1–6 check runs per year (balance, duality, CS, zero profit via (d), storage, conditioning); strong duality uses the
+whole multi-year LP. **Price-setter (§4) runs per year** on $\pi_{z,y,p,t}$, unchanged; `UNEXPLAINED` is counted per year and must be
+0 in every year; no new hourly class.
+
+#### 7.0.8 Inputs and outputs (data-schema §3.7, §5)
+Inputs (required with `multi`, read and hashed only then; a missing row is a `DataError`): `existing_by_year.csv` (every resource ×
+year), `load_by_year.csv` (every zone × year), `fuel_by_year.csv` (every fuel hub × year), `candidate_by_vintage.csv` (every candidate ×
+vintage; replaces the resources.csv cost and $X^{max}$ columns of candidates); `resources.tech_life_yr` optional (default `life_yr`);
+`life_yr` required for every candidate (also with an override).
+Outputs (only with `multi`): `builds.csv`, `capacity_by_year.csv`, `existing_by_year.csv` (the loaded $K^0$ table, echoed),
+`pv_cost_by_year.csv`; the hourly tables (`dispatch`, `zone_hourly`, `flows`, `storage`, `price_setter`, `curtail_unserved`) and
+`rents`, `capacity` gain key column `year`; `objective` gains `year`, `pv_usd`.
+
+#### 7.0.9 Mutation hooks (verifier writes the tests; each must fail the named check)
+- **M25** survival off by one year ($s=1$ for $y\le v+L_r$): `my.capacity` (c) fails (T7c).
+- **M26** $\omega_y$ multiplies the build terms of `cap_acc` ($K-\omega_y\sum s\,x=K^0$): `my.capacity` (c) fails (T7b, $\rho>0$).
+- **M27** PVA without the vintage offset (every vintage discounted from $y_1$): `my.omega` (b) and `my.zero_profit` (d) fail (T7b).
+
+#### 7.0.10 Identity, versioning (A10)
+`my.mode = single` (or `my.*` absent): the LP, fingerprint (masking `my.*` keys and version fields) and every canonical output equal
+the same case at F-0.7, on every Gate 6 golden and X-family case at (16, 4). `multi` with $N=1$, $\Delta_1=1$, any $\rho$, year tables
+that restate the case data (factors 1.0, $K^0_{r,y}$ = `k0_mw`, vintage cost = resources.csv cost): same matrix, bounds, RHS and
+objective coefficients bit for bit, and $Z$ bit-identical (outputs differ only by the `year` columns). F-0.8 is a superset of
+F-0.7; the code's version string moves to F-0.8 with the G7-4a build (fingerprints change once, DECISIONS 64(8)).
 
 ### 7.1 Representative periods (Gate 5; full spec F-0.5, DECISIONS 63, 64) — `ts.*`
 Settled inputs: DECISIONS 3 (weighted 3-day periods, forced peak/scarcity periods, inter-period linking, no 8760
@@ -1503,6 +1658,73 @@ off until RPM (Gate 16) exists; backcasts always fix retirements.
 Offer adders $MC^{offer} = MC + \alpha_{tech,season}$ (calibrated, documented, switch `calib.adders`). RPM: piecewise VRR
 demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \text{ELCC}_r K_r$; dual = capacity price ($/MW-day after conversion).
 
+
+### 7.9 Planning reserve margin (Gate 7; full spec F-0.8, DECISIONS 104; architecture-spec §B as approved, DECISIONS 75(1)) — `ra.prm`
+Switch `ra.prm ∈ {off (default), on}`; requires case `formulation_version: F-0.8`. Off ⇒ the LP without this block exactly (A10).
+Works with `my.mode` `single` (one year $y$ = case `model_year`) and `multi` (each $y\in\mathcal Y$).
+**Scope (simplest first):** one PRM area per model year = the whole system; hard row, **no shortfall slack** (a priced slack is a
+demand curve, Gate 16 VRR); no capacity imports, FRR, nested LDAs or endogenous ELCC.
+
+#### 7.9.1 Parameters
+| Symbol | Meaning | Source (data-schema §3.7) |
+|---|---|---|
+| $c(r)$ | ELCC class (`resources.elcc_class`) | required for every resource when on |
+| $\varepsilon_{c,y}\in[0,1]$ | class rating, share of ICAP | `elcc.csv` (`class, year, elcc_frac` + P); a missing (class, year) is a `DataError` |
+| $\hat D_y$, $m_y$, $\bar\varepsilon_y$ | forecast coincident peak (MW), IRM, pool UCAP factor (default 1) | `ra_requirement.csv` (`year, peak_mw, irm_frac, pool_ucap_frac` + P) |
+| $\mathrm{Req}_y=\hat D_y(1+m_y)\bar\varepsilon_y$ | requirement, MW UCAP | PJM: forecast peak × FPR (DECISIONS 75(1) O1) |
+ICAP basis: TH = $K$ (summer net), VRE = nameplate $K$, ST = discharge power $P$. $\varepsilon$ already carries outage and weather risk
+and is independent of the dispatch availability $A$. Test systems: $\hat D_y$ = max hourly system load of the **full-year input
+data** (× $\lambda_{z,y}$ per zone under `multi`), `method = derived`; classes and IRM `assumed` (basis `docs/drafts/pjm-rpm-notes.md` §3, flagged).
+**Storage duration class:** existing storage class from $E^0/P^0$ rounded **down** to the nearest class (4/6/8/10 h; DECISIONS 75(1) O2);
+candidate storage must have fixed duration $\underline\delta_r=\overline\delta_r$ (one candidate per class; O3); a free $E/P$ ratio with `ra.prm`
+on is a `DataError`.
+
+#### 7.9.2 Row `prm[y]` ($\ge$; RHS MW UCAP; one per year; $W=\omega_y$, $\omega=1$ single-year; scaled as every MW row)
+- `single` (and `multi` with $N=1$, inline form):
+  $\sum_{r\notin ST}\varepsilon_{c(r),y}x_r+\sum_{r\in ST}\varepsilon_{c(r),y}x^P_r\;\ge\;\mathrm{Req}_y-\sum_{r\notin ST}\varepsilon_{c(r),y}K^0_{r,y}-\sum_{r\in ST}\varepsilon_{c(r),y}P^0_{r,y}$.
+- `multi`, $N\ge2$: candidates enter through their year columns, $\sum_{r\in cand,\notin ST}\varepsilon K_{r,y}+\sum_{r\in cand,ST}\varepsilon P_{r,y}\ge\mathrm{Req}_y-$
+  (existing-only resources' $\varepsilon K^0_{r,y}$, $\varepsilon P^0_{r,y}$).
+No new column; $N$ rows, $\le|\mathcal R^{cand}|N$ nonzeros. Coefficients $\varepsilon\in[0,1]$ add no magnitude to §6.2.
+
+#### 7.9.3 Dual, stationarity, zero profit
+| Row | Raw sign | Economic | Conversion | Unit |
+|---|---|---|---|---|
+| `prm[y]` | $\ge0$ | capacity price per accredited MW, $\kappa_y$ | $\kappa_y=S\,\tilde y/\omega_y$ | \$/MW-yr UCAP; also $\kappa_y/D_y$ \$/MW-day |
+Single-year: $s_{x_r}=C^{fix}_r-R_r-\varepsilon_{c(r)}\kappa$; $s_{x^P_r}=C^P_r-R^P_r-\varepsilon\kappa+\underline\delta_ry^{lo}+\overline\delta_ry^{hi}$; $s_{x^E}$ unchanged.
+Zero profit (§3 check 5): interior $\lvert R_r+\varepsilon\kappa-C^{fix}_r\rvert\le10^{-6}C^{fix}_r$ (fixed-duration storage: $C^P+\delta C^E=R^P+\delta R^E+\varepsilon\kappa$);
+at 0: $\le$; at $X^{max}$: $\ge$. Multi-year: §7.0.6 with $\sum_k\omega_ks_{r,v,y_k}\varepsilon_{c(r),y_k}\kappa_{y_k}$ added to the rent side.
+Strong duality: the row adds $\mathrm{RHS}\cdot y$ (RHS includes the existing-fleet credit). Rents table (§8.5) gains `ucap_mw`
+($\varepsilon K$ or $\varepsilon P$), `cap_rev` ($\varepsilon\kappa K$, \$/yr; existing units too) and `profit` includes `cap_rev`. Economic reading:
+$\kappa$ = net CONE of the marginal accredited MW, $(C^{fix}_r-R_r)/\varepsilon_{c(r)}$ for any interior candidate.
+
+#### 7.9.4 Price-setter
+**No hourly class; hourly classes unchanged** (the row has no hourly index). With `prm` binding, `CAPACITY_RENT/INVESTMENT_MARGIN`
+hours recover capex net of $\varepsilon\kappa$; the report header says so when `ra.prm` is on.
+**Annual capacity price-setter** `capacity_price.csv` (one row per area-year), classes in order (architecture-spec §B5 as approved):
+`PRM_SLACK` (UCAP − Req $>tol_q$; check $\kappa\le tol_\kappa$) → `PRM_MARGINAL_BUILD` (binding; candidate(s) interior by $tol_q$ with $\varepsilon>0$;
+$\lvert\kappa-(C^{fix}_r-R_r)/\varepsilon\rvert\le tol_\kappa$ for each; sub-tag `DEGENERATE` with $[\kappa^{lo},\kappa^{hi}]$ when every setter with $R_r>0$
+earns it only in `CAPACITY_RENT`/`DEGENERATE` hours and no setter has $R_r=0$ with no at-cap hour) → `PRM_DEGENERATE` (binding, none of
+the above; $\kappa^{lo}=\max(0,\max_{x_r=X^{max}}(C^{fix}_r-R_r)/\varepsilon)$, $\kappa^{hi}=\min_{x_r=0,\varepsilon>0}(C^{fix}_r-R_r)/\varepsilon$) → `UNEXPLAINED`.
+(`PRM_MARGINAL_RETIRE` is Gate 12.) $tol_\kappa=\max(1\ \$/\text{MW-yr},10^{-6}\kappa)$. Under `multi`, the setters of year $y$ are the
+interior build columns $(r,v)$ alive in $y$ with $\varepsilon>0$, and the price check is that column's PV identity (§7.0.6 with $\kappa$) within
+$10^{-6}c_{r,v}$; for a vintage alive only in $y$ (e.g. T7q) it reads $\lvert\kappa_y-(c_{r,v}/\omega_y-R_{r,y})/\varepsilon\rvert\le tol_\kappa$.
+Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, kappa_hi, req_mw, ucap_mw, slack_mw`.
+`capacity_mix.csv`: `area, year, class, icap_mw, ucap_mw`.
+
+#### 7.9.5 Health checks, mutation hooks, identity
+- `prm.precheck` (load time, case data only): $\sum_r\varepsilon(K^0_{r,y}+\sum_{v\le y}s\,X^{max}_{r,v})\ge\mathrm{Req}_y$ per year (unbounded
+  candidates pass); fail = `DataError` naming year and deficit in MW.
+- `prm.recompute`: from case data ($\varepsilon$ via `elcc_class` × `elcc.csv`, $\hat D,m,\bar\varepsilon$, $K^0,P^0$) and the unscaled primal
+  (`capacity_by_year` or $x$): UCAP − Req $\ge-tol_q$ and $\kappa\,(\mathrm{UCAP}-\mathrm{Req})\le$ the CS tolerance.
+- `prm.zero_profit`: §7.9.3 identity (folds into §3 check 5 / `my.zero_profit`).
+- `capacity_price.unexplained` = 0.
+- **M28** (architecture-spec "M11"; renumbered, F7-2-1) storage accredited on $E$ instead of $P$, or $\varepsilon$ of the wrong year:
+  `prm.recompute` fails. **M29** (architecture-spec "M12") RHS omits the existing-fleet credit: `prm.recompute` and zero profit fail.
+- A10: off ⇒ identity with the F-0.7 goldens (and with `my.mode` either value). Inert test: Req at or below the UCAP of the
+  energy-only optimum → `PRM_SLACK`, $Z$ = off within $10^{-9}$ rel, block-average prices within $tol_\pi$.
+- ⚠ Exogenous class ELCC ignores the portfolio effect (class builds can overshoot); a hard row makes $\kappa$ jump between 0 and
+  net CONE (RPM-like prices need Gate 16).
+
 ---
 
 ## 8. Audit hooks (`capex.audit` must expose)
@@ -1608,6 +1830,11 @@ demand curve as stepped benefit segments with ELCC-accredited supply $\sum_r \te
    `Highs.run()`, the same value as `solve_time_s`, not HiGHS `run_time`; `ts` is timed inside `load_case` and subtracted from
    `load`; `write` times the output tables only; `stage_rss_mb` has `load`, `build`, `solve`, `audit`, `write`.)
 
+16. **Multi-year (F-0.8, §7.0; `my.mode = multi` only).** `builds.csv`, `capacity_by_year.csv`, `existing_by_year.csv`,
+   `pv_cost_by_year.csv`; health family `my` (§7.0.7) incl. `storage.no_interyear`; `my.omega_ratio` in `conditioning.json`;
+   price-setter and `UNEXPLAINED` count per year; mutation hooks M25–M27 (§7.0.9).
+17. **Planning reserve margin (F-0.8, §7.9; `ra.prm = on` only).** `capacity_price.csv`, `capacity_mix.csv`, rents `ucap_mw`,
+   `cap_rev`; health `prm.precheck` (load), `prm.recompute`, `prm.zero_profit`, `capacity_price.unexplained`; mutation hooks M28, M29.
 ---
 
 ## 9. Known accuracy risks / open questions (owner)
@@ -1727,6 +1954,33 @@ skipped (no VRE). Load 100 MW in every hour except (block $j$, hours $h$, MW): (
   $L^*=180$; $c$: b60 5, b70 5, b80 2 → tie on $c$ and on $\max NL$ (180) → $k=1$ picks b60 (smaller $j$), $k=2$ adds b70.
 - **M23** (select by $\max NL$): $k=1$ picks b80 instead of b60 → `ts.shoulder` must fail.
 - **Identity:** $k=0$ → `periods.csv`, `block_map.csv` equal the F-0.6 run of the same case byte for byte.
+
+### T7 — multi-year and PRM toys (F-0.8, §7.0, §7.9; gate-7.md §2–§3, DECISIONS 102, 104)
+The verifier derives every value with its own closed form (not `capex` code); numbers below are the spec's own derivation
+(Python, 2026-12-24) for cross-checking. Conventions as above unless stated: one zone, one period of 72 h, flat load,
+$D_y=365$, $w=365/3$ (each hour = $121.\overline6$ h, 8,760 h/yr), $A=1$, $\sigma=0$, VOM 0, FOM 0, VOLL 10,000, no links,
+`audit_profile: exact`, `formulation_version: F-0.8`, candidate costs by `cfix_override` in `candidate_by_vintage.csv`
+(= annuity $a$, paid $n$ years; the single-year `T7p_*` cases put it in `resources.csv`), `life_yr` = `tech_life_yr` = $n$ unless stated, provenance `assumed / low`. One case directory each
+(`cases/T7b` … `cases/T7i`, `cases/T7p_off`, `cases/T7p_a`, `cases/T7p_b`, `cases/T7p_c`, `cases/T7p_inert`, `cases/T7q`); variants that
+only fix bounds or $\rho$ are verifier fixtures, not directories. T7a has no directory (it runs over the goldens, §7.0.10).
+Tolerances: gate-7.md §2 table ($Z$ rel $10^{-9}$, rents rel $10^{-6}$, T7e rel $10^{-12}$).
+
+| Case | Data | Answer |
+|---|---|---|
+| T7a | every Gate 6 golden and X-family case at (16, 4), `my.mode: single`; plus `multi`, `my.years: [model_year]`, tail 1, $\rho\in\{0, 0.07\}$, year tables restating the case | §7.0.10: byte identity (single); same matrix/coefficients, $Z$ bit-identical (multi $N=1$) |
+| `T7b` | years 2025, 2030, 2035, tail 5 ($T^{end}=2039$), $\rho=5\%$; load factor 1.0, 1.2, 1.4 on 100 MW; existing gas 100 MW (all years), `mc_override` 30; candidate peaker MC 30, $a=60{,}000$ every vintage, $n=L=20$, $X^{max}=\infty$ | $x_{2025}=0$, $x_{2030}=x_{2035}=20$; $\omega=(4.5459505, 3.5618712, 2.7908193)$; $Z=\sum_k\omega_k\,262{,}800\,D_k+20a\,\text{PVA}_{2030}+20a\,\text{PVA}_{2035}=345{,}446{,}782.53$; $R_{2030}=R_{2035}=a$ (block price $30+a/8760=36.8493$); $R_{2025}\in[0,a]$ reported; PV zero profit per vintage |
+| `T7c` | years 2025, 2030, 2035, tail 5, $\rho=5\%$; load 100 flat all years; no existing; candidate MC 30, $a=60{,}000$, $n=L=5$ | $x_v=100$ every vintage; $K_y=100$; $Z=351{,}808{,}129.55$; check (c) passes; M25 fails (c) |
+| `T7d` | years 2025, 2030, 2035, tail 5; load factor 1.0, 1.2, 1.2 on 100 MW; existing gas 100 MW MC 30; candidate MC 30, $n=L=20$, $a_{2025}=100{,}000$, $a_{2030}=a_{2025}(1+\omega_1/(\omega_2+\omega_3))$ at $\rho^*=5\%$ $=171{,}559.4526$ (stored at full double precision), $X^{max}_{2035}=0$; $\rho=5\%$ | tie: fixtures `early` ($X^{max}_{2030}=0$) and `late` ($X^{max}_{2025}=0$) give the same $Z$ (rel $10^{-9}$); at $\rho=5.5\%$ late (20 MW in 2030) and at $4.5\%$ early (20 MW in 2025) are the unique optimum |
+| `T7e` | years 2025, 2035, 2045, tail 10 ($T^{end}=2054$), $\rho=7\%$; load 100, existing gas 100 MW MC 30; candidate by `capex_usd_mw` $I=10^6$, `finance_class` `simple_crf` $r=7\%$, PFF 1, no construction profile, $n=L=20$ | `builds.csv` coefficient $c_{r,v}$: 2025 $=(1+\rho)I\,\text{DF}=1{,}070{,}000$; 2035 $=543{,}933.7426$; 2045 (truncated) $=(1+\rho)I\,\text{DF}(2045)-\text{PV(annuities 2055–2064)}=183{,}318.5022$ (untruncated 276,508.3330) |
+| `T7g` | `T7b` at $\rho=7\%$; solved with scaling on and off | builds as T7b; $Z=305{,}102{,}206.02$; $\pi=S\,y/(\omega w)$: block price 2030/2035 $=36.8493$; checks (a)–(f) pass both ways; M26, M27 fail (c) / (b),(d) |
+| `T7h` | years 2025, 2026, tail 1, $\rho=0$; $D_y=366$, one period, $w=122$; load 100; wind (MC 0, $A=1$) existing $K^0=150$ in 2025, 50 in 2026 (the T5a A/B blocks as fleet by year, F7-2-3); gas 100 MW MC 50; storage existing $P^0=100$, $E^0=1{,}800$, $\eta=1$, `long_duration`, `storage.inter_period: all` | $Z=0+21{,}960{,}000$ = sum of the two single-year optima; $\pi=0$ (2025), 50 (2026); `storage.no_interyear` passes |
+| `T7i` | T1 data (§10 T1) for years 2025, 2026, 2027, tail 1, $\rho=0$, $n=L=1$, factors 1.0 | each vintage Base 120, Peaker 30; $Z=3\times40.824$ M $=122{,}472{,}000$; per-year block prices = T1's |
+| `T7p_off` | $D=100$; candidates Base $a=100{,}050$, MC 20, class `base` $\varepsilon=0.9$; Peaker $a=50{,}000$, MC 60, class `peak` $\varepsilon=0.8$; `ra.prm` off | $x_{base}=100$, $x_{peak}=0$; $Z=27{,}525{,}000$; mean price $20+100{,}050/8760=31.4212$ |
+| `T7p_a` | as off, `ra.prm` on, $\hat D=100$, $m=0.15$, $\bar\varepsilon=1$ (Req 115) | $x_{base}=100$, $x_{peak}=31.25$ ($g=0$); $\kappa=62{,}500$ (171.23 \$/MW-day), `PRM_MARGINAL_BUILD` (peaker, base); mean price 25.00; $Z=29{,}087{,}500$ |
+| `T7p_b` | as a, $\varepsilon_{base}=1$, $m=0$ (Req 100) | peaker 0; `PRM_MARGINAL_BUILD` + `DEGENERATE`, $\kappa\in[0,62{,}500]$; $R_{base}=100{,}050-\kappa$; $Z=27{,}525{,}000$ |
+| `T7p_c` | as a, $X^{max}$ peaker 10, base 100 | `prm.precheck` `DataError`, deficit 17 MW |
+| `T7p_inert` | as a, $m=0$, $\bar\varepsilon=0.8$ (Req 80 < UCAP 90 of the energy optimum) | `PRM_SLACK`, $\kappa=0$; $Z=27{,}525{,}000$ = off within $10^{-9}$; prices = off within $tol_\pi$ |
+| `T7q` | T7p_a over years 2025, 2026, tail 1, $\rho=0$, $n=L=1$; load factor 1.0, 1.1; Req 115, 126.5 | $\kappa_y=62{,}500$ both years; $x_{peak}=31.25$, $34.375$; $x_{base}=100$, $110$; $Z=29{,}087{,}500+31{,}996{,}250=61{,}083{,}750$ |
 
 ### Rule S — screening curve on the weighted load-duration curve (`rts_gmlc_x_green_cp`; verifier's own code)
 For a single node with no existing units and only thermal candidates (no storage, no VRE), the LP separates by hour, so

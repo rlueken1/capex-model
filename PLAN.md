@@ -75,9 +75,9 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   default; re-solve every golden and X-family case ($Z$ rel 1e-9, health/C1–C9/UNEXPLAINED unchanged, canonical outputs equal or degenerate
   vertex explained per file); refresh goldens once (DECISIONS 102(2)); dispatch `_tr4`/`_tr8` Actions timings (≥ 3 samples, a later item
   reads them), > 1.2× = finding. Cases: existing goldens + X-family (no new case). Results refresh (code change) at end.
-- [~] G7-2 Formulation lead [Opus], branch `gate-7`, no build: F-0.8 — §7.0 multi-year (F7-0-1..3, `cap_acc` column), §7.9 `ra.prm`, toys
+- [x] G7-2 Formulation lead [Opus], branch `gate-7`, no build: F-0.8 — §7.0 multi-year (F7-0-1..3, `cap_acc` column), §7.9 `ra.prm`, toys
   T7a–e, g, h, i, T7p, T7q with their `cases/` layout named (`cases/T7b` … `cases/T7i`, `cases/T7p_*`, `cases/T7q`); data-schema tables
-  (gate-7.md §8); benchmarks Q20; mutation-hook names; DECISIONS entry. (claimed 2026-12-24T03:13Z)
+  (gate-7.md §8); benchmarks Q20; mutation-hook names; DECISIONS entry.
 - [ ] G7-3 Verifier [Sonnet], branch `gate-7`: add toy cases `cases/T7b`, `T7c`, `T7d`, `T7e`, `T7g`, `T7h`, `T7i` (multi-year inputs per
   F-0.8, provenance `assumed`) + `my.*` tests from F-0.8 (closed forms, T7a identity, checks a–f, 3 mutations); strict xfail until code exists.
 - [ ] G7-4a Builder [Sonnet], branch `gate-7`: `my.*` core in `src/capex/` — `econ.pv_factor`, vintaged LP with $K_{r,y}$ columns and
@@ -137,3 +137,9 @@ degenerate vertices explained per file, `reports/g7-1-presolve-rerun.md`), golde
 options were silently ignored by HiGHS (DECISIONS 103). X-family on/off re-solve + `_tr4`/`_tr8` timings dispatched on Actions
 (`gate5b-expansion.yml` part `presolve`, run 51477912711); **G7-8 (or the next Actions-reading item) reads `gate5b-presolve-*`**
 (> 1.2× slowdown or any Z/health change = finding). **Next gate item: G7-2** (Opus, F-0.8 multi-year + `ra.prm` spec).
+
+**2026-12-24 G7-2 done (scheduled burst):** formulation **F-0.8** (§7.0 `my.*`, §7.9 `ra.prm`, §0 contract rows, §8 hooks 16–17, §10 T7
+toys with closed-form values and case directories), data-schema §3.7/§5/§6 rule 13, benchmarks Q20; DECISIONS 104 (spec findings
+F7-2-1..6: `ra.prm` mutations renumbered M28/M29; `cap_acc` only for $N\ge2$; T7h via wind fleet by year; FOM by vintage; one load
+factor per zone-year; free `K` columns). **Next gate item: G7-3** (verifier: `cases/T7b`…`T7i` + `my.*` tests, strict xfail).
+

@@ -850,3 +850,24 @@
     because the main solve got ~3× faster with presolve on while the warm aux route stays presolve off; the test now pins presolve off
     for both runs (the basis the 5× target was set on). Local dashboard re-solve of all 37 cases: cost and prices unchanged, 0 health
     fails, most solves 0.0–0.8× the old time; `_tr4` 1.4× slower (one sample, workspace) — the Actions samples decide.
+
+104. **G7-2 formulation F-0.8 (formulation lead, Opus, 2026-12-24, scheduled burst; gate-7.md §2–§3, §8; DECISIONS 102).**
+    (1) `docs/formulation.md` → **F-0.8**: §7.0 multi-year `my.*` (perfect foresight, shared periods, `truncate` tail; `pv_factor` in
+    `capex/econ.py` as an explicit left-to-right sum, base year undiscounted per F7-0-1; build columns per vintage; survival by
+    `tech_life_yr`; capacity-by-year columns + `cap_acc[r,y]` per F7-0-3; per-year rows, duals $S\,y/(\omega w)$, PV zero profit per
+    vintage; health family `my` (a)–(f) + `my.omega_ratio`; per-year price-setter, UNEXPLAINED = 0 every year); §7.9 `ra.prm`
+    (architecture-spec §B as approved, DECISIONS 75(1)); §0 Gate 7 contract table; §8 hooks 16–17; §10 toys T7a–e, g, h, i, T7p
+    (off, a, b, c, inert) and T7q with closed-form values and case directories `cases/T7b` … `cases/T7i`, `cases/T7p_*`, `cases/T7q`.
+    data-schema §3.7 inputs (`existing_by_year`, `load_by_year`, `fuel_by_year`, `candidate_by_vintage`, `tech_life_yr`,
+    `elcc_class`, `elcc`, `ra_requirement`), §5 outputs (`builds`, `capacity_by_year`, `existing_by_year`, `pv_cost_by_year`,
+    `capacity_price`, `capacity_mix`, `year` keys), §6 rule 13. benchmarks.md Q20 (D7-2). Both switches default off; F-0.8 is a
+    superset of F-0.7 (A10). (2) Spec findings resolved inside the approved scope (no criterion moves; gate-7.md stays frozen):
+    **F7-2-1** the architecture-spec mutation names M11/M12 (gate-7.md §3) were already used by Gate 5 blocks → `ra.prm` hooks are
+    **M28/M29**; `my.*` hooks are M25 (survival off by one), M26 (ω on `cap_acc` build terms), M27 (PVA without vintage offset).
+    **F7-2-2** `K/P/E` columns and `cap_acc` rows only when $N\ge2$; with $N=1$ the inline Gate 6 form is kept so T7a's "multi
+    with $N=1$: same LP" holds bit for bit. **F7-2-3** shared periods carry no per-year availability, so T7h's "T5a A blocks in
+    $y_1$, B in $y_2$" is realised as the wind fleet by year (150 → 50 MW, `existing_by_year`). **F7-2-4** FOM is indexed by vintage
+    (constant over the vintage life, ATB-style), not by year; a `cfix_override` is the whole annual fixed cost (annuity paid $n$
+    years, FOM term 0), as §5.2 already treats it. **F7-2-5** load growth is one factor per zone-year (energy and peak alike, as
+    C7-1's +1.5 %/yr needs); separate energy/peak growth waits for PJM data. **F7-2-6** `K` columns are free (no bound) so the
+    `cap_acc` dual equals the PV rent $\omega_yR_{r,y}$ exactly. (3) Non-blocking; no owner question.

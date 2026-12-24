@@ -731,3 +731,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   9 golden runs re-solved vs old goldens: Z rel ≤ 2e-16, health unchanged, degenerate vertices explained (T2a/T2b storage schedule, T3a Peaker rc 40,500→0); goldens refreshed once.
   Finding fixed (DECISIONS 103): boolean on/off solver options were silently ignored by HiGHS → mapped to "on"/"off", rejected option raises SolverError.
   Fast tier 1497 passed / 0 failed (verifier tests `tests/test_g7_1_presolve.py`). Actions `gate5b-expansion` part `presolve` run 51477912711 (X-family on/off + tr timings) — a later item reads it.
+- 2026-12-24 03:11 UTC (scheduled, burst (owner 2026-12-23)) G7-2 formulation lead (main, Opus) on `gate-7`: formulation F-0.8 —
+  §7.0 `my.*` multi-year (pv_factor, vintages, `cap_acc` for N≥2, PV zero profit per vintage, checks a–f, M25–M27), §7.9 `ra.prm`
+  (M28/M29), §10 T7 toys with closed forms + case dirs; data-schema §3.7/§5/§6.13; benchmarks Q20; DECISIONS 104 (findings F7-2-1..6).
+  Docs only, no tests run. Owner: nothing blocking.
