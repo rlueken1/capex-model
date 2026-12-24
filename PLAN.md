@@ -88,8 +88,8 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
   vintage/year. Exit: T7g + check/mutation tests pass; toy cases on the Model results tab.
 - [x] G7-5 Verifier [Sonnet], branch `gate-7`: add `cases/T7p_off`, `T7p_a`, `T7p_b`, `T7p_c`, `T7q`, `T7p_inert` + `ra.prm` tests (closed
   forms, inert, M11/M12, precheck); strict xfail. Needs G7-4a/4b `my.*` toys passing (DECISIONS 102(5)).
-- [~] G7-6 Builder [Sonnet], branch `gate-7`: `ra.prm` in `src/capex/` (hard row `prm[y]`, precheck, ELCC × ICAP), `capacity_price.csv`,
-  `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).  (claimed 2026-12-24T05:11Z)
+- [x] G7-6 Builder [Sonnet], branch `gate-7`: `ra.prm` in `src/capex/` (hard row `prm[y]`, precheck, ELCC × ICAP), `capacity_price.csv`,
+  `export_dashboard.py` highlight for κ. Exit: G7-5 xfails flip; switch off = Gate 6 LP (A10).
 - [ ] G7-7a Data lead [Sonnet], branch `gate-7`: `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse` (growth 0, ρ 0, L=n=1); ELCC/IRM and ATB
   trajectories with provenance (`assumed`, cited); F7-0-2 banner. Smoke: N_y = 2 fast check only (full runs are Actions, G7-8).
 - [ ] G7-7b Data lead [Sonnet], branch `gate-7`: `scripts/gen_pjm_scale_synth.py` (seed fixed) + `cases/pjm_scale_synth_y1` (smallest
@@ -162,3 +162,9 @@ F-0.8 amendment 2 (§7.0.12, DECISIONS 107). All G7 xfails removed; fast tier 16
 **2026-12-24 G7-5 done (scheduled burst):** `ra.prm` toys `cases/T7p_off`, `_a`, `_b`, `_c`, `_inert`, `T7q` + `tests/test_g7_5_ra_prm.py`
 (42 pass, 13 strict xfail). G7-6 must answer F7-5-1..3 (DECISIONS 108: M29 zero-profit via recomputed slack; ELCC tables accepted
 when off). **Next gate item: G7-6** (builder: `ra.prm` code; unskip the T7p toys in `scripts/dashboard_cases.yaml`).
+
+**2026-12-24 G7-6 done (scheduled burst):** `ra.prm` built (row `prm[y]`, precheck, κ, `capacity_price.csv`/`capacity_mix.csv`, M28/M29,
+κ highlighted on the Model results tab); all G7-5 xfails flipped; off = Gate 6 LP; fast tier 1706 passed / 0 failed. F-0.8 amendment 3
+(§7.9.6, DECISIONS 109). Open for G7-11: possible double credit of a candidate's nonzero K0 under `multi`. **Next gate item: G7-7a**
+(data lead: `cases/rts_gmlc_x_my`, `_my_prm`, `_my_collapse`).
+

@@ -117,6 +117,8 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
         tables |= {"build_cert": a.build_cert.columns, "build_cert_summary": a.build_cert.summary}
     if a.build_range is not None:
         tables["build_range"] = a.build_range.table
+    if a.prm is not None:
+        tables |= {"capacity_price": a.prm.price, "capacity_mix": a.prm.mix}
     if a.network is not None:
         tables["zone_hourly"] = tables["zone_hourly"].assign(**network.zone_hourly_columns(sv, a.network))
         tables |= {"angles": network.angles_table(sv, a.network), "islands": network.islands_table(sv.case, a.network)}
@@ -141,7 +143,7 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.
     (out_dir / "conditioning.json").write_text(json.dumps(
         {"metrics": health.audit.conditioning.metrics, "status": health.audit.conditioning.status}, indent=2, default=str))
     (out_dir / "assumptions.md").write_text(assumptions.assumptions_book(sv.case, run["run_id"], run["fingerprint"]))
-    (out_dir / "health_report.md").write_text(health.to_markdown(sv.case.case_id))
+    (out_dir / "health_report.md").write_text(health.to_markdown(sv.case.case_id, sv.case.prm is not None))
     return fp
 
 

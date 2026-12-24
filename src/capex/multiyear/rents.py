@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..audit.build_cert import gen_rent, storage_rents
+from ..audit.prm import capacity_revenue
 from ..audit.solved import Solved
 from .data import BUILD_BLOCKS
 from .recompute import Recomputed
@@ -30,10 +31,13 @@ def _duration_duals(sv: Solved, row: str) -> np.ndarray:
 
 
 def rents(sv: Solved, views: list[Solved], own: Recomputed) -> Rents:
-    """`views` are the per-year solves, whose duals are already divided by omega_y."""
+    """`views` are the per-year solves, whose duals are already divided by omega_y. Under ra.prm the power rents
+    include the capacity payment eps kappa (7.9.3)."""
     storage = [storage_rents(v) for v in views]
-    by_year = {"x": np.stack([gen_rent(v) for v in views], axis=1),
-               "xP": np.stack([p for p, _ in storage], axis=1), "xE": np.stack([e for _, e in storage], axis=1)}
+    paid = [capacity_revenue(v) for v in views]
+    by_year = {"x": np.stack([gen_rent(v) + g for v, (g, _) in zip(views, paid)], axis=1),
+               "xP": np.stack([p + s for (p, _), (_, s) in zip(storage, paid)], axis=1),
+               "xE": np.stack([e for _, e in storage], axis=1)}
     pv = {name: np.einsum("y,rvy,ry->rv", own.omega, own.families[name].survival.astype(float), by_year[name])
           for name in BUILD_BLOCKS}
     st = sv.case.storage

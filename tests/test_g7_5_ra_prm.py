@@ -28,7 +28,6 @@ PRM_CASES = ["T7p_a", "T7p_b", "T7p_c", "T7p_inert", "T7q"]
 ALL = ["T7p_off"] + PRM_CASES
 PROV = ["source_id", "vintage", "retrieved", "method", "basis", "confidence"]
 Z_REL, REL, ABS = 1e-9, 1e-6, 1e-6
-G76 = pytest.mark.xfail(strict=True, reason="Gate 7 G7-6: ra.prm not built")
 
 
 # ================================================================ verifier's closed forms (formulation 7.9.3, 10)
@@ -227,7 +226,6 @@ def test_off_product(tmp_path):
     assert not {"ucap_mw", "cap_rev"} & set(r.csv("rents").columns)
 
 
-@G76
 def test_a_closed_form(tmp_path):
     r, c = Run(CASES / "T7p_a", tmp_path / "out"), closed_a()
     assert r.z == pytest.approx(c["z"], rel=Z_REL)
@@ -251,7 +249,6 @@ def test_a_closed_form(tmp_path):
     assert r.failing() == []
 
 
-@G76
 def test_b_degenerate_price(tmp_path):
     r = Run(CASES / "T7p_b", tmp_path / "out")
     assert r.z == pytest.approx(Z_OFF, rel=Z_REL)
@@ -265,7 +262,6 @@ def test_b_degenerate_price(tmp_path):
     assert r.failing() == []
 
 
-@G76
 def test_c_precheck_dataerror_names_year_and_deficit():
     from capex.data import load_case
     from capex.errors import DataError
@@ -273,7 +269,6 @@ def test_c_precheck_dataerror_names_year_and_deficit():
         load_case(CASES / "T7p_c")
 
 
-@G76
 def test_inert_equals_off(tmp_path):
     on, off = Run(CASES / "T7p_inert", tmp_path / "on"), Run(CASES / "T7p_off", tmp_path / "off")
     assert on.z == pytest.approx(off.z, rel=Z_REL)
@@ -284,7 +279,6 @@ def test_inert_equals_off(tmp_path):
     assert on.status("prm.recompute") == "pass" and on.failing() == []
 
 
-@G76
 def test_q_multiyear(tmp_path):
     r = Run(CASES / "T7q", tmp_path / "out")
     assert r.z == pytest.approx(61_083_750, rel=Z_REL)
@@ -328,7 +322,6 @@ def _edit_csv(table, fn):
     return edit
 
 
-@G76
 def test_off_with_elcc_class_column_is_t7p_off(tmp_path):
     cd = _copy("T7p_off", tmp_path, _edit_csv("resources", lambda d: d.assign(elcc_class=["base", "peak"])))
     r = Run(cd, tmp_path / "out")
@@ -343,7 +336,6 @@ FAULTS = {
 }
 
 
-@G76
 @pytest.mark.parametrize("fault", sorted(FAULTS))
 def test_loader_rejects(tmp_path, fault):
     from capex.data import load_case
@@ -411,14 +403,12 @@ def _mutated_run(tmp_path, monkeypatch, hook) -> Run:
     return m
 
 
-@G76
 @pytest.mark.parametrize("hook", ["M28", "M29"])
 def test_mutation_caught_by_recompute(tmp_path, monkeypatch, hook):
     m = _mutated_run(tmp_path, monkeypatch, hook)
     assert m.status("prm.recompute") == "fail", m.failing()
 
 
-@G76
 def test_m29_also_fails_zero_profit(tmp_path, monkeypatch):
     """Spec 7.9.5: M29 fails `prm.recompute` AND zero profit. Candidate stationarity alone is unaffected by an RHS edit,
     so the check must test the identity against data-recomputed UCAP (slack => kappa = 0)."""

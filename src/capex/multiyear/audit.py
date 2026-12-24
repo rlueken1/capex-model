@@ -15,6 +15,7 @@ from ..audit.duality import duality_report
 from ..audit.solved import Solved
 from ..data import build_range_mode
 from . import health, tables
+from .prm import multi_prm
 from .cert import build_certificates
 from .data import BUILD_BLOCKS
 from .lp import year_index
@@ -22,7 +23,8 @@ from .recompute import Recomputed, recompute
 from .rents import Rents, rents
 
 # per-year checks that do not hold on one year of a multi-year solve (replaced by whole-LP or `my.*` checks)
-NOT_PER_YEAR = ("strong_duality", "comp_slack", "dual_sign", "zero_profit", "storage_reduced_costs", "decomposition")
+NOT_PER_YEAR = ("strong_duality", "comp_slack", "dual_sign", "zero_profit", "storage_reduced_costs", "decomposition",
+                "prm.zero_profit", "capacity_price.unexplained")
 
 
 @dataclass(frozen=True)
@@ -113,7 +115,7 @@ def _year_tables(sv: Solved, views: list[Solved], audits: list[report.Audit], re
     builds = tables.builds(sv, rent)
     for k, (view, t) in enumerate(zip(views, per_year)):
         t["rents"], t["capacity"] = tables.year_columns(sv, view, k, t["rents"], t["capacity"], builds, cost)
-    skip = ("annualization", "health", "duals_raw", "reduced_costs", "binding_bounds", "objective")
+    skip = ("annualization", "health", "duals_raw", "reduced_costs", "binding_bounds", "objective", "capacity_price")
     out = {name: _stack([t[name] for t in per_year], years) for name in per_year[0]
            if name not in skip and not (views[0].case.ts is not None and name in run.ts.output_tables(views[0].case))}
     objectives = [a.objective for a in audits]
@@ -157,6 +159,11 @@ def health_report(sv: Solved) -> report.HealthReport:
     worst = _per_year_unexplained(_worst([c for _, c in results], years), audits, years)
     whole = [*_whole_checks(sv, conditioning), *_my_checks(sv, own, rent, out, ratio), *cert.checks,
              *(ranges.checks if ranges else [])]
+    if sv.case.prm is not None:
+        capacity = multi_prm(sv, views, audits, own, rent, out["builds"])
+        out["capacity_price"] = capacity.price
+        rows = report.prm_checks(0.0, capacity.zero_profit, capacity.price)
+        whole += [r for r in rows if r["check_id"] in NOT_PER_YEAR]           # prm.recompute is per year
     checks = report._skip_without_basis(sv, pd.concat([worst, pd.DataFrame(whole)], ignore_index=True))
     if sv.case.ts is not None:
         out |= run.ts.output_tables(sv.case)

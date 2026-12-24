@@ -175,6 +175,17 @@ def capacity_line(run: Path) -> str:
     return "New capacity in service by year: " + ", ".join(f"{y} {fmt_mw(v)}" for y, v in sorted(total.items()))
 
 
+def capacity_price_finding(rows: list[dict]) -> tuple[str, str]:
+    """(headline, detail) of the capacity price kappa of a ra.prm run, one entry per model year."""
+    many = len(rows) > 1
+    head = "; ".join((f"{r['year']} " if many else "") +
+                     f"${round(num(r['kappa_mw_yr'])) + 0:,}/MW-yr (${round(num(r['kappa_mw_day']), 2) + 0.0:,.2f}/MW-day)" for r in rows)
+    detail = "; ".join((f"{r['year']}: " if many else "") + f"{r['class']}"
+                       + (f", set by {r['setter_ids'].replace(';', ', ')}" if r["setter_ids"] else "")
+                       + f", requirement {num(r['req_mw']):,.0f} MW vs {num(r['ucap_mw']):,.0f} MW accredited" for r in rows)
+    return "Capacity price κ " + head, detail
+
+
 # ---------------------------------------------------------------- read one run
 def export_case(case: str, run: Path, override: dict | None) -> dict:
     """All dashboard rows for one case, plus a `summary` used for deltas next time."""
@@ -265,6 +276,9 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
             "fixed_cost": num(rt.get("fixed_cost")), "rent_cap": num(rt.get("rent_cap_usd_mw_yr")),
             "cfix": num(rt.get("cfix")), "profit": num(rt.get("profit")),
             "zero_profit_ok": str(rt.get("zero_profit_ok", "True")).lower() in ("true", "1", ""),
+            # rent per MW a candidate is paid: energy rent, plus the capacity payment under ra.prm
+            "_rent": num(rt.get("excess_rent")) + num(rt.get("cfix")) if rt.get("excess_rent") and "cap_rev" in rt
+            else num(rt.get("rent_cap_usd_mw_yr")),
             "build_status": rt.get("build_status", ""),
             "at_xmax": str(c.get("at_xmax", "")).lower() == "true", "_mw": mw,
         })
@@ -281,7 +295,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
             if mw_new > 0:
                 rent_mw = (r["fixed_cost"] + r["profit"]) / mw_new
         elif r["type"] != "ST" and r["cfix"] > 0:
-            rec, rent_mw = r["rent_cap"] / r["cfix"], r["rent_cap"]
+            rec, rent_mw = r["_rent"] / r["cfix"], r["_rent"]
         else:
             rec, rent_mw = None, None
         k = (r["zone"], r["tech"])
@@ -325,6 +339,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         rows = list(agg.values())
     for r in rows:
         mw = r.pop("_mw")
+        r.pop("_rent", None)
         r.pop("cfix", None)
         r["cf"] = clean(r["energy_mwh"] / (mw * total_h)) if mw > 0 and total_h > 0 and r["type"] != "ST" else None
         r["avg_revenue_usd_mwh"] = clean(r["energy_revenue"] / r["energy_mwh"]) if r["energy_mwh"] > 0 else None
@@ -395,7 +410,8 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         "run_at": rj.get("timestamp"),
     })
     T["_ctx"] = {"voll": voll, "zp_fail": zp_fail, "total_h": total_h,
-                 "by_year": capacity_line(run) if year is not None else ""}
+                 "by_year": capacity_line(run) if year is not None else "",
+                 "capacity_price": rd(run / "capacity_price.csv") if (run / "capacity_price.csv").exists() else []}
     return {"tables": T, "summary": summary}
 
 
@@ -444,6 +460,8 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
         add("builds", "info", "Fixed fleet: dispatch only", "No build candidates in this case.")
     if ctx.get("by_year"):
         add("builds", "info", ctx["by_year"], "From capacity_by_year.csv (candidates, retirements by technical life).")
+    if ctx.get("capacity_price"):
+        add("prices", "info", *capacity_price_finding(ctx["capacity_price"]))
     # prices
     if c["avg_lmp"] is not None:
         bits = [f"peak ${c['peak_lmp']:,.0f}"]

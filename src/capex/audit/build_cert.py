@@ -15,6 +15,7 @@ import pandas as pd
 from ..data import Case
 from .duality import DualityReport
 from .duals import Economics
+from .prm import capacity_revenue
 from .solved import Solved
 
 EPS_X = 1e-3                       # MW (MWh): status band of a build column
@@ -172,7 +173,7 @@ def _gen_columns(sv: Solved, costs: dict) -> pd.DataFrame:
     gen = sv.case.gen
     idx = np.flatnonzero(gen.status == "candidate")
     c = _cost_vector(costs, gen.ids, 0)[idx]
-    r = gen_rent(sv)[idx]
+    r = (gen_rent(sv) + capacity_revenue(sv)[0])[idx]
     x = sv.var("x")
     return _frame(sv, idx, gen.zone, gen.tech, gen.ids, "x", x=x, x_max=gen.xmax, c_lp=_cost_lp(sv, "x"),
                   s_solver=sv.col_dual("x")).assign(c_data=c, rent=r, s_recomp=c - r)
@@ -187,6 +188,7 @@ def _storage_columns(sv: Solved, costs: dict) -> pd.DataFrame:
         return pd.DataFrame(columns=COLUMNS[:-2])
     cp, ce = _cost_vector(costs, st.ids, 0), _cost_vector(costs, st.ids, 1)
     r_p, r_e = storage_rents(sv)
+    r_p = r_p + capacity_revenue(sv)[1]
     y_lo, y_hi = _duration_duals(sv)
     s_p = cp - r_p + np.nan_to_num(st.dur_lo) * y_lo + np.nan_to_num(st.dur_hi) * y_hi
     s_e = ce - r_e - y_lo - y_hi
@@ -278,7 +280,11 @@ def market_terms(sv: Solved, eco: Economics) -> dict[str, float]:
     if len(st.ids):
         r_p, r_e = storage_rents(sv)
         existing += float((r_p * st.p0 + r_e * st.e0).sum())
-    return {"money": float((w * eco.pi * case.demand).sum()), "existing": existing,
+    paid = {}
+    if case.prm is not None:           # capacity payments to new capacity: they pay part of the investment in Z
+        value_g, value_s = capacity_revenue(sv)
+        paid = {"capacity_new": -float(value_g @ sv.var("x") + value_s @ sv.var("xP"))}
+    return paid | {"money": float((w * eco.pi * case.demand).sum()), "existing": existing,
             "congestion": float((w * eco.mu_link * sv.var("flow")).sum()),
             "blackout": float((w * (eco.pi - case.voll) * sv.var("use")).sum())}
 
@@ -290,6 +296,8 @@ def money_terms(z_lp: float, market: dict[str, float], cols: pd.DataFrame) -> di
     terms = {"c6_money_usd_yr": money, "c6_z_lp_usd_yr": z_lp, "c6_rent_existing_usd_yr": market["existing"],
              "c6_rent_at_max_usd_yr": float((-at_max["s_recomp"] * at_max["x_max"]).sum()),
              "c6_congestion_rent_usd_yr": market["congestion"], "c6_blackout_rent_usd_yr": market["blackout"]}
+    if "capacity_new" in market:
+        terms["c6_capacity_rev_new_usd_yr"] = market["capacity_new"]
     residual = money - sum(v for k, v in terms.items() if k != "c6_money_usd_yr")
     return {**terms, "c6_residual_usd_yr": residual, "c6_rel_residual": abs(residual) / max(1.0, abs(money))}
 

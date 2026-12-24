@@ -1756,6 +1756,20 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
 - ⚠ Exogenous class ELCC ignores the portfolio effect (class builds can overshoot); a hard row makes $\kappa$ jump between 0 and
   net CONE (RPM-like prices need Gate 16).
 
+#### 7.9.6 F-0.8 amendment 3 (G7-6 build, DECISIONS 109; audit, outputs and loader wording only, LP as §7.9.2)
+- `prm.zero_profit` (F7-5-1): $\kappa_y$ is taken as 0 in any year whose data-recomputed UCAP − Req $> tol_q$ (under `multi` inside the
+  PV identity), so an RHS edit (M29) that leaves stationarity intact still fails zero profit.
+- `prm.recompute` value $=\max(\text{shortfall}/tol_q,\ |\kappa\cdot\text{slack}|\,k_C s_{obj}/\max(1,|\tilde Z|)/tol_{cs})\le1$; one per year under `multi`
+  (health row = worst year).
+- Off (F7-5-2): `elcc.csv` and `ra_requirement.csv` are not read (no hash check); `resources.elcc_class` is accepted and ignored by the LP
+  (it still enters the fingerprint and provenance cells if present).
+- Rents (§3.1): `rent_cap`, `rent_pwr`, `rent_en` stay energy rents; `excess_rent`, build-certificate rent/`s_recomp` and
+  `builds.pv_rent_usd` include $\varepsilon\kappa$. C6 gains `c6_capacity_rev_new_usd_yr` $=-\kappa\sum_{cand}\varepsilon x$.
+- Price-setter (§7.9.4, F7-5-3): sub-tag written `CLASS:DEGENERATE`; `setter_ids` `;`-joined (under `multi` `id@vintage`); an ambiguous
+  hour has primary class `CAPACITY_RENT` or flag `DEGENERATE`, never a sub-tag without a basis; UCAP − Req $<-tol_q$ is UNEXPLAINED.
+- Open (gate review): under `multi`, $N\ge2$, a candidate with nonzero $K^0$ in `existing_by_year` would be credited twice (K column and
+  RHS); the same pattern may exist in `gen_max`. No case has it; a loader rule "candidate $K^0=0$" is proposed.
+
 ---
 
 ## 8. Audit hooks (`capex.audit` must expose)

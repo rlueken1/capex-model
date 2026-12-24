@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from .. import econ
+from ..audit.prm import capacity_revenue
 from ..audit.solved import Solved
 from .cert import fixed_status
 from .data import BUILD_BLOCKS
@@ -118,9 +119,10 @@ def year_columns(sv: Solved, view: Solved, k: int, rents_table: pd.DataFrame, ca
     status = dict(zip(zip(now["column"], now["resource_id"]), now["status"]))
     build_status = np.array([status.get(("x" if i < len(gen.ids) else "xP", r), "existing") for i, r in enumerate(ids)])
     worst = builds_table.groupby("resource_id")["zero_profit_gap_rel"].max().reindex(ids).to_numpy(float)
+    cap_rev = rents_table["cap_rev"] if "cap_rev" in rents_table else 0.0
     rents_table = rents_table.assign(
-        cfix=cfix, fixed_cost=fixed, profit=rents_table["energy_revenue"] - rents_table["variable_cost"] - fixed,
-        build_status=build_status, excess_rent=np.where(cand, rent - cfix, np.nan),
+        cfix=cfix, fixed_cost=fixed, profit=rents_table["energy_revenue"] - rents_table["variable_cost"] - fixed + cap_rev,
+        build_status=build_status, excess_rent=np.where(cand, rent + np.concatenate(capacity_revenue(view)) - cfix, np.nan),
         zero_profit_ok=~cand | (worst <= sv.case.tolerances.zero_profit_rel),
         rent_note=np.where(build_status == "at_zero", "non-unique (bound)", ""))
     return rents_table, capacity.assign(at_xmax=_at_xmax(sv, k), x_reduced_cost_usd_mw_yr=_reduced_cost(sv, view, k))

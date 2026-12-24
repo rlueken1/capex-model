@@ -921,3 +921,13 @@
     amended; kept as its own strict-xfail test. **F7-5-2** whether `elcc_class`/`elcc`/`ra_requirement` may be present with
     `ra.prm` off (test assumes yes: loader must accept and ignore them; today's loader rejects them). **F7-5-3** test assumptions: the
     `DEGENERATE` sub-tag appears in `capacity_price.class`; LP row block `prm`; M28 = E-vs-P accreditation only.
+
+109. **G7-6 `ra.prm` built (builder subagent Sonnet, 2026-12-24, scheduled burst; formulation F-0.8 §7.9, amendment 3 §7.9.6).**
+    (1) New `src/capex/prm.py`, `audit/prm.py`, `multiyear/prm.py`: row block `prm[y]` (ELCC × ICAP, storage on $P$), precheck
+    `DataError`, $\kappa_y$, `capacity_price.csv`, `capacity_mix.csv`, rents `ucap_mw`, price-setter `PRM_MARGINAL_BUILD`/`PRM_SLACK`,
+    M28/M29 hooks; `export_dashboard.py` highlights κ; ra.prm-on toys on the Model results tab (T7p_c stays skipped by design).
+    Off = F-0.7 LP (A10; goldens unchanged). All 13 G7-5 strict xfails flipped (31/31 in `tests/test_g7_5_ra_prm.py`, no
+    assertion changed); fast tier 1706 passed / 0 failed. (2) F7-5-1..3 answered as §7.9.6 (κ = 0 where recomputed slack > tol;
+    off ignores ELCC inputs; `CLASS:DEGENERATE`). (3) Open, non-blocking: possible double credit of a candidate's nonzero $K^0$ under
+    `multi` (no case has it) → gate review / spec trace G7-11.
+

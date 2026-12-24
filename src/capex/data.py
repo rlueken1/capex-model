@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, multiyear, network
+from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, multiyear, network, prm
 from . import ts as tsmod
 from .config import NetworkTolerances, Tolerances
 from .errors import DataError
@@ -45,8 +45,11 @@ SCHEMA: dict[str, tuple[list[str], list[str], list[str]]] = {
     "resources": (["resource_id", "zone", "type", "tech", "status"] + PROV,
                   ["fuel", "k0_mw", "e0_mwh", "xmax_mw", "xmax_mwh", "heat_rate_mmbtu_mwh", "life_yr",
                    "finance_class", "construction_profile_id", "eta_c_frac", "eta_d_frac", "selfdis_frac_h",
-                   "dur_min_h", "dur_max_h", "long_duration", "tech_life_yr", "dollar_year", "est_level"] + RESOURCE_COSTS,
+                   "dur_min_h", "dur_max_h", "long_duration", "tech_life_yr", "elcc_class", "dollar_year", "est_level"]
+                  + RESOURCE_COSTS,
                   ["resource_id"]),
+    "elcc": (["class", "year", "elcc_frac"] + PROV, ["est_level"], ["class", "year"]),
+    "ra_requirement": (["year", "peak_mw", "irm_frac"] + PROV, ["pool_ucap_frac", "area", "est_level"], ["year"]),
     "finance": (["finance_class", "mode"] + PROV,
                 ["wacc_real_frac", "wacc_nominal_frac", "inflation_frac", "pff", "debt_frac", "debt_rate_nominal",
                  "equity_rate_nominal", "tax_rate", "macrs_class_yr", "est_level"], ["finance_class"]),
@@ -67,7 +70,7 @@ TX_MODELS = ("transport", "dcpf")
 DCPF_FORMS = ("angle", "ptdf")
 F06_SOLVER_OPTIONS = ("solver", "simplex_strategy", "presolve", "run_crossover", "parallel", "threads",
                       "ipm_optimality_tolerance", "primal_feasibility_tolerance", "dual_feasibility_tolerance")
-SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS + multiyear.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
+SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS + multiyear.SWITCH_KEYS + ("ra.prm",)    # implemented switches (7.4a.1, 7.1.11)
 DC_LINK_MODES = ("controllable", "exclude")
 LINK_TYPES = ("ac", "dc")
 AUDIT_PROFILES = ("exact", "standard")
@@ -158,6 +161,7 @@ class Case:
     excluded_links: tuple[str, ...] = ()     # dc rows dropped by tx.dc_links = exclude
     resolved_provenance: pd.DataFrame = field(default_factory=pd.DataFrame)    # one row per value cell (data-schema 0)
     ts: tsmod.TsRecord | None = None            # F-0.5 cases: the aggregation record (formulation 7.1); None below F-0.5
+    prm: prm.Prm | None = None                  # ra.prm = on: the row of the model year (formulation 7.9)
     ts_seconds: float = 0.0                     # wall time of the aggregation inside the load (performance record, non-canonical)
     block_map: pd.DataFrame | None = None    # F-0.5 cases: block_map.csv (data-schema 2.2)
     phi: dict[str, np.ndarray] = field(default_factory=dict)    # phi_{f,p,t} by hub, base-year $/MMBtu (data copy audit)
@@ -200,6 +204,7 @@ def read_manifest(case_dir: Path) -> dict:
     check_solver_options(manifest)
     tsmod.read_config(manifest)
     multiyear.read_config(manifest)
+    prm.enabled(manifest)
     return manifest
 
 
@@ -304,6 +309,8 @@ def read_tables(case_dir: Path, manifest: dict) -> dict[str, pd.DataFrame]:
             raise DataError(f"unknown table '{name}'")
         if name in MY_TABLES and multiyear.read_config(manifest) is None:
             continue
+        if name in prm.TABLES and not prm.enabled(manifest):
+            continue
         path = case_dir / entry["file"]
         if "sha256" in entry and _sha256(path) != entry["sha256"]:
             raise DataError(f"sha256 mismatch for {entry['file']}")
@@ -355,7 +362,7 @@ def check_provenance(tables: dict[str, pd.DataFrame]) -> None:
     """Provenance fields P on every row of value-bearing tables (data-schema section 6.7)."""
     sources = set(tables["sources"]["source_id"])
     today = date.today()
-    for name in PROVENANCE_TABLES + list(MY_TABLES):
+    for name in PROVENANCE_TABLES + list(MY_TABLES + prm.TABLES):
         if name not in tables:
             continue
         df = tables[name]
@@ -813,6 +820,8 @@ def load_case(case_dir: str | Path) -> Case:
     if my_cfg is not None:
         from .multiyear import data as multiyear_data     # imports this module
         case = multiyear_data.attach(case, my_cfg, used, deflator)
+    if prm.enabled(manifest):
+        case = prm.attach(case)
     check_build_range_techs(case)
     if case.dcpf:
         check_network(case)

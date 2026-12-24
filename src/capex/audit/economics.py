@@ -8,6 +8,7 @@ import pandas as pd
 
 from ..storage_link import linked_mask
 from .duals import Economics
+from .prm import accreditation, capacity_revenue
 from .solved import Solved
 
 
@@ -57,13 +58,14 @@ def gen_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     rent = (w * gen.avail * eco.rho).sum(axis=(1, 2))
     status = _status(x, gen.xmax, _tol_q(sv, k))
     candidate = gen.status == "candidate"
-    ok = np.where(candidate, _zero_profit_ok(rent - gen.cfix, gen.cfix, status, sv.case.tolerances.zero_profit_rel), True)
+    excess = rent + capacity_revenue(sv)[0] - gen.cfix
+    ok = np.where(candidate, _zero_profit_ok(excess, gen.cfix, status, sv.case.tolerances.zero_profit_rel), True)
     fixed = gen.cfix * x + gen.fom0
     return pd.DataFrame({
         "resource_id": gen.ids, "kind": gen.kind, "energy_revenue": energy_rev, "variable_cost": var_cost,
         "rent_cap_usd_mw_yr": rent, "rent_pwr": np.nan, "rent_en": np.nan, "cfix": gen.cfix,
         "fixed_cost": fixed, "profit": energy_rev - var_cost - fixed, "build_status": np.where(candidate, status, "existing"),
-        "excess_rent": np.where(candidate, rent - gen.cfix, np.nan), "zero_profit_ok": ok,
+        "excess_rent": np.where(candidate, excess, np.nan), "zero_profit_ok": ok,
         "revenue_identity_residual": energy_rev - var_cost - rent * k})
 
 
@@ -86,7 +88,7 @@ def storage_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     candidate = st.status == "candidate"
     fixed_dur = candidate & (st.dur_lo == st.dur_hi)           # NaN != NaN -> False
     delta = np.nan_to_num(st.dur_lo)
-    excess = (r_p + delta * r_e) - (st.cp + delta * st.ce)
+    excess = (r_p + delta * r_e) + capacity_revenue(sv)[1] - (st.cp + delta * st.ce)
     ok = np.where(fixed_dur, _zero_profit_ok(excess, st.cp + delta * st.ce, status, sv.case.tolerances.zero_profit_rel),
                   np.where(candidate, _column_sign_ok(sv, status, _status(xe, st.xe_max, _tol_q(sv, e_cap))), True))
     fixed = st.cp * xp + st.ce * xe + st.fom0
@@ -121,6 +123,7 @@ def storage_reduced_cost_residual(sv: Solved, eco: Economics) -> float:
     y_lo[np.flatnonzero(~np.isnan(st.dur_lo) & (st.status == "candidate"))] = sv.row_dual("st_dur_lo")
     y_hi[np.flatnonzero(~np.isnan(st.dur_hi) & (st.status == "candidate"))] = sv.row_dual("st_dur_hi")
     s_p = st.cp[cand] - r_p + np.nan_to_num(st.dur_lo[cand]) * y_lo[cand] + np.nan_to_num(st.dur_hi[cand]) * y_hi[cand]
+    s_p = s_p - capacity_revenue(sv)[1][cand]
     s_e = st.ce[cand] - r_e - y_lo[cand] - y_hi[cand]
     return float(max(np.abs(s_p - sv.col_dual("xP")[cand]).max(), np.abs(s_e - sv.col_dual("xE")[cand]).max()))
 
@@ -128,7 +131,15 @@ def storage_reduced_cost_residual(sv: Solved, eco: Economics) -> float:
 def rent_table(sv: Solved, eco: Economics) -> pd.DataFrame:
     """Revenue/rent table per resource with zero-profit flags (hook 5, section 3 checks 5-6)."""
     table = pd.concat([gen_rents(sv, eco), storage_rents(sv, eco)], ignore_index=True)
-    return table.assign(rent_note=np.where(table["build_status"] == "at_zero", "non-unique (bound)", ""))
+    table = table.assign(rent_note=np.where(table["build_status"] == "at_zero", "non-unique (bound)", ""))
+    return table if sv.case.prm is None else _accredited(sv, table)
+
+
+def _accredited(sv: Solved, table: pd.DataFrame) -> pd.DataFrame:
+    """ra.prm (7.9.3): accredited MW and capacity revenue of every resource, existing ones included, added to profit."""
+    ucap = accreditation(sv).eps * np.concatenate([sv.case.gen.k0 + sv.var("x"), sv.case.storage.p0 + sv.var("xP")])
+    cap_rev = sv.row_dual("prm")[0] * ucap
+    return table.assign(ucap_mw=ucap, cap_rev=cap_rev, profit=table["profit"] + cap_rev)
 
 
 @dataclass(frozen=True)

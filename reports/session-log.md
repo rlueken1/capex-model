@@ -751,3 +751,7 @@ Tests: fast tier 1424 passed, 0 failed; new `tests/test_g6_6_fix.py` 9 pass; pjm
   inert + T7q and tests/test_g7_5_ra_prm.py (42 pass incl. independent scipy LP of every §10 number, 13 strict xfail until G7-6).
   ra.prm-on toys skipped in the dashboard export until G7-6. Fast tier 1693 passed / 0 failed / 42 xfailed. DECISIONS 108
   (F7-5-1..3 for G7-6). Owner: nothing blocking.
+- 2026-12-24 05:25 UTC (scheduled, burst (owner 2026-12-23)) G7-6 builder subagent (Sonnet) on `gate-7`: `ra.prm` block (prm[y] row,
+  precheck, κ, capacity_price/capacity_mix, M28/M29, dashboard κ highlight; ra.prm toys on the tab). G7-5 xfails flipped (31/31).
+  Main session: F-0.8 amendment 3 §7.9.6 (DECISIONS 109). Fast tier 1706 passed / 0 failed / 29 xfailed. Owner: nothing blocking.
+
