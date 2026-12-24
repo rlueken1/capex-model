@@ -32,6 +32,7 @@ Q19_MAX, ZERO = 0.10, 1e-6
 SOLVE_MAX_S = 30 * 60
 PROFILE_YEARS = (1, 2, 4)
 PRICE_TOL = 1e-6
+TOP_BLOCKS = 8
 
 
 # ------------------------------------------------------------------------------------------------ F7-R-3 Q19 by tech
@@ -177,8 +178,18 @@ def q20_split(root: Path, case: str) -> str:
     for key in ("period class", "block", "storage class"):
         parts += [f"By {key}:", table(split_rows(fy_hours, x_hours, key, cfix), ",.4g")]
     parts += ["By period class and storage class (FY rent / X(N) rent, $/MW-yr):",
-              table(cross(fy_hours, x_hours), ",.0f"), "By X(N) period:", table(by_period.rename_axis("period"), ",.0f")]
+              table(cross(fy_hours, x_hours), ",.0f"), "By X(N) period:", table(by_period.rename_axis("period"), ",.0f"),
+              f"FY blocks that are not a representative block, by FY rent (top {TOP_BLOCKS}):",
+              table(unseen_blocks(fy_hours), ",.0f")]
     return "\n\n".join(parts)
+
+
+def unseen_blocks(fy_hours: pd.DataFrame) -> pd.DataFrame:
+    """The FY blocks X(N) saw only through another block, largest FY rent first."""
+    other = fy_hours[~fy_hours["own"]]
+    rows = other.groupby(["block_j", "block_start_date", "period_id_x", "period class"]).agg(
+        rent=("rent", "sum"), voll_hours=("at_voll", "sum")).reset_index()
+    return rows.sort_values("rent", ascending=False).head(TOP_BLOCKS).rename(columns={"period_id_x": "X(N) period"})
 
 
 def cross(fy_hours: pd.DataFrame, x_hours: pd.DataFrame) -> pd.DataFrame:
