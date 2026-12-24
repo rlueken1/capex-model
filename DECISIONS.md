@@ -1028,3 +1028,12 @@
     (6) For G7-12 (owner questions, non-blocking for the review itself): Q19 for candidate storage judged by tech at system level
     from Gate 8 on [recommend yes]; Q20 on storage-heavy systems carried to Gate 8 [recommend yes]; G7-11-fix1 before or as a
     condition of sign-off [recommend before].
+
+118. **G7-11-fix1 candidate $K^0$ under `multi` (builder main session + verifier subagent Sonnet, 2026-12-24, scheduled burst; finding
+    F7-11-1 of DECISIONS 117; DECISIONS 90): loader rule, LP, schema and version unchanged.** (1) Formulation §7.0.8 gains the rule: a
+    candidate resource (`status ≠ existing`) needs `k0_mw = 0` and `e0_mwh` 0 or blank in every `existing_by_year` row, else a
+    `DataError` naming resource and year (`multiyear/data.py::_existing`). The existing-storage check `e0_mwh` finite ≥ 0 now applies
+    to existing storage only (a candidate may leave `e0_mwh` blank). (2) Verifier subagent wrote `tests/test_g7_11_fix1_candidate_k0.py`
+    from the spec (22 tests: T7c peaker K0 50 every year / one year, T7h storage-candidate e0 > 0 / blank / 0, every committed `multi`
+    case still loads, existing K0/E0 no false positive); 7 failed before the fix, 22 pass after. (3) No committed case changes (none had a
+    candidate K0, DECISIONS 117), so no evidence number or dashboard result moves.

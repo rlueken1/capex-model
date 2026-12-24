@@ -72,9 +72,16 @@ def _existing(tables: dict, res: pd.DataFrame, years: tuple[int, ...]) -> tuple[
     df, ids = tables["existing_by_year"], list(res["resource_id"])
     k0 = _factor(df, "resource_id", ids, years, "k0_mw", "existing_by_year")
     e0 = _by_year(df, "resource_id", ids, years, "e0_mwh", "existing_by_year")
-    st = (res["type"] == "ST").to_numpy()
+    cand = (res["status"] != "existing").to_numpy()
+    # F7-11-1 (formulation §7.0.8, DECISIONS 118): a candidate's K0 would be credited twice (cap_acc and the row RHS);
+    # candidates may leave e0_mwh blank, existing storage needs a finite e0_mwh >= 0.
+    st = ((res["type"] == "ST").to_numpy()) & ~cand
     if not (np.isfinite(e0[st]) & (e0[st] >= 0)).all():
         raise DataError("existing_by_year: storage needs e0_mwh >= 0")
+    bad = cand[:, None] & ((k0 != 0) | (np.nan_to_num(e0) != 0))
+    if bad.any():
+        i, k = map(int, np.argwhere(bad)[0])
+        raise DataError(f"existing_by_year: candidate {ids[i]} year {years[k]} needs k0_mw = 0 and e0_mwh 0 or blank")
     return k0, np.nan_to_num(e0)
 
 

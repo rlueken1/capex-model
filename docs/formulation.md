@@ -911,6 +911,8 @@ Inputs (required with `multi`, read and hashed only then; a missing row is a `Da
 year), `load_by_year.csv` (every zone × year), `fuel_by_year.csv` (every fuel hub × year), `candidate_by_vintage.csv` (every candidate ×
 vintage; replaces the resources.csv cost and $X^{max}$ columns of candidates); `resources.tech_life_yr` optional (default `life_yr`);
 `life_yr` required for every candidate (also with an override).
+A candidate resource (`existing = false`) must have `k0_mw = 0` and `e0_mwh` 0 or blank in every `existing_by_year` row, as
+resources.csv already requires for a single year; otherwise a `DataError` names the resource and year (F7-11-1, DECISIONS 118).
 Outputs (only with `multi`): `builds.csv`, `capacity_by_year.csv`, `existing_by_year.csv` (the loaded $K^0$ table, echoed),
 `pv_cost_by_year.csv`; the hourly tables (`dispatch`, `zone_hourly`, `flows`, `storage`, `price_setter`, `curtail_unserved`) and
 `rents`, `capacity` gain key column `year`; `objective` gains `year`, `pv_usd`.

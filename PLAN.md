@@ -104,7 +104,7 @@ split into a/b). Every feature item names the `cases/` toy or case that exercise
 - [x] G7-10b Builder [Sonnet], Actions: C7-2 stress study (N_y 1,2,4,6; nnz fit; simplex vs IPM), D7-6 GiB memory on every Gate 7 job;
   performance + complexity ledger rows `my.mode`, `ra.prm`.
 - [x] G7-11 Formulation lead [Opus]: spec trace `reports/gate-7-spec-trace.md` (A1–A10 for both blocks).
-- [~] G7-11-fix1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding F7-11-1, DECISIONS 90/117, not a feature): loader (claimed 2026-12-24T11:22Z)
+- [x] G7-11-fix1 Builder [Sonnet] + verifier subagent [Sonnet], branch `gate-7` (finding F7-11-1, DECISIONS 90/117, not a feature): loader
   rule — candidate rows of `existing_by_year` need `k0_mw = 0` and `e0_mwh` 0/blank (K0 double-counted under `multi`, N ≥ 2), §7.0.8 spec
   line same commit; verifier writes the T7c K0 = 50 toy as a load-error test from the spec. Fast tier green.
 - [ ] G7-12 PM + markets reviewer [Opus]: `reports/gate-7-review.md`, decision list gate-7.md §9 → AWAITING_OWNER_REVIEW.
@@ -238,3 +238,8 @@ passes silently) → fix item **G7-11-fix1**. F-0.8 amendment 5 (§7.9.7 wording
 `_nodal` presolve-off revenue_identity = tolerance; `q_lines` defect confirmed (D7-7 verdict unchanged); banner ok; judge readings faithful.
 D7-4 read (run 51564821965): `_lcstor` X0 solved (2,268 s); Q2–Q18 pass; **Q19 and Q20 (−0.214) fail** → gate-review owner questions, DECISIONS
 101(3) restrictions stay. Still pending: C7-2 N_y 4/6 jobs of run 51566029986 (fill "pending" ledger cells). **Next gate item: G7-11-fix1**, then G7-12.
+
+**2026-12-24 G7-11-fix1 done (scheduled burst):** loader rule in `multiyear/data.py::_existing` + formulation §7.0.8 line (DECISIONS 118):
+candidate rows of `existing_by_year` need `k0_mw = 0`, `e0_mwh` 0/blank (DataError names resource and year). Verifier tests
+`tests/test_g7_11_fix1_candidate_k0.py` 22 pass (7 failed pre-fix); fast tier 1750 passed / 0 failed. No case result moves. **Next gate item: G7-12**
+(review → AWAITING_OWNER_REVIEW).
