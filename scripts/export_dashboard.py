@@ -14,7 +14,9 @@ What it does
    (overrides in dashboard_cases.yaml, e.g. 12 representative periods); the tab says so.
 4. Writes OUT_DIR/res_*.json for upload (one file per dataset, {"rows", "meta"}), and reports/dashboard/manifest.json.
 
-Multi-year cases show builds by vintage and capacity by year; their hourly and annual tables show one model year.
+Multi-year cases show builds by vintage and capacity by year. Their prices and setters rows cover every model year
+(field `year`) and their cases row has `years`, `by_year` and `shown_year`; the other KPIs and annual tables show
+`shown_year`. Single-year rows carry none of these fields.
 
 Datasets: cases, highlights (key findings per case, ranked), builds (new capacity by tech), prices, prices_large,
 resources, setters, links, binding, health. Numbers come straight from run outputs; only sums, weighted means, shares
@@ -42,6 +44,8 @@ REPO = Path(__file__).resolve().parents[1]
 # Bump when export_case() changes what it reads or the table shapes: forces a re-solve of every case.
 # Changes to highlights() need no bump: findings are recomputed from the cached tables on every export.
 EXPORT_VERSION = "3"      # 3: regret.csv of a foresight chain (G8-4)
+# Bump when the per-year tables of multi-year cases change: re-solves those cases only (as code-stale, within budget).
+YEARS_VERSION = "1"
 CACHE = REPO / "reports" / "dashboard"
 CONFIG = REPO / "scripts" / "dashboard_cases.yaml"
 AGG_THRESHOLD = 60      # more resources than this -> aggregate by zone x tech, prices go to prices_large
@@ -134,10 +138,21 @@ def solve(case: str, override: dict | None, runs: Path, timeout: int) -> tuple[P
 
 
 # ---------------------------------------------------------------- multi-year (my.mode = multi)
+def model_years(run: Path) -> list[int]:
+    """Model years of a multi-year run; empty for a single-year run."""
+    return sorted({int(r["year"]) for r in rd(run / "capacity_by_year.csv")})
+
+
+def is_multi_year(case: str, override: dict | None) -> bool:
+    cy = yaml.safe_load((REPO / "cases" / case / "case.yaml").read_text())
+    sw = {**(cy.get("switches") or {}), **((override or {}).get("switches") or {})}
+    return sw.get("my.mode") == "multi" and len(sw.get("my.years") or []) > 1
+
+
 def report_year(run: Path) -> int | None:
     """The model year the annual and hourly tables show: y_{N-1} (the last is distorted by the horizon end, design O3);
     None for a single-year run."""
-    years = sorted({int(r["year"]) for r in rd(run / "capacity_by_year.csv")})
+    years = model_years(run)
     return years[-2 if len(years) > 1 else 0] if years else None
 
 
@@ -207,31 +222,13 @@ def regret_finding(rows: list[dict], foresight: str) -> tuple[str, str, str] | N
             f"cost. By model year, M$ PV: {by_year}. Stranded cost by build is in stranded.csv.")
 
 
-# ---------------------------------------------------------------- read one run
-def export_case(case: str, run: Path, override: dict | None) -> dict:
-    """All dashboard rows for one case, plus a `summary` used for deltas next time."""
-    cy = yaml.safe_load((REPO / "cases" / case / "case.yaml").read_text())
-    rj = json.loads((run / "run.json").read_text())
-    voll = num(cy.get("voll_usd_mwh"), 10000.0)
-    res_file = (cy.get("tables") or {}).get("resources", {}).get("file", "resources.csv")  # a case may read a parent's table
-    res_in = {r["resource_id"]: r for r in rd((REPO / "cases" / case / res_file).resolve())}
-    year = report_year(run)
-    zh = rd_year(run / "zone_hourly.csv", year)
-    ps = {(r["zone"], r["period_id"], r["t"]): r for r in rd_year(run / "price_setter.csv", year)}
-    health = rd(run / "health.csv")
-    disp = rd_year(run / "dispatch.csv", year)
-    cap = {r["resource_id"]: r for r in rd_year(run / "capacity.csv", year)}
-    rents = {r["resource_id"]: r for r in rd_year(run / "rents.csv", year)}
-    flows = rd_year(run / "flows.csv", year)
-    big = len(res_in) > AGG_THRESHOLD
-    T = {k: [] for k in TABLES}
-    long = big or len({(r["period"], r["t"]) for r in zh}) > LONG_HOURS  # loaded only when the case is opened
-
+# ---------------------------------------------------------------- hourly prices of one model year
+def price_year(case: str, zh: list[dict], ps: dict, voll: float, long: bool) -> tuple[list[dict], dict]:
+    """(price rows, totals) from one year's zone_hourly rows and price setters keyed (zone, period, t)."""
     w = {(r["period"], r["t"]): num(r["weight_hours"], 1.0) for r in zh}
     zones = sorted({r["zone"] for r in zh})
     total_h = sum(w.values())  # weights are per (period, t), shared by zones
-
-    # ---- prices
+    out: list[dict] = []
     dem_w = lmp_dem_w = unserved_mwh = 0.0
     zero_h = scarce_h = 0.0
     peak, lmps, unexplained = -1e99, [], 0
@@ -262,18 +259,86 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
             hh["cls"][(cls, p.get("setter_tech", ""))] += d
         else:
             seq[z] += 1
-            T["prices_large" if long else "prices"].append({
+            out.append({
                 "case": case, "zone": z, "i": seq[z], "weight": clean(wt, 4), "lmp": clean(lmp, 2),
                 "demand_mw": clean(d, 1), "unserved_mw": clean(u, 2), "setter_class": cls,
                 "setter_tech": p.get("setter_tech", "")})
     if keyed:  # many zones/buses: one system row per hour (demand-weighted mean, plus min and max across zones)
         for i, (k, hh) in enumerate(sorted(hour.items()), 1):
             cls, tech = max(hh["cls"].items(), key=lambda kv: kv[1])[0] if hh["cls"] else ("", "")
-            T["prices_large" if long else "prices"].append({
+            out.append({
                 "case": case, "zone": "system", "i": i, "weight": clean(hh["w"], 4),
                 "lmp": clean(hh["pd"] / hh["d"], 2) if hh["d"] else None, "lmp_min": clean(hh["lo"], 2),
                 "lmp_max": clean(hh["hi"], 2), "demand_mw": clean(hh["d"], 1), "unserved_mw": clean(hh["u"], 2),
                 "setter_class": cls, "setter_tech": tech})
+    return out, {"w": w, "zones": zones, "total_h": total_h, "dem_w": dem_w, "lmp_dem_w": lmp_dem_w, "lmps": lmps,
+                 "peak": peak, "unserved_mwh": unserved_mwh, "zero_h": zero_h, "scarce_h": scarce_h,
+                 "unexplained": unexplained}
+
+
+def price_kpis(st: dict) -> dict:
+    """The price and load KPIs of a cases row (and of one by_year entry)."""
+    lmps, total_h = st["lmps"], st["total_h"]
+    return {
+        "avg_lmp": clean(st["lmp_dem_w"] / st["dem_w"], 3) if st["dem_w"] else None,
+        "peak_lmp": clean(st["peak"], 2) if lmps else None, "min_lmp": clean(min(lmps), 2) if lmps else None,
+        "zero_price_share": clean(st["zero_h"] / total_h, 4) if total_h else None,
+        "scarcity_share": clean(st["scarce_h"] / total_h, 4) if total_h else None,
+        "unserved_mwh": clean(st["unserved_mwh"], 2), "load_mwh": clean(st["dem_w"], 0),
+    }
+
+
+def all_years(case: str, run: Path, voll: float, long: bool, builds: list[dict]) -> tuple[list, list, list]:
+    """(price rows, setter rows, by_year entries) over every model year of a multi-year run; rows carry `year`."""
+    zh, ps = defaultdict(list), defaultdict(dict)
+    for r in rd(run / "zone_hourly.csv"):
+        zh[int(r["year"])].append(r)
+    for r in rd(run / "price_setter.csv"):
+        ps[int(r["year"])][(r["zone"], r["period_id"], r["t"])] = r
+    kappa = {int(r["year"]): num(r["kappa_mw_yr"]) for r in rd(run / "capacity_price.csv")}
+    prices, setters, by_year = [], [], []
+    for y in model_years(run):
+        rows, st = price_year(case, zh[y], ps[y], voll, long)
+        prices += [{**r, "year": y} for r in rows]
+        setters += [{**r, "year": y} for r in setter_rows(case, rd_year(run / "price_setter_summary.csv", y))]
+        entry = {"year": y, **price_kpis(st), "new_mw": clean(sum(b["new_mw"] for b in builds if b["vintage"] == y), 2)}
+        if y in kappa:
+            entry["capacity_price_usd_mw_yr"] = clean(kappa[y], 0)
+        by_year.append(entry)
+    return prices, setters, by_year
+
+
+def setter_rows(case: str, summary: list[dict]) -> list[dict]:
+    return [{"case": case, "zone": r["zone"], "class": r["class"], "tech": r["tech"], "fuel": r["fuel"],
+             "hours": clean(num(r["weighted_hours"]), 2), "share": clean(num(r["share_weighted_hours"]))} for r in summary]
+
+
+# ---------------------------------------------------------------- read one run
+def export_case(case: str, run: Path, override: dict | None) -> dict:
+    """All dashboard rows for one case, plus a `summary` used for deltas next time."""
+    cy = yaml.safe_load((REPO / "cases" / case / "case.yaml").read_text())
+    rj = json.loads((run / "run.json").read_text())
+    voll = num(cy.get("voll_usd_mwh"), 10000.0)
+    res_file = (cy.get("tables") or {}).get("resources", {}).get("file", "resources.csv")  # a case may read a parent's table
+    res_in = {r["resource_id"]: r for r in rd((REPO / "cases" / case / res_file).resolve())}
+    year = report_year(run)
+    zh = rd_year(run / "zone_hourly.csv", year)
+    ps = {(r["zone"], r["period_id"], r["t"]): r for r in rd_year(run / "price_setter.csv", year)}
+    health = rd(run / "health.csv")
+    disp = rd_year(run / "dispatch.csv", year)
+    cap = {r["resource_id"]: r for r in rd_year(run / "capacity.csv", year)}
+    rents = {r["resource_id"]: r for r in rd_year(run / "rents.csv", year)}
+    flows = rd_year(run / "flows.csv", year)
+    big = len(res_in) > AGG_THRESHOLD
+    T = {k: [] for k in TABLES}
+    long = big or len({(r["period"], r["t"]) for r in zh}) > LONG_HOURS  # loaded only when the case is opened
+
+    # ---- prices
+    px, st = price_year(case, zh, ps, voll, long)
+    T["prices_large" if long else "prices"] = px
+    w, total_h = st["w"], st["total_h"]
+    zones, dem_w, lmp_dem_w, lmps, peak = st["zones"], st["dem_w"], st["lmp_dem_w"], st["lmps"], st["peak"]
+    unserved_mwh, unexplained = st["unserved_mwh"], st["unexplained"]
 
     # ---- energy by resource (weighted)
     energy, charge, discharge = defaultdict(float), defaultdict(float), defaultdict(float)
@@ -369,9 +434,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
             r["fixed_cost"] = r["profit"] = None
         T["resources"].append({k: clean(v, 3) if isinstance(v, float) else v for k, v in r.items()})
 
-    for r in rd_year(run / "price_setter_summary.csv", year):
-        T["setters"].append({"case": case, "zone": r["zone"], "class": r["class"], "tech": r["tech"], "fuel": r["fuel"],
-                             "hours": clean(num(r["weighted_hours"]), 2), "share": clean(num(r["share_weighted_hours"]))})
+    T["setters"] = setter_rows(case, rd_year(run / "price_setter_summary.csv", year))
 
     # ---- links
     lk = defaultdict(lambda: {"wt": 0.0, "at": 0.0, "absf": 0.0, "maxf": 0.0, "rent": 0.0})
@@ -406,9 +469,15 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         "lp_rows": rj.get("rows"),
     }
     why = (override or {}).get("why", "")
+    multi = len(model_years(run)) > 1
+    by_year = {}
+    if multi:
+        T["prices_large" if long else "prices"], T["setters"], entries = all_years(case, run, voll, long, T["builds"])
+        by_year = {"shown_year": year, "years": [e["year"] for e in entries], "by_year": entries}
     if year is not None:
-        why = (f"multi-year: hourly and annual tables show {year}; builds are by vintage; total cost is a present value. "
-               + why).strip()
+        shows = (f"prices and price-setters cover every model year, headline figures and annual tables show {year}"
+                 if multi else f"hourly and annual tables show {year}")
+        why = f"multi-year: {shows}; builds are by vintage; total cost is a present value. {why}".strip()
     T["cases"].append({
         "case": case, "description": " ".join(str(cy.get("description", "")).split()),
         "variant": why,
@@ -417,10 +486,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         "zones": len(zones), "resources": len(res_in), "candidates": len(cand),
         "modelled_hours": len(w), "represented_hours": clean(total_h, 1), "status": rj.get("status"),
         "z_total_usd_yr": clean(summary["z_total_usd_yr"], 0), "z0_usd_yr": clean(num(rj.get("z0_usd_yr")), 0),
-        "avg_lmp": clean(summary["avg_lmp"], 3), "peak_lmp": clean(peak, 2) if lmps else None,
-        "min_lmp": clean(min(lmps), 2) if lmps else None, "zero_price_share": clean(zero_h / total_h, 4) if total_h else None,
-        "scarcity_share": clean(scarce_h / total_h, 4) if total_h else None,
-        "unserved_mwh": clean(unserved_mwh, 2), "load_mwh": clean(dem_w, 0), "new_mw": clean(new_mw, 2),
+        **price_kpis(st), "new_mw": clean(new_mw, 2),
         "max_link_share_at_limit": clean(max((a["at"] / a["wt"] for a in lk.values() if a["wt"]), default=0.0), 4),
         "unexplained_hours": unexplained, "zero_profit_fail": len(zp_fail),
         "health_pass": sum(r["status"] == "pass" for r in health), "health_warn": sum(r["status"] == "warn" for r in health),
@@ -428,7 +494,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         "lp_rows": rj.get("rows"), "lp_cols": rj.get("cols"), "lp_nnz": rj.get("nnz"),
         "solve_s": clean(summary["solve_s"], 3), "solver": f"{rj.get('solver')} {rj.get('solver_version')}",
         "fingerprint": str(rj.get("fingerprint", ""))[:12], "git_commit": str(rj.get("git_commit", ""))[:10],
-        "run_at": rj.get("timestamp"),
+        "run_at": rj.get("timestamp"), **by_year,
     })
     T["_ctx"] = {"voll": voll, "zp_fail": zp_fail, "total_h": total_h,
                  "by_year": capacity_line(run) if year is not None else "",
@@ -439,13 +505,26 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
 
 
 # ---------------------------------------------------------------- key findings
+def has_prm(c: dict) -> bool:
+    return any(f"ra.prm={v}" in (c.get("features") or "") for v in ("on", "True"))
+
+
+def years_finding(c: dict) -> tuple[str, str, str]:
+    """(severity, headline, detail) of unserved energy and load-weighted price by model year."""
+    Y = c["by_year"]
+    bad = has_prm(c) and any(e["load_mwh"] and e["unserved_mwh"] / e["load_mwh"] > SMALL_UNSERVED_SHARE for e in Y)
+    head = "Unserved energy by year: " + " · ".join(f"{e['year']} {e['unserved_mwh']:,.0f}" for e in Y) + " MWh"
+    detail = "Load-weighted price by year: " + ", ".join(
+        f"{e['year']} " + ("n/a" if e["avg_lmp"] is None else f"${e['avg_lmp']:,.2f}") for e in Y) + " per MWh"
+    return "warn" if bad else "info", head, detail
+
+
 def unserved_finding(c: dict, price_rows: list[dict]) -> tuple[str, str, str]:
     """(severity, headline, detail) of unserved energy. Without a reserve margin a small amount is the energy-only
     scarcity that pays for peakers (info); with ra.prm, or above SMALL_UNSERVED_SHARE of load, it is bad."""
     mwh, load = c["unserved_mwh"], c.get("load_mwh")
     head = f"Unserved energy {mwh:,.0f} MWh"
-    prm = any(f"ra.prm={v}" in (c.get("features") or "") for v in ("on", "True"))
-    if prm or not load or mwh / load > SMALL_UNSERVED_SHARE:
+    if has_prm(c) or not load or mwh / load > SMALL_UNSERVED_SHARE:
         return "bad", head, "Load not met at VOLL; capacity short somewhere."
     hours = sum({r["i"]: r["weight"] for r in price_rows if (r.get("unserved_mw") or 0) > 0}.values())
     kind = "energy-only equilibrium" if c.get("candidates") else "fixed fleet"
@@ -514,10 +593,11 @@ def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None =
             bits.append(f"{c['scarcity_share']:.1%} at scarcity (≥ ½ VOLL)")
         add("prices", "warn" if c["scarcity_share"] else "info", f"Load-weighted price ${c['avg_lmp']:,.2f}/MWh", ", ".join(bits))
     if c["unserved_mwh"] and c["unserved_mwh"] > 0.5:
-        add("prices", *unserved_finding(c, T["prices"] + T["prices_large"]))
+        add("prices", *unserved_finding(c, [r for r in T["prices"] + T["prices_large"]
+                                            if r.get("year") in (None, c.get("shown_year"))]))
     # price setters (system, weighted by hours)
     st = defaultdict(float)
-    for s in T["setters"]:
+    for s in (s for s in T["setters"] if s.get("year") in (None, c.get("shown_year"))):
         st[s["tech"] if s["class"] == "MARGINAL_UNIT" else f"{s['class'].lower()}"] += s["hours"] or 0
     tot = sum(st.values())
     if tot:
@@ -548,6 +628,8 @@ def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None =
                       [f"{l['link']} {l['share_at_limit']:.0%}" for l in L[1:3] if (l["congestion_rent_usd_yr"] or 0) > 0]))
     elif L:
         add("congestion", "good", "No congestion", f"{len(L)} links, none at limit.")
+    if c.get("by_year"):
+        add("years", *years_finding(c))
     # size and speed
     add("size", "info", f"LP {c['lp_rows']:,} rows × {c['lp_cols']:,} cols, solved in {c['solve_s']:,.1f} s",
         f"{c['modelled_hours']:,} modelled hours representing {c['represented_hours']:,.0f} h; builds linear (continuous).")
@@ -567,7 +649,7 @@ def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None =
         add("change", "warn" if moved else "good", "Changed since last export" if moved else "Same result as last export",
             ", ".join(d))
     rank = {"bad": 0, "warn": 1, "info": 2, "good": 3}
-    order = ["health", "economics", "builds", "foresight", "prices", "binding", "congestion", "setters", "change", "size"]
+    order = ["health", "economics", "builds", "foresight", "prices", "binding", "congestion", "setters", "change", "size", "years"]
     H.sort(key=lambda h: (rank[h["sev"]] if h["sev"] in ("bad", "warn") else 2, order.index(h["kind"])))
     for i, h in enumerate(H, 1):
         h["rank"] = i
@@ -616,7 +698,7 @@ def main() -> None:
             state = "new"
         elif frag["input_hash"] != ih:
             state = "changed"
-        elif frag["code_hash"] != ch:
+        elif frag["code_hash"] != ch or (is_multi_year(case, ov) and frag.get("years_version") != YEARS_VERSION):
             state = "code"
         else:
             state = "fresh"
@@ -645,7 +727,7 @@ def main() -> None:
             res = export_case(case, run, p["ov"])
             frag = {"case": case, "input_hash": p["ih"], "code_hash": ch, "commit": commit, "branch": branch,
                     "exported_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "wall_s": round(wall, 1),
-                    "summary": res["summary"], "prev_summary": prev, "tables": res["tables"]}
+                    "years_version": YEARS_VERSION, "summary": res["summary"], "prev_summary": prev, "tables": res["tables"]}
             save_frag(case, frag)
             p["frag"], p["state"], p["note"] = frag, "fresh", "refreshed this export"
             print(f"  solved {case} in {wall:.0f} s")
@@ -681,7 +763,8 @@ def main() -> None:
                 rows = [{**r, "refresh": refresh, "refresh_note": note, "result_commit": frag["commit"],
                          "exported_at": frag["exported_at"], "wall_s": frag["wall_s"]} for r in rows]
             if k == "prices_large":  # long series: keep only what the charts use (phone-sized download)
-                keep = ("case", "zone", "i", "weight", "lmp", "lmp_min", "lmp_max", "setter_class", "setter_tech")
+                keep = ("case", "zone", "i", "weight", "lmp", "lmp_min", "lmp_max", "setter_class", "setter_tech",
+                        "year")
                 rows = [{f: r[f] for f in keep if f in r} for r in rows]
             if k == "highlights" and refresh != "fresh":
                 rows = [{"case": case, "kind": "health", "sev": "warn", "rank": 0, "headline": f"Result is {refresh}",
