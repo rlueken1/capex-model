@@ -1,0 +1,360 @@
+{
+ "overall": "PASS",
+ "info": {
+  "c81.synth.myopic": {
+   "z_chain": 292536226463.1964,
+   "z_chain_own": 292536226463.1964,
+   "windows": 4,
+   "k": 1,
+   "timing_only": true
+  },
+  "c81.synth.rolling2": {
+   "z_chain": 292532855039.55194,
+   "z_chain_own": 292532855039.5519,
+   "windows": 3,
+   "k": 2,
+   "timing_only": true
+  }
+ },
+ "tables": {
+  "timing": [
+   {
+    "run": "c81.synth.myopic",
+    "window": "w01",
+    "years": "2025",
+    "rows": 207501,
+    "cols": 237552,
+    "nnz": 623377,
+    "solve_s": 176.38915348499995,
+    "build_s": 0.08689590199998065,
+    "audit_s": 2.9449417449999373,
+    "iter": "{\"simplex\":0,\"ipm\":95,\"crossover\":35150}"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "window": "w02",
+    "years": "2030",
+    "rows": 207501,
+    "cols": 237652,
+    "nnz": 623477,
+    "solve_s": 131.42010661099994,
+    "build_s": 0.04527567200000249,
+    "audit_s": 2.9760783859999265,
+    "iter": "{\"simplex\":0,\"ipm\":77,\"crossover\":36211}"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "window": "w03",
+    "years": "2035",
+    "rows": 207501,
+    "cols": 237752,
+    "nnz": 623577,
+    "solve_s": 128.34544735199995,
+    "build_s": 0.04718129200000476,
+    "audit_s": 2.934779123999988,
+    "iter": "{\"simplex\":0,\"ipm\":78,\"crossover\":27701}"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "window": "w04",
+    "years": "2040",
+    "rows": 207501,
+    "cols": 237812,
+    "nnz": 623637,
+    "solve_s": 135.19447112699993,
+    "build_s": 0.04522786999996242,
+    "audit_s": 2.973521998000024,
+    "iter": "{\"simplex\":0,\"ipm\":88,\"crossover\":29874}"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "window": "total",
+    "years": "",
+    "rows": 207501,
+    "cols": 237812,
+    "nnz": 623637,
+    "solve_s": 571.3491785749998,
+    "build_s": 0.22458073599995032,
+    "audit_s": 11.829321252999875,
+    "iter": "wall 613 s; peak RSS 943 MB; run solve_time_s 571.3491785749998; cpu AMD EPYC 7763 64-Core Processor; options {\"solver\":\"ipm\",\"simplex_strategy\":1,\"presolve\":\"on\",\"run_crossover\":\"on\",\"parallel\":\"off\",\"threads\":1,\"random_seed\":0,\"primal_feasibility_tolerance\":1e-09,\"dual_feasibility_tolerance\":1e-09}"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "window": "w01",
+    "years": "2025 2030",
+    "rows": 415002,
+    "cols": 475104,
+    "nnz": 1246854,
+    "solve_s": 950.3464657620001,
+    "build_s": 0.17115347600000064,
+    "audit_s": 4.997845781000024,
+    "iter": "{\"simplex\":0,\"ipm\":106,\"crossover\":70823}"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "window": "w02",
+    "years": "2030 2035",
+    "rows": 415002,
+    "cols": 475204,
+    "nnz": 1247054,
+    "solve_s": 955.2779455719999,
+    "build_s": 0.1296219169998949,
+    "audit_s": 5.0463997250001285,
+    "iter": "{\"simplex\":0,\"ipm\":109,\"crossover\":58874}"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "window": "w03",
+    "years": "2035 2040",
+    "rows": 415002,
+    "cols": 475304,
+    "nnz": 1247214,
+    "solve_s": 991.9385313549999,
+    "build_s": 0.12684432199989715,
+    "audit_s": 5.119039934000284,
+    "iter": "{\"simplex\":0,\"ipm\":102,\"crossover\":59423}"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "window": "total",
+    "years": "",
+    "rows": 415002,
+    "cols": 475304,
+    "nnz": 1247214,
+    "solve_s": 2897.562942689,
+    "build_s": 0.4276197149997927,
+    "audit_s": 15.163285440000436,
+    "iter": "wall 2949 s; peak RSS 1294 MB; run solve_time_s 2897.562942689; cpu Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz; options {\"solver\":\"ipm\",\"simplex_strategy\":1,\"presolve\":\"on\",\"run_crossover\":\"on\",\"parallel\":\"off\",\"threads\":1,\"random_seed\":0,\"primal_feasibility_tolerance\":1e-09,\"dual_feasibility_tolerance\":1e-09}"
+   }
+  ],
+  "verdicts": [
+   {
+    "run": "c81.synth.myopic",
+    "check": "J1 finished, health",
+    "verdict": "PASS",
+    "detail": "exit 0, status Optimal, valid True, health pass; fail rows 0; warn none; levels 5"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "check": "J3 C1-C9, L1",
+    "verdict": "PASS",
+    "detail": "45 build rows over 5 level(s), not pass: 0; build.linear values ['0.0']"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "check": "J10 memory",
+    "verdict": "PASS",
+    "detail": "peak RSS 0.92 GiB (limit 5.0, warn 4.0)"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "check": "J2 UNEXPLAINED = 0",
+    "verdict": "PASS",
+    "detail": "health row only (slim timing run): UNEXPLAINED zone-hours; worst year 2025; per year 2025: 0; worst window w01"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "check": "J4 g1 my.chain",
+    "verdict": "PASS",
+    "detail": "health skipped: (i) fixed columns: ok; (ii) free columns: ok; (iii) window objective rel 2.52e-15; (iv) skipped: my.regret = off; own (i) PASS, (ii) PASS, (iii) Z_chain own vs run.json rel 0.0e+00; (iv) not solved (my.regret off)"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "check": "J5 g2 my.regret_sign",
+    "verdict": "PASS",
+    "detail": "status skipped (must be skipped, never pass)"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "check": "J6 g3 fingerprints",
+    "verdict": "PASS",
+    "detail": "health pass; 4 window fingerprints, 4 distinct, J* = 4, window folders 4"
+   },
+   {
+    "run": "c81.synth.myopic",
+    "check": "J7 my.window_feasible",
+    "verdict": "PASS",
+    "detail": "4 window(s) prechecked, MW UCAP deficit"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "check": "J1 finished, health",
+    "verdict": "PASS",
+    "detail": "exit 0, status Optimal, valid True, health pass; fail rows 0; warn none; levels 4"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "check": "J3 C1-C9, L1",
+    "verdict": "PASS",
+    "detail": "36 build rows over 4 level(s), not pass: 0; build.linear values ['0.0']"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "check": "J10 memory",
+    "verdict": "PASS",
+    "detail": "peak RSS 1.26 GiB (limit 5.0, warn 4.0)"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "check": "J2 UNEXPLAINED = 0",
+    "verdict": "PASS",
+    "detail": "health row only (slim timing run): UNEXPLAINED zone-hours; worst year 2025; per year 2025: 0, 2030: 0; worst window w01"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "check": "J4 g1 my.chain",
+    "verdict": "PASS",
+    "detail": "health skipped: (i) fixed columns: ok; (ii) free columns: ok; (iii) window objective rel 1.75e-15; (iv) skipped: my.regret = off; own (i) PASS, (ii) PASS, (iii) Z_chain own vs run.json rel 2.1e-16; (iv) not solved (my.regret off)"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "check": "J5 g2 my.regret_sign",
+    "verdict": "PASS",
+    "detail": "status skipped (must be skipped, never pass)"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "check": "J6 g3 fingerprints",
+    "verdict": "PASS",
+    "detail": "health pass; 3 window fingerprints, 3 distinct, J* = 3, window folders 3"
+   },
+   {
+    "run": "c81.synth.rolling2",
+    "check": "J7 my.window_feasible",
+    "verdict": "PASS",
+    "detail": "3 window(s) prechecked, MW UCAP deficit"
+   }
+  ],
+  "summary": [],
+  "chain.c81.synth.myopic": [
+   {
+    "window": 1,
+    "first_year": 2025,
+    "last_year": 2025,
+    "years": 2025,
+    "t_end": 2029,
+    "eoh": "truncate",
+    "decided_vintages": 2025,
+    "fixed_vintages": NaN,
+    "n_fixed_cols": 0,
+    "n_free_cols": 100,
+    "rows": 207501,
+    "cols": 237552,
+    "nnz": 623377,
+    "z_window_usd": 96262218208.11456,
+    "z_chain_term_usd": 122592679620.71352,
+    "status": "Optimal"
+   },
+   {
+    "window": 2,
+    "first_year": 2030,
+    "last_year": 2030,
+    "years": 2030,
+    "t_end": 2034,
+    "eoh": "truncate",
+    "decided_vintages": 2030,
+    "fixed_vintages": "2025",
+    "n_fixed_cols": 100,
+    "n_free_cols": 100,
+    "rows": 207501,
+    "cols": 237652,
+    "nnz": 623477,
+    "z_window_usd": 66625132363.51873,
+    "z_chain_term_usd": 72009260291.63109,
+    "status": "Optimal"
+   },
+   {
+    "window": 3,
+    "first_year": 2035,
+    "last_year": 2035,
+    "years": 2035,
+    "t_end": 2039,
+    "eoh": "truncate",
+    "decided_vintages": 2035,
+    "fixed_vintages": "2025;2030",
+    "n_fixed_cols": 200,
+    "n_free_cols": 100,
+    "rows": 207501,
+    "cols": 237752,
+    "nnz": 623577,
+    "z_window_usd": 53271374011.53126,
+    "z_chain_term_usd": 57308076182.76053,
+    "status": "Optimal"
+   },
+   {
+    "window": 4,
+    "first_year": 2040,
+    "last_year": 2040,
+    "years": 2040,
+    "t_end": 2044,
+    "eoh": "truncate",
+    "decided_vintages": 2040,
+    "fixed_vintages": "2025;2030;2035",
+    "n_fixed_cols": 260,
+    "n_free_cols": 100,
+    "rows": 207501,
+    "cols": 237812,
+    "nnz": 623637,
+    "z_window_usd": 40626210368.09129,
+    "z_chain_term_usd": 40626210368.09127,
+    "status": "Optimal"
+   }
+  ],
+  "chain.c81.synth.rolling2": [
+   {
+    "window": 1,
+    "first_year": 2025,
+    "last_year": 2030,
+    "years": "2025;2030",
+    "t_end": 2034,
+    "eoh": "truncate",
+    "decided_vintages": "2025",
+    "fixed_vintages": NaN,
+    "n_fixed_cols": 0,
+    "n_free_cols": 200,
+    "rows": 415002,
+    "cols": 475104,
+    "nnz": 1246854,
+    "z_window_usd": 174740788176.63223,
+    "z_chain_term_usd": 122592679620.71352,
+    "status": "Optimal"
+   },
+   {
+    "window": 2,
+    "first_year": 2030,
+    "last_year": 2035,
+    "years": "2030;2035",
+    "t_end": 2039,
+    "eoh": "truncate",
+    "decided_vintages": "2030",
+    "fixed_vintages": "2025",
+    "n_fixed_cols": 100,
+    "n_free_cols": 200,
+    "rows": 415002,
+    "cols": 475204,
+    "nnz": 1247054,
+    "z_window_usd": 123039630349.194,
+    "z_chain_term_usd": 72009260291.63107,
+    "status": "Optimal"
+   },
+   {
+    "window": 3,
+    "first_year": 2035,
+    "last_year": 2040,
+    "years": "2035;2040",
+    "t_end": 2044,
+    "eoh": "truncate",
+    "decided_vintages": "2035;2040",
+    "fixed_vintages": "2025;2030",
+    "n_fixed_cols": 200,
+    "n_free_cols": 200,
+    "rows": 415002,
+    "cols": 475304,
+    "nnz": 1247214,
+    "z_window_usd": 97930915127.20737,
+    "z_chain_term_usd": 97930915127.20734,
+    "status": "Optimal"
+   }
+  ]
+ }
+}

@@ -5,7 +5,7 @@ formulation F-0.9 §7.0.11; the builder's diff (G8-4, `4efe8b2`) was not read. S
 G8-8 part B and are not in this file. Nothing here changes a threshold.
 
 Code under test: `gate-8` at `bca7fe1` (formulation version F-0.9). Actions run **51685381910** (`gate8-c81.yml`), judge
-`scripts/g8/c81_judge.py` (read-only; job `judge_rts_early` 159774780011, job `judge_synth` see D.6). Full judge output and tables:
+`scripts/g8/c81_judge.py` (read-only; job `judge_rts_early` 159774780011, job `judge_synth` 159791672297; the end-of-run `judge_rts` job 159791672368 repeats the RTS verdicts). Full judge output and tables:
 `reports/gate8-data/c81/judge_rts_run51685381910.md` / `.json`, `judge_synth_run51685381910.md` / `.json`.
 
 ## A. `my.foresight` toys, chain / regret checks, mutations (gate-8.md §2)
@@ -192,3 +192,48 @@ Points for the review:
 The chain alone (`my.regret = off`) costs 15–20 % (myopic) and 55–84 % (rolling 2) of the perfect-foresight solve on these samples; with
 regret on, the run also solves the PF and evaluation LPs, so a regret run is never cheaper than `perfect`. Memory rises from 1.36 to
 2.0–2.2 GiB (the chain keeps window outputs and the PF model), under the 4.0 GiB warn line.
+
+### D.8 `pjm_scale_synth` N_y = 4 chains, timing only (F7-R-1 companion, DECISIONS 127(1); `my.regret = off`)
+
+Case generated at run time (`scripts/gen_pjm_scale_synth.py --years 4`, synthetic), case solver options (IPM + crossover, presolve on),
+staged F-0.9 with `my.regret: off`. Not a regret result and not a substitute for the monolithic bar (different answer).
+
+| Check | myopic | rolling 2 |
+|---|---|---|
+| J1 exit 0, Optimal, valid, health fail rows = 0 (chain and every window; no warn) | PASS | PASS |
+| J2 UNEXPLAINED = 0 (health row per window-year only: bulk outputs dropped from the artifact) | PASS | PASS |
+| J3 C1–C9 in every window, L1 = 0 | PASS (45 rows) | PASS (36 rows) |
+| J4 `my.chain`: legs (i)–(iii) ok and recomputed by the judge (Z_chain rel 0 / 2e-16), leg (iv) `skipped` | PASS | PASS |
+| J5 `my.regret_sign` reads `skipped`, never `pass` | PASS | PASS |
+| J6 fingerprints (J* = 4 / 3, pairwise different), J7 `my.window_feasible` | PASS | PASS |
+| J10 peak RSS ≤ 5.0 GiB | PASS 0.92 | PASS 1.26 |
+
+| Mode | Windows | Window LP rows / cols / nnz | Window solves s | Total solve s | Wall s | IPM iterations per window | Peak RSS GiB | CPU |
+|---|---|---|---|---|---|---|---|---|
+| myopic | 4 | 207,501 / 237,812 / 623,637 | 176.4, 131.4, 128.4, 135.2 | **571.3 (9.5 min)** | 613 | 95, 77, 78, 88 | 0.92 | EPYC 7763 |
+| rolling 2 | 3 | 415,002 / 475,304 / 1,247,214 | 950.4, 955.3, 991.9 | **2,897.6 (48.3 min)** | 2,949 | 106, 109, 102 | 1.26 | Xeon 8370C |
+| monolithic `perfect` (G8-10, for scale) | 1 LP | 830,004 / 950,208 / 2,494,068 | | 2,554–3,257 (best option sets; 42.6 min best) | | 117 | 1.25 | several |
+
+Z_chain (PV, without Z0): myopic 292,536,226,463 $; rolling 2 292,532,855,040 $ (3.4 M$ = 0.0012 % lower). No Z_PF on the same basis
+was solved in this run (regret off), so no regret is claimed for the synthetic case.
+Finding: myopic N_y = 4 runs in 9.5 min, under the 30-min bar that the monolithic LP misses; rolling k = 2 does not (48 min, as slow as
+the monolithic LP on these samples, because three N_y = 2 windows each cost about 16 min).
+
+## Ledger rows written with this item
+- `reports/complexity-ledger.md`: row `my.foresight` (Gate 8). Proposed judgment: keep as option, default `perfect`; owner decides.
+- `reports/performance-ledger.md`: 8 rows `G8-C81-*` (6 RTS, 2 synthetic); notes in `reports/performance-ledger-notes.md`.
+
+## Open points and calls made by the verifier (for the coordinator / G8-12)
+1. `perfect` was run on the committed F-0.8 case; `myopic` / `rolling` on a staged copy with `formulation_version: F-0.9` and the two
+   switches, nothing else changed. J9 shows the F-0.9 PF LP inside the chain gives the same Z as the F-0.8 run.
+2. "Solve time per window" is reported, not judged (the gate text sets no limit for C8-1).
+3. UNEXPLAINED on the synthetic timing runs is read from the health rows only (the artifact drops the hourly tables to stay small).
+4. Per-vintage PV zero profit per window (J8) uses the model's `zero_profit_gap_rel` on interior free columns plus the per-window
+   `my.zero_profit` row; the judge did not rebuild rents from hourly prices per window (the Gate 7 judge did that for the PF LP only).
+5. Observation, not a failure of any gate check: in `windows/wNN/builds.csv` a fixed column is printed with `status = at_zero` and
+   `x_max = x` although x > 0 (seen on T7f w02: G 2025, x = 100). The spec says a fixed column has both bounds active and no
+   zero-profit condition (§7.0.11 item 7); a `fixed` status label would be clearer. Wording / output-label item for the builder.
+6. `gate8-c81.yml` can be dispatched only after it is on `main`; until then it runs on a push to `gate-8` that touches the workflow
+   or `reports/gate8-data/c81/trigger.txt` (`solve`, or `judge <run_id>` to re-judge stored artifacts without solving).
+7. Stranded value and regret measure different things (D.6); the review should say so wherever a stranded $ figure is quoted.
+

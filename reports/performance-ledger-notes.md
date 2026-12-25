@@ -54,3 +54,16 @@ Exponents of N_y over {1, 2, 4}: nnz 0.95, IPM iterations 0.20, seconds per iter
 IPM with crossover off (timing record, no basis, health rows `skipped: no basis`): 4940 s on a Xeon 8370C, 116 iterations.
 Simplex at N_y = 4: dual SIP with 4 threads 5171 s (802,179 iterations, health pass); serial dual, dual PAMI (4 threads),
 primal and the 1e-7 feasibility variants were still running past 100 min when G8-10 reported (run 51662232300, 170-min cap).
+
+Gate 8 rows (G8-8 part A, 2026-12-24, C8-1 foresight; Actions run 51685381910, `gate8-c81.yml`, judge `scripts/g8/c81_judge.py`):
+`G8-C81-*` are one `capex run` each at `bca7fe1`. For a `myopic` / `rolling2` row the size is the largest window LP and solve s is
+the sum of the window solves (per window: `reports/gate8-data/c81/judge_*_run51685381910.md` section 4); peak RSS is the whole
+run (wait4), which for the RTS rows includes the PF and evaluation LPs of `my.regret = on`. Previous gate s = the Gate 7 C7-1
+solve of the same case (264.6 s, 96.97 s) or the Gate 7 C7-2 monolithic N_y = 4 solve (3040 s); every job ran on a different
+CPU model, one sample each, so the ratios carry the +-25 % runner spread and are no speed claim. `pjm_scale_synth` N_y = 4 with
+`my.regret = off` (timing only, F7-R-1 companion, DECISIONS 127(1)): myopic 571 s = 9.5 min (windows 176, 131, 128, 135 s; IPM
+77-95 iterations each), rolling k = 2 2898 s = 48.3 min (windows 950, 955, 992 s at N_y = 2 size, IPM 102-109 iterations).
+A rolling window of two model years costs about 7x a one-year window (N_y^2.8 on this pair, CPUs differ), so rolling 2 is no faster
+than the monolithic LP here and is over the 30-min bar; myopic is under it. These chains give a different answer from the
+monolithic perfect-foresight LP and do not meet F7-R-1. Health pass, 9/9 build-certificate rows in every window, `my.chain`
+leg (iv) and `my.regret_sign` `skipped` as the spec requires.
