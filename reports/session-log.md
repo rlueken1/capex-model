@@ -847,3 +847,5 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   (`TIE_AT_BOUND` hours get no price interval), left failing; next item G9-2-fix1. `rts_gmlc_x_lcstor_1z_res` did not finish in ~12 min locally (G9-8 to time it); `rts_gmlc_res`: no hour with a reserve price.
 - 2026-12-25 06:05 UTC (owner live) G9-F13b / G9-15 read: Actions run 51720349304 (shift2). `shared` fails in 2030 and 2035 (Q16 7.5 % / 9.5 %, 26–33 GWh unserved on the full chronology); `per_year` passes Q2, Q16, Q17r
   every reported year, fails Q3 in 2030 only. DECISIONS 152. Owner (gate review): `my.ts` default; F9-3-1 and F9-3-3 (DECISIONS 149).
+- 2026-12-25 06:41–07:15 UTC (owner live) G9-8 two builder subagents (Sonnet), beside the scheduled run's G9-2-fix1: `gate9-reserves.yml` + runner, smoke run started by push; timing study (solve is the slow stage; `rts_gmlc_res` 3.2–4.1 × base solve locally,
+  `_lcstor_1z_res` not solved locally). DECISIONS 153. Reserve tests 218 pass in the files run; full fast tier not re-run after the audit read fix (hash-identical outputs). Owner: linked batteries and reserves in the reference runs (PLAN Needs owner).

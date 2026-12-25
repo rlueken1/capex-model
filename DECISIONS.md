@@ -1357,3 +1357,14 @@
     3.84 %; `per_year` 0.14 % / 0.19 %, Q3 fails in 2030). Keep rule met on reported years too (cut 97.9 % and 95.9 %). **This reverses
     the Gate 8 reading that `per_year` shows no benefit in reported years (DECISIONS 145 (4b)); the `my.ts` default is question (7) of the
     Gate 9 review.** No model change in this entry.
+
+153. **G9-8 reserve-run workflow and timing study (two builders Sonnet, 2026-12-25, owner live; beside G9-2-fix1).** `gate9-reserves.yml`
+    with runner `scripts/g9/res_run.py`: part `smoke` (4 jobs), part `all` (37 jobs from gate-9.md §6; not yet in the matrix: S3 with the
+    proxy, the VRE-eligible sensitivity, the `_x` alternate year and its shoulder grid, the Q20i ±1 MW re-solves), `judge` placeholder.
+    Timing (local, 2 cores; Actions decides the criterion): LP build about 1 s; **the solve is the slow stage** — `res_head` rows cannot
+    be presolved into bounds as `gen_max` can and zero-cost awards add degeneracy (1-zone presolved rows 208k → 733k). `rts_gmlc_res`:
+    solve 3.2–4.1 × `rts_gmlc`, total 2.1 × (budget 2 ×), 3.5 GB, nnz 1.60 ×; dual simplex 25 s, HiPO 93 s, same Z. `rts_gmlc_x_lcstor_1z`
+    solves in 192 s; its `_res` case did not finish under simplex, IPX or HiPO in the 215–300 s each was given. Audit table reads fixed:
+    audit 9.5 → 4.6 s, LP and outputs hash-identical. Proposals not applied (they change the matrix): `res_ramp` as bounds, cached
+    audit data. **Open for the owner:** reference runs with reserves stop on F9-0-5 because linked batteries are reserve-eligible
+    (PLAN "Needs owner").
