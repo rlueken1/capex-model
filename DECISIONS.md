@@ -1216,3 +1216,12 @@
     adopt as a non-feature solver-option item G8-10b (pinned extras, `solver: hipo` on `pjm_scale_synth`, re-judge F7-R-1 at N_y = 4 and 6,
     verifier compares builds/prices/C1–C9 vs IPX, pin `solver: ipm` cases explicitly). If it passes, F7-R-1 is met within the gate text
     ("any per-case solver setting that keeps every health check and C1–C9").
+
+138. **G8-11 Gate 8 spec trace (formulation lead Fable + three Opus subagents, 2026-12-25, owner live; `reports/gate-8-spec-trace.md`).**
+    152 clauses of F-0.9 traced for `my.foresight`, `my.ts = per_year`, `my.eoh` perpetuity: 126 MATCH, 8 MISMATCH, 14 GAP, 4 G8-4f rows
+    re-checked MATCH at `acf204d`. The LP of all three blocks matches the spec; no finding moves an evidence number; every fix is non-feature.
+    (1) Code mismatches A-1 (deficit 1e-6..1e-3 MW raises instead of stopping), A-2, A-3, A-7/C-1, B-4, B-6 and gaps A-4 (PF/evaluation LP
+    audits not in chain health or `valid` — close before the review), A-5 (storage stranded value netted over P and E), A-6 → one item
+    G8-11-fix1 with F-0.9 amendment 2 (wording A-8, B-3, B-7, B-8, C-2, C-3) and the verifier's tests for gaps A-9, B-1, B-2, C-6.
+    (2) Review notes for G8-12: B-5 (`shared` `ts.fit` judges `load.csv` only; 2040 net-load peak missed by 5.1 % on `_shift_1z` while the
+    check reports 0), A-10 (quote stranded value with its non-unique share), C-4 (superseded F-0.8 `perpetuity` rows in Gate 7 reports).

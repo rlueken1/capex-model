@@ -806,3 +806,7 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   Owner: approve Gate 8 criteria.
 - 2026-12-24 19:03 UTC (owner live reply) Gate 8 criteria approved "Approve" (DECISIONS 122, yes to all 15); gate-8.md frozen; G8-1..G8-12 in PLAN, P34 dropped; STATUS IN_PROGRESS. No tests changed.
 - 2026-12-25 00:43 UTC (scheduled) skipped: nothing claimable. G8-6, G8-8, G8-9, G8-2a and prep P35 all under live burst claims (23:55Z, 47 min, commits up to 00:17Z); G8-11/12 wait on earlier items (strict order). No tests run.
+- 2026-12-25 01:13–01:40 UTC (owner live in the scheduled session: "keep going hard") G8-11 formulation lead (Fable) + 3 Opus subagents (one per block, read-only) on `gate-8`:
+  `reports/gate-8-spec-trace.md` — 152 clauses, 126 MATCH, 8 MISMATCH, 14 GAP; LP matches F-0.9; no evidence number moves (DECISIONS 138).
+  Tests: g8_3 + g8_4f 156 pass, g8_5 + g8_7 60 pass (no code change). New item G8-11-fix1 before G8-12. Prep CI red: `prep` lacks the gate-branch
+  golden-compare fix (DECISIONS 88), float last-digit noise in `test_g4_pjm5_golden`; not changed (sync `prep` from the gate branch is a coordinator/owner call).
