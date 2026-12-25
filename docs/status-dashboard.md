@@ -105,3 +105,9 @@ A new kind of output that matters for a feature (e.g. reserve prices, capacity-r
 `export_dashboard.py` (new columns or a `highlights` kind) in the same item that adds the feature; the page shows
 new `highlights` rows with no page change. Never edit `files/*` (the page) — only the datasets' `source.url` and
 `updated`; page changes are owner-session work.
+
+## Page source (owner-session work only)
+The page is the store document `files/index.html`; a copy of the last version written by a session is kept in
+`reports/dashboard/page/index.html` (2026-12-25: Model results tab reordered for debugging — case list with problems first, "what needs
+attention" card, price charts with a readable / full / log scale, price-level and highest-price-hour tables). Scheduled sessions still
+never write `files/*`.

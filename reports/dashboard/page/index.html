@@ -1,0 +1,1016 @@
+<meta name="dash-one-writer">
+<style>
+.cx { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: grid; gap: var(--cds-gap-lg); container-type: inline-size; min-width: 0; }
+.cx-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.cx-lede { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; max-width: 70ch; overflow-wrap: break-word; }
+.cx-tabs { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 1px solid var(--color-border-line); }
+.cx-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); cursor: pointer; margin-bottom: -1px; }
+.cx-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.cx-sec { display: grid; gap: var(--cds-gap-lg); }
+.cx-h { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.cx-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.cx-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); max-width: 80ch; }
+.cx-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--cds-gap-sm); }
+.cx-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); min-height: 84px; min-width: 0; }
+.cx-k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 4px; }
+.cx-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; line-height: 1.15; overflow-wrap: anywhere; }
+.cx-v.sm { font-size: var(--cds-font-size-heading); }
+.cx-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 4px 0 0; overflow-wrap: break-word; }
+.cx-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: var(--cds-gap-lg); }
+.cx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.cx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-sm); }
+.cx-list li { display: grid; gap: 2px; padding-bottom: var(--cds-gap-sm); border-bottom: 1px solid var(--color-border-line); }
+.cx-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cx-row1 { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.cx-when { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.cx-strong { font-weight: var(--cds-font-weight-medium); }
+.cx-small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); overflow-wrap: break-word; }
+.cx-linkbtn { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); text-decoration: underline; cursor: pointer; margin-top: var(--cds-gap-sm); }
+.cx-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 4px; min-height: 32px; }
+.cx-cell { border-radius: 4px; padding: 5px 0; text-align: center; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); }
+.cx-cell.s-done { background: var(--color-ok); color: var(--color-bg); border-color: transparent; }
+.cx-cell.s-review { background: var(--color-warn); color: var(--color-bg); border-color: transparent; }
+.cx-cell.s-active { background: var(--cds-chart-reference, var(--color-fg)); color: var(--color-bg); border-color: transparent; }
+.cx-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0; }
+.cx-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--color-border-line); }
+.cx-legend .l-done { background: var(--color-ok); } .cx-legend .l-review { background: var(--color-warn); } .cx-legend .l-active { background: var(--cds-chart-reference, var(--color-fg)); }
+.cx-wrap { overflow-x: auto; }
+.cx-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+.cx-table th { text-align: left; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.cx-table th.r, .cx-table td.r { text-align: right; }
+.cx-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; overflow-wrap: break-word; }
+.cx-table td.r { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx-table tr.cx-grp td { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); padding-top: 14px; }
+.cx-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); white-space: nowrap; }
+.cx-pill.p-done, .cx-pill.p-answered, .cx-pill.p-ok, .cx-pill.p-pass { background: var(--color-ok); color: var(--color-bg); border-color: transparent; }
+.cx-pill.p-review, .cx-pill.p-open, .cx-pill.p-partial, .cx-pill.p-warn { background: var(--color-warn); color: var(--color-bg); border-color: transparent; }
+.cx-pill.p-active, .cx-pill.p-in_progress { background: var(--cds-chart-reference, var(--color-fg)); color: var(--color-bg); border-color: transparent; }
+.cx-pill.p-failed, .cx-pill.p-blocked, .cx-pill.p-fail { background: var(--color-bad); color: var(--color-bg); border-color: transparent; }
+.cx-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.cx-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; }
+.cx-controls label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: inline-flex; gap: 6px; align-items: center; }
+.cx-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; flex-wrap: wrap; }
+.cx-seg button { appearance: none; border: 0; background: none; font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 10px; color: var(--color-fg-muted); cursor: pointer; }
+.cx-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+.cx-day { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 var(--cds-gap-xs); text-transform: uppercase; letter-spacing: 0.04em; }
+.cx-reports { display: grid; gap: var(--cds-gap-sm); min-height: 60px; }
+.cx-rep { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.cx-rep > summary { cursor: pointer; padding: var(--cds-pad-sm) var(--cds-pad-lg); display: grid; gap: 2px; list-style: none; }
+.cx-rep > summary::-webkit-details-marker { display: none; }
+.cx-rep-body { padding: 0 var(--cds-pad-lg) var(--cds-pad-lg); display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.cx-rep-block h4 { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+.cx-rep-block ul { margin: 0; padding-left: 1.1em; }
+.cx-rep-block li { margin: 2px 0; overflow-wrap: break-word; }
+.cx-rep-block.warn h4 { color: var(--color-warn); }
+.cx-bar { height: 6px; border-radius: 3px; background: var(--color-border-line); overflow: hidden; margin-top: 4px; max-width: 240px; }
+.cx-bar > i { display: block; height: 100%; background: var(--color-ok); }
+.cx-chart { position: relative; min-height: 240px; }
+.cx-chart svg { display: block; width: 100%; height: auto; }
+.cx-chart .axis text { fill: var(--cds-text-secondary, var(--color-fg-muted)); font-size: 11px; }
+.cx-chart .axis path, .cx-chart .axis line { stroke: var(--cds-chart-axis, var(--color-border-line)); }
+.cx-chart .grid line { stroke: var(--cds-chart-grid, var(--color-border-line)); }
+.cx-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover, var(--color-panel)); border: 1px solid var(--cds-border, var(--color-border-line)); box-shadow: var(--cds-shadow-popover, none); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: normal; max-width: min(260px, 90%); z-index: 2; }
+.cx-controls select.dash-select { max-width: 100%; min-width: 0; }
+.cx-controls label { max-width: 100%; min-width: 0; }
+.cx-chart svg { touch-action: pan-y; }
+.cx-keys { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 4px; }
+.cx-keys i { display: inline-block; width: 12px; height: 3px; margin-right: 5px; vertical-align: 3px; }
+.cx-stack { display: grid; gap: 4px; }
+.cx-stack-row { display: grid; grid-template-columns: 5em 1fr; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
+.cx-stack-bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; border: 1px solid var(--color-border-line); }
+.cx-stack-bar span { display: block; height: 100%; min-width: 1px; }
+.cx-ok { color: var(--color-ok); } .cx-bad { color: var(--color-bad); }
+.cx-find { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-sm); }
+.cx-find li { display: grid; grid-template-columns: 4px minmax(0, 1fr); gap: var(--cds-gap-sm); }
+.cx-find li > i { border-radius: 2px; background: var(--color-border-line); }
+.cx-find li.s-bad > i { background: var(--color-bad); } .cx-find li.s-warn > i { background: var(--color-warn); }
+.cx-find li.s-good > i { background: var(--color-ok); } .cx-find li.s-info > i { background: var(--cds-chart-reference, var(--color-fg-muted)); }
+.cx-find .cx-kind { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cx-pill.p-fresh { background: var(--color-ok); color: var(--color-bg); border-color: transparent; }
+.cx-pill.p-stale, .cx-pill.p-missing { background: var(--color-warn); color: var(--color-bg); border-color: transparent; }
+.cx-table tr.cx-pick { cursor: pointer; } .cx-table tr.cx-sel td { background: var(--color-border-line); }
+.cx-fold > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cx-fold > summary::-webkit-details-marker { display: none; }
+.cx-fold > summary::before { content: '▸'; color: var(--color-fg-muted); width: 1em; }
+.cx-fold[open] > summary::before { content: '▾'; }
+.cx-fold > summary .cx-h3 { margin: 0; }
+.cx-fold[open] > summary { margin-bottom: var(--cds-gap-xs); }
+.cx-bars { display: grid; gap: 6px; margin: 4px 0 var(--cds-gap-md); }
+.cx-brow { display: grid; grid-template-columns: minmax(5em, 9em) minmax(0, 1fr); gap: 2px var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
+.cx-brow > b { font-weight: var(--cds-font-weight-medium); overflow-wrap: anywhere; }
+.cx-btrack { position: relative; height: 16px; border-radius: 3px; border: 1px solid var(--color-border-line); }
+.cx-btrack > span { display: block; height: 100%; border-radius: 2px; }
+.cx-btrack > em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--color-fg); }
+.cx-bval { grid-column: 2; color: var(--color-fg-muted); }
+.cx-banner { border-left: 4px solid var(--color-warn); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--color-panel); font-size: var(--cds-font-size-caption); }
+@container (max-width: 600px) {
+  .cx-title { font-size: var(--cds-font-size-heading); }
+  .cx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cx-tile { padding: var(--cds-pad-sm) var(--cds-pad-md); min-height: 0; }
+  .cx-v { font-size: var(--cds-font-size-heading); }
+  .cx-card { padding: var(--cds-pad-md); }
+  .cx-rep > summary { padding: var(--cds-pad-sm) var(--cds-pad-md); }
+  .cx-rep-body { padding: 0 var(--cds-pad-md) var(--cds-pad-md); }
+  .cx-wrap.cards { overflow-x: visible; }
+  .cx-wrap.cards .cx-table, .cx-wrap.cards .cx-table tbody, .cx-wrap.cards .cx-table tr, .cx-wrap.cards .cx-table td { display: block; width: auto; }
+  .cx-wrap.cards .cx-table thead { display: none; }
+  .cx-wrap.cards .cx-table tr { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); margin-bottom: var(--cds-gap-sm); }
+  .cx-wrap.cards .cx-table tr.cx-grp { background: none; border: 0; padding: var(--cds-gap-sm) 0 0; margin-bottom: 0; }
+  .cx-wrap.cards .cx-table td { border: 0; padding: 3px 0; display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: var(--cds-gap-sm); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .cx-wrap.cards .cx-table td[data-label]::before { content: attr(data-label); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding-top: 2px; }
+  .cx-wrap.cards .cx-table td:not([data-label]) { display: block; }
+  .cx-wrap.cards .cx-table td > .cx-pill { justify-self: start; }
+  .cx-wrap.cards .cx-table td.hs { display: none; }
+  .cx-wrap.cards .cx-table td:first-child { font-weight: var(--cds-font-weight-medium); }
+  .cx-controls, .cx-controls label { display: grid; width: 100%; }
+  .cx-controls select.dash-select { width: 100%; }
+  .cx-tabs { gap: 0; }
+  .cx-tab { padding: 8px 8px; font-size: var(--cds-font-size-caption); }
+  .cx-stack-row { grid-template-columns: 3.5em 1fr; }
+  .cx-chart { min-height: 200px; }
+}
+
+.cx-sec > * { min-width: 0; } .cx-fold { min-width: 0; }
+.cx-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.cx-seg button { appearance: none; background: none; border: 0; border-right: 1px solid var(--color-border-line); padding: 4px 10px; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); cursor: pointer; }
+.cx-seg button:last-child { border-right: 0; }
+.cx-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+.cx-seg button:focus-visible, .cx-search:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.cx-search { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 4px 8px; min-width: 0; width: 16em; max-width: 100%; }
+.cx-scroll { max-height: 300px; overflow: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.cx-scroll .cx-table thead th { position: sticky; top: 0; background: var(--color-panel); z-index: 1; }
+.cx-scroll .cx-table td { white-space: nowrap; } .cx-scroll .cx-table td:last-child { white-space: normal; min-width: 16em; }
+#res-levels td:last-child, #res-tophours td:nth-child(2) { white-space: nowrap; }
+.cx-diag { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-sm); }
+.cx-diag li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--cds-gap-sm); align-items: baseline; }
+.cx-diag li > .cx-small { grid-column: 2; }
+.cx-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--cds-font-size-caption); overflow-wrap: anywhere; user-select: all; }
+.cx-chart-h { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 2px; }
+.cx-offscale { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 2px 0 0; }
+.cx-card.is-bad { border-left: 4px solid var(--color-bad); } .cx-card.is-warn { border-left: 4px solid var(--color-warn); } .cx-card.is-ok { border-left: 4px solid var(--color-ok); }
+</style>
+
+<div class="cx">
+  <header id="top">
+    <h1 class="cx-title">Capex model — build status</h1>
+    <p class="cx-lede"><span data-draw="headline" data-source="summary" data-field="headline" data-row="0">—</span></p>
+  </header>
+
+  <nav class="cx-tabs" role="tablist" aria-label="Sections">
+    <button class="cx-tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button class="cx-tab" role="tab" data-tab="runs" aria-selected="false">Runs</button>
+    <button class="cx-tab" role="tab" data-tab="schedule" aria-selected="false">Schedule</button>
+    <button class="cx-tab" role="tab" data-tab="gates" aria-selected="false">Gates &amp; decisions</button>
+    <button class="cx-tab" role="tab" data-tab="results" aria-selected="false">Model results</button>
+  </nav>
+
+  <section id="overview" class="cx-sec" data-panel="overview">
+    <div class="cx-tiles" id="tiles">
+      <div class="cx-tile" id="tile-status"><p class="cx-k">Status</p><p class="cx-v sm"><span data-draw="status" data-source="summary" data-field="status" data-row="0">—</span></p><p class="cx-sub">Branch <span data-draw="branch" data-source="summary" data-field="branch" data-row="0">—</span></p></div>
+      <div class="cx-tile" id="tile-gate"><p class="cx-k">Current gate</p><p class="cx-v"><span data-draw="cg" data-source="summary" data-field="current_gate" data-row="0">—</span></p><p class="cx-sub"><span data-draw="cgname" data-source="summary" data-field="current_gate_name" data-row="0">—</span></p></div>
+      <div class="cx-tile" id="tile-passed"><p class="cx-k">Gates signed off</p><p class="cx-v"><span data-draw="done" data-source="totals" data-field="gates_done" data-row="0">—</span> / <span data-draw="total" data-source="totals" data-field="gates_total" data-row="0">—</span></p><p class="cx-sub">You sign off each gate</p></div>
+      <div class="cx-tile" id="tile-decisions"><p class="cx-k">Waiting on you</p><p class="cx-v"><span data-draw="open" data-source="totals" data-field="open_decisions" data-row="0">—</span></p><p class="cx-sub">Open decisions</p></div>
+      <div class="cx-tile" id="tile-next"><p class="cx-k">Next run</p><p class="cx-v sm"><span data-draw="nextrun" data-source="summary" data-field="next_run" data-row="0">—</span></p><p class="cx-sub"><span data-draw="nextitem" data-source="summary" data-field="next_item" data-row="0">—</span></p></div>
+      <div class="cx-tile" id="tile-last"><p class="cx-k">Last run</p><p class="cx-v sm"><span data-draw="lastrun" data-source="summary" data-field="last_run_at" data-row="0">—</span></p><p class="cx-sub"><span data-draw="sessions" data-source="totals" data-field="sessions" data-row="0">—</span> runs logged</p></div>
+    </div>
+
+    <div id="ov-gates">
+      <h2 class="cx-h3">Gate ladder</h2>
+      <div class="cx-strip" data-draw="strip" data-source="gates" role="img" aria-label="Status of each gate, 0 to 20"></div>
+      <div class="cx-legend"><span><i class="l-done"></i>Signed off</span><span><i class="l-review"></i>Awaiting your review</span><span><i class="l-active"></i>In progress</span><span><i></i>Not started</span></div>
+    </div>
+
+    <div class="cx-cols">
+      <div class="cx-card" id="ov-needs">
+        <h2 class="cx-h3">Needs you</h2>
+        <ul class="cx-list" data-draw="ovneeds" data-source="decisions"></ul>
+      </div>
+      <div class="cx-card" id="ov-recent">
+        <h2 class="cx-h3">Recent runs</h2>
+        <ul class="cx-list" data-draw="ovrecent" data-source="sessions"></ul>
+        <button class="cx-linkbtn" data-goto="runs">All run reports →</button>
+      </div>
+      <div class="cx-card" id="ov-next">
+        <h2 class="cx-h3">Coming up</h2>
+        <ul class="cx-list" data-draw="ovnext" data-source="schedule"></ul>
+        <button class="cx-linkbtn" data-goto="schedule">Full schedule →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="runs" class="cx-sec" data-panel="runs" hidden>
+    <div>
+      <h2 class="cx-h">Run reports</h2>
+      <p class="cx-note">Every scheduled run, newest first. Each report says which agents took part, what they discussed and decided, what they did, how far the gate moved, what's next and what got in the way. Tap a run to open it.</p>
+      <div class="cx-controls">
+        <div class="cx-seg" role="group" aria-label="Run type"><button data-runf="all" aria-pressed="true">All</button><button data-runf="work" aria-pressed="false">Work sessions</button><button data-runf="scrum" aria-pressed="false">Scrums</button><button data-runf="owner" aria-pressed="false">Owner actions</button></div>
+        <label><input type="checkbox" id="runs-skipped"> Show skipped runs</label>
+      </div>
+    </div>
+    <div class="cx-reports" data-draw="reports" data-source="sessions"></div>
+  </section>
+
+  <section id="schedule" class="cx-sec" data-panel="schedule" hidden>
+    <div>
+      <h2 class="cx-h">Upcoming runs</h2>
+      <p class="cx-note">Eastern time. Plans shift when a run finds a problem or a gate waits for your sign-off.</p>
+      <div class="cx-wrap cards">
+        <table class="cx-table" data-source="schedule" data-row-key="id">
+          <thead><tr><th data-field="at">When (ET)</th><th data-field="task">Task</th><th data-field="role">Who</th><th data-field="plan">Expected work</th><th data-field="notes">Notes</th></tr></thead>
+          <tbody data-draw="schedtable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2 class="cx-h3">Standing weekly schedule</h2>
+      <div class="cx-wrap cards">
+        <table class="cx-table" data-source="schedule" data-row-key="id">
+          <thead><tr><th data-field="task">Task</th><th data-field="when">When (ET)</th><th data-field="trigger">Scheduled task</th><th data-field="notes">Notes</th></tr></thead>
+          <tbody data-draw="cadtable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="gates" class="cx-sec" data-panel="gates" hidden>
+    <div>
+      <h2 class="cx-h">Gates</h2>
+      <p class="cx-note">21 gates from spec to continuous accuracy, grouped by phase.</p>
+      <div class="cx-wrap cards">
+        <table class="cx-table" data-source="gates" data-row-key="num">
+          <thead><tr><th data-field="num">#</th><th data-field="name">Gate</th><th data-field="status">Status</th><th data-field="evidence">Evidence / notes</th></tr></thead>
+          <tbody data-draw="gatetable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2 class="cx-h3">Work items</h2>
+      <div class="cx-wrap cards">
+        <table class="cx-table" data-source="items" data-row-key="id">
+          <thead><tr><th data-field="id">Item</th><th data-field="title">What</th><th data-field="role">Role</th><th data-field="model">Model</th><th data-field="status">Status</th></tr></thead>
+          <tbody data-draw="itemtable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2 class="cx-h3">Decisions</h2>
+      <p class="cx-note">Open questions first, then answered ones, newest first.</p>
+      <div class="cx-wrap cards">
+        <table class="cx-table" data-source="decisions" data-row-key="id">
+          <thead><tr><th data-field="status">Status</th><th data-field="asked">Asked</th><th data-field="question">Question</th><th data-field="recommendation">Recommendation</th><th data-field="answer">Your answer</th></tr></thead>
+          <tbody data-draw="dectable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="cx-sec" data-panel="results" hidden>
+    <div>
+      <h2 class="cx-h">Model results</h2>
+      <p class="cx-note">Pick a case, read what is wrong with it first, then the prices, who sets them, what was built and what binds. Every number comes from the latest solve of that case, exported from the model's own output tables.</p>
+    </div>
+
+    <details id="res-allcases" class="cx-fold" open>
+      <summary><h3 class="cx-h3">1 · Pick a case</h3><span class="cx-small" data-draw="casecount" data-source="cases"></span></summary>
+      <div class="cx-controls" style="margin-bottom: var(--cds-gap-sm)">
+        <label>Find <input class="cx-search" id="case-q" type="search" placeholder="name, feature or finding" aria-label="Find a case"></label>
+        <label><input type="checkbox" id="case-prob"> Problems only</label>
+        <label>Case <select class="dash-select" data-draw="casepick" data-source="cases" aria-label="Case"></select></label>
+      </div>
+      <div class="cx-scroll">
+        <table class="cx-table" data-source="cases highlights" data-row-key="case">
+          <thead><tr><th data-field="case">Case</th><th data-field="health_fail">Health</th><th class="r" data-field="unserved_mwh">Unserved MWh</th><th class="r" data-field="new_mw">New MW</th><th class="r" data-field="avg_lmp">Avg LMP</th><th class="r" data-field="peak_lmp">Peak LMP</th><th class="r" data-field="solve_s">Solve s</th><th data-field="refresh">Result</th><th data-field="headline">Top finding</th></tr></thead>
+          <tbody data-draw="casetable"></tbody>
+        </table>
+      </div>
+      <p class="cx-note" style="margin-top: var(--cds-gap-xs)">Problems sort first: failing health checks, then warnings, then stale results. Click a row to open the case below. "Stale" means the model changed since that result; the next session re-runs it.</p>
+    </details>
+
+    <div class="cx-card" id="res-diag">
+      <h3 class="cx-h3">2 · What needs attention in <span data-draw="casename">—</span></h3>
+      <p class="cx-sub"><span data-draw="casedesc">—</span></p>
+      <div data-draw="freshness" data-source="cases"></div>
+      <ul class="cx-diag" data-draw="diag" data-source="health highlights"></ul>
+      <p class="cx-small" style="margin-top: var(--cds-gap-sm)">Re-run this case locally: <code class="cx-mono" data-draw="repro">—</code></p>
+    </div>
+
+    <div class="cx-tiles" data-draw="kpis" data-source="cases" id="res-kpis"></div>
+
+    <div class="cx-card" id="res-prices">
+      <h3 class="cx-h3">3 · Prices</h3>
+      <p class="cx-note">LMPs are the energy-balance duals. The readable scale stops just above the normal price range, so a few hours at the price cap do not flatten the rest; those hours are drawn as ▲ at the top edge and listed below.</p>
+      <div class="cx-controls">
+        <label>Scale <span class="cx-seg" role="group" aria-label="Price scale"><button type="button" data-scale="read" aria-pressed="true">Readable</button><button type="button" data-scale="full" aria-pressed="false">Full</button><button type="button" data-scale="log" aria-pressed="false">Log</button></span></label>
+        <label>Zone <select class="dash-select" data-draw="zonepick" data-source="prices prices_large" aria-label="Zone"></select></label>
+      </div>
+      <div class="cx-cols" style="margin-top: var(--cds-gap-sm)">
+        <div id="res-pdc">
+          <p class="cx-chart-h">Price duration: LMP sorted high to low against the share of represented hours</p>
+          <div class="cx-chart" data-draw="pdc" data-source="prices prices_large"></div>
+        </div>
+        <div id="res-chrono">
+          <p class="cx-chart-h">Hourly LMP in model order (period, hour); point at it for the price-setter</p>
+          <div class="cx-chart" data-draw="chrono" data-source="prices prices_large"></div>
+        </div>
+      </div>
+      <div class="cx-cols" style="margin-top: var(--cds-gap-md)">
+        <div id="res-levels" data-source="price_levels price_levels_large">
+          <p class="cx-chart-h">Price levels: where the hours sit and who sets each level</p>
+          <div class="cx-wrap">
+            <table class="cx-table">
+              <thead><tr><th class="r">Price $/MWh</th><th class="r">Share of zone-hours</th><th class="r">Zone-hours</th><th>Set by</th><th>Zones</th></tr></thead>
+              <tbody data-draw="leveltable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="res-tophours" data-source="prices prices_large">
+          <p class="cx-chart-h">Highest-price hours</p>
+          <div class="cx-wrap">
+            <table class="cx-table">
+              <thead><tr><th class="r">Hour</th><th>Zones</th><th class="r">LMP $/MWh</th><th>Set by</th><th class="r">Demand MW</th><th class="r">Unserved MW</th><th class="r">Weight h</th></tr></thead>
+              <tbody data-draw="tophours"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cx-card" id="res-setters">
+      <h3 class="cx-h3">4 · Who sets the price</h3>
+      <p class="cx-note">Share of represented hours by price-setter class and technology, per zone.</p>
+      <div data-draw="setters" data-source="setters"></div>
+    </div>
+
+    <details id="res-builds" class="cx-fold" open>
+      <summary><h3 class="cx-h3">5 · New capacity (linear build decisions)</h3><span class="cx-small" data-draw="buildsum" data-source="builds"></span></summary>
+      <div data-draw="buildchart" data-source="builds" role="img" aria-label="New capacity by technology and zone"></div>
+      <p class="cx-note">Candidates by zone and technology. Builds are continuous MW (no integer units). Cost recovery = net energy revenue ÷ fixed cost: 100% for an interior build, above 100% when the build limit binds, below 100% when nothing is built.</p>
+      <div class="cx-wrap cards">
+        <table class="cx-table" data-source="builds" data-row-key="case,zone,tech">
+          <thead><tr><th data-field="tech">Technology</th><th data-field="zone">Zone</th><th class="r" data-field="new_mw">New MW</th><th class="r" data-field="new_mwh">New MWh</th><th class="r" data-field="recovery">Cost recovery</th><th class="r" data-field="rent_usd_mw_yr">Rent $/MW-yr</th><th class="r" data-field="cfix_usd_mw_yr">Fixed $/MW-yr</th><th data-field="at_limit">At build limit</th></tr></thead>
+          <tbody data-draw="buildtable"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="cx-cols">
+      <div id="res-binding">
+        <h3 class="cx-h3">6 · Binding constraints</h3>
+        <div class="cx-wrap cards">
+          <table class="cx-table" data-source="binding" data-row-key="case,family">
+            <thead><tr><th data-field="label">Constraint</th><th class="r" data-field="rows">Rows</th><th class="r" data-field="binding">Binding</th><th class="r" data-field="share">Weighted share</th></tr></thead>
+            <tbody data-draw="bindtable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="res-links">
+        <h3 class="cx-h3">7 · Transmission</h3>
+        <div class="cx-wrap cards">
+          <table class="cx-table" data-source="links" data-row-key="case,link">
+            <thead><tr><th data-field="link">Link</th><th class="r" data-field="share_at_limit">Hours at limit</th><th class="r" data-field="avg_abs_flow_mw">Avg |flow| MW</th><th class="r" data-field="max_abs_flow_mw">Max |flow| MW</th><th class="r" data-field="congestion_rent_usd_yr">Congestion rent $M/yr</th></tr></thead>
+            <tbody data-draw="linktable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <details id="res-econ" class="cx-fold">
+      <summary><h3 class="cx-h3">8 · Resource economics</h3><span class="cx-small" data-draw="econsum" data-source="resources"></span></summary>
+      <p class="cx-note">Capacity, energy and annual economics ($M/yr). Profit = energy revenue − variable cost − fixed cost; the zero-profit check confirms built candidates earn exactly their cost at the margin. Large cases are summed by zone and technology.</p>
+      <div class="cx-wrap cards">
+        <table class="cx-table" data-source="resources" data-row-key="case,resource">
+          <thead><tr><th data-field="resource">Resource</th><th data-field="zone">Zone</th><th data-field="tech">Tech</th><th class="r" data-field="existing_mw">Existing MW</th><th class="r" data-field="new_mw">New MW</th><th class="r" data-field="energy_mwh">Energy GWh</th><th class="r" data-field="cf">CF</th><th class="r" data-field="avg_revenue_usd_mwh">Rev $/MWh</th><th class="r" data-field="energy_revenue">Revenue $M</th><th class="r" data-field="variable_cost">Var cost $M</th><th class="r" data-field="fixed_cost">Fixed $M</th><th class="r" data-field="profit">Profit $M</th><th data-field="zero_profit_ok">Zero-profit</th></tr></thead>
+          <tbody data-draw="econtable"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <details id="res-findings" class="cx-fold" open>
+      <summary><h3 class="cx-h3">9 · All findings for this run</h3></summary>
+      <p class="cx-note">Problems first, then what was built and why, what binds, where prices come from, and what changed since the last export. Made by the export script from the run's own output tables.</p>
+      <ul class="cx-find" data-draw="findings" data-source="highlights"></ul>
+    </details>
+
+    <details id="res-health" class="cx-fold">
+      <summary><h3 class="cx-h3">10 · Every health check</h3><span class="cx-small" data-draw="healthsum" data-source="cases"></span></summary>
+      <p class="cx-note">Every check the audit layer ran on this solve. Failing or warning checks are listed first.</p>
+      <div class="cx-wrap cards">
+        <table class="cx-table" data-source="health" data-row-key="case,check">
+          <thead><tr><th data-field="status">Status</th><th data-field="check">Check</th><th data-field="family">Family</th><th class="r" data-field="value">Value</th><th data-field="tolerance">Tolerance</th><th data-field="detail">Detail</th></tr></thead>
+          <tbody data-draw="healthtable"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</div>
+
+<script>
+dash.calc('totals', {
+  title: 'Gate, decision and session counts',
+  description: 'Gates with status done, open decisions, and number of logged runs.',
+  inputs: ['gates', 'decisions', 'sessions'],
+  fn: (gates, decisions, sessions) => [{
+    gates_done: gates.filter((g) => g.status === 'done').length,
+    gates_total: gates.length,
+    open_decisions: decisions.filter((d) => d.status === 'open').length,
+    sessions: sessions.length
+  }]
+});
+
+window.cx = window.cx || {};
+cx.fmtWhen = (s, withDay) => {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return String(s);
+  return d.toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }, withDay ? { weekday: 'short' } : {}));
+};
+cx.dayKey = (s) => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'short', day: 'numeric' }); };
+cx.label = { done: 'Signed off', review: 'Awaiting review', active: 'In progress', planned: 'Not started', open: 'Open', answered: 'Answered', in_progress: 'In progress', pending: 'Pending', ok: 'OK', partial: 'Partial', failed: 'Failed', blocked: 'Blocked', skipped: 'Skipped', pass: 'Pass', warn: 'Warn', fail: 'Fail' };
+cx.pill = (parent, v) => { const s = document.createElement('span'); s.className = 'cx-pill p-' + String(v || '').replace(/[^a-z_]/gi, ''); s.textContent = cx.label[v] || v || '—'; parent.appendChild(s); return s; };
+cx.el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+cx.enc = (v) => encodeURIComponent(String(v));
+cx.isSkip = (r) => r.result === 'skipped' || /^skipped|nothing claimable/i.test(String(r.summary || ''));
+cx.kind = (r) => /scrum/i.test(r.task || '') ? 'scrum' : (/owner|chat|kickoff/i.test(r.task || '') ? 'owner' : 'work');
+cx.state = cx.state || { runf: 'all', showSkipped: false, caseId: null };
+cx.state.scale = cx.state.scale || 'read'; cx.state.zone = cx.state.zone || ''; cx.state.caseQ = cx.state.caseQ || ''; cx.state.probOnly = !!cx.state.probOnly;
+
+function one(id, field, fmt) {
+  return (el) => {
+    const r = dash.data(id);
+    const row = r.status === 'ok' ? (r.data[0] || {}) : null;
+    el.textContent = row && row[field] != null && row[field] !== '' ? (fmt ? fmt(row[field]) : String(row[field])) : '—';
+  };
+}
+dash.draw('headline', one('summary', 'headline'));
+dash.draw('status', one('summary', 'status'));
+dash.draw('branch', one('summary', 'branch'));
+dash.draw('cg', one('summary', 'current_gate'));
+dash.draw('cgname', one('summary', 'current_gate_name'));
+dash.draw('nextrun', one('summary', 'next_run'));
+dash.draw('nextitem', one('summary', 'next_item'));
+dash.draw('lastrun', one('summary', 'last_run_at', (v) => cx.fmtWhen(v)));
+dash.draw('done', one('totals', 'gates_done'));
+dash.draw('total', one('totals', 'gates_total'));
+dash.draw('open', one('totals', 'open_decisions'));
+dash.draw('sessions', one('totals', 'sessions'));
+
+dash.draw('strip', (el) => {
+  const r = dash.data('gates');
+  el.replaceChildren();
+  if (r.status !== 'ok') { if (r.status === 'error') el.textContent = 'Gate list failed to load.'; return; }
+  r.data.slice().sort((a, b) => +a.num - +b.num).forEach((g) => {
+    const c = cx.el('div', 'cx-cell s-' + String(g.status || 'planned').replace(/[^a-z_]/gi, ''), String(g.num));
+    c.setAttribute('aria-label', 'Gate ' + g.num + ' ' + (g.name || '') + ': ' + (cx.label[g.status] || g.status));
+    el.appendChild(c);
+  });
+});
+
+function listMsg(ul, t) { ul.appendChild(cx.el('li', 'cx-empty', t)); }
+dash.draw('ovneeds', (ul) => {
+  const r = dash.data('decisions'); ul.replaceChildren();
+  if (r.status === 'error') return listMsg(ul, 'Decisions failed to load.');
+  if (r.status !== 'ok') return;
+  const open = r.data.filter((d) => d.status === 'open').sort((a, b) => String(b.asked || '').localeCompare(String(a.asked || '')));
+  if (!open.length) return listMsg(ul, 'Nothing is waiting on you.');
+  open.forEach((d) => {
+    const li = cx.el('li');
+    li.append(cx.el('span', '', d.question || '—'));
+    if (d.recommendation) li.append(cx.el('span', 'cx-small', 'Recommendation: ' + d.recommendation));
+    ul.appendChild(li);
+  });
+});
+dash.draw('ovrecent', (ul) => {
+  const r = dash.data('sessions'); ul.replaceChildren();
+  if (r.status === 'error') return listMsg(ul, 'Runs failed to load.');
+  if (r.status !== 'ok') return;
+  const rows = r.data.filter((x) => !cx.isSkip(x)).sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 6);
+  if (!rows.length) return listMsg(ul, 'No runs yet.');
+  rows.forEach((x) => {
+    const li = cx.el('li'); const top = cx.el('div', 'cx-row1');
+    top.append(cx.el('span', 'cx-when', cx.fmtWhen(x.at)), cx.el('span', 'cx-strong', x.item || x.task || 'Run'));
+    cx.pill(top, x.result);
+    li.append(top);
+    if (x.summary) li.append(cx.el('span', 'cx-small', x.summary));
+    ul.appendChild(li);
+  });
+});
+dash.draw('ovnext', (ul) => {
+  const r = dash.data('schedule'); ul.replaceChildren();
+  if (r.status === 'error') return listMsg(ul, 'Schedule failed to load.');
+  if (r.status !== 'ok') return;
+  const now = Date.now() - 10 * 60 * 1000;
+  const rows = r.data.filter((x) => x.kind !== 'cadence' && x.at && new Date(x.at).getTime() >= now).sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(0, 6);
+  if (!rows.length) return listMsg(ul, 'No upcoming runs listed.');
+  rows.forEach((x) => {
+    const li = cx.el('li'); const top = cx.el('div', 'cx-row1');
+    top.append(cx.el('span', 'cx-when', cx.fmtWhen(x.at, true)), cx.el('span', 'cx-strong', x.role && x.role !== '—' ? x.role : (x.task || '')));
+    li.append(top, cx.el('span', 'cx-small', x.plan || ''));
+    ul.appendChild(li);
+  });
+});
+
+function table(id, cols, opts) {
+  opts = opts || {};
+  return (tb) => {
+    const r = dash.data(id);
+    tb.replaceChildren();
+    const tbl = tb.closest('table');
+    const labels = tbl ? [...tbl.querySelectorAll('thead th')].map((th) => th.textContent.trim()) : [];
+    const msg = (text, cls) => { const tr = cx.el('tr', 'cx-grp'); const td = cx.el('td', cls || 'cx-empty', text); td.colSpan = cols.length; tr.appendChild(td); tb.appendChild(tr); };
+    if (r.status === 'error') return msg('This table failed to load.');
+    if (r.status !== 'ok') return;
+    let rows = r.data.slice();
+    if (opts.filter) rows = rows.filter(opts.filter);
+    if (opts.sort) rows.sort(opts.sort);
+    if (!rows.length) return msg(opts.empty || 'Nothing to show.');
+    let grp = null;
+    rows.forEach((row) => {
+      if (opts.group) { const g = opts.group(row); if (g && g !== grp) { grp = g; msg(g); } }
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-key', (opts.key ? opts.key(row) : [row.id ?? row.num ?? '']).map(cx.enc).join(','));
+      cols.forEach((c, ci) => {
+        const td = document.createElement('td');
+        if (labels[ci]) td.setAttribute('data-label', labels[ci]);
+        td.className = [c.r ? 'r' : '', c.hs ? 'hs' : ''].join(' ').trim();
+        const v = row[c.f];
+        if (c.pill) cx.pill(td, v);
+        else if (c.html) c.html(td, v, row);
+        else td.textContent = c.fmt ? c.fmt(v, row) : (v == null || v === '' ? '—' : String(v));
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  };
+}
+
+const nowCut = () => Date.now() - 15 * 60 * 1000;
+dash.draw('schedtable', table('schedule',
+  [{ f: 'at', fmt: (v) => cx.fmtWhen(v, true) }, { f: 'task' }, { f: 'role' }, { f: 'plan' }, { f: 'notes' }],
+  { filter: (x) => x.kind !== 'cadence' && (!x.at || new Date(x.at).getTime() >= nowCut()), sort: (a, b) => String(a.at || '').localeCompare(String(b.at || '')), empty: 'No upcoming runs listed.' }));
+dash.draw('cadtable', table('schedule',
+  [{ f: 'task' }, { f: 'when' }, { f: 'trigger' }, { f: 'notes' }],
+  { filter: (x) => x.kind === 'cadence', sort: (a, b) => String(a.id || '').localeCompare(String(b.id || '')), empty: 'No standing schedule listed.' }));
+
+dash.draw('gatetable', table('gates',
+  [{ f: 'num', r: true }, { f: 'name' }, { f: 'status', pill: true }, { f: 'evidence' }],
+  { sort: (a, b) => +a.num - +b.num, group: (g) => g.phase, key: (g) => [g.num], empty: 'No gates yet.' }));
+dash.draw('itemtable', table('items',
+  [{ f: 'id' }, { f: 'title' }, { f: 'role' }, { f: 'model' }, { f: 'status', pill: true }],
+  { sort: (a, b) => (+a.order || 0) - (+b.order || 0), empty: 'No work items listed.' }));
+dash.draw('dectable', table('decisions',
+  [{ f: 'status', pill: true }, { f: 'asked' }, { f: 'question' }, { f: 'recommendation' }, { f: 'answer' }],
+  { sort: (a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || String(b.asked || '').localeCompare(String(a.asked || '')) || String(b.id).localeCompare(String(a.id)), empty: 'No decisions logged.' }));
+
+document.querySelectorAll('[data-runf]').forEach((b) => b.addEventListener('click', () => {
+  cx.state.runf = b.getAttribute('data-runf');
+  document.querySelectorAll('[data-runf]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  dash.draw('reports');
+}));
+document.querySelectorAll('#runs-skipped').forEach((c) => c.addEventListener('change', () => { cx.state.showSkipped = c.checked; dash.draw('reports'); }));
+dash.draw('reports', (el) => {
+  const r = dash.data('sessions');
+  const openIds = new Set([...el.querySelectorAll('details[open]')].map((d) => d.getAttribute('data-key')));
+  const first = !el.querySelector('details');
+  el.replaceChildren();
+  const msg = (t) => el.appendChild(cx.el('p', 'cx-empty', t));
+  if (r.status === 'error') return msg('Run reports failed to load.');
+  if (r.status !== 'ok') return;
+  let rows = r.data.slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  const skipped = rows.filter(cx.isSkip).length;
+  if (!cx.state.showSkipped) rows = rows.filter((x) => !cx.isSkip(x));
+  if (cx.state.runf !== 'all') rows = rows.filter((x) => cx.kind(x) === cx.state.runf);
+  if (!rows.length) return msg('No runs match.' + (skipped && !cx.state.showSkipped ? ' ' + skipped + ' skipped runs are hidden.' : ''));
+  const lines = (v) => (v == null ? [] : (Array.isArray(v) ? v : String(v).split('\n'))).map((s) => String(s).replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+  const blocks = [['agents', 'Agents'], ['discussion', 'Discussed'], ['decisions', 'Decided'], ['work_done', 'Did'], ['progress', 'Progress'], ['next_steps', 'Next'], ['challenges', 'Challenges', 'warn'], ['needs_owner', 'Needs you', 'warn'], ['tests', 'Tests / CI'], ['files_changed', 'Files changed']];
+  let day = null;
+  rows.forEach((row, i) => {
+    const dk = cx.dayKey(row.at);
+    if (dk !== day) { day = dk; el.appendChild(cx.el('div', 'cx-day', dk || 'Undated')); }
+    const key = String(row.id ?? i);
+    const d = cx.el('details', 'cx-rep'); d.setAttribute('data-key', key);
+    if (openIds.has(key) || (first && i === 0)) d.open = true;
+    const s = cx.el('summary');
+    const top = cx.el('div', 'cx-row1');
+    top.append(cx.el('span', 'cx-when', cx.fmtWhen(row.at)), cx.el('span', 'cx-strong', [row.task, row.item].filter(Boolean).join(' · ') || 'Run'));
+    cx.pill(top, row.result);
+    if (row.duration_min) top.append(cx.el('span', 'cx-when', row.duration_min + ' min'));
+    s.append(top);
+    if (row.summary) s.append(cx.el('span', 'cx-small', row.summary));
+    d.appendChild(s);
+    const body = cx.el('div', 'cx-rep-body');
+    blocks.forEach(([f, label, cls]) => {
+      const items = lines(row[f]);
+      const pct = f === 'progress' && row.gate_progress_pct != null && row.gate_progress_pct !== '' ? Math.max(0, Math.min(100, +row.gate_progress_pct)) : null;
+      if (!items.length && (pct == null || isNaN(pct))) return;
+      const b = cx.el('div', 'cx-rep-block' + (cls ? ' ' + cls : ''));
+      b.appendChild(cx.el('h4', '', label));
+      if (items.length) { const ul = cx.el('ul'); items.forEach((t) => ul.appendChild(cx.el('li', '', t))); b.appendChild(ul); }
+      if (pct != null && !isNaN(pct)) { b.appendChild(cx.el('div', 'cx-when', 'Current gate ' + pct + '% complete')); const bar = cx.el('div', 'cx-bar'); const fill = cx.el('i'); fill.style.width = pct + '%'; bar.appendChild(fill); b.appendChild(bar); }
+      body.appendChild(b);
+    });
+    if (body.children.length) d.appendChild(body);
+    el.appendChild(d);
+  });
+  if (!cx.state.showSkipped && skipped) msg(skipped + ' skipped runs hidden (nothing to claim, or waiting for your review).');
+});
+
+cx.money = (v) => (v == null || v === '' || isNaN(+v)) ? '—' : (Math.abs(+v) >= 1e5 ? (+v / 1e6).toFixed(2) : (+v / 1e6).toFixed(3));
+cx.n = (v, d) => (v == null || v === '' || isNaN(+v)) ? '—' : (+v).toLocaleString('en-US', { maximumFractionDigits: d == null ? 1 : d });
+cx.caseRow = () => { const r = dash.data('cases'); if (r.status !== 'ok' || !r.data.length) return null; const id = cx.state.caseId; return r.data.find((c) => c.case === id) || r.data.slice().sort((a, b) => (+b.new_mw || 0) - (+a.new_mw || 0))[0] || r.data[r.data.length - 1]; };
+cx.isLarge = (c) => c && (+c.resources > 60 || +c.modelled_hours > 2000);
+cx.priceSrc = (c) => cx.isLarge(c) ? 'prices_large' : 'prices';
+cx.eqFam = new Set(['bal', 'kvl', 'ref_angle', 'st_soc']);
+cx.zname = (z) => z === 'system' ? 'System (load-weighted)' : 'Zone ' + z;
+cx.pickCase = (id) => { cx.state.caseId = id; cx.state.zone = ''; const sel = document.querySelector('[data-draw="casepick"]'); if (sel) sel.value = id; cx.resultDraws.forEach((n) => dash.draw(n)); const t = document.getElementById('res-diag'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+cx.resultDraws = ['casename', 'casedesc', 'freshness', 'diag', 'repro', 'findings', 'kpis', 'buildsum', 'buildchart', 'buildtable', 'econsum', 'healthsum', 'zonepick', 'pdc', 'chrono', 'leveltable', 'tophours', 'setters', 'econtable', 'linktable', 'bindtable', 'healthtable', 'casetable'];
+cx.sevLabel = { bad: 'Problem', warn: 'Watch', info: '', good: 'OK' };
+
+dash.draw('casepick', (sel) => {
+  const r = dash.data('cases');
+  const c = cx.caseRow();
+  sel.replaceChildren();
+  (r.status === 'ok' ? r.data : []).forEach((x) => sel.appendChild(new Option((x.refresh && x.refresh !== 'fresh' ? '⚠ ' : '') + (+x.health_fail ? '✗ ' : '') + x.case + ' — ' + String(x.description || '').slice(0, 34), x.case)));
+  if (c) { sel.value = c.case; cx.state.caseId = c.case; }
+  sel.onchange = () => { cx.state.caseId = sel.value; cx.state.zone = ''; cx.resultDraws.forEach((n) => dash.draw(n)); };
+});
+dash.draw('casedesc', (el) => { const c = cx.caseRow(); el.textContent = c ? (c.description || '') + ' · formulation ' + (c.formulation || '—') + ' · features: ' + (c.features || 'base') + ' · ' + cx.n(c.modelled_hours, 0) + ' modelled hours representing ' + cx.n(c.represented_hours, 0) : '—'; });
+dash.draw('freshness', (el) => {
+  el.replaceChildren(); const c = cx.caseRow(); if (!c) return;
+  const bits = [];
+  if (c.variant) bits.push('Lighter variant shown: ' + c.variant + '.');
+  if (c.refresh && c.refresh !== 'fresh') bits.push('Result is ' + c.refresh + (c.result_commit ? ' (from commit ' + c.result_commit + ', ' + cx.fmtWhen(c.exported_at) + ')' : '') + '. ' + (c.refresh_note || ''));
+  if (!bits.length) { el.appendChild(cx.el('p', 'cx-small', 'Fresh: solved at commit ' + (c.result_commit || c.git_commit || '—') + ', exported ' + cx.fmtWhen(c.exported_at) + '.')); return; }
+  el.appendChild(cx.el('div', 'cx-banner', bits.join(' ')));
+});
+dash.draw('findings', (ul) => {
+  const r = dash.data('highlights'); ul.replaceChildren();
+  if (r.status === 'error') return listMsg(ul, 'Findings failed to load.');
+  const c = cx.caseRow(); if (r.status !== 'ok' || !c) return;
+  const rows = r.data.filter((x) => x.case === c.case).sort((a, b) => a.rank - b.rank);
+  if (!rows.length) return listMsg(ul, 'No findings for this case yet: the next refresh adds them.');
+  rows.forEach((h) => {
+    const li = cx.el('li', 's-' + h.sev); li.appendChild(cx.el('i'));
+    const d = cx.el('div'); const top = cx.el('div', 'cx-row1');
+    top.append(cx.el('span', 'cx-kind', h.kind + (cx.sevLabel[h.sev] ? ' · ' + cx.sevLabel[h.sev] : '')));
+    d.append(top, cx.el('div', 'cx-strong', h.headline));
+    if (h.detail) d.appendChild(cx.el('div', 'cx-small', h.detail));
+    li.appendChild(d); ul.appendChild(li);
+  });
+});
+
+dash.draw('kpis', (el) => {
+  const r = dash.data('cases'); el.replaceChildren();
+  if (r.status === 'error') { el.appendChild(cx.el('p', 'cx-empty', 'Results failed to load.')); return; }
+  const c = cx.caseRow(); if (!c) return;
+  const where = 'case=' + cx.enc(c.case);
+  const tile = (k, field, val, sub) => {
+    const t = cx.el('div', 'cx-tile'); t.appendChild(cx.el('p', 'cx-k', k));
+    const v = cx.el('p', 'cx-v sm'); const s = cx.el('span', '', val);
+    if (field) { s.setAttribute('data-source', 'cases'); s.setAttribute('data-field', field); s.setAttribute('data-where', where); }
+    v.appendChild(s); t.appendChild(v); if (sub) t.appendChild(cx.el('p', 'cx-sub', sub)); el.appendChild(t);
+  };
+  tile('System cost', 'z_total_usd_yr', '$' + cx.money(c.z_total_usd_yr) + 'M/yr', 'incl. $' + cx.money(c.z0_usd_yr) + 'M fixed cost of existing fleet');
+  tile('Load-weighted LMP', 'avg_lmp', '$' + cx.n(c.avg_lmp, 2) + '/MWh', 'range $' + cx.n(c.min_lmp, 2) + ' – $' + cx.n(c.peak_lmp, 2));
+  tile('New capacity', 'new_mw', cx.n(c.new_mw, 0) + ' MW', (c.candidates || 0) + ' candidates · linear builds');
+  tile('Unserved energy', 'unserved_mwh', cx.n(c.unserved_mwh, 0) + ' MWh', 'of ' + cx.n((+c.load_mwh || 0) / 1000, 0) + ' GWh load');
+  tile('Most-congested link', 'max_link_share_at_limit', c.max_link_share_at_limit == null ? '—' : cx.n(c.max_link_share_at_limit * 100, 0) + '% of hours', 'at its flow limit');
+  tile('Health checks', 'health_pass', c.health_pass + ' / ' + c.health_total + ' pass', (c.health_fail ? c.health_fail + ' fail, ' : '') + (c.health_warn ? c.health_warn + ' warn, ' : '') + (c.zero_profit_fail ? c.zero_profit_fail + ' zero-profit fails, ' : '') + c.unexplained_hours + ' unexplained price hours');
+  tile('Price extremes', 'zero_price_share', cx.n((c.zero_price_share || 0) * 100, 0) + '% at $0', cx.n((c.scarcity_share || 0) * 100, 1) + '% of hours at scarcity (≥ ½ VOLL)');
+  tile('LP size & solve', 'solve_s', cx.n(c.solve_s, 2) + ' s', cx.n(c.lp_rows, 0) + ' rows × ' + cx.n(c.lp_cols, 0) + ' cols · ' + c.solver);
+  tile('Run fingerprint', null, c.fingerprint || '—', 'commit ' + (c.git_commit || '—') + ' · ' + cx.fmtWhen(c.run_at));
+});
+
+cx.zoneColors = (zones) => { const m = {}; zones.forEach((z, i) => { m[z] = dash.colors[i % dash.colors.length]; }); return m; };
+cx.priceRows = (c) => { const r = dash.data(cx.priceSrc(c)); return { status: r.status, rows: r.status === 'ok' ? r.data.filter((x) => x.case === c.case) : [] }; };
+
+// Readable scale: the top of the y-axis sits just above the normal price range (the highest price within 4x the weighted
+// 95th percentile), so hours at the price cap do not flatten everything else. Returns null when nothing needs clipping.
+cx.readCap = (rows) => {
+  const v = rows.map((r) => [+r.lmp, +r.weight || 1]).filter((p) => isFinite(p[0])).sort((a, b) => a[0] - b[0]);
+  if (!v.length) return null;
+  const tot = d3.sum(v, (p) => p[1]); let cum = 0, p95 = v[v.length - 1][0];
+  for (const p of v) { cum += p[1]; if (cum >= 0.95 * tot) { p95 = p[0]; break; } }
+  const max = v[v.length - 1][0], lim = Math.max(p95, 1) * 4;
+  if (max <= lim) return null;
+  let top = Math.max(p95, 1); for (const p of v) { if (p[0] <= lim) top = p[0]; else break; }
+  return top * 1.1;
+};
+cx.usd = (v) => '$' + d3.format(Math.abs(v) >= 1000 ? ',.0f' : ',.2f')(v);
+function lineChart(el, series, opts) {
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 600), H = 260, top = 16, bot = H - 26;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%').attr('role', 'img').attr('aria-label', opts.label);
+  const all = series.flatMap((s) => s.pts);
+  const ext = d3.extent(all, (p) => p[1]);
+  const mode = opts.scale || 'full';
+  const cap = mode === 'read' && opts.cap != null && opts.cap < ext[1] ? opts.cap : null;
+  let y, ticks;
+  if (mode === 'log') {
+    y = d3.scaleSymlog().constant(10).domain([Math.min(0, ext[0]), Math.max(ext[1], 1)]).range([bot, top]);
+    ticks = [-1000, -100, -10, 0, 10, 30, 100, 300, 1000, 3000, 10000, 100000].filter((t) => t >= y.domain()[0] && t <= y.domain()[1]);
+  } else {
+    y = d3.scaleLinear().domain([Math.min(0, ext[0]), cap != null ? cap : ext[1]]).range([bot, top]);
+    if (cap == null) y.nice();
+    ticks = y.ticks(5);
+  }
+  const yv = (v) => y(cap != null ? Math.min(v, cap) : v);
+  const yAx = svg.append('g').attr('class', 'axis').call(d3.axisLeft(y).tickValues(ticks).tickFormat((v) => '$' + d3.format(',')(v)));
+  let ml = 8; yAx.selectAll('text').each(function () { ml = Math.max(ml, this.getComputedTextLength() + 14); });
+  yAx.attr('transform', `translate(${ml},0)`);
+  const x = d3.scaleLinear().domain(opts.xDomain || d3.extent(all, (p) => p[0])).range([ml, W - 16]);
+  svg.insert('g', ':first-child').attr('class', 'grid').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).tickValues(ticks).tickSize(-(W - 16 - ml)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${bot})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 90))).tickFormat(opts.xFmt));
+  const line = d3.line().x((p) => x(p[0])).y((p) => yv(p[1]));
+  series.forEach((s) => svg.append('path').attr('d', line(s.pts)).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 1.5));
+  let off = 0, offMax = null;
+  if (cap != null) {
+    svg.append('line').attr('x1', ml).attr('x2', W - 16).attr('y1', top).attr('y2', top).style('stroke', 'var(--cds-chart-reference, var(--color-fg-muted))').attr('stroke-dasharray', '2,3');
+    series.forEach((s) => {
+      const hi = s.pts.filter((p) => p[1] > cap); off += hi.length; if (hi.length) offMax = Math.max(offMax == null ? -Infinity : offMax, d3.max(hi, (p) => p[1]));
+      const px = [...new Set(hi.map((p) => Math.round(x(p[0]))))].slice(0, 400);
+      svg.append('g').selectAll('path').data(px).join('path').attr('d', (d) => `M${d - 4},${top + 1}L${d + 4},${top + 1}L${d},${top - 7}Z`).style('fill', s.color);
+    });
+  }
+  const keys = cx.el('div', 'cx-keys');
+  series.forEach((s) => { const k = cx.el('span'); const i = cx.el('i'); i.style.background = s.color; k.append(i, document.createTextNode(s.name)); keys.appendChild(k); });
+  el.appendChild(keys);
+  if (cap != null && off) el.appendChild(cx.el('p', 'cx-offscale', '▲ ' + (opts.offText ? opts.offText(cap) : off + ' points') + ' above ' + cx.usd(cap) + ' are off this scale (highest ' + cx.usd(offMax) + '). Use Full or Log to see them.'));
+  const tip = cx.el('div', 'cx-tip'); tip.hidden = true; el.appendChild(tip);
+  const guide = svg.append('line').attr('y1', top).attr('y2', bot).style('stroke', 'var(--cds-chart-reference, var(--color-fg-muted))').attr('stroke-dasharray', '3,3').attr('opacity', 0);
+  svg.append('rect').attr('x', ml).attr('y', 0).attr('width', W - 16 - ml).attr('height', bot).attr('fill', 'transparent')
+    .on('pointermove pointerdown', (ev) => {
+      const [mx] = d3.pointer(ev); const xv = x.invert(mx);
+      const parts = series.map((s) => { const i = d3.bisector((p) => p[0]).center(s.pts, xv); const p = s.pts[i]; return p ? { s, p } : null; }).filter(Boolean);
+      if (!parts.length) return;
+      guide.attr('x1', x(parts[0].p[0])).attr('x2', x(parts[0].p[0])).attr('opacity', 1);
+      tip.replaceChildren(cx.el('div', 'cx-strong', opts.tipX(parts[0].p)));
+      parts.forEach(({ s, p }) => tip.appendChild(cx.el('div', '', s.name + ': $' + d3.format(',.2f')(p[1]) + (p[2] ? ' · ' + p[2] : ''))));
+      tip.hidden = false;
+      const bw = el.clientWidth; const px = (x(parts[0].p[0]) / W) * bw;
+      tip.style.left = Math.min(Math.max(0, px + 10), Math.max(0, bw - tip.offsetWidth)) + 'px'; tip.style.top = '8px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; guide.attr('opacity', 0); });
+}
+function chartReady(el, c, pr) {
+  if (!c || !pr) { el.replaceChildren(); return false; }
+  if (pr.status === 'error') { el.replaceChildren(cx.el('p', 'cx-empty', 'Prices failed to load.')); return false; }
+  if (pr.status !== 'ok') { el.replaceChildren(cx.el('p', 'cx-empty', cx.isLarge(c) ? 'Loading the full-year prices…' : 'Loading…')); return false; }
+  if (!pr.rows.length) { el.replaceChildren(cx.el('p', 'cx-empty', 'No prices for this case.')); return false; }
+  return true;
+}
+cx.zoneRows = (pr) => { const z = cx.state.zone; return z && pr.rows.some((x) => x.zone === z) ? pr.rows.filter((x) => x.zone === z) : pr.rows; };
+dash.draw('zonepick', (sel) => {
+  const c = cx.caseRow(); const pr = c ? cx.priceRows(c) : null;
+  const zones = pr && pr.status === 'ok' ? [...new Set(pr.rows.map((x) => x.zone))].sort() : [];
+  sel.replaceChildren(new Option('All zones', ''), ...zones.map((z) => new Option(cx.zname(z), z)));
+  sel.value = zones.includes(cx.state.zone) ? cx.state.zone : '';
+  sel.disabled = zones.length < 2;
+  sel.onchange = () => { cx.state.zone = sel.value; ['pdc', 'chrono', 'leveltable', 'tophours'].forEach((n) => dash.draw(n)); };
+});
+dash.draw('pdc', (el) => {
+  const c = cx.caseRow(); const pr = c ? cx.priceRows(c) : null;
+  if (!chartReady(el, c, pr)) return;
+  const rows = cx.zoneRows(pr);
+  const zones = [...new Set(pr.rows.map((x) => x.zone))].sort(); const col = cx.zoneColors(zones);
+  const totAll = d3.sum(rows, (x) => +x.weight || 1);
+  const series = zones.filter((z) => rows.some((x) => x.zone === z)).map((z) => {
+    const rs = rows.filter((x) => x.zone === z).sort((a, b) => b.lmp - a.lmp);
+    const tot = d3.sum(rs, (x) => +x.weight || 1); let cum = 0;
+    const pts = []; rs.forEach((x) => { pts.push([cum / tot * 100, +x.lmp]); cum += (+x.weight || 1); pts.push([cum / tot * 100, +x.lmp]); });
+    return { name: cx.zname(z), color: col[z], pts };
+  });
+  lineChart(el, series, { label: 'Price duration curve by zone for ' + c.case, xDomain: [0, 100], xFmt: (v) => v + '%', tipX: (p) => d3.format('.2f')(p[0]) + '% of hours', scale: cx.state.scale, cap: cx.readCap(rows),
+    offText: (cap) => d3.format('.2%')(d3.sum(rows.filter((x) => +x.lmp > cap), (x) => +x.weight || 1) / (totAll || 1)) + ' of zone-hours' });
+});
+dash.draw('chrono', (el) => {
+  const c = cx.caseRow(); const pr = c ? cx.priceRows(c) : null;
+  if (!chartReady(el, c, pr)) return;
+  const rows = cx.zoneRows(pr);
+  const zones = [...new Set(pr.rows.map((x) => x.zone))].sort(); const col = cx.zoneColors(zones);
+  const series = zones.filter((z) => rows.some((x) => x.zone === z)).map((z) => ({ name: cx.zname(z), color: col[z], pts: rows.filter((x) => x.zone === z).sort((a, b) => a.i - b.i).map((x) => [+x.i, +x.lmp, [x.setter_class, x.setter_tech].filter(Boolean).join(' ') + (+x.unserved_mw > 0 ? ' · unserved ' + cx.n(x.unserved_mw, 1) + ' MW' : '')]) }));
+  lineChart(el, series, { label: 'Hourly LMP by zone for ' + c.case, xFmt: (v) => 'h' + v, tipX: (p) => 'Hour ' + p[0], scale: cx.state.scale, cap: cx.readCap(rows),
+    offText: (cap) => rows.filter((x) => +x.lmp > cap).length + ' modelled zone-hours' });
+});
+
+dash.calc('price_levels', {
+  title: 'Price levels by case (small cases)',
+  description: 'Hourly prices grouped by price (to the cent) and price-setter: weighted zone-hours at each level and their share of the case.',
+  inputs: ['prices'],
+  fn: (prices) => {
+    const m = new Map(), tot = {};
+    prices.forEach((r) => {
+      const w = +r.weight || 1, price = Math.round(+r.lmp * 100) / 100;
+      const k = [r.case, price, r.setter_class || '', r.setter_tech || ''].join('|');
+      let o = m.get(k); if (!o) { o = { case: r.case, price, setter_class: r.setter_class || '', setter_tech: r.setter_tech || '', hours: 0, zs: {} }; m.set(k, o); }
+      o.hours += w; o.zs[r.zone] = 1; tot[r.case] = (tot[r.case] || 0) + w;
+    });
+    return [...m.values()].map((o) => ({ case: o.case, price: o.price, setter_class: o.setter_class, setter_tech: o.setter_tech, hours: o.hours, share: o.hours / tot[o.case], zones: Object.keys(o.zs).sort().join(', ') }));
+  }
+});
+dash.calc('price_levels_large', {
+  title: 'Price levels by case (large cases)',
+  description: 'Hourly prices grouped by price (to the cent) and price-setter: weighted zone-hours at each level and their share of the case.',
+  inputs: ['prices_large'],
+  fn: (prices_large) => {
+    const m = new Map(), tot = {};
+    prices_large.forEach((r) => {
+      const w = +r.weight || 1, price = Math.round(+r.lmp * 100) / 100;
+      const k = [r.case, price, r.setter_class || '', r.setter_tech || ''].join('|');
+      let o = m.get(k); if (!o) { o = { case: r.case, price, setter_class: r.setter_class || '', setter_tech: r.setter_tech || '', hours: 0, zs: {} }; m.set(k, o); }
+      o.hours += w; o.zs[r.zone] = 1; tot[r.case] = (tot[r.case] || 0) + w;
+    });
+    return [...m.values()].map((o) => ({ case: o.case, price: o.price, setter_class: o.setter_class, setter_tech: o.setter_tech, hours: o.hours, share: o.hours / tot[o.case], zones: Object.keys(o.zs).sort().join(', ') }));
+  }
+});
+function rowsMsg(tb, n, text) { const tr = cx.el('tr', 'cx-grp'); const td = cx.el('td', 'cx-empty', text); td.colSpan = n; tr.appendChild(td); tb.appendChild(tr); }
+function cells(tb, vals) { const tr = document.createElement('tr'); vals.forEach((v) => { const td = cx.el('td', v && v.r ? 'r' : '', v && v.t != null ? v.t : v); tr.appendChild(td); }); tb.appendChild(tr); }
+dash.draw('leveltable', (tb) => {
+  tb.replaceChildren(); const c = cx.caseRow(); if (!c) return;
+  const r = dash.data(cx.isLarge(c) ? 'price_levels_large' : 'price_levels');
+  if (r.status === 'error') return rowsMsg(tb, 5, 'Price levels failed to load.');
+  if (r.status !== 'ok' || !r.data) return rowsMsg(tb, 5, 'Loading…');
+  const all = r.data.filter((x) => x.case === c.case);
+  if (!all.length) return rowsMsg(tb, 5, 'No prices for this case.');
+  const z = cx.state.zone;
+  const rows = (z ? all.filter((x) => String(x.zones).split(', ').includes(z)) : all).slice().sort((a, b) => b.hours - a.hours);
+  const keep = new Set(rows.slice(0, 12)); rows.slice().sort((a, b) => b.price - a.price).slice(0, 3).forEach((x) => keep.add(x));
+  const shown = rows.filter((x) => keep.has(x)).sort((a, b) => b.price - a.price);
+  shown.forEach((x) => cells(tb, [{ r: 1, t: d3.format(',.2f')(x.price) }, { r: 1, t: d3.format('.2%')(x.share) }, { r: 1, t: cx.n(x.hours, 0) }, [x.setter_class, x.setter_tech].filter(Boolean).join(' · ') || '—', x.zones]));
+  if (rows.length > shown.length) rowsMsg(tb, 5, 'Showing the ' + shown.length + ' largest and highest of ' + rows.length + ' price levels' + (z ? ' that include ' + cx.zname(z) : '') + '.');
+});
+dash.draw('tophours', (tb) => {
+  tb.replaceChildren(); const c = cx.caseRow(); const pr = c ? cx.priceRows(c) : null;
+  if (!c || !pr) return;
+  if (pr.status === 'error') return rowsMsg(tb, 7, 'Prices failed to load.');
+  if (pr.status !== 'ok') return rowsMsg(tb, 7, 'Loading…');
+  const g = new Map();
+  cx.zoneRows(pr).forEach((x) => { const k = x.i + '|' + (+x.lmp).toFixed(2) + '|' + (x.setter_class || '') + '|' + (x.setter_tech || ''); const o = g.get(k); if (o) { o.zs.push(x.zone); if (x.demand_mw != null) o.demand_mw = (o.demand_mw || 0) + +x.demand_mw; if (x.unserved_mw != null) o.unserved_mw = (o.unserved_mw || 0) + +x.unserved_mw; } else g.set(k, Object.assign({}, x, { zs: [x.zone] })); });
+  const rows = [...g.values()].sort((a, b) => b.lmp - a.lmp || a.i - b.i).slice(0, 12);
+  if (!rows.length) return rowsMsg(tb, 7, 'No prices for this case.');
+  rows.forEach((x) => cells(tb, [{ r: 1, t: 'h' + x.i }, x.zs.sort().join(', '), { r: 1, t: d3.format(',.2f')(+x.lmp) }, [x.setter_class, x.setter_tech].filter(Boolean).join(' · ') || '—',
+    { r: 1, t: x.demand_mw == null ? '—' : cx.n(x.demand_mw, 0) }, { r: 1, t: x.unserved_mw == null ? '—' : cx.n(x.unserved_mw, 1) }, { r: 1, t: cx.n(x.weight, 1) }]));
+});
+document.querySelectorAll('[data-scale]').forEach((b) => b.addEventListener('click', () => {
+  cx.state.scale = b.getAttribute('data-scale');
+  document.querySelectorAll('[data-scale]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  dash.draw('pdc'); dash.draw('chrono');
+}));
+
+dash.draw('casename', (el) => { const c = cx.caseRow(); el.textContent = c ? c.case : '—'; });
+dash.draw('repro', (el) => { const c = cx.caseRow(); el.textContent = c ? 'PYTHONPATH=src python -m capex run cases/' + c.case + ' --out /tmp/out_' + c.case : '—'; });
+dash.draw('healthsum', (el) => { const c = cx.caseRow(); el.textContent = c ? c.health_pass + ' of ' + c.health_total + ' pass' + (+c.health_fail ? ' · ' + c.health_fail + ' fail' : '') + (+c.health_warn ? ' · ' + c.health_warn + ' warn' : '') + ' · tap to open' : ''; });
+dash.draw('diag', (ul) => {
+  ul.replaceChildren(); const c = cx.caseRow(); const card = ul.closest('.cx-card');
+  const h = dash.data('health'), f = dash.data('highlights');
+  if (card) card.classList.remove('is-bad', 'is-warn', 'is-ok');
+  if (!c) return;
+  if (h.status === 'error' || f.status === 'error') { ul.appendChild(cx.el('li', 'cx-empty', 'Health checks or findings failed to load.')); return; }
+  if (h.status !== 'ok' || f.status !== 'ok') return;
+  const rank = { fail: 0, warn: 1 };
+  const checks = h.data.filter((x) => x.case === c.case && (x.status === 'fail' || x.status === 'warn')).sort((a, b) => rank[a.status] - rank[b.status]);
+  const finds = f.data.filter((x) => x.case === c.case && (x.sev === 'bad' || (x.sev === 'warn' && x.kind !== 'health'))).sort((a, b) => a.rank - b.rank);
+  const add = (cls, label, head, detail) => { const li = cx.el('li'); li.append(cx.el('span', 'cx-pill p-' + cls, label), cx.el('span', 'cx-strong', head)); if (detail) li.appendChild(cx.el('div', 'cx-small', detail)); ul.appendChild(li); };
+  checks.forEach((x) => add(x.status, x.status, x.check + ' (' + x.family + ')', 'value ' + (x.value == null ? '—' : (Math.abs(x.value) > 0 && Math.abs(x.value) < 1e-3 ? (+x.value).toExponential(2) : cx.n(x.value, 4))) + ' vs tolerance ' + (x.tolerance == null || x.tolerance === '' ? '—' : x.tolerance) + (x.detail ? ' · ' + (String(x.detail).length > 260 ? String(x.detail).slice(0, 260) + '… (full text under Every health check)' : x.detail) : '')));
+  finds.forEach((x) => add(x.sev === 'bad' ? 'fail' : 'warn', x.sev === 'bad' ? 'problem' : 'watch', x.headline, x.detail));
+  if (c.refresh && c.refresh !== 'fresh') add('warn', 'stale', 'This result is ' + c.refresh, c.refresh_note || '');
+  const worst = checks.some((x) => x.status === 'fail') || finds.some((x) => x.sev === 'bad') ? 'is-bad' : (ul.children.length ? 'is-warn' : 'is-ok');
+  if (card) card.classList.add(worst);
+  if (!ul.children.length) add('pass', 'ok', 'Nothing flagged', 'All ' + c.health_total + ' health checks pass and no finding is marked as a problem.');
+});
+
+dash.draw('setters', (el) => {
+  const r = dash.data('setters'); el.replaceChildren();
+  if (r.status === 'error') { el.appendChild(cx.el('p', 'cx-empty', 'Price-setter data failed to load.')); return; }
+  const c = cx.caseRow(); if (r.status !== 'ok' || !c) return;
+  let rows = r.data.filter((x) => x.case === c.case);
+  if (!rows.length) { el.appendChild(cx.el('p', 'cx-empty', 'No price-setter report for this case.')); return; }
+  if (new Set(rows.map((x) => x.zone)).size > 8) rows = rows.map((x) => Object.assign({}, x, { zone: 'all' }));
+  const keyOf = (x) => x.class === 'MARGINAL_UNIT' ? (x.tech || 'unit') : (x.class + (x.tech ? ' (' + x.tech + ')' : ''));
+  const tot = {}; rows.forEach((x) => { tot[keyOf(x)] = (tot[keyOf(x)] || 0) + (+x.hours || 0); });
+  const keys = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
+  const col = {}; keys.forEach((k, i) => { col[k] = dash.colors[i % dash.colors.length]; });
+  const wrap = cx.el('div', 'cx-stack');
+  [...new Set(rows.map((x) => x.zone))].sort().forEach((z) => {
+    const row = cx.el('div', 'cx-stack-row'); row.appendChild(cx.el('span', '', z === 'all' ? 'All buses' : 'Zone ' + z));
+    const bar = cx.el('div', 'cx-stack-bar'); bar.setAttribute('role', 'img');
+    const zr = rows.filter((x) => x.zone === z); const zt = d3.sum(zr, (x) => +x.hours || 0) || 1;
+    const agg = {}; zr.forEach((x) => { agg[keyOf(x)] = (agg[keyOf(x)] || 0) + (+x.hours || 0); });
+    const desc = [];
+    keys.filter((k) => agg[k]).forEach((k) => { const s = cx.el('span'); s.style.width = (agg[k] / zt * 100) + '%'; s.style.background = col[k]; bar.appendChild(s); desc.push(k + ' ' + d3.format('.0%')(agg[k] / zt)); });
+    bar.setAttribute('aria-label', (z === 'all' ? 'All buses' : 'Zone ' + z) + ': ' + desc.join(', '));
+    row.appendChild(bar); wrap.appendChild(row);
+    const sub = cx.el('div', 'cx-stack-row'); sub.append(cx.el('span'), cx.el('span', 'cx-small', desc.join(' · '))); wrap.appendChild(sub);
+  });
+  el.appendChild(wrap);
+  const kk = cx.el('div', 'cx-keys'); keys.forEach((k) => { const s = cx.el('span'); const i = cx.el('i'); i.style.background = col[k]; i.style.height = '10px'; i.style.width = '10px'; s.append(i, document.createTextNode(k)); kk.appendChild(s); });
+  el.appendChild(kk);
+});
+
+const byCase = (x) => { const c = cx.caseRow(); return c && x.case === c.case; };
+dash.draw('buildsum', (el) => {
+  const r = dash.data('builds'); const c = cx.caseRow(); el.textContent = '';
+  if (r.status !== 'ok' || !c) return;
+  const rows = r.data.filter((x) => x.case === c.case);
+  const mw = d3.sum(rows, (x) => +x.new_mw || 0);
+  el.textContent = !rows.length ? 'fixed fleet, no candidates' : (mw > 0.5 ? cx.n(mw, 0) + ' MW built' : 'nothing built (' + rows.length + ' candidate groups)');
+});
+dash.draw('econsum', (el) => {
+  const r = dash.data('resources'); const c = cx.caseRow(); el.textContent = '';
+  if (r.status !== 'ok' || !c) return;
+  const rows = r.data.filter((x) => x.case === c.case);
+  const bad = rows.filter((x) => x.zero_profit_ok === false).length;
+  el.textContent = rows.length + ' rows' + (bad ? ' · ' + bad + ' zero-profit fails' : '') + ' · tap to open';
+});
+dash.draw('buildchart', (el) => {
+  const r = dash.data('builds'); el.replaceChildren();
+  if (r.status === 'error') { el.appendChild(cx.el('p', 'cx-empty', 'Build results failed to load.')); return; }
+  const c = cx.caseRow(); if (r.status !== 'ok' || !c) return;
+  const rows = r.data.filter((x) => x.case === c.case);
+  if (!rows.length) { el.appendChild(cx.el('p', 'cx-empty', 'Fixed fleet: this case has no build candidates. Cases that build show new MW in the case list above (e.g. rts_gmlc_x, T1, T2b).')); return; }
+  const techs = [...new Set(rows.map((x) => x.tech))].sort(); const col = {}; techs.forEach((t, i) => { col[t] = dash.colors[i % dash.colors.length]; });
+  const pct = d3.format('.0%');
+  const bars = (title, items) => {
+    el.appendChild(cx.el('p', 'cx-k', title)); const w = cx.el('div', 'cx-bars');
+    items.forEach(({ label, frac, color, text, ref }) => {
+      const row = cx.el('div', 'cx-brow'); row.appendChild(cx.el('b', '', label));
+      const tr = cx.el('div', 'cx-btrack'); const f = cx.el('span'); f.style.width = Math.max(0.5, Math.min(100, frac * 100)) + '%'; f.style.background = color; tr.appendChild(f);
+      if (ref != null) { const m = cx.el('em'); m.style.left = (ref * 100) + '%'; tr.appendChild(m); }
+      row.appendChild(tr); row.appendChild(cx.el('span', 'cx-bval', text)); w.appendChild(row);
+    });
+    el.appendChild(w);
+  };
+  const built = rows.filter((x) => (+x.new_mw || 0) > 1e-3 || (+x.new_mwh || 0) > 1e-3).sort((a, b) => (+b.new_mw || 0) - (+a.new_mw || 0));
+  if (built.length) {
+    const byTech = d3.rollups(built, (v) => d3.sum(v, (x) => +x.new_mw || 0), (x) => x.tech).sort((a, b) => b[1] - a[1]);
+    const mxT = d3.max(byTech, (d) => d[1]) || 1;
+    bars('New capacity by technology (MW)', byTech.map(([t, mw]) => ({ label: t, frac: mw / mxT, color: col[t], text: cx.n(mw, 0) + ' MW' })));
+    const mx = d3.max(built, (x) => +x.new_mw || 0) || 1;
+    bars('By technology and zone, with cost recovery', built.map((x) => ({ label: x.tech + ' · ' + x.zone, frac: (+x.new_mw || 0) / mx, color: col[x.tech],
+      text: cx.n(x.new_mw, 0) + ' MW' + (+x.new_mwh ? ' / ' + cx.n(x.new_mwh, 0) + ' MWh' : '') + (x.recovery != null ? ' · recovers ' + pct(x.recovery) + ' of fixed cost' : '') + (x.at_limit ? ' · at build limit' : '') })));
+  } else {
+    el.appendChild(cx.el('p', 'cx-small', 'Nothing was built: no candidate earns enough to cover its fixed cost.'));
+  }
+  const rest = rows.filter((x) => !built.includes(x) && x.recovery != null).sort((a, b) => b.recovery - a.recovery).slice(0, 8);
+  if (rest.length) {
+    const top = 1.25;
+    bars('Not built: share of fixed cost the market would pay (line = 100%, the entry point)', rest.map((x) => ({ label: x.tech + ' · ' + x.zone, frac: Math.min(x.recovery, top) / top, color: col[x.tech], ref: 1 / top,
+      text: pct(x.recovery) + (x.rent_usd_mw_yr != null && x.cfix_usd_mw_yr ? ' · $' + cx.n(x.rent_usd_mw_yr / 1000, 0) + 'k of $' + cx.n(x.cfix_usd_mw_yr / 1000, 0) + 'k/MW-yr' : '') })));
+  }
+});
+dash.draw('buildtable', table('builds', [
+  { f: 'tech' }, { f: 'zone' }, { f: 'new_mw', r: true, fmt: (v) => cx.n(v, 1) }, { f: 'new_mwh', r: true, hs: true, fmt: (v) => +v ? cx.n(v, 1) : '—' },
+  { f: 'recovery', r: true, fmt: (v) => v == null ? '—' : d3.format('.0%')(v) },
+  { f: 'rent_usd_mw_yr', r: true, hs: true, fmt: (v) => cx.n(v, 0) }, { f: 'cfix_usd_mw_yr', r: true, hs: true, fmt: (v) => cx.n(v, 0) },
+  { f: 'at_limit', html: (td, v, r) => { td.appendChild(cx.el('span', v ? 'cx-bad' : '', v ? 'yes (' + v + '/' + r.candidates + ')' : 'no')); } }
+], { filter: byCase, key: (r) => [r.case, r.zone, r.tech], sort: (a, b) => (b.new_mw || 0) - (a.new_mw || 0) || (b.recovery || 0) - (a.recovery || 0), empty: 'No build candidates in this case (fixed fleet).' }));
+cx.caseProb = (r) => (+r.health_fail ? 0 : (+r.health_warn ? 1 : (r.refresh && r.refresh !== 'fresh' ? 2 : 3)));
+dash.draw('casecount', (el) => { const r = dash.data('cases'); el.textContent = r.status === 'ok' ? r.data.length + ' cases · ' + r.data.filter((x) => +x.health_fail).length + ' failing · ' + r.data.filter((x) => !+x.health_fail && +x.health_warn).length + ' with warnings' : ''; });
+dash.draw('casetable', (tb) => {
+  const top = {}; const h = dash.data('highlights');
+  const warnOf = {}; const isHw = (x) => /^\d+ health warning/.test(String(x.headline || ''));
+  if (h.status === 'ok') h.data.slice().sort((a, b) => a.rank - b.rank).forEach((x) => { if (isHw(x)) { warnOf[x.case] = x.detail; return; } if (!top[x.case] && x.rank > 0) top[x.case] = x; });
+  const q = cx.state.caseQ.trim().toLowerCase();
+  const match = (r) => (!cx.state.probOnly || cx.caseProb(r) < 3) && (!q || [r.case, r.description, r.features, top[r.case] && top[r.case].headline].join(' ').toLowerCase().includes(q));
+  table('cases', [
+    { f: 'case' },
+    { f: 'health_fail', html: (td, v, r) => { td.appendChild(cx.el('span', 'cx-pill p-' + (+v ? 'fail' : (+r.health_warn ? 'warn' : 'pass')), +v ? v + ' fail' : (+r.health_warn ? 'warn: ' + (warnOf[r.case] ? String(warnOf[r.case]).slice(0, 28) : r.health_warn) : (r.health_total ? r.health_pass + '/' + r.health_total : '—')))); } },
+    { f: 'unserved_mwh', r: true, fmt: (v) => +v ? cx.n(v, 0) : '0' }, { f: 'new_mw', r: true, fmt: (v) => cx.n(v, 0) },
+    { f: 'avg_lmp', r: true, fmt: (v) => v == null ? '—' : '$' + cx.n(v, 2) }, { f: 'peak_lmp', r: true, fmt: (v) => v == null ? '—' : '$' + cx.n(v, 0) },
+    { f: 'solve_s', r: true, fmt: (v) => cx.n(v, 1) },
+    { f: 'refresh', html: (td, v) => { const s = String(v || 'fresh'); td.appendChild(cx.el('span', s === 'fresh' ? 'cx-small' : 'cx-pill p-' + (s === 'missing' ? 'missing' : 'stale'), s === 'fresh' ? 'fresh' : s.replace('stale: ', 'Stale: '))); } },
+    { f: 'headline', html: (td, v, r) => { const t = top[r.case]; td.textContent = t ? t.headline : '—'; } }
+  ], { key: (r) => [r.case], filter: match, sort: (a, b) => cx.caseProb(a) - cx.caseProb(b) || String(a.case).localeCompare(String(b.case)), empty: 'No case matches.' })(tb);
+  const cur = cx.caseRow();
+  tb.querySelectorAll('tr[data-key]').forEach((tr) => { const id = decodeURIComponent(tr.getAttribute('data-key')); tr.classList.add('cx-pick'); if (cur && id === cur.case) tr.classList.add('cx-sel'); tr.onclick = () => cx.pickCase(id); });
+});
+document.querySelectorAll('#case-q').forEach((i) => i.addEventListener('input', () => { cx.state.caseQ = i.value; dash.draw('casetable'); }));
+document.querySelectorAll('#case-prob').forEach((i) => i.addEventListener('change', () => { cx.state.probOnly = i.checked; dash.draw('casetable'); }));
+dash.draw('econtable', table('resources', [
+  { f: 'resource', fmt: (v, r) => v + (r.units > 1 ? ' · ' + r.units + ' units' : '') }, { f: 'zone' }, { f: 'tech' },
+  { f: 'existing_mw', r: true, fmt: (v) => cx.n(v, 0) }, { f: 'new_mw', r: true, fmt: (v) => cx.n(v, 1) },
+  { f: 'energy_mwh', r: true, fmt: (v) => cx.n(v / 1000, 1) }, { f: 'cf', r: true, fmt: (v) => v == null ? '—' : d3.format('.0%')(v) },
+  { f: 'avg_revenue_usd_mwh', r: true, hs: true, fmt: (v) => cx.n(v, 2) }, { f: 'energy_revenue', r: true, fmt: cx.money },
+  { f: 'variable_cost', r: true, hs: true, fmt: cx.money }, { f: 'fixed_cost', r: true, hs: true, fmt: cx.money }, { f: 'profit', r: true, fmt: cx.money },
+  { f: 'zero_profit_ok', html: (td, v) => { td.appendChild(cx.el('span', v ? 'cx-ok' : 'cx-bad', v ? '✓ ok' : '✗ check')); } }
+], { filter: byCase, key: (r) => [r.case, r.resource], sort: (a, b) => String(a.zone).localeCompare(String(b.zone)) || (b.energy_mwh - a.energy_mwh), empty: 'No resources for this case.' }));
+dash.draw('linktable', table('links', [
+  { f: 'link' }, { f: 'share_at_limit', r: true, fmt: (v) => v == null ? '—' : d3.format('.0%')(v) },
+  { f: 'avg_abs_flow_mw', r: true, fmt: (v) => cx.n(v, 1) }, { f: 'max_abs_flow_mw', r: true, fmt: (v) => cx.n(v, 1) },
+  { f: 'congestion_rent_usd_yr', r: true, fmt: cx.money }
+], { filter: byCase, key: (r) => [r.case, r.link], sort: (a, b) => (b.share_at_limit || 0) - (a.share_at_limit || 0), empty: 'Single zone: no transmission links.' }));
+dash.draw('bindtable', table('binding', [
+  { f: 'label', fmt: (v, r) => (v || r.family) + (cx.eqFam.has(r.family) ? ' (equality, always binds)' : '') }, { f: 'rows', r: true, hs: true, fmt: (v) => cx.n(v, 0) }, { f: 'binding', r: true, fmt: (v) => cx.n(v, 0) }, { f: 'share', r: true, fmt: (v) => v == null ? '—' : d3.format('.1%')(v) }
+], { filter: (x) => byCase(x) && +x.rows > 0, key: (r) => [r.case, r.family], sort: (a, b) => (b.share || 0) - (a.share || 0), empty: 'No constraint report.' }));
+dash.draw('healthtable', table('health', [
+  { f: 'status', pill: true }, { f: 'check' }, { f: 'family', hs: true }, { f: 'value', r: true, fmt: (v) => v == null ? '—' : (Math.abs(v) > 0 && Math.abs(v) < 1e-3 ? (+v).toExponential(1) : cx.n(v, 4)) }, { f: 'tolerance' }, { f: 'detail' }
+], { filter: byCase, key: (r) => [r.case, r.check], sort: (a, b) => ({ fail: 0, warn: 1 }[a.status] ?? 2) - ({ fail: 0, warn: 1 }[b.status] ?? 2) || String(a.family).localeCompare(String(b.family)), empty: 'No health report.' }));
+
+cx.show = (name) => {
+  document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.getAttribute('data-panel') !== name; });
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === name)));
+  dash.setLink(name);
+};
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => cx.show(b.getAttribute('data-tab'))));
+document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => cx.show(b.getAttribute('data-goto'))));
+(function () { const h = (location.hash || '').replace('#', ''); if (['overview', 'runs', 'schedule', 'gates', 'results'].includes(h)) cx.show(h); })();
+</script>
