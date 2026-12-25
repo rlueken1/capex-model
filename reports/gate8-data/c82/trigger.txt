@@ -1,2 +1,2 @@
 judge 51698463071,51698784877,51701642397
-# re-judge 2 (bd_my_shift finished)
+# re-judge 3 (bd_my and x0 shift_1z ipx finished)
