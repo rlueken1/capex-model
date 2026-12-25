@@ -33,6 +33,7 @@ import pandas as pd
 Q2_MAX, Q3_REL, Q3_ABS, Q3G_SHARE, Q16_MAX, Q16_SIGN = 0.02, 0.10, 0.02, 0.02, 0.01, -1e-7
 KEEP_CUT, KEEP_VACUOUS = 0.20, 1e-4
 CASES = ("my", "my_shift", "my_shift_1z")
+REFS = ("ipx", "hipo", "benders")       # order of preference for the judged reference
 MODES = ("shared", "per_year")
 COMP = ("inv", "fom", "var", "use")
 MW_COLS = ("x", "xP")
@@ -120,13 +121,15 @@ def q3(x: pd.Series, x0: pd.Series, reported: list[int]) -> tuple[bool, list[dic
     return ok, rows, guard
 
 
-def q17r_terms(x0: dict, y: int) -> dict:
-    """pk and its numbers in year y of the X0my run: built firm candidate tech alive in y with the highest MC."""
+def q17r_terms(x0: dict, y: int, mc_src: dict | None = None) -> dict:
+    """pk and its numbers in year y of the X0my run: built firm candidate tech alive in y with the highest MC.
+    A reference without a dispatch table (the Benders reference) takes MC (input data: heat rate x fuel + VOM, the same in
+    every run of the case) from `mc_src`, the X(16) shared run of the same case; builds, capacity and Cfix stay the reference's."""
     alive = pd.DataFrame(x0["new_alive"])
     alive = alive[(alive["year"] == y) & alive["column"].isin(MW_COLS)]
     sum_new = float(alive["new"].sum())
     firm = alive[(alive["type"] == "TH") & (alive["column"] == "x") & (alive["new"] > EPS)].set_index("tech")["new"]
-    en = pd.DataFrame(x0["energy_by_tech"])
+    en = pd.DataFrame(x0["energy_by_tech"] if "energy_by_tech" in x0 else mc_src["energy_by_tech"])
     en = en[en["year"] == y].set_index("tech")
     mc = {t: float(en.loc[t, "cand_zvar_usd_yr"] / en.loc[t, "cand_energy_mwh"]) for t in firm.index
           if t in en.index and en.loc[t, "cand_energy_mwh"] > EPS}
@@ -140,10 +143,11 @@ def q17r_terms(x0: dict, y: int) -> dict:
     if abs(k_pk - float(firm[pk])) > 1e-6 * max(1.0, k_pk):
         raise ValueError(f"{pk} {y}: vintages <= y sum to {k_pk} MW but capacity_by_year says {float(firm[pk])} MW alive")
     cfix = float((b["x"] * (b["ann_usd"] + b["fom_usd"])).sum() / k_pk)
-    return {"pk": pk, "k_pk": k_pk, "sum_new": sum_new, "mc_pk": mc[pk], "cfix_pk": cfix, "firm_without_energy": no_energy}
+    return {"pk": pk, "k_pk": k_pk, "sum_new": sum_new, "mc_pk": mc[pk], "cfix_pk": cfix, "firm_without_energy": no_energy,
+            "mc_from": "reference run" if "energy_by_tech" in x0 else "X(16) shared run (input data)"}
 
 
-def judge_mode(x0: dict, xn: dict | None, ev: dict | None) -> dict:
+def judge_mode(x0: dict, xn: dict | None, ev: dict | None, mc_src: dict | None = None) -> dict:
     span, voll = spans(x0), float(x0["voll_usd_mwh"])
     years = [int(y) for y in x0["years"]]
     reported = years[:-1]
@@ -167,7 +171,11 @@ def judge_mode(x0: dict, xn: dict | None, ev: dict | None) -> dict:
     if ev:
         out["q16_tot"] = (pv_total(ev["pv"]) - zt0) / zt0
         out["q16_tot_usd_pv"] = pv_total(ev["pv"]) - zt0
-        out["q16_sign_ok"] = bool(out["q16_tot"] >= Q16_SIGN)
+        bd = x0.get("benders")
+        gap = float(bd["gap"]) if bd else 0.0          # a Benders reference is optimal only to its proven gap
+        out["q16_sign_ok"] = bool(out["q16_tot"] >= Q16_SIGN - gap)
+        if bd:
+            out["q16_tot_vs_lb"] = (pv_total(ev["pv"]) - bd["lb_usd_pv"]) / bd["lb_usd_pv"]      # upper bound on the true Q16tot
         out["ev_health_fail"] = ev["record"].get("health_fail")
         out["ev_status"] = ev["record"].get("status")
         ok_all &= out["q16_sign_ok"] and not out["ev_health_fail"] and out["ev_status"] == "Optimal"
@@ -187,7 +195,7 @@ def judge_mode(x0: dict, xn: dict | None, ev: dict | None) -> dict:
             row["q16_ok"] = bool(row["q16"] <= Q16_MAX)
             ok_all &= row["q16_ok"]
             try:
-                t = q17r_terms(x0, y)
+                t = q17r_terms(x0, y, mc_src)
                 dk = max(0.10 * t["k_pk"], 0.02 * t["sum_new"])
                 h = t["cfix_pk"] / (voll - t["mc_pk"])
                 row |= {"use_ev": usee[y], "use_x0": use0[y], "q17r_value": usee[y] - use0[y], "q17r_limit": dk * h, "dk": dk, "h_star": h} | t
@@ -295,16 +303,16 @@ def judge(root: Path) -> dict:
     found = find(root)
     res: dict = {"labels": sorted(found["digest"]), "ev_labels": sorted(found["ev"]), "cases": {}, "perf": []}
     for case in CASES:
-        refs = {s: found["digest"].get(f"c82.{case}.X0.{s}") for s in ("ipx", "hipo")}
+        refs = {s: found["digest"].get(f"c82.{case}.X0.{s}") for s in REFS}
         entry: dict = {"refs": {s: (x0_health(d) if d else None) for s, d in refs.items()}, "by_ref": {}}
-        if refs["ipx"] and refs["hipo"]:
-            entry["cross_ipx_hipo"] = cross(refs["ipx"], refs["hipo"])
-        entry["judged_ref"] = next((s for s in ("ipx", "hipo") if refs[s] and entry["refs"][s]["ok"]), None)
+        entry["cross"] = {f"{a} vs {b}": cross(refs[a], refs[b]) for i, a in enumerate(REFS) for b in REFS[i + 1:] if refs[a] and refs[b]}
+        entry["benders"] = refs["benders"]["benders"] if refs["benders"] else None
+        entry["judged_ref"] = next((s for s in REFS if refs[s] and entry["refs"][s]["ok"]), None)
         for s, x0 in refs.items():
             if not x0:
                 continue
-            entry["by_ref"][s] = {m: judge_mode(x0, found["digest"].get(f"c82.{case}.{m}.X16"), found["ev"].get(f"c82.{case}.{m}"))
-                                  for m in MODES}
+            entry["by_ref"][s] = {m: judge_mode(x0, found["digest"].get(f"c82.{case}.{m}.X16"), found["ev"].get(f"c82.{case}.{m}"),
+                                                found["digest"].get(f"c82.{case}.shared.X16")) for m in MODES}
             for m in MODES:
                 entry["by_ref"][s][m]["pass"] &= entry["refs"][s]["ok"]
             res["perf"].append(perf_row(f"c82.{case}.X0.{s}", x0, None))
@@ -365,10 +373,14 @@ def render(res: dict) -> str:
         for s, h in c["refs"].items():
             L.append(f"- X0^my {s}: " + ("not available" if h is None else
                      f"status {h['status']}, valid {h['valid']}, health {h['health']}, fail rows {h['fail']}, warn {h['warn']} -> usable {h['ok']}"))
-        if "cross_ipx_hipo" in c:
-            x = c["cross_ipx_hipo"]
-            L.append(f"- IPX vs HiPO X0^my: PV Z rel {x['z_rel']:.2e}, max |Z_y| rel {x['max_zy_rel']:.2e}, largest build difference "
+        for name, x in c["cross"].items():
+            L.append(f"- X0^my {name}: PV Z rel {x['z_rel']:.2e}, max |Z_y| rel {x['max_zy_rel']:.2e}, largest build difference "
                      f"{fnum(x['max_build_diff_mw'], 3)} MW at {x['at']}")
+        if c.get("benders"):
+            b = c["benders"]
+            L.append(f"- Benders reference (verifier's decomposition, scripts/g8/c82_benders.py): stop `{b['stop']}` after {b['iterations']} iterations, "
+                     f"{b['cuts']} cuts; LB {fnum(b['lb_usd_pv'], 2)} <= Z* <= UB {fnum(b['ub_usd_pv'], 2)} $ PV, gap {b['gap']:.2e}; "
+                     f"audited evaluation of the best point {fnum(b['z_eval_usd_pv'], 2)} (UB - evaluation rel {b['ub_vs_eval_rel']:.1e})")
         L.append(f"- judged reference: {c['judged_ref']}")
         L.append("")
         for s, modes in c["by_ref"].items():
@@ -376,6 +388,9 @@ def render(res: dict) -> str:
                 L += [f"### {case} / {m} vs X0^my ({s}): {'PASS' if j['pass'] else ('NOT JUDGED ' + str(j['missing']) if j['missing'] else 'FAIL')}", ""]
                 if j["missing"]:
                     continue
+                if "q16_tot_vs_lb" in j:
+                    L.append(f"Q16tot against the proven lower bound (upper bound on the true Q16tot) = {pct(j['q16_tot_vs_lb'], 4)}; "
+                             f"Q17r MC from: {j['rows'][0].get('mc_from')}.")
                 L.append(f"Q16tot (PV) = {pct(j.get('q16_tot'), 4)} ({fnum(j.get('q16_tot_usd_pv', float('nan')) / 1e6, 3)} M$ PV; sign ok {j.get('q16_sign_ok')}); "
                          f"Q2 on PV total = {pct(j.get('q2_tot'), 4)}; X(16) health {j.get('xn_health')}, valid {j.get('xn_valid')}; "
                          f"evaluation status {j.get('ev_status')}, health fail rows {j.get('ev_health_fail')}; "

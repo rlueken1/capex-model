@@ -8,11 +8,13 @@
 #          the X0^my LP with every build column fixed at the X(n) builds, solved as one LP per model year (exact: the years
 #          share no row once every build is fixed; scripts/g8/c82_run.py eval --by-year; simplex, HiPO only as fallback).
 #   eoh  : rts_gmlc_x_my staged F-0.9 at (16, 4): `my.eoh = truncate` and `perpetuity`.
+#   bd   : the verifier's decomposition reference for X0^my (cutting planes over the build columns, proven [LB, UB] bracket;
+#          scripts/g8/c82_benders.py). Cross-check of the monolithic X0^my; the judge prefers ipx, then hipo, then this.
 #   judge: scripts/g8/c82_judge.py (read-only) on the digests; tables to the job log / step summary and as `C82B64` lines
 #          (the work session reads job logs, it cannot download artifacts, DECISIONS 91).
 # Nothing is committed from Actions. Trigger: a push to gate-8 that touches reports/gate8-data/c82/trigger.txt (workflow_dispatch
 # works once this file is on `main`). trigger.txt holds one line:
-#   `x0` | `xn` | `eoh` | `all` | `xn+eoh` solve those parts
+#   `x0` | `xn` | `eoh` | `bd` | `all` | `xn+eoh` solve those parts
 #   `judge <run_id>[,<run_id>...]`         judge the stored artifacts of earlier runs (also while their long jobs still run)
 name: gate8-c82
 
@@ -226,8 +228,52 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 30
 
+  bd:
+    # Verifier's decomposition reference for X0^my (cutting planes over the build columns; scripts/g8/c82_benders.py): an
+    # independent cross-check of the monolithic X0^my and the fallback reference if that solve does not finish.
+    name: bd_${{ matrix.name }}
+    needs: plan
+    if: contains(needs.plan.outputs.part, 'bd') || needs.plan.outputs.part == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [my, my_shift, my_shift_1z]
+    env:
+      CASE: rts_gmlc_x_${{ matrix.name }}
+      LABEL: c82.${{ matrix.name }}.X0.benders
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: First point = X(16, 4) shared builds
+        run: |
+          o="$RUNNER_TEMP/out"; mkdir -p "$o"
+          python scripts/gate5b_run.py machine --out "$o/machine.$LABEL.json"; cat "$o/machine.$LABEL.json"; echo; nproc; free -g
+          python scripts/g8/c82_run.py run "$CASE" --label "c82.${{ matrix.name }}.bdstart" --out "$o" --switch my.ts=shared
+      - name: Cutting planes on the full chronology (year LPs in parallel, warm-started simplex)
+        run: |
+          o="$RUNNER_TEMP/out"
+          python scripts/g8/c82_benders.py "$CASE" --label "$LABEL" --out "$o" --start "$o/c82.${{ matrix.name }}.bdstart" $FULL \
+            --option presolve=on --gap 1e-6 --minutes 200 --max-iter 1000 2>&1 | grep -v "^Running HiGHS\|third-party\|Using BLAS" | cut -c1-600
+          test -f "$o/$LABEL/benders.json"
+      - name: Audited evaluation of the best point (one LP per year) and the reference digest
+        run: |
+          o="$RUNNER_TEMP/out"
+          python scripts/g8/c82_run.py eval "$CASE" --label "$LABEL.EV" --out "$o" --builds "$o/$LABEL" --by-year $FULL --option presolve=on \
+            2>&1 | grep -v "^Running HiGHS\|third-party" | tail -n 20
+          python scripts/g8/c82_benders.py digest "$o/$LABEL" --case "$CASE" --eval "$o/$LABEL.EV" --out "$o/$LABEL.digest.json"
+          rm -rf "$o/c82.${{ matrix.name }}.bdstart"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g88-c82-bd-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
   judge:
-    needs: [plan, x0, xn, eoh]
+    needs: [plan, x0, xn, eoh, bd]
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
