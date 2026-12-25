@@ -819,3 +819,5 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   judge-only run 51704985099 re-judged the C8-1 artifacts: J11 PASS on 4/4 RTS chains, overall PASS (DECISIONS 140). 7 new tests pass. Left: G8-11-fix3 (test gaps).
 - 2026-12-25 02:00–02:05 UTC (owner live) G8-11-fix3 two verifier subagents (Sonnet) on `gate-8`, tests only: perpetuity × PRM/storage/FOM/n≠L and per_year with a
   VRE fleet that changes by year — all pass, no code finding. Open test gaps listed on the PLAN line for the G8-12 review.
+- 2026-12-25 02:23–02:40 UTC (owner live) G8-11-fix4 verifier subagent (Sonnet), tests only: per_year wrong-fleet mutant (caught), fail sides of g1(iv)/g2/g3, storage stranded rent — 20 pass.
+  The tests exposed a wrong sentence in §7.0.16 item 4 (`valid` is the fingerprint flag, not a health summary); wording corrected, no code change.
