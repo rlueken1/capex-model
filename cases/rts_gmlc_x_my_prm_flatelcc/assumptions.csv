@@ -28,5 +28,5 @@ M3,discount_rate,case,0.07 real,assumed,,low,rts_gmlc_x_my_assumed,assumed (desi
 M4,load_growth,case,+1.5 %/yr,assumed,,low,rts_gmlc_x_my_assumed,assumed (DECISIONS 102(6)),used
 M5,capex_trajectory,case,see candidate_by_vintage.csv,assumed,,low,rts_gmlc_x_my_assumed,"assumed; verify: NREL ATB 2024 Moderate shape, recalled, not looked up",used
 M6,fuel,case,flat real,assumed,,low,rts_gmlc_x_my_assumed,assumed (DECISIONS 102(6)),used
-M7,ra.prm,case,IRM 20 % in every year; class ELCC in elcc.csv (2030 values in every year),assumed,,low,rts_gmlc_x_my_assumed,"assumed; verify: PJM public BRA parameters, docs/drafts/pjm-rpm-notes.md",used
+M7,ra.prm,case,IRM 20 % in every year; class ELCC in elcc.csv (2030 values in every year),assumed,,low,rts_gmlc_x_my_assumed,"assumed; verify: PJM public BRA parameters, docs/drafts/pjm-rpm-notes.md; mixed-vintage ELCC/IRM (assumed; one delivery year per row required by Gate 16, DECISIONS 145(12))",used
 M8,ra accreditation trajectory,case,"class ELCC, IRM, pool UCAP factor held at 2030 values",assumed,,low,rts_gmlc_x_my_assumed,assumed (sensitivity: held at 2030 value); peak_mw and every other input as rts_gmlc_x_my_prm,used

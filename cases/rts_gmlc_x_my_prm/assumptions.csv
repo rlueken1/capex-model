@@ -28,4 +28,4 @@ M3,discount_rate,case,0.07 real,assumed,,low,rts_gmlc_x_my_assumed,assumed (desi
 M4,load_growth,case,+1.5 %/yr,assumed,,low,rts_gmlc_x_my_assumed,assumed (DECISIONS 102(6)),used
 M5,capex_trajectory,case,see candidate_by_vintage.csv,assumed,,low,rts_gmlc_x_my_assumed,"assumed; verify: NREL ATB 2024 Moderate shape, recalled, not looked up",used
 M6,fuel,case,flat real,assumed,,low,rts_gmlc_x_my_assumed,assumed (DECISIONS 102(6)),used
-M7,ra.prm,case,"IRM 17.8 % (2025), 20 % after; class ELCC in elcc.csv",assumed,,low,rts_gmlc_x_my_assumed,"assumed; verify: PJM public BRA parameters, docs/drafts/pjm-rpm-notes.md",used
+M7,ra.prm,case,"IRM 17.8 % (2025), 20 % after; class ELCC in elcc.csv",assumed,,low,rts_gmlc_x_my_assumed,"assumed; verify: PJM public BRA parameters, docs/drafts/pjm-rpm-notes.md; mixed-vintage ELCC/IRM (assumed; one delivery year per row required by Gate 16, DECISIONS 145(12))",used

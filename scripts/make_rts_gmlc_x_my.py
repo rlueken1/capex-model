@@ -2,6 +2,8 @@
 """Write cases/rts_gmlc_x_my, _my_prm, _my_collapse (G7-7a; gate-7.md section 4 C7-1) from cases/rts_gmlc_x, and
 _my_prm_flatelcc (Gate 8 review sensitivity: _my_prm with class ELCC, IRM and pool factor held at 2030 values).
 
+The PRM inputs are mixed-vintage ELCC/IRM (assumed; see MIXED below; DECISIONS 145(12)).
+
 Deterministic. All new values are method=assumed (or derived for the peak); basis per row. No network use.
 """
 from __future__ import annotations
@@ -49,6 +51,25 @@ HOLD = 2030  # flatelcc sensitivity: the year whose accreditation values are use
 
 F702 = ("F7-0-2 BANNER: no age retirement. RTS-GMLC has no commissioning years, so existing capacity is held at its "
         "base-year value in every model year (assumed; gate-7.md F7-0-2)")
+MIXED = ("mixed-vintage ELCC/IRM (assumed; one delivery year per row required by Gate 16, DECISIONS 145(12))")
+# Appended to the README of the PRM cases. Checked against ELCC / REQ above and docs/drafts/pjm-rpm-notes.md sections 2.4, 3.2.
+MIXED_NOTE = {
+    "prm": f"""
+**PRM inputs: {MIXED}.** Label only; values unchanged.
+- 2025: IRM 17.8 % (PJM DY 2025/26) with the pool UCAP factor 0.7699 and class ELCC of DY 2026/27 (oil CT: 2027/28 value). The
+  product 1.178 x 0.7699 = 0.9069 is no published FPR (2026/27: IRM 19.1 %, FPR 0.9170).
+- 2030 on: class ELCC of DY 2028/29 with the pool factor 0.772 of DY 2027/28 (FPR 1.20 x 0.772 = 0.9264, 2027/28 published
+  0.9260). The FPR matching those ratings is the 2028/29 value 0.9401 (factor 0.7834): the requirement in the case is low by
+  about 1.5 %, 176 MW UCAP in 2030 (12,841.9 MW x (0.9401 - 0.9264)).
+- Gas CT uses the single-fuel class rating (60 % 2025, 67 % later), not the dual-fuel one (78 % / 79 %).
+""",
+    "flatelcc": f"""
+**PRM inputs: {MIXED}.** Label only; values unchanged.
+- Every year: class ELCC of DY 2028/29 with IRM 20 % and the pool factor 0.772 of DY 2027/28 (FPR 0.9264). The FPR matching
+  those ratings is the 2028/29 value 0.9401: the requirement is low by about 1.5 % (176 MW UCAP in 2030).
+- Gas CT uses the single-fuel class rating (67 %), not the dual-fuel one (79 %).
+""",
+}
 
 
 def prov(df: pd.DataFrame, basis, method: str = "assumed", confidence: str = "low") -> pd.DataFrame:
@@ -223,7 +244,7 @@ def main() -> None:
                 f"IRM and pool UCAP factor assumed; verify: PJM {'2025/26 IRM, 2026/27 factor' if y == 2025 else '2027/28-2028/29 values held flat'}"
                 " (docs/drafts/pjm-rpm-notes.md section 2)" for y in years])
             note("M7", "ra.prm", "IRM 17.8 % (2025), 20 % after; class ELCC in elcc.csv",
-                 "assumed; verify: PJM public BRA parameters, docs/drafts/pjm-rpm-notes.md")
+                 f"assumed; verify: PJM public BRA parameters, docs/drafts/pjm-rpm-notes.md; {MIXED}")
 
         if variant == "flatelcc":
             hold_accreditation(own)
@@ -261,7 +282,8 @@ def main() -> None:
             "`assumptions.csv` M rows and each row's `basis`.\n\n**F7-0-2: no age retirement.** RTS-GMLC has no "
             "commissioning years; existing capacity is flat across model years.\n"
             + ("\nResults are reported to 2035 (the last model year is distorted by the horizon end).\n" if not flat else "")
-            + "\nTest system, internal use only (DECISIONS 34). Full-size solves run on Actions (G7-8).\n")
+            + "\nTest system, internal use only (DECISIONS 34). Full-size solves run on Actions (G7-8).\n"
+            + MIXED_NOTE.get(variant, ""))
 
 
 if __name__ == "__main__":
