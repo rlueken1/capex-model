@@ -22,6 +22,12 @@ Not in `all` (no case or code yet): S3 + `online_proxy`; the VRE-eligible sensit
 `res_run.py run ... --fixed-fleet FY_BUILDS --delta-mw 1 --pk-from X0_OUT` and `scripts/g9/q20i.py`; wiring is G9-11; battery power /
 energy variants are a TODO there).
 
+## C9-1 / C9-2 evidence (G9-9)
+
+Runs `51833868721` (part `c912`, 12 jobs), judge run `51835213115`; verdict `judge_run51833868721.md` (copied from the judge job log).
+Health and every judged C9-1 / C9-2 line PASS; reserves never bind (lambda > 0 in 0 h), so C9-2 is **vacuous** and Z_off = Z_S1 = Z_S3.
+Not run: S3 + proxy, VRE-eligible sensitivity. Sessions cannot download artifacts (the storage host is blocked); job logs work.
+
 ## Reading results
 
     gh api "repos/{owner}/{repo}/actions/workflows/gate9-reserves.yml/runs?per_page=5"
