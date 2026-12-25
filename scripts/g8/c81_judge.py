@@ -150,6 +150,47 @@ def judge_regret_runs(v: Verdict, d: Path) -> None:
     v.add("J11 PF and evaluation LP health", ok, "; ".join(parts) + (f"; fail rows {bad}" if bad else ""))
 
 
+def stranded_report(d: Path) -> str:
+    """J12 text (formulation 7.0.15 item 9): total stranded_usd with its non-unique share, by vintage and tech, and the unclipped net."""
+    f = d / "stranded.csv"
+    if not f.exists():
+        return "stranded.csv absent"
+    s = rd(f)
+    if s.empty:
+        return "stranded.csv has no rows"
+    usd = s["stranded_usd"].fillna(0.0)
+    # one asset per (resource, vintage): a storage flag on the xE row covers the value written on the xP row (7.0.16 item 5)
+    flag = s["rent_note"].fillna("").astype(str).str.strip() != ""
+    flag = flag.groupby([s["resource_id"], s["vintage"]]).transform("any")
+    s = s.assign(usd=usd, nu=usd.where(flag, 0.0), cost=s["c_case_pv_usd"] * s["x"])
+
+    def part(nu: float, tot: float) -> str:
+        return f"$ {tot:,.0f}, of which non-unique $ {nu:,.0f} ({f'{nu / tot:.1%}' if tot > 0 else 'n/a'})"
+
+    def split(col: str) -> str:
+        key = s[col] if col in s else s["resource_id"]
+        g = s.groupby(key)[["usd", "nu"]].sum()
+        return "; ".join(f"{k}: {part(r.nu, r.usd)}" for k, r in g.iterrows())
+
+    first = int(rd(d / "builds.csv")["vintage"].min())
+    fv = s[s["vintage"] == first]
+    cost = float(fv["cost"].sum())
+    share = (f"{fv['usd'].sum() / cost:.2%} of its cost $ {cost:,.0f}, of which non-unique {fv['nu'].sum() / cost:.2%}"
+             if cost > 0 else "n/a (no cost)")
+    net = (f"$ {float((s['net_usd_per_unit'] * s['x']).sum()):,.0f}" if "net_usd_per_unit" in s else "n/a (no column)")
+    return (f"total stranded {part(s['nu'].sum(), s['usd'].sum())}. By vintage [{split('vintage')}]. By tech [{split('tech')}]. "
+            f"First vintage {first} stranded {share}. net (unclipped) {net}")
+
+
+def judge_stranded(v: Verdict, d: Path) -> None:
+    """J12: information only, never fails a case."""
+    try:
+        text = stranded_report(d)
+    except Exception as exc:
+        text = f"not computed: {type(exc).__name__}: {exc}"
+    v.add("J12 stranded value (information)", None, text)
+
+
 def judge_unexplained(v: Verdict, levels: list[tuple[str, Path]]) -> None:
     counts = {name: unexplained(p) for name, p in levels}
     seen = sum(len(c) for c in counts.values())
@@ -169,6 +210,7 @@ def judge_foresight(v: Verdict, d: Path, rec: dict, perfect: Path | None, timing
         v.add("J2 UNEXPLAINED = 0", r is not None and r["status"] == "pass" and float(r["value"]) == 0.0,
               f"health row only (slim timing run): {None if r is None else r['detail']}")
     judge_regret_runs(v, d)
+    judge_stranded(v, d)
     h = health(d)
     chain = rd(d / "foresight_chain.csv")
     top = rd(d / "builds.csv")

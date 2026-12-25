@@ -83,3 +83,46 @@ def test_artifact_without_regret_runs_row_is_reported_not_failed(artifacts, tmp_
     assert failed(v) == [], v
     assert v[J11][0] == "PASS"
     assert "my.regret_runs absent (pre-amendment-2 artifact)" in v[J11][1]
+
+
+# ---- J12: stranded value with its non-unique share (formulation 7.0.15 item 9); information only ----
+J12 = "J12 stranded value (information)"
+
+
+@pytest.fixture(scope="module")
+def t8b(tmp_path_factory):
+    """T8b myopic: G@2025 stranded 12.0 M$ (unique), Nw@2026 5.0 M$ (non-unique); first-vintage cost 18.0 M$."""
+    root = tmp_path_factory.mktemp("g812j12")
+    for mode in ("perfect", "myopic"):
+        label = f"c81.my.{mode}"
+        Run(stage("T8b", root / f"stage_{mode}", **MODES[mode]), root / "art" / label)
+        (root / "art" / f"{label}.record.json").write_text(json.dumps({"returncode": 0, "peak_rss_mb": 100.0}))
+    return root / "art"
+
+
+def test_stranded_is_reported_with_non_unique_share(t8b, tmp_path):
+    v = judge(t8b, tmp_path)
+    assert failed(v) == [], v
+    verdict, detail = v[J12]
+    assert verdict == "n/a"
+    assert "total stranded $ 17,000,000, of which non-unique $ 5,000,000 (29.4%)" in detail
+    assert "2025: $ 12,000,000, of which non-unique $ 0 (0.0%)" in detail
+    assert "2026: $ 5,000,000, of which non-unique $ 5,000,000 (100.0%)" in detail
+    assert "First vintage 2025 stranded 66.67% of its cost $ 18,000,000" in detail
+    assert "net (unclipped) $ -17,000,000" in detail
+
+
+def test_storage_flag_on_the_energy_row_covers_the_power_row(t8b, tmp_path):
+    def edit(d: Path):
+        f = d / "stranded.csv"
+        s = pd.read_csv(f, dtype=str, keep_default_na=False)
+        xe = s[s.resource_id == "G"].assign(column="xE", x="0", stranded_usd="", rent_note="non-unique")
+        pd.concat([s, xe]).to_csv(f, index=False)
+
+    assert "of which non-unique $ 17,000,000 (100.0%)" in judge(t8b, tmp_path, edit)[J12][1]
+
+
+def test_missing_stranded_table_never_fails(t8b, tmp_path):
+    v = judge(t8b, tmp_path, lambda d: (d / "stranded.csv").unlink())
+    assert v[J12] == ("n/a", "stranded.csv absent")
+    assert J12 not in failed(v)
