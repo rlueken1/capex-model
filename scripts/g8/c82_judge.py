@@ -83,6 +83,11 @@ def pv_total(rows: list[dict]) -> float:
     return float(pv_table(rows)["pv_usd"].sum())
 
 
+def pv_years(rows: list[dict], years: list[int]) -> float:
+    t = pv_table(rows)
+    return float(t[t["year"].isin(years)]["pv_usd"].sum())
+
+
 def use_by_year(rows: list[dict], span: dict[int, int], voll: float) -> dict[int, float]:
     """Unserved energy [MWh per model year] from the `use` rows (undiscounted sum over the span's calendar years)."""
     t = pv_table(rows)
@@ -171,6 +176,9 @@ def judge_mode(x0: dict, xn: dict | None, ev: dict | None, mc_src: dict | None =
     if ev:
         out["q16_tot"] = (pv_total(ev["pv"]) - zt0) / zt0
         out["q16_tot_usd_pv"] = pv_total(ev["pv"]) - zt0
+        rep0 = pv_years(x0["pv_cost_by_year"], reported)          # information: the same ratio on the reported years only
+        out["q16_reported_usd_pv"] = pv_years(ev["pv"], reported) - rep0
+        out["q16_reported"] = out["q16_reported_usd_pv"] / rep0
         bd = x0.get("benders")
         gap = float(bd["gap"]) if bd else 0.0          # a Benders reference is optimal only to its proven gap
         out["q16_sign_ok"] = bool(out["q16_tot"] >= Q16_SIGN - gap)
@@ -352,6 +360,8 @@ def judge(root: Path) -> dict:
         vac = s["q16_tot"] < KEEP_VACUOUS
         turned = (not s["pass"]) and p["pass"]
         res["keep"] = {"case": shift, "q16_tot_shared": s["q16_tot"], "q16_tot_per_year": p["q16_tot"], "cut": cut, "vacuous": bool(vac),
+                       "q16_reported_shared": s["q16_reported"], "q16_reported_per_year": p["q16_reported"],
+                       "q16_reported_usd_pv_shared": s["q16_reported_usd_pv"], "q16_reported_usd_pv_per_year": p["q16_reported_usd_pv"],
                        "turns_fail_into_pass": bool(turned), "default_on": bool(turned or (not vac and cut >= KEEP_CUT))}
     return res
 
@@ -367,7 +377,10 @@ def render(res: dict) -> str:
         k = res["keep"]
         L += [f"Keep rule on `{k['case']}`: Q16tot shared {pct(k['q16_tot_shared'], 4)}, per_year {pct(k['q16_tot_per_year'], 4)}, "
               f"cut {pct(k['cut'], 1)} (needs >= 20 %; vacuous = {k['vacuous']}: Q16tot shared < 0.01 %); turns a fail into a pass: "
-              f"{k['turns_fail_into_pass']} -> per_year default-on: **{k['default_on']}**", ""]
+              f"{k['turns_fail_into_pass']} -> per_year default-on by the rule: **{k['default_on']}**",
+              f"Information (not in the rule): the same regret on the reported years y1..y_N-1 only is shared {pct(k['q16_reported_shared'], 4)} "
+              f"({fnum(k['q16_reported_usd_pv_shared'] / 1e6, 2)} M$ PV), per_year {pct(k['q16_reported_per_year'], 4)} "
+              f"({fnum(k['q16_reported_usd_pv_per_year'] / 1e6, 2)} M$ PV); the rest of Q16tot is in the tail year.", ""]
     for case, c in res["cases"].items():
         L += [f"## rts_gmlc_x_{case}", ""]
         for s, h in c["refs"].items():
@@ -391,7 +404,8 @@ def render(res: dict) -> str:
                 if "q16_tot_vs_lb" in j:
                     L.append(f"Q16tot against the proven lower bound (upper bound on the true Q16tot) = {pct(j['q16_tot_vs_lb'], 4)}; "
                              f"Q17r MC from: {j['rows'][0].get('mc_from')}.")
-                L.append(f"Q16tot (PV) = {pct(j.get('q16_tot'), 4)} ({fnum(j.get('q16_tot_usd_pv', float('nan')) / 1e6, 3)} M$ PV; sign ok {j.get('q16_sign_ok')}); "
+                L.append(f"Q16 on reported years (PV) = {pct(j.get('q16_reported'), 4)} ({fnum(j.get('q16_reported_usd_pv', float('nan')) / 1e6, 3)} M$ PV). "
+                         f"Q16tot (PV) = {pct(j.get('q16_tot'), 4)} ({fnum(j.get('q16_tot_usd_pv', float('nan')) / 1e6, 3)} M$ PV; sign ok {j.get('q16_sign_ok')}); "
                          f"Q2 on PV total = {pct(j.get('q2_tot'), 4)}; X(16) health {j.get('xn_health')}, valid {j.get('xn_valid')}; "
                          f"evaluation status {j.get('ev_status')}, health fail rows {j.get('ev_health_fail')}; "
                          f"Q3 guard {j['q3g']['ok']} (X0my new MW through y_N-1 {fnum(j['q3g']['total_mw'])}, techs >= 2 %: {j['q3g']['techs']})")
