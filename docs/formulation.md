@@ -1367,7 +1367,9 @@ bound, a row, or any output of a run with `my.foresight = perfect` (A10); items 
 4. **Health row `my.regret_runs` (A-4; §7.0.11 item 8).** A chain's `health.csv` has one more row, `my.regret_runs`: value = the number of
    `fail` rows in the health reports of the perfect-foresight LP (`windows/pf`) and the evaluation LP (`windows/eval`); `pass` if 0, `fail`
    otherwise; `skipped` under `my.regret: off`. A `fail` makes the chain's `run.json` `valid` false and the CLI exit code nonzero, like any
-   other failing row. Runs with `my.foresight = perfect` do not have the row.
+   other failing row. Runs with `my.foresight = perfect` do not have the row. A stopped chain has no `my.regret_runs` row (no PF or
+   evaluation LP is solved); a single-window chain has it as `pass`, value 0. A deficit above $\varepsilon_{stop}$ already in the first window
+   leaves no finished window: the run raises `DataError` from the PRM precheck (item 1 applies from the second window on).
 5. **Stranded value of a storage vintage (A-5; §7.0.15 item 9).** For a storage resource the power and energy columns of one vintage are
    one asset: `stranded_usd` = $\max\bigl(0,\,-(\text{net}_P\,\hat x^P+\text{net}_E\,\hat x^E)\bigr)$, written on the `xP` row; the `xE` row's
    `stranded_usd` is blank. (The duration duals only move value between the two columns.) Non-storage rows are unchanged.
