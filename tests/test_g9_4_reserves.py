@@ -551,8 +551,9 @@ def _second_curve(cd, curve="HI", penalty=25):
 
 @core
 def test_curve_selector(tmp_path):
-    """Two curves: with penalty 25 < the opportunity cost 30 the 20 MW stay short: lambda 25, pi 20, Z = 2300 x 8760."""
-    for curve, z, lam, pi in (("toy", 18_396_000, 30, 50), ("HI", 20_148_000, 25, 20)):
+    """Two curves. Penalty 25 < the opportunity cost 30: A's 10 MW of free headroom is still awarded, the other 10 MW stay
+    short and B is off: lambda 25, pi = MC_A + lambda = 45 (one more MW of load takes 1 MW of reserve), Z = 2050 x 8760."""
+    for curve, z, lam, pi in (("toy", 18_396_000, 30, 50), ("HI", 17_958_000, 25, 45)):
         cd = g9.write(g9.spec("T9a"), tmp_path / curve)
         _second_curve(cd)
         _edit_yaml(cd, lambda c, v=curve: c["switches"].update({"reserves.curve": v}))
@@ -923,7 +924,8 @@ def test_money_closure_with_reserve_revenue(name, tmp_path):
     assert got.sum() == pytest.approx(award, rel=1e-9, abs=1e-3)
     # profit includes reserve revenue; revenue identity (check 6) with reserve rent
     assert rents.profit.to_numpy() == pytest.approx(
-        (rents.energy_revenue + rents.reserve_rev - rents.variable_cost - rents.fixed_cost).to_numpy(), rel=1e-9, abs=1e-2)
+        (rents.energy_revenue + rents.reserve_rev + (rents.cap_rev if "cap_rev" in rents else 0)     # 7.9.4: ra.prm
+         - rents.variable_cost - rents.fixed_cost).to_numpy(), rel=1e-9, abs=1e-2)
     assert rents.revenue_identity_residual.abs().max() <= 1e-2
     c6 = r.csv("build_cert_summary").set_index("term").value
     assert c6["c6_reserve_value"] == pytest.approx((p.price_usd_mwh * p.curve_top_mw * p.weight_hours).sum(), rel=1e-9)
