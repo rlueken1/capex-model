@@ -1438,6 +1438,13 @@ Closes `reports/gate-8-review.md` M8-6/K8-3/A-10 (items 1–4) and M8-9/B-5 (ite
    decouple, so they may be solved one by one) and report unserved energy (MWh) by year next to the expansion LP's own figure. ⚠ A `pass`
    of `ts.fit_year` does not replace it: the fit does not see built VRE or storage (Gate 8: LP 1,311 MWh, full chronology 23,171 MWh in 2040).
 
+9. **Build clarifications (G9-F10/F11, recorded 2026-12-25).** (a) `non_unique` is written `true` / `false`. (b) `ts.fit_year` `detail`
+   names the statistic with the largest statistic/limit ratio, which need not be the peak error (on `rts_gmlc_x_my_shift_1z`: 2040
+   `corr_max_abs` 0.283 against 0.10, ratio 2.83; the 2040 net-load `peak_err` is −5.13 %, ratio 1.71); every statistic by year is in
+   `ts_fit_by_year.csv`. (c) In a chain, each window folder and `windows/pf` hold the file for their own years, the top level stacks
+   each case year once; `windows/eval` has the row without the file; a stopped chain has the row but no top-level file. (d) Fuel prices
+   are compared in base-year dollars. (e) The C8-1 judge keeps its check label "J12 stranded value" for stored Gate 8 artifacts.
+
 ### 7.1 Representative periods (Gate 5; full spec F-0.5, DECISIONS 63, 64) — `ts.*`
 Settled inputs: DECISIONS 3 (weighted 3-day periods, forced peak/scarcity periods, inter-period linking, no 8760
 capex), 18 (fuel price as a clustering feature, forced extreme events), 23 (block-average scoring), 25/29 (daily fuel

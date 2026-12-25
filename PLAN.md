@@ -116,11 +116,9 @@ this list when the owner approves the criteria.
 - [x] G9-F14 Verifier [Sonnet]: `scripts/g8/setter_shares.py` + test + `gate8-setters.yml` (dispatch-only; price-setter share by technology
   for multi-year runs, DECISIONS 145 (14)). Done 2026-12-25. **Not yet run**: a dispatch-only workflow must be on `main` first (next merge), then
   dispatch with `judge_run=51685381910` (artifacts expire 2027-01-23).
-- [ ] G9-F10 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (non-feature output change, DECISIONS 145 (10)): rename stranded
-  value to "unrecovered cost of new builds" in outputs, always with its non-unique share and net position; spec wording first.
-- [ ] G9-F11 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (DECISIONS 145 (11)): under `shared` with `load_hourly_by_year`,
-  write `ts_fit` per year (warn only); full-chronology adequacy check of final builds as a documented study step.
-- [ ] G9-F13b Verifier [Sonnet], Actions: C8-2-style runs on `rts_gmlc_x_my_shift2` (shared vs per_year vs X0^my by decomposition); report.
+- [x] G9-F10 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (DECISIONS 145 (10)): `unrecovered.csv` (was `stranded.csv`) with `net_usd`, `cost_usd`, `non_unique`; `unrecovered_summary.csv`; F-0.9 amendment 3 §7.0.17 items 1–4. Done 2026-12-25 owner-live (DECISIONS 147).
+- [x] G9-F11 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (DECISIONS 145 (11)): `ts_fit_by_year.csv` and warn-only health row `ts.fit_year` under `shared` + `load_hourly_by_year`; §7.0.17 items 5–8. Done 2026-12-25 owner-live (DECISIONS 147). `_shift_1z`: warn, 2040 net-load peak −5.13 %.
+- [~] G9-F13b (run started 2026-12-25T03:55Z by push; Actions run 51720349304, 1–2 h) Verifier [Sonnet], Actions: `gate9-c82-shift2.yml` — shared vs per_year vs X0^my on `rts_gmlc_x_my_shift2` (+`_1z`). **Left: read the judge job, write `reports/gate9-data/c82s2/` verdict and a DECISIONS entry.**
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:

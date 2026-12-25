@@ -835,3 +835,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   owner-live session, which in parallel ran G8-11, G8-12, Gate 8 approval/merge (145) and G9-0). Key results: foresight + per_year + perpetuity built
   (fast tier ~2160 pass / 0 fail); myopic regret 0.84 % with PRM; GenX multi-stage inside DDP bracket; HiPO closes F7-R-1 (N_y = 4 in 3–4 min).
   Ended early: nothing claimable (Gate 9 criteria awaiting owner review, no prep items). Owner: answer gate-9.md questions.
+- 2026-12-25 03:50–04:25 UTC (owner live) on `gate-9`: G9-F10 + G9-F11 (formulation lead Opus spec §7.0.17; 2 builders + verifier Sonnet): unrecovered cost of new builds outputs; per-year fit under shared (`ts.fit_year`, warn only);
+  DECISIONS 147. Fast tier 2266 passed / 0 failed / 29 xfailed. G9-F13b: workflow `gate9-c82-shift2.yml` started (run 51720349304; a later session reads the judge). Export: all model years for multi-year cases.
+  Owner: Gate 9 criteria still await approval; assumed limit peak_err 0.03 in `ts.fit_year`.

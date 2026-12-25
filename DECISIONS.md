@@ -1289,3 +1289,14 @@
     for lifting DECISIONS 101(3). Open: the vendored PLEXOS reference has no reserve results; PJM ORDC values are recalled, not sourced;
     F7-R-2 may still fail (steps narrow price kinks, they do not remove them). 15 owner questions → STATUS: AWAITING_OWNER_REVIEW.
     Same session: follow-ups 12, 13 (`rts_gmlc_x_my_shift2`; PRM labels) and 14 (price-setter share script and dispatch-only workflow).
+
+147. **G9-F10 / G9-F11 F-0.9 amendment 3 (formulation lead Opus; two builders and one verifier Sonnet, tests from the spec; 2026-12-25, owner
+    live; §7.0.17).** Outputs and audit only; no LP, schema-string or version change; `perfect` runs and every run without the hourly load
+    table are unchanged. (1) "Stranded value" is now **unrecovered cost of new builds**: `unrecovered.csv` / `unrecovered_usd` (no alias),
+    with `net_usd` (signed), `cost_usd`, `non_unique`, and `unrecovered_summary.csv` by vintage and technology with the non-unique share;
+    readers of stored Gate 8 artifacts accept either name. (2) Under `shared` with `load_hourly_by_year` and clustered periods the audit
+    writes `ts_fit_by_year.csv` and a warn-only health row `ts.fit_year`. **Assumed limit: net-load `peak_err` 0.03** (the `ts.fit` check
+    has no peak limit; owner may change it). On `rts_gmlc_x_my_shift_1z` the row warns: 2040 net-load peak −5.13 %, pre-rescale energy
+    −6.3 %, correlation error 0.283. (3) Required study step: full-chronology re-dispatch of the final builds when the load or VRE shape
+    changes between years and `shared` is used. Tests: 70 in the new and renamed files; fast tier 2266 passed, 0 failed.
+    Same session: G9-F13b workflow `gate9-c82-shift2.yml` started (run 51720349304); export carries every model year of multi-year cases.
