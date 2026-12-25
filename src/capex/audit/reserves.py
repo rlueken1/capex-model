@@ -75,9 +75,12 @@ def _series(case: Case, req: pd.DataFrame, column: str, products: tuple, areas: 
     source = case.tables["periods"]
     ids = source.loc[source["rep_kind"] != "remainder", "period_id"].to_numpy()[case.ts.rep_block]
     hours = sorted(req["t"].unique())
+    at = wide.columns.get_indexer(pd.MultiIndex.from_product([ids, hours]))
+    if (at < 0).any():
+        raise KeyError(f"reserve_requirements: {column} lacks hours of a source block")
     out = np.zeros((len(products), len(areas), len(ids), len(hours)))
-    for (product, area), row in wide.iterrows():
-        out[products.index(product), areas.index(area)] = [[row[(p, t)] for t in hours] for p in ids]
+    for (product, area), row in zip(wide.index, wide.to_numpy()):
+        out[products.index(product), areas.index(area)] = row[at].reshape(len(ids), len(hours))
     return out
 
 
@@ -90,9 +93,10 @@ def data(case: Case) -> Data:
     req = tables["reserve_requirements"]
     req = req[req["product_id"].isin(products)]
     members = tables["reserve_areas"]
-    areas = tuple(a for a in dict.fromkeys(members["reserve_area"]) if a in set(req["reserve_area"]))
+    pairs = set(req[["product_id", "reserve_area"]].drop_duplicates().itertuples(index=False, name=None))
+    required = {a for _, a in pairs}
+    areas = tuple(a for a in dict.fromkeys(members["reserve_area"]) if a in required)
     in_area = np.array([[z in set(members.loc[members["reserve_area"] == a, "zone"]) for z in case.zones] for a in areas])
-    pairs = set(zip(req["product_id"], req["reserve_area"]))
     has_req = np.array([[(k, a) in pairs for a in areas] for k in products])
     area_demand = np.einsum("az,zpt->apt", in_area.astype(float), case.demand)
     requirement = (_series(case, req, "load_frac", products, areas) * area_demand[None]
