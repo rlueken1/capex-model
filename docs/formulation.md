@@ -749,6 +749,8 @@ reports, next to each mean price, the annual mean at three points, per zone (and
 $$\bar\pi^{x}_z=\frac{\sum_pw_p\sum_t\pi^x_{z,p,t}}{\sum_pw_p\,\lvert\mathcal T\rvert},\quad x\in\{lo,\,solver,\,hi\},\qquad \pi^{lo},\pi^{hi}=\text{the interval ends where }\texttt{price\_lo}<\texttt{price\_hi},\ \text{else }\pi .$$
 - Written to `run.json` key `price_range` (non-canonical, so A10 holds): per zone (year) `mean_lo`, `mean_solver`, `mean_hi`, `hours_nonunique` (weighted h/yr); with reserves on the
   same for each (product, area) from `reserve_price_setter`. An infinite end is written as `null` and counted. The summary prints the three numbers beside every mean price.
+- Shape (G9-2): `price_range` is a list of records, one per zone (per `year` and zone in a multi-year run), from the run's `price_setter` table
+  (empty without one). The (product, area) records follow with `reserve_price_setter` (G9-6).
 - ⚠ The ends are hour-by-hour bounds taken together. They need not be one dual solution: with an interior build the annual rent fixes the **sum** over its kink hours. Read the range as an outer bound.
 - Test: on the GenX plain example the ME range contains both 31.40 and 34.21 \$/MWh. If its non-unique hour has no interval in `price_setter`, that is a finding, not a reason to widen the rule.
 
@@ -1427,7 +1429,10 @@ bound, a row, or any output of a run with `my.foresight = perfect` (A10); items 
     §7.0.10 hold under `truncate`; under `perpetuity` the factor is $(1+\rho)/\rho$ (T8g). (f) (B-5) Under `shared` with
     `load_hourly_by_year`, `ts.fit` and `ts.shoulder` judge the case-level `load.csv` only; they are not evidence of fit in later years
     (C8-2 is; from amendment 3 the per-year fit is reported by `ts_fit_by_year.csv` and `ts.fit_year`, §7.0.17 item 5). (g) (B-2) Medoid choice under `per_year` is judged only through `ts_fit` and C8-2; `my.ts_year` does not re-derive
-    $s_{q,y}$ or every feature block (open: review note).
+    $s_{q,y}$ or every feature block (open: review note). **Closed by G9-2 (gate-9.md §7, audit only):** under `per_year`,
+    `ts.data_copy` also fails when a written $s_{q,y}$ (load, vre, fuel) differs from the audit's re-derivation (rel $10^{-12}$), and
+    `my.ts_year` also fails when the forced blocks and reasons (every §7.1.3 rule and §7.1.3a) or any block's representative block differ
+    from the audit's own §7.1.2–§7.1.5 selection on the year source data (`capex.audit.ts_select`). A passing row is unchanged.
 
 #### 7.0.17 F-0.9 amendment 3 (G9-F10, G9-F11, DECISIONS 145; outputs and audit only: no LP, schema-string or version change)
 

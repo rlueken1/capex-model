@@ -13,6 +13,7 @@ import pandas as pd
 from . import F06_FORMULATIONS, SCHEMA_VERSION, perf, reserves, ts
 from .audit import assumptions, duals, network
 from .audit.fingerprint import Fingerprint, run_fingerprint
+from .audit.price_range import price_range
 from .audit.report import HealthReport, health_report
 from .audit.solved import Solved
 from .config import Scaling
@@ -156,10 +157,12 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.
     stages = stages or perf.Stages()
     out_dir.mkdir(parents=True, exist_ok=True)
     with stages.stage("write"):
-        for name, table in output_tables(sv, health).items():
+        tables = output_tables(sv, health)
+        for name, table in tables.items():
             table.to_csv(out_dir / f"{name}.csv", index=False)
     fp = fingerprint or fingerprint_of(sv, health)
     run = run_json(sv, health, fp, stages, sols) | (extra or {})
+    run["price_range"] = price_range(tables.get("price_setter"))
     (out_dir / "run.json").write_text(json.dumps(run, indent=2, default=str))
     if sv.case.ts is not None:
         (out_dir / "periods_meta.json").write_text(ts.meta_json(meta_case or sv.case))
