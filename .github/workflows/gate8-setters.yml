@@ -1,0 +1,36 @@
+# Gate 8 follow-up 14: price-setter share-by-class and by-technology tables (scripts/g8/setter_shares.py) for the stored
+# `g88-c81-*` artifacts of a gate8-c81 run. Read-only, no solves. Manual dispatch only (kept out of gate8-c81.yml, whose
+# push trigger would start new solves when that file changes).
+name: gate8-setters
+
+on:
+  workflow_dispatch:
+    inputs:
+      judge_run: { description: "run id with g88-c81-* artifacts", required: true, default: "51685381910" }
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  setters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Price-setter shares
+        shell: bash        # -o pipefail: a share-check failure fails the job, not hidden by tee
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_RUN: ${{ inputs.judge_run }}
+        run: |
+          case "$SRC_RUN" in ''|*[!0-9]*) echo "bad run id"; exit 1;; esac
+          gh run download "$SRC_RUN" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/a" -p "g88-c81-*"
+          python -I scripts/g8/setter_shares.py "$RUNNER_TEMP/a" | tee "$RUNNER_TEMP/setters.md"
+      - name: Summary
+        if: always()
+        run: head -c 900000 "$RUNNER_TEMP/setters.md" >> "$GITHUB_STEP_SUMMARY"
