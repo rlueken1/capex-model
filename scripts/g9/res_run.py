@@ -1,12 +1,15 @@
 """G9-8 runner for the Gate 9 reserve cases (docs/gates/gate-9.md sections 6, 7). Nothing under src/capex/ is changed.
 
   run CASE SET CURVE --mode M --out DIR [--fixed-fleet RUN_OUT] [--switch K=V ...] [--option K=V ...] [--time-limit S]
-      [--penalty-scale F]
+      [--penalty-scale F] [--delta-mw D --pk-from X0_OUT]
+        --delta-mw (Q20i, benchmarks 6.1; needs --fixed-fleet): change the pk tech capacity of the fixed fleet by D MW, split
+        in proportion to the new MW of the run behind --fixed-fleet; pk and C^fix are the Q17r terms of the X0 run --pk-from.
+        summary.json `q20i` records them.
         CASE is a `*_res` case (or a toy). SET: S1 | S3 | off (the reserves-off twin, CASE without `_res`) | case (switches as
         written). CURVE: O2 | O8 | na (as written). A staged copy gets the overrides, `python -m capex run` solves it in a child
         process. Writes DIR/summary.json (always, also on a crash or time-out), DIR/run.log and DIR/run/ (kept tables, gzipped).
         Prints one line; exit 0 only when the run finished with no failing health check.
-  matrix PART      the workflow job list (PART = smoke | all) as one JSON line.
+  matrix PART      the workflow job list (PART = smoke | all | c912) as one JSON line.
   table DIR [--part PART]   one table over every summary.json under DIR; with --part, jobs without a summary are listed.
 """
 from __future__ import annotations
@@ -28,9 +31,10 @@ import yaml
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 REPO = SCRIPTS.parent
-sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "g8")]
+sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "g8"), str(SCRIPTS / "g9")]
 import gate5_fullyear  # noqa: E402
 import gate5b_run  # noqa: E402
+import q20i  # noqa: E402
 import setter_shares  # noqa: E402
 
 PRODUCTS = {"S1": ["spin_up"], "S3": ["spin_up", "reg_up", "flex_up"]}
@@ -90,6 +94,11 @@ def expansion_jobs() -> list[dict]:
     return out
 
 
+def c912_jobs() -> list[dict]:
+    """G9-9: only the C9-1 and C9-2 jobs of `all_jobs` (the fixed fleets; they need no X0 run)."""
+    return [j for j in all_jobs() if j["case"] in ("rts_gmlc_px_res", "rts_gmlc_px_cp_res", "rts_gmlc_res")]
+
+
 def all_jobs() -> list[dict]:
     fixed = [job(case, pset) for case in ("rts_gmlc_px", "rts_gmlc_px_cp") for pset in ("off", "S1", "S3")]      # C9-1
     year = [job("rts_gmlc", pset, mode, tag=tag) for pset in ("off", "S1", "S3")                                 # C9-2
@@ -99,7 +108,7 @@ def all_jobs() -> list[dict]:
     return fixed + year + expansion_jobs() + multi
 
 
-PARTS = {"smoke": smoke_jobs, "all": all_jobs}
+PARTS = {"smoke": smoke_jobs, "all": all_jobs, "c912": c912_jobs}
 
 
 # ------------------------------------------------------------------------------------------------------------ staging
@@ -123,6 +132,40 @@ def repin_table(case_dir: Path, name: str, edit) -> None:
     path.write_text(yaml.safe_dump(cfg, sort_keys=False))
 
 
+def read_table(run_out: Path, name: str) -> pd.DataFrame:
+    """A table of an earlier `run` --out folder (kept tables are gzipped)."""
+    found = sorted((run_out / "run").glob(f"{name}.csv*"))
+    if not found:
+        raise FileNotFoundError(f"no {name} table under {run_out / 'run'}")
+    return pd.read_csv(found[0])
+
+
+def pk_terms(x0_out: Path, case_dir: Path) -> dict:
+    """pk and C^fix_pk (Q17r terms, benchmarks G6 row) of an X0 run; the resource table is the X0 run's case."""
+    sys.path[:0] = [str(SCRIPTS / "gate5b"), str(REPO / "tests")]
+    import g5b6b_q
+    cfg = yaml.safe_load((case_dir / "case.yaml").read_text())
+    res = pd.read_csv(case_dir / cfg["tables"]["resources"]["file"])
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in ("capacity", "objective", "dispatch", "periods"):
+            read_table(x0_out, name).to_csv(Path(tmp) / f"{name}.csv", index=False)
+        return g5b6b_q.q17r_inputs(g5b6b_q.t5.Run(Path(tmp), res), float(cfg["voll_usd_mwh"]))
+
+
+def apply_delta(case_dir: Path, args: argparse.Namespace) -> dict:
+    """Q20i: repin `resources` of the staged fixed fleet with the pk capacity changed by --delta-mw."""
+    terms = pk_terms(args.pk_from, REPO / "cases" / args.case)
+    deltas: dict = {}
+
+    def edit(resources: pd.DataFrame) -> pd.DataFrame:
+        deltas.update(q20i.pk_deltas(read_table(args.fixed_fleet, "capacity"), resources, terms["pk"], args.delta_mw))
+        resources["k0_mw"] = resources["k0_mw"].astype(float) + resources["resource_id"].map(deltas).fillna(0.0)
+        return resources
+
+    repin_table(case_dir, "resources", edit)
+    return {"delta_mw": args.delta_mw, "pk": terms["pk"], "cfix_usd_mw_yr": terms["cfix_pk"], "deltas_mw": deltas}
+
+
 def stage(args: argparse.Namespace, dest: Path) -> Path:
     case = args.case.removesuffix("_res") if args.set == "off" else args.case
     fixed = None
@@ -131,9 +174,11 @@ def stage(args: argparse.Namespace, dest: Path) -> Path:
     switches = switches_for(args.set, args.curve, args.mode) | gate5b_run.parse_pairs(args.switch)
     case_dir = gate5b_run.stage_case(case, "case", switches, gate5b_run.parse_pairs(args.option), dest, fixed)
     cfg = yaml.safe_load((case_dir / "case.yaml").read_text())
-    if fixed is not None and args.set != "off":                    # unbuilt candidates are gone from `resources`
+    if fixed is not None and args.set != "off" and "reserve_eligibility" in cfg["tables"]:  # unbuilt candidates are gone
         kept = set(pd.read_csv(case_dir / cfg["tables"]["resources"]["file"])["resource_id"])
         repin_table(case_dir, "reserve_eligibility", lambda t: t[t["resource_id"].isin(kept)])
+    if args.delta_mw:
+        args.q20i = apply_delta(case_dir, args)
     if args.penalty_scale != 1.0:
         repin_table(case_dir, "ordc_curve",
                     lambda t: t.assign(penalty_usd_mwh=t["penalty_usd_mwh"] * args.penalty_scale))
@@ -342,6 +387,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         with tempfile.TemporaryDirectory() as tmp:
             case_dir = stage(args, Path(tmp))
             shutil.copyfile(case_dir / "case.yaml", out / "case.staged.yaml")
+            if getattr(args, "q20i", None):
+                summary["q20i"] = args.q20i
             summary["status"] = "error"
             solved = solve(case_dir, out / "run", out / "run.log", args.time_limit)
             summary |= solved | {"status": outcome(solved, (out / "run" / "run.json").exists()),
@@ -416,6 +463,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--option", action="append", default=[])
     run.add_argument("--time-limit", type=float, default=6000.0)
     run.add_argument("--penalty-scale", type=float, default=1.0)
+    run.add_argument("--delta-mw", type=float, default=0.0, help="Q20i: MW added to the pk tech of the fixed fleet")
+    run.add_argument("--pk-from", type=Path, help="--out folder of the X0 run that defines pk and C^fix")
     matrix = sub.add_parser("matrix")
     matrix.add_argument("part", choices=list(PARTS))
     collect = sub.add_parser("table")
@@ -431,6 +480,8 @@ def main(argv: list[str]) -> int:
     if args.command == "matrix":
         print(json.dumps(PARTS[args.part]()))
         return 0
+    if args.command == "run" and args.delta_mw and not (args.fixed_fleet and args.pk_from):
+        raise SystemExit("--delta-mw needs --fixed-fleet and --pk-from")
     if args.command == "run" and args.fixed_fleet:
         args.mode = "full"
     return cmd_run(args) if args.command == "run" else cmd_table(args)

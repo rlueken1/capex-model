@@ -77,7 +77,7 @@ def stage_variant(case: str, label: str, switches: dict, dest: Path, window: tup
             out.unlink()
         df.to_csv(out, index=False)
         spec.update(file=out.name, sha256=_pin(out))
-    if fixed_fleet is not None:                                # cell overrides of dropped candidates would be unknown row keys
+    if fixed_fleet is not None and (dst / "provenance_cells.csv").exists():   # cell overrides of dropped candidates would be unknown row keys
         cells_file = dst / "provenance_cells.csv"
         cells = pd.read_csv(cells_file)
         cells_file.unlink()

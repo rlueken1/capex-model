@@ -6,15 +6,16 @@
 #           ts.shoulder k / hours / N = 20 grid); the Q20i +-1 MW re-solves. Evidence runs of `all` wait for G9-2-fix1.
 #           OPEN: X-family S1 / S3 X0 and FY (storage.inter_period = all) stop at load with DataError F9-0-5 (linked
 #           batteries eligible for reserves); needs a ruling before the `all` run is evidence.
-#   judge : placeholder until G9-9 writes the judge script (always fails).
+#   c912  : only the C9-1 and C9-2 jobs of `all` (12 fixed-fleet runs; no X0 needed).
+#   judge : scripts/g9/res_judge.py on C9-1 / C9-2 (G9-9); the other criteria of `all` have no judge yet.
 # Trigger: a push to gate-9 that touches reports/gate9-data/reserves/trigger.txt (workflow_dispatch works once this file is on
-# `main`). trigger.txt line 1: `smoke` | `all` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
+# `main`). trigger.txt line 1: `smoke` | `all` | `c912` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
 name: gate9-reserves
 
 on:
   workflow_dispatch:
     inputs:
-      part: { description: "smoke | all | judge", default: "smoke" }
+      part: { description: "smoke | all | c912 | judge", default: "smoke" }
       judge_runs: { description: "judge: comma-separated run ids with g9-res-* artifacts", default: "" }
   push:
     branches: [gate-9]
@@ -54,7 +55,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then part="$IN_PART"; runs="$IN_RUNS"; fi
           matrix='[]'
           case "$part" in
-            smoke|all) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
+            smoke|all|c912) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
             judge) ;;
             *) echo "bad part '$part'"; exit 1 ;;
           esac
@@ -130,7 +131,8 @@ jobs:
           path: ${{ runner.temp }}/collect
           retention-days: 90
 
-  # PLACEHOLDER (G9-9): replace the last step by the judge script, which reads $RUNNER_TEMP/a/<run id>/g9-res-*.
+  # G9-9: judge of C9-1 and C9-2 (scripts/g9/res_judge.py) over the g9-res-* artifacts of the listed runs. The job is red
+  # when a criterion fails (exit 1) or a judged one could not be run (exit 2); the verdict is uploaded either way.
   judge:
     needs: plan
     if: needs.plan.outputs.part == 'judge'
@@ -149,6 +151,21 @@ jobs:
           for r in ${SRC_RUNS//,/ }; do
             gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/a/$r" -p "g9-res-*"
           done
-      - name: Judge not written yet
+      - *python
+      - *install
+      - name: Judge C9-1 and C9-2
+        shell: bash
         run: |
-          echo "no judge script yet (G9-9)"; exit 1
+          set +e
+          PYTHONPATH=src python scripts/g9/res_judge.py "$RUNNER_TEMP/a" --out "$RUNNER_TEMP/judge/verdict.md" > /dev/null
+          code=$?
+          cat "$RUNNER_TEMP/judge/verdict.md" >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/^## Summary/,/^## Health/p' "$RUNNER_TEMP/judge/verdict.md"
+          exit $code
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g9-res-judge
+          path: ${{ runner.temp }}/judge
+          if-no-files-found: error
+          retention-days: 90

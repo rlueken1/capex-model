@@ -1,13 +1,14 @@
 # Gate 9 reserve runs (G9-8)
 
 Workflow `.github/workflows/gate9-reserves.yml`, runner `scripts/g9/res_run.py`. A push to `gate-9` that changes `trigger.txt`
-starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, or `judge <run_id>[,<run_id>...]`.
+starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, `c912`, or `judge <run_id>[,<run_id>...]`.
 
 | Part | Runs | Expected duration |
 |---|---|---|
 | `smoke` | 4 jobs: `rts_gmlc_x_lcstor_1z` at X(16, 4), off and S1/O2; `rts_gmlc` full year, off and S1/O2 | unknown, the first smoke run measures it (`rts_gmlc_res` took 65 s once on the work box, DECISIONS; job limit 120 min) |
 | `all` | 37 jobs: C9-1, C9-2, C9-3 and F7-R-2 runs, C9-4 (list: `python scripts/g9/res_run.py matrix all`) | unknown, the first smoke run measures it; X0 jobs may use their 350 min |
-| `judge` | placeholder, always fails until G9-9 writes the judge | - |
+| `c912` | the 12 C9-1 and C9-2 jobs of `all` (fixed fleets, no X0) | about 10 min |
+| `judge` | `scripts/g9/res_judge.py` on C9-1 / C9-2 over the listed runs; artifact `g9-res-judge`; red on FAIL or NOT RUN | a few min |
 
 **The evidence runs (`all`) must wait for item G9-2-fix1**: Q20i reads the price intervals of the price-setter.
 
@@ -17,7 +18,9 @@ candidate batteries, and a linked battery eligible for reserves is a `DataError`
 changes the reference definition, so it is not applied here.
 
 Not in `all` (no case or code yet): S3 + `online_proxy`; the VRE-eligible sensitivity; the `_x` alternate-year `_res` variant and its
-`ts.shoulder` grid (k 6, 8; hours 150, 200; N 16, 20); the Q20i +-1 MW re-solves.
+`ts.shoulder` grid (k 6, 8; hours 150, 200; N 16, 20); the Q20i +-1 MW re-solves in the matrix (code ready:
+`res_run.py run ... --fixed-fleet FY_BUILDS --delta-mw 1 --pk-from X0_OUT` and `scripts/g9/q20i.py`; wiring is G9-11; battery power /
+energy variants are a TODO there).
 
 ## Reading results
 
