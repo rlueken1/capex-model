@@ -1,0 +1,1729 @@
+{
+ "overall": "PASS",
+ "info": {
+  "c81.my.myopic": {
+   "z_chain": 22432764381.99798,
+   "z_chain_own": 22432764381.99798,
+   "windows": 4,
+   "k": 1,
+   "z_eval": 22432764381.99798,
+   "z_pf": 22432140782.575073,
+   "regret": 623599.4229049683,
+   "regret_rel": 2.7799371845480316e-05,
+   "timing_only": false
+  },
+  "c81.my.perfect": {
+   "z_pf": 22432140782.575073
+  },
+  "c81.my.rolling2": {
+   "z_chain": 22432169907.050903,
+   "z_chain_own": 22432169907.050903,
+   "windows": 3,
+   "k": 2,
+   "z_eval": 22432169907.050903,
+   "z_pf": 22432140782.575073,
+   "regret": 29124.475830078125,
+   "regret_rel": 1.298336886896749e-06,
+   "timing_only": false
+  },
+  "c81.prm.myopic": {
+   "z_chain": 28332322625.59803,
+   "z_chain_own": 28332322625.59803,
+   "windows": 4,
+   "k": 1,
+   "z_eval": 28332322625.59803,
+   "z_pf": 28097021823.53044,
+   "regret": 235300802.0675888,
+   "regret_rel": 0.008374581603183695,
+   "timing_only": false
+  },
+  "c81.prm.perfect": {
+   "z_pf": 28097021823.53044
+  },
+  "c81.prm.rolling2": {
+   "z_chain": 28097025822.470924,
+   "z_chain_own": 28097025822.47092,
+   "windows": 3,
+   "k": 2,
+   "z_eval": 28097025822.470924,
+   "z_pf": 28097021823.53044,
+   "regret": 3998.9404830932617,
+   "regret_rel": 1.4232613364539102e-07,
+   "timing_only": false
+  }
+ },
+ "tables": {
+  "timing": [
+   {
+    "run": "c81.my.myopic",
+    "window": "w01",
+    "years": "2025",
+    "rows": 198125,
+    "cols": 198787,
+    "nnz": 451378,
+    "solve_s": 7.70886362600001,
+    "build_s": 0.034951116000002,
+    "audit_s": 1.375085630000001,
+    "iter": "{\"simplex\":56174,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.my.myopic",
+    "window": "w02",
+    "years": "2030",
+    "rows": 198125,
+    "cols": 198810,
+    "nnz": 451401,
+    "solve_s": 10.156401817000003,
+    "build_s": 0.024344666999994047,
+    "audit_s": 1.3449029249999995,
+    "iter": "{\"simplex\":68297,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.my.myopic",
+    "window": "w03",
+    "years": "2035",
+    "rows": 198125,
+    "cols": 198833,
+    "nnz": 451424,
+    "solve_s": 7.661113479000008,
+    "build_s": 0.023624439999991864,
+    "audit_s": 1.3205740680000133,
+    "iter": "{\"simplex\":53780,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.my.myopic",
+    "window": "w04",
+    "years": "2040",
+    "rows": 198125,
+    "cols": 198850,
+    "nnz": 451441,
+    "solve_s": 9.836854283000008,
+    "build_s": 0.02562319399999069,
+    "audit_s": 1.3761819070000172,
+    "iter": "{\"simplex\":61927,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.my.myopic",
+    "window": "total",
+    "years": "",
+    "rows": 198125,
+    "cols": 198850,
+    "nnz": 451441,
+    "solve_s": 35.36323320500003,
+    "build_s": 0.1085434169999786,
+    "audit_s": 5.416744530000031,
+    "iter": "wall 261 s; peak RSS 2031 MB; run solve_time_s 223.41702094500005; cpu AMD EPYC 9V45 96-Core Processor; options {\"solver\":\"simplex\",\"simplex_strategy\":1,\"presolve\":\"on\",\"run_crossover\":\"on\",\"parallel\":\"off\",\"threads\":1,\"random_seed\":0,\"primal_feasibility_tolerance\":1e-09,\"dual_feasibility_tolerance\":1e-09}"
+   },
+   {
+    "run": "c81.my.perfect",
+    "window": "single LP",
+    "years": "",
+    "rows": 792500,
+    "cols": 795148,
+    "nnz": 1805644,
+    "solve_s": 231.29623226800004,
+    "build_s": 0.20712770800003,
+    "audit_s": 4.318726911999988,
+    "iter": "wall 245 s; peak RSS 1394 MB; run solve_time_s 231.29623226800004; cpu Intel(R) Xeon(R) 6975P-C; options {\"solver\":\"simplex\",\"simplex_strategy\":1,\"presolve\":\"on\",\"run_crossover\":\"on\",\"parallel\":\"off\",\"threads\":1,\"random_seed\":0,\"primal_feasibility_tolerance\":1e-09,\"dual_feasibility_tolerance\":1e-09}"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "window": "w01",
+    "years": "2025 2030",
+    "rows": 396250,
+    "cols": 397574,
+    "nnz": 902779,
+    "solve_s": 56.96561865599995,
+    "build_s": 0.11399818000001005,
+    "audit_s": 3.964109664000034,
+    "iter": "{\"simplex\":113996,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "window": "w02",
+    "years": "2030 2035",
+    "rows": 396250,
+    "cols": 397597,
+    "nnz": 902825,
+    "solve_s": 65.50528853900005,
+    "build_s": 0.08377707599998985,
+    "audit_s": 4.0211086719999685,
+    "iter": "{\"simplex\":147113,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "window": "w03",
+    "years": "2035 2040",
+    "rows": 396250,
+    "cols": 397620,
+    "nnz": 902865,
+    "solve_s": 70.98643921200005,
+    "build_s": 0.084218275000012,
+    "audit_s": 4.030716127000005,
+    "iter": "{\"simplex\":150688,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "window": "total",
+    "years": "",
+    "rows": 396250,
+    "cols": 397620,
+    "nnz": 902865,
+    "solve_s": 193.45734640700005,
+    "build_s": 0.2819935310000119,
+    "audit_s": 12.015934463000008,
+    "iter": "wall 533 s; peak RSS 2257 MB; run solve_time_s 463.1376798319999; cpu AMD EPYC 7763 64-Core Processor; options {\"solver\":\"simplex\",\"simplex_strategy\":1,\"presolve\":\"on\",\"run_crossover\":\"on\",\"parallel\":\"off\",\"threads\":1,\"random_seed\":0,\"primal_feasibility_tolerance\":1e-09,\"dual_feasibility_tolerance\":1e-09}"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "window": "w01",
+    "years": "2025",
+    "rows": 198126,
+    "cols": 198787,
+    "nnz": 451395,
+    "solve_s": 6.901273431,
+    "build_s": 0.06294431899999609,
+    "audit_s": 2.564120647000003,
+    "iter": "{\"simplex\":37004,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "window": "w02",
+    "years": "2030",
+    "rows": 198126,
+    "cols": 198810,
+    "nnz": 451418,
+    "solve_s": 6.363344155,
+    "build_s": 0.04211111299999715,
+    "audit_s": 2.547455110999998,
+    "iter": "{\"simplex\":32453,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "window": "w03",
+    "years": "2035",
+    "rows": 198126,
+    "cols": 198833,
+    "nnz": 451441,
+    "solve_s": 7.319638659000006,
+    "build_s": 0.04280398299999888,
+    "audit_s": 2.5556290709999985,
+    "iter": "{\"simplex\":36260,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "window": "w04",
+    "years": "2040",
+    "rows": 198126,
+    "cols": 198850,
+    "nnz": 451458,
+    "solve_s": 9.262655135000003,
+    "build_s": 0.043823188999994045,
+    "audit_s": 2.5810282560000104,
+    "iter": "{\"simplex\":39887,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "window": "total",
+    "years": "",
+    "rows": 198126,
+    "cols": 198850,
+    "nnz": 451458,
+    "solve_s": 29.84691138000001,
+    "build_s": 0.19168260399998616,
+    "audit_s": 10.24823308500001,
+    "iter": "wall 266 s; peak RSS 2045 MB; run solve_time_s 199.87394856599997; cpu AMD EPYC 7763 64-Core Processor; options {\"solver\":\"simplex\",\"simplex_strategy\":1,\"presolve\":\"on\",\"run_crossover\":\"on\",\"parallel\":\"off\",\"threads\":1,\"random_seed\":0,\"primal_feasibility_tolerance\":1e-09,\"dual_feasibility_tolerance\":1e-09}"
+   },
+   {
+    "run": "c81.prm.perfect",
+    "window": "single LP",
+    "years": "",
+    "rows": 792504,
+    "cols": 795148,
+    "nnz": 1805712,
+    "solve_s": 149.88582870699997,
+    "build_s": 0.21981842000002416,
+    "audit_s": 4.641359092000016,
+    "iter": "wall 164 s; peak RSS 1388 MB; run solve_time_s 149.88582870699997; cpu Intel(R) Xeon(R) 6975P-C; options {\"solver\":\"simplex\",\"simplex_strategy\":1,\"presolve\":\"on\",\"run_crossover\":\"on\",\"parallel\":\"off\",\"threads\":1,\"random_seed\":0,\"primal_feasibility_tolerance\":1e-09,\"dual_feasibility_tolerance\":1e-09}"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "window": "w01",
+    "years": "2025 2030",
+    "rows": 396252,
+    "cols": 397574,
+    "nnz": 902813,
+    "solve_s": 30.139198487,
+    "build_s": 0.08715268600000314,
+    "audit_s": 2.9089823779999904,
+    "iter": "{\"simplex\":87358,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "window": "w02",
+    "years": "2030 2035",
+    "rows": 396252,
+    "cols": 397597,
+    "nnz": 902859,
+    "solve_s": 21.230276661000005,
+    "build_s": 0.0649338369999981,
+    "audit_s": 2.9007206089999897,
+    "iter": "{\"simplex\":84304,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "window": "w03",
+    "years": "2035 2040",
+    "rows": 396252,
+    "cols": 397620,
+    "nnz": 902899,
+    "solve_s": 31.245051267999983,
+    "build_s": 0.06460750700000517,
+    "audit_s": 2.9337675400000194,
+    "iter": "{\"simplex\":90686,\"ipm\":0,\"crossover\":0}"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "window": "total",
+    "years": "",
+    "rows": 396252,
+    "cols": 397620,
+    "nnz": 902899,
+    "solve_s": 82.61452641599999,
+    "build_s": 0.21669403000000642,
+    "audit_s": 8.743470527,
+    "iter": "wall 283 s; peak RSS 2251 MB; run solve_time_s 229.34568209299994; cpu AMD EPYC 9V74 80-Core Processor; options {\"solver\":\"simplex\",\"simplex_strategy\":1,\"presolve\":\"on\",\"run_crossover\":\"on\",\"parallel\":\"off\",\"threads\":1,\"random_seed\":0,\"primal_feasibility_tolerance\":1e-09,\"dual_feasibility_tolerance\":1e-09}"
+   }
+  ],
+  "verdicts": [
+   {
+    "run": "c81.my.myopic",
+    "check": "J1 finished, health",
+    "verdict": "PASS",
+    "detail": "exit 0, status Optimal, valid True, health warn; fail rows 0; warn ['ts.fit']; levels 5"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J3 C1-C9, L1",
+    "verdict": "PASS",
+    "detail": "45 build rows over 5 level(s), not pass: 0; build.linear values ['0.0']"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J10 memory",
+    "verdict": "PASS",
+    "detail": "peak RSS 1.98 GiB (limit 5.0, warn 4.0)"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J2 UNEXPLAINED = 0",
+    "verdict": "PASS",
+    "detail": "zone-hours by level and year {'chain': {'2025': 0, '2030': 0, '2035': 0, '2040': 0}, 'w01': {'2025': 0}, 'w02': {'2030': 0}, 'w03': {'2035': 0}, 'w04': {'2040': 0}}"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J4 g1 my.chain",
+    "verdict": "PASS",
+    "detail": "health pass; own (i) PASS, (ii) PASS; (iii) Z_chain own 22,432,764,382.00 vs run.json 22,432,764,382.00 rel 0.0e+00 (1e-9); (iv) |Z_chain - Z_eval| / Z_PF 0.0e+00 (1e-7); w01: 0 fixed (bad 0, set differs from item 2e by 0), 23 free (x_max differs 0); w02: 23 fixed (bad 0, set differs from item 2e by 0), 23 free (x_max differs 0); w03: 46 fixed (bad 0, set differs from item 2e by 0), 23 free (x_max differs 0); w04: 63 fixed (bad 0, set differs from item 2e by 0), 23 free (x_max differs 0)"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J5 g2 regret >= 0",
+    "verdict": "PASS",
+    "detail": "R = 623,599.42 $ PV = 0.003% of Z_PF 22,432,140,782.58; Z_eval 22,432,764,382.00; health pass"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J8 window zero profit",
+    "verdict": "PASS",
+    "detail": "my.zero_profit per window ['pass', 'pass', 'pass', 'pass']; max gap over interior free columns 1.2e-14 (1e-6)"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J9 windows/pf = perfect run",
+    "verdict": "PASS",
+    "detail": "Z 22,432,140,782.58 vs 22,432,140,782.58, rel 0.0e+00 (1e-9)"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J6 g3 fingerprints",
+    "verdict": "PASS",
+    "detail": "health pass; 4 window fingerprints, 4 distinct, J* = 4, window folders 4"
+   },
+   {
+    "run": "c81.my.myopic",
+    "check": "J7 my.window_feasible",
+    "verdict": "PASS",
+    "detail": "ra.prm off: no reserve margin row to precheck"
+   },
+   {
+    "run": "c81.my.perfect",
+    "check": "J1 finished, health",
+    "verdict": "PASS",
+    "detail": "exit 0, status Optimal, valid True, health warn; fail rows 0; warn ['ts.fit']; levels 1"
+   },
+   {
+    "run": "c81.my.perfect",
+    "check": "J3 C1-C9, L1",
+    "verdict": "PASS",
+    "detail": "9 build rows over 1 level(s), not pass: 0; build.linear values ['0.0']"
+   },
+   {
+    "run": "c81.my.perfect",
+    "check": "J10 memory",
+    "verdict": "PASS",
+    "detail": "peak RSS 1.36 GiB (limit 5.0, warn 4.0)"
+   },
+   {
+    "run": "c81.my.perfect",
+    "check": "J2 UNEXPLAINED = 0",
+    "verdict": "PASS",
+    "detail": "zone-hours by level and year {'perfect': {'2025': 0, '2030': 0, '2035': 0, '2040': 0}}"
+   },
+   {
+    "run": "c81.my.perfect",
+    "check": "A10 perfect writes no foresight file",
+    "verdict": "PASS",
+    "detail": "foresight_chain.csv / windows/ absent"
+   },
+   {
+    "run": "c81.my.perfect",
+    "check": "Gate 7 Z (reported)",
+    "verdict": "n/a",
+    "detail": "Z 22,432,140,782.58 vs Gate 7 C7-1 22,432,140,782.58, rel 2.2e-13"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J1 finished, health",
+    "verdict": "PASS",
+    "detail": "exit 0, status Optimal, valid True, health warn; fail rows 0; warn ['ts.fit']; levels 4"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J3 C1-C9, L1",
+    "verdict": "PASS",
+    "detail": "36 build rows over 4 level(s), not pass: 0; build.linear values ['0.0']"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J10 memory",
+    "verdict": "PASS",
+    "detail": "peak RSS 2.20 GiB (limit 5.0, warn 4.0)"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J2 UNEXPLAINED = 0",
+    "verdict": "PASS",
+    "detail": "zone-hours by level and year {'chain': {'2025': 0, '2030': 0, '2035': 0, '2040': 0}, 'w01': {'2025': 0, '2030': 0}, 'w02': {'2030': 0, '2035': 0}, 'w03': {'2035': 0, '2040': 0}}"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J4 g1 my.chain",
+    "verdict": "PASS",
+    "detail": "health pass; own (i) PASS, (ii) PASS; (iii) Z_chain own 22,432,169,907.05 vs run.json 22,432,169,907.05 rel 0.0e+00 (1e-9); (iv) |Z_chain - Z_eval| / Z_PF 0.0e+00 (1e-7); w01: 0 fixed (bad 0, set differs from item 2e by 0), 46 free (x_max differs 0); w02: 23 fixed (bad 0, set differs from item 2e by 0), 46 free (x_max differs 0); w03: 46 fixed (bad 0, set differs from item 2e by 0), 46 free (x_max differs 0)"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J5 g2 regret >= 0",
+    "verdict": "PASS",
+    "detail": "R = 29,124.48 $ PV = 0.000% of Z_PF 22,432,140,782.58; Z_eval 22,432,169,907.05; health pass"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J8 window zero profit",
+    "verdict": "PASS",
+    "detail": "my.zero_profit per window ['pass', 'pass', 'pass']; max gap over interior free columns 8.5e-15 (1e-6)"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J9 windows/pf = perfect run",
+    "verdict": "PASS",
+    "detail": "Z 22,432,140,782.58 vs 22,432,140,782.58, rel 0.0e+00 (1e-9)"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J6 g3 fingerprints",
+    "verdict": "PASS",
+    "detail": "health pass; 3 window fingerprints, 3 distinct, J* = 3, window folders 3"
+   },
+   {
+    "run": "c81.my.rolling2",
+    "check": "J7 my.window_feasible",
+    "verdict": "PASS",
+    "detail": "ra.prm off: no reserve margin row to precheck"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J1 finished, health",
+    "verdict": "PASS",
+    "detail": "exit 0, status Optimal, valid True, health warn; fail rows 0; warn ['ts.fit']; levels 5"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J3 C1-C9, L1",
+    "verdict": "PASS",
+    "detail": "45 build rows over 5 level(s), not pass: 0; build.linear values ['0.0']"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J10 memory",
+    "verdict": "PASS",
+    "detail": "peak RSS 2.00 GiB (limit 5.0, warn 4.0)"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J2 UNEXPLAINED = 0",
+    "verdict": "PASS",
+    "detail": "zone-hours by level and year {'chain': {'2025': 0, '2030': 0, '2035': 0, '2040': 0, 'kappa': 0}, 'w01': {'2025': 0, 'kappa': 0}, 'w02': {'2030': 0, 'kappa': 0}, 'w03': {'2035': 0, 'kappa': 0}, 'w04': {'2040': 0, 'kappa': 0}}"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J4 g1 my.chain",
+    "verdict": "PASS",
+    "detail": "health pass; own (i) PASS, (ii) PASS; (iii) Z_chain own 28,332,322,625.60 vs run.json 28,332,322,625.60 rel 0.0e+00 (1e-9); (iv) |Z_chain - Z_eval| / Z_PF 0.0e+00 (1e-7); w01: 0 fixed (bad 0, set differs from item 2e by 0), 23 free (x_max differs 0); w02: 23 fixed (bad 0, set differs from item 2e by 0), 23 free (x_max differs 0); w03: 46 fixed (bad 0, set differs from item 2e by 0), 23 free (x_max differs 0); w04: 63 fixed (bad 0, set differs from item 2e by 0), 23 free (x_max differs 0)"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J5 g2 regret >= 0",
+    "verdict": "PASS",
+    "detail": "R = 235,300,802.07 $ PV = 0.837% of Z_PF 28,097,021,823.53; Z_eval 28,332,322,625.60; health pass"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J8 window zero profit",
+    "verdict": "PASS",
+    "detail": "my.zero_profit per window ['pass', 'pass', 'pass', 'pass']; max gap over interior free columns 4.5e-15 (1e-6)"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J9 windows/pf = perfect run",
+    "verdict": "PASS",
+    "detail": "Z 28,097,021,823.53 vs 28,097,021,823.53, rel 0.0e+00 (1e-9)"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J6 g3 fingerprints",
+    "verdict": "PASS",
+    "detail": "health pass; 4 window fingerprints, 4 distinct, J* = 4, window folders 4"
+   },
+   {
+    "run": "c81.prm.myopic",
+    "check": "J7 my.window_feasible",
+    "verdict": "PASS",
+    "detail": "4 window(s) prechecked, MW UCAP deficit"
+   },
+   {
+    "run": "c81.prm.perfect",
+    "check": "J1 finished, health",
+    "verdict": "PASS",
+    "detail": "exit 0, status Optimal, valid True, health warn; fail rows 0; warn ['ts.fit']; levels 1"
+   },
+   {
+    "run": "c81.prm.perfect",
+    "check": "J3 C1-C9, L1",
+    "verdict": "PASS",
+    "detail": "9 build rows over 1 level(s), not pass: 0; build.linear values ['0.0']"
+   },
+   {
+    "run": "c81.prm.perfect",
+    "check": "J10 memory",
+    "verdict": "PASS",
+    "detail": "peak RSS 1.36 GiB (limit 5.0, warn 4.0)"
+   },
+   {
+    "run": "c81.prm.perfect",
+    "check": "J2 UNEXPLAINED = 0",
+    "verdict": "PASS",
+    "detail": "zone-hours by level and year {'perfect': {'2025': 0, '2030': 0, '2035': 0, '2040': 0, 'kappa': 0}}"
+   },
+   {
+    "run": "c81.prm.perfect",
+    "check": "A10 perfect writes no foresight file",
+    "verdict": "PASS",
+    "detail": "foresight_chain.csv / windows/ absent"
+   },
+   {
+    "run": "c81.prm.perfect",
+    "check": "Gate 7 Z (reported)",
+    "verdict": "n/a",
+    "detail": "Z 28,097,021,823.53 vs Gate 7 C7-1 28,097,021,823.53, rel 1.6e-14"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J1 finished, health",
+    "verdict": "PASS",
+    "detail": "exit 0, status Optimal, valid True, health warn; fail rows 0; warn ['ts.fit']; levels 4"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J3 C1-C9, L1",
+    "verdict": "PASS",
+    "detail": "36 build rows over 4 level(s), not pass: 0; build.linear values ['0.0']"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J10 memory",
+    "verdict": "PASS",
+    "detail": "peak RSS 2.20 GiB (limit 5.0, warn 4.0)"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J2 UNEXPLAINED = 0",
+    "verdict": "PASS",
+    "detail": "zone-hours by level and year {'chain': {'2025': 0, '2030': 0, '2035': 0, '2040': 0, 'kappa': 0}, 'w01': {'2025': 0, '2030': 0, 'kappa': 0}, 'w02': {'2030': 0, '2035': 0, 'kappa': 0}, 'w03': {'2035': 0, '2040': 0, 'kappa': 0}}"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J4 g1 my.chain",
+    "verdict": "PASS",
+    "detail": "health pass; own (i) PASS, (ii) PASS; (iii) Z_chain own 28,097,025,822.47 vs run.json 28,097,025,822.47 rel 1.4e-16 (1e-9); (iv) |Z_chain - Z_eval| / Z_PF 0.0e+00 (1e-7); w01: 0 fixed (bad 0, set differs from item 2e by 0), 46 free (x_max differs 0); w02: 23 fixed (bad 0, set differs from item 2e by 0), 46 free (x_max differs 0); w03: 46 fixed (bad 0, set differs from item 2e by 0), 46 free (x_max differs 0)"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J5 g2 regret >= 0",
+    "verdict": "PASS",
+    "detail": "R = 3,998.94 $ PV = 0.000% of Z_PF 28,097,021,823.53; Z_eval 28,097,025,822.47; health pass"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J8 window zero profit",
+    "verdict": "PASS",
+    "detail": "my.zero_profit per window ['pass', 'pass', 'pass']; max gap over interior free columns 2.6e-15 (1e-6)"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J9 windows/pf = perfect run",
+    "verdict": "PASS",
+    "detail": "Z 28,097,021,823.53 vs 28,097,021,823.53, rel 0.0e+00 (1e-9)"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J6 g3 fingerprints",
+    "verdict": "PASS",
+    "detail": "health pass; 3 window fingerprints, 3 distinct, J* = 3, window folders 3"
+   },
+   {
+    "run": "c81.prm.rolling2",
+    "check": "J7 my.window_feasible",
+    "verdict": "PASS",
+    "detail": "3 window(s) prechecked, MW UCAP deficit"
+   }
+  ],
+  "regret_by_year.my.myopic": [
+   {
+    "year": "2025",
+    "z_pf_undisc_usd": 8397730837.499285,
+    "z_pf_pv_usd": 7368523851.806217,
+    "z_chain_undisc_usd": 8397623306.687378,
+    "z_chain_pv_usd": 7368429499.728536,
+    "z_eval_undisc_usd": 8397623306.687378,
+    "z_eval_pv_usd": 7368429499.728536,
+    "regret_undisc_usd": -107530.81190681458,
+    "regret_pv_usd": -94352.07768154144,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2030",
+    "z_pf_undisc_usd": 9713519327.017588,
+    "z_pf_pv_usd": 6076818472.870526,
+    "z_chain_undisc_usd": 9713649468.32138,
+    "z_chain_pv_usd": 6076899889.816573,
+    "z_eval_undisc_usd": 9713649468.32138,
+    "z_eval_pv_usd": 6076899889.816572,
+    "regret_undisc_usd": 130141.30379295348,
+    "regret_pv_usd": 81416.94604587555,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2035",
+    "z_pf_undisc_usd": 11134230946.778969,
+    "z_pf_pv_usd": 4966391951.566255,
+    "z_chain_undisc_usd": 11133673762.655592,
+    "z_chain_pv_usd": 4966143421.177483,
+    "z_eval_undisc_usd": 11133673762.655592,
+    "z_eval_pv_usd": 4966143421.177483,
+    "regret_undisc_usd": -557184.123374939,
+    "regret_pv_usd": -248530.3887720108,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2040",
+    "z_pf_undisc_usd": 12641775958.616371,
+    "z_pf_pv_usd": 4020406506.332077,
+    "z_chain_undisc_usd": 12644558958.968336,
+    "z_chain_pv_usd": 4021291571.275388,
+    "z_eval_undisc_usd": 12644558958.968336,
+    "z_eval_pv_usd": 4021291571.275388,
+    "regret_undisc_usd": 2783000.351963043,
+    "regret_pv_usd": 885064.9433107376,
+    "regret_rel": NaN
+   },
+   {
+    "year": "total",
+    "z_pf_undisc_usd": 41887257069.91221,
+    "z_pf_pv_usd": 22432140782.575123,
+    "z_chain_undisc_usd": 41889505496.63269,
+    "z_chain_pv_usd": 22432764381.99798,
+    "z_eval_undisc_usd": 41889505496.63269,
+    "z_eval_pv_usd": 22432764381.99805,
+    "regret_undisc_usd": 2248426.720474243,
+    "regret_pv_usd": 623599.4229278564,
+    "regret_rel": 2.7799371846500585e-05
+   }
+  ],
+  "regret_by_year.my.rolling2": [
+   {
+    "year": "2025",
+    "z_pf_undisc_usd": 8397730837.499285,
+    "z_pf_pv_usd": 7368523851.806217,
+    "z_chain_undisc_usd": 8397665137.684956,
+    "z_chain_pv_usd": 7368466204.013223,
+    "z_eval_undisc_usd": 8397665137.684955,
+    "z_eval_pv_usd": 7368466204.013223,
+    "regret_undisc_usd": -65699.81433010101,
+    "regret_pv_usd": -57647.79299449921,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2030",
+    "z_pf_undisc_usd": 9713519327.017588,
+    "z_pf_pv_usd": 6076818472.870526,
+    "z_chain_undisc_usd": 9713562137.89,
+    "z_chain_pv_usd": 6076845255.532047,
+    "z_eval_undisc_usd": 9713562137.89,
+    "z_eval_pv_usd": 6076845255.532047,
+    "regret_undisc_usd": 42810.87241172791,
+    "regret_pv_usd": 26782.661520957947,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2035",
+    "z_pf_undisc_usd": 11134230946.778969,
+    "z_pf_pv_usd": 4966391951.566255,
+    "z_chain_undisc_usd": 11134309459.746712,
+    "z_chain_pv_usd": 4966426972.051545,
+    "z_eval_undisc_usd": 11134309459.746712,
+    "z_eval_pv_usd": 4966426972.051545,
+    "regret_undisc_usd": 78512.96774482727,
+    "regret_pv_usd": 35020.485290527344,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2040",
+    "z_pf_undisc_usd": 12641775958.616371,
+    "z_pf_pv_usd": 4020406506.332077,
+    "z_chain_undisc_usd": 12641854471.584118,
+    "z_chain_pv_usd": 4020431475.4540887,
+    "z_eval_undisc_usd": 12641854471.584118,
+    "z_eval_pv_usd": 4020431475.4540887,
+    "regret_undisc_usd": 78512.96774482727,
+    "regret_pv_usd": 24969.12201166153,
+    "regret_rel": NaN
+   },
+   {
+    "year": "total",
+    "z_pf_undisc_usd": 41887257069.91221,
+    "z_pf_pv_usd": 22432140782.57514,
+    "z_chain_undisc_usd": 41887391206.905785,
+    "z_chain_pv_usd": 22432169907.050903,
+    "z_eval_undisc_usd": 41887391206.905785,
+    "z_eval_pv_usd": 22432169907.050934,
+    "regret_undisc_usd": 134136.99357128143,
+    "regret_pv_usd": 29124.475791931152,
+    "regret_rel": 1.2983368851961953e-06
+   }
+  ],
+  "builds.my": [
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "vintage": 2025,
+    "perfect": 944.3929029299316,
+    "myopic": 983.2505058228872,
+    "rolling2": 961.0141992921708
+   },
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "vintage": 2030,
+    "perfect": 645.8835611789714,
+    "myopic": 627.8009644591818,
+    "rolling2": 636.80600861226
+   },
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "vintage": 2035,
+    "perfect": 686.5751249789433,
+    "myopic": 665.800118805778,
+    "rolling2": 679.0313811834154
+   },
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "vintage": 2040,
+    "perfect": 649.4845648220535,
+    "myopic": 649.4845648220531,
+    "rolling2": 649.4845648220535
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "vintage": 2025,
+    "perfect": 2227.2254984700658,
+    "myopic": 2189.6740918771116,
+    "rolling2": 2210.6042021078265
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "vintage": 2030,
+    "perfect": 161.73291452263126,
+    "myopic": 178.5093149424155,
+    "rolling2": 170.81046708934252
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "vintage": 2035,
+    "perfect": 189.693981040258,
+    "myopic": 210.4689872134264,
+    "rolling2": 197.23772483578597
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "vintage": 2040,
+    "perfect": 272.02689498194326,
+    "myopic": 272.02689498194513,
+    "rolling2": 272.02689498194354
+   },
+   {
+    "tech": "solar_pv",
+    "column": "x",
+    "vintage": 2035,
+    "perfect": 0.0,
+    "myopic": 81.13881138727564,
+    "rolling2": 0.0
+   },
+   {
+    "tech": "solar_pv",
+    "column": "x",
+    "vintage": 2040,
+    "perfect": 503.9406251037227,
+    "myopic": 422.8018137164553,
+    "rolling2": 503.9406251037239
+   }
+  ],
+  "timing_delta.my.myopic": [
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "build 2025": 38.8576028929557,
+    "build 2030": -18.082596719789535,
+    "build 2035": -20.775006173165366,
+    "build 2040": -3.410605131648481e-13,
+    "cum to 2025": 38.8576028929557,
+    "cum to 2030": 20.77500617316616,
+    "cum to 2035": 7.958078640513122e-13,
+    "cum to 2040": 4.547473508864641e-13
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "build 2025": -37.55140659295421,
+    "build 2030": 16.77640041978424,
+    "build 2035": 20.775006173168407,
+    "build 2040": 1.8758328224066645e-12,
+    "cum to 2025": -37.55140659295421,
+    "cum to 2030": -20.77500617316997,
+    "cum to 2035": -1.5631940186722204e-12,
+    "cum to 2040": 3.126388037344441e-13
+   },
+   {
+    "tech": "solar_pv",
+    "column": "x",
+    "build 2025": 0.0,
+    "build 2030": 0.0,
+    "build 2035": 81.13881138727564,
+    "build 2040": -81.13881138726742,
+    "cum to 2025": 0.0,
+    "cum to 2030": 0.0,
+    "cum to 2035": 81.13881138727564,
+    "cum to 2040": 8.213874025386758e-12
+   }
+  ],
+  "timing_delta.my.rolling2": [
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "build 2025": 16.621296362239264,
+    "build 2030": -9.077552566711347,
+    "build 2035": -7.5437437955279165,
+    "build 2040": 0.0,
+    "cum to 2025": 16.621296362239264,
+    "cum to 2030": 7.5437437955279165,
+    "cum to 2035": 0.0,
+    "cum to 2040": 0.0
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "build 2025": -16.621296362239264,
+    "build 2030": 9.077552566711262,
+    "build 2035": 7.543743795527973,
+    "build 2040": 2.8421709430404007e-13,
+    "cum to 2025": -16.621296362239264,
+    "cum to 2030": -7.543743795528002,
+    "cum to 2035": -2.842170943040401e-14,
+    "cum to 2040": 2.5579538487363607e-13
+   }
+  ],
+  "stranded.my.myopic": [
+   {
+    "vintage": 2025,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 983.2505058228872,
+    "pv_cost_usd": 1771482733.5787878,
+    "stranded_usd": 40145877.8956975,
+    "non_unique_rows": 0,
+    "stranded % of cost": 2.2662302677144317
+   },
+   {
+    "vintage": 2025,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 2189.6740918771116,
+    "pv_cost_usd": 3220864294.8676844,
+    "stranded_usd": 72640634.72651017,
+    "non_unique_rows": 1,
+    "stranded % of cost": 2.255314973755959
+   },
+   {
+    "vintage": 2030,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 627.8009644591818,
+    "pv_cost_usd": 676447118.7737697,
+    "stranded_usd": 8759319.138698619,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.294900797948121
+   },
+   {
+    "vintage": 2030,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 178.5093149424155,
+    "pv_cost_usd": 157052601.01199746,
+    "stranded_usd": 2023637.0596828973,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.288509102455622
+   },
+   {
+    "vintage": 2035,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 665.800118805778,
+    "pv_cost_usd": 387876671.11334175,
+    "stranded_usd": 2730156.2494705515,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.7038722492987393
+   },
+   {
+    "vintage": 2035,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 210.4689872134264,
+    "pv_cost_usd": 100125922.44607966,
+    "stranded_usd": 701221.3255611872,
+    "non_unique_rows": 1,
+    "stranded % of cost": 0.7003394410062117
+   },
+   {
+    "vintage": 2035,
+    "tech": "solar_pv",
+    "column": "x",
+    "x": 81.13881138727564,
+    "pv_cost_usd": 28684436.704882093,
+    "stranded_usd": 817750.3195601887,
+    "non_unique_rows": 0,
+    "stranded % of cost": 2.850850194387842
+   },
+   {
+    "vintage": 2040,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 649.4845648220531,
+    "pv_cost_usd": 154824170.3458301,
+    "stranded_usd": 4.5915791485540655e-08,
+    "non_unique_rows": 0,
+    "stranded % of cost": 2.9656733430561094e-14
+   },
+   {
+    "vintage": 2040,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 272.02689498194513,
+    "pv_cost_usd": 52957551.022196636,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   },
+   {
+    "vintage": 2040,
+    "tech": "solar_pv",
+    "column": "x",
+    "x": 422.8018137164553,
+    "pv_cost_usd": 57951920.273116805,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   }
+  ],
+  "stranded_by_vintage.my.myopic": [
+   {
+    "vintage": 2025,
+    "pv_cost_usd": 4992347028.446472,
+    "stranded_usd": 112786512.62220767,
+    "stranded % of cost": 2.259188152977915
+   },
+   {
+    "vintage": 2030,
+    "pv_cost_usd": 833499719.7857672,
+    "stranded_usd": 10782956.198381517,
+    "stranded % of cost": 1.293696439532462
+   },
+   {
+    "vintage": 2035,
+    "pv_cost_usd": 516687030.2643035,
+    "stranded_usd": 4249127.8945919275,
+    "stranded % of cost": 0.8223794377842908
+   },
+   {
+    "vintage": 2040,
+    "pv_cost_usd": 265733641.64114356,
+    "stranded_usd": 4.5915791485540655e-08,
+    "stranded % of cost": 1.7278877902688372e-14
+   }
+  ],
+  "stranded.my.rolling2": [
+   {
+    "vintage": 2025,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 961.0141992921708,
+    "pv_cost_usd": 1731420477.9842558,
+    "stranded_usd": 18142306.131118167,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.0478278593678005
+   },
+   {
+    "vintage": 2025,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 2210.6042021078265,
+    "pv_cost_usd": 3251651088.65578,
+    "stranded_usd": 33907599.6864669,
+    "non_unique_rows": 2,
+    "stranded % of cost": 1.042780998390703
+   },
+   {
+    "vintage": 2030,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 636.80600861226,
+    "pv_cost_usd": 686149933.0678315,
+    "stranded_usd": 2611264.0340629104,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.38056755647963686
+   },
+   {
+    "vintage": 2030,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 170.81046708934252,
+    "pv_cost_usd": 150279150.11106947,
+    "stranded_usd": 569090.6947285435,
+    "non_unique_rows": 1,
+    "stranded % of cost": 0.37868905587231205
+   },
+   {
+    "vintage": 2035,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 679.0313811834154,
+    "pv_cost_usd": 395584837.3643038,
+    "stranded_usd": 7.428680189057244e-07,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.877898111199846e-13
+   },
+   {
+    "vintage": 2035,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 197.23772483578597,
+    "pv_cost_usd": 93831444.72645274,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   },
+   {
+    "vintage": 2040,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 649.4845648220535,
+    "pv_cost_usd": 154824170.3458302,
+    "stranded_usd": 4.591579148554048e-08,
+    "non_unique_rows": 0,
+    "stranded % of cost": 2.965673343056096e-14
+   },
+   {
+    "vintage": 2040,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 272.02689498194354,
+    "pv_cost_usd": 52957551.02219632,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   },
+   {
+    "vintage": 2040,
+    "tech": "solar_pv",
+    "column": "x",
+    "x": 503.9406251037239,
+    "pv_cost_usd": 69073324.61913474,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   }
+  ],
+  "stranded_by_vintage.my.rolling2": [
+   {
+    "vintage": 2025,
+    "pv_cost_usd": 4983071566.640036,
+    "stranded_usd": 52049905.817585066,
+    "stranded % of cost": 1.0445345831683701
+   },
+   {
+    "vintage": 2030,
+    "pv_cost_usd": 836429083.178901,
+    "stranded_usd": 3180354.728791454,
+    "stranded % of cost": 0.3802300509093152
+   },
+   {
+    "vintage": 2035,
+    "pv_cost_usd": 489416282.09075654,
+    "stranded_usd": 7.428680189057244e-07,
+    "stranded % of cost": 1.5178653553008853e-13
+   },
+   {
+    "vintage": 2040,
+    "pv_cost_usd": 276855045.9871613,
+    "stranded_usd": 4.591579148554048e-08,
+    "stranded % of cost": 1.6584776817710503e-14
+   }
+  ],
+  "regret_by_year.prm.myopic": [
+   {
+    "year": "2025",
+    "z_pf_undisc_usd": 10765747733.303535,
+    "z_pf_pv_usd": 9446321927.960052,
+    "z_chain_undisc_usd": 10720413172.552303,
+    "z_chain_pv_usd": 9406543468.913124,
+    "z_eval_undisc_usd": 10720413172.552307,
+    "z_eval_pv_usd": 9406543468.913124,
+    "regret_undisc_usd": -45334560.75122833,
+    "regret_pv_usd": -39778459.046928406,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2030",
+    "z_pf_undisc_usd": 12141378357.801008,
+    "z_pf_pv_usd": 7595697275.81415,
+    "z_chain_undisc_usd": 12340012581.691132,
+    "z_chain_pv_usd": 7719963680.239002,
+    "z_eval_undisc_usd": 12340012581.691132,
+    "z_eval_pv_usd": 7719963680.239002,
+    "regret_undisc_usd": 198634223.89012337,
+    "regret_pv_usd": 124266404.42485236,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2035",
+    "z_pf_undisc_usd": 13779203005.974352,
+    "z_pf_pv_usd": 6146174193.34791,
+    "z_chain_undisc_usd": 13952456515.290606,
+    "z_chain_pv_usd": 6223453426.943991,
+    "z_eval_undisc_usd": 13952456515.290607,
+    "z_eval_pv_usd": 6223453426.943992,
+    "regret_undisc_usd": 173253509.31625557,
+    "regret_pv_usd": 77279233.59608173,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2040",
+    "z_pf_undisc_usd": 15435331996.45452,
+    "z_pf_pv_usd": 4908828426.408327,
+    "z_chain_undisc_usd": 15666551299.057451,
+    "z_chain_pv_usd": 4982362049.501909,
+    "z_eval_undisc_usd": 15666551299.057451,
+    "z_eval_pv_usd": 4982362049.501909,
+    "regret_undisc_usd": 231219302.60293388,
+    "regret_pv_usd": 73533623.09358215,
+    "regret_rel": NaN
+   },
+   {
+    "year": "total",
+    "z_pf_undisc_usd": 52121661093.53342,
+    "z_pf_pv_usd": 28097021823.5304,
+    "z_chain_undisc_usd": 52679433568.59149,
+    "z_chain_pv_usd": 28332322625.59803,
+    "z_eval_undisc_usd": 52679433568.59149,
+    "z_eval_pv_usd": 28332322625.59814,
+    "regret_undisc_usd": 557772475.0580845,
+    "regret_pv_usd": 235300802.0677414,
+    "regret_rel": 0.0083745816031891
+   }
+  ],
+  "regret_by_year.prm.rolling2": [
+   {
+    "year": "2025",
+    "z_pf_undisc_usd": 10765747733.303535,
+    "z_pf_pv_usd": 9446321927.960052,
+    "z_chain_undisc_usd": 10765496062.034405,
+    "z_chain_pv_usd": 9446101100.955078,
+    "z_eval_undisc_usd": 10765496062.034405,
+    "z_eval_pv_usd": 9446101100.955078,
+    "regret_undisc_usd": -251671.2691326141,
+    "regret_pv_usd": -220827.00497436523,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2030",
+    "z_pf_undisc_usd": 12141378357.801008,
+    "z_pf_pv_usd": 7595697275.81415,
+    "z_chain_undisc_usd": 12141722362.80146,
+    "z_chain_pv_usd": 7595912486.786726,
+    "z_eval_undisc_usd": 12141722362.80146,
+    "z_eval_pv_usd": 7595912486.786724,
+    "regret_undisc_usd": 344005.0004520416,
+    "regret_pv_usd": 215210.972574234,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2035",
+    "z_pf_undisc_usd": 13779203005.974352,
+    "z_pf_pv_usd": 6146174193.34791,
+    "z_chain_undisc_usd": 13779215537.84293,
+    "z_chain_pv_usd": 6146179783.15214,
+    "z_eval_undisc_usd": 13779215537.84293,
+    "z_eval_pv_usd": 6146179783.15214,
+    "regret_undisc_usd": 12531.868577957152,
+    "regret_pv_usd": 5589.804229736328,
+    "regret_rel": NaN
+   },
+   {
+    "year": "2040",
+    "z_pf_undisc_usd": 15435331996.45452,
+    "z_pf_pv_usd": 4908828426.408327,
+    "z_chain_undisc_usd": 15435344653.204573,
+    "z_chain_pv_usd": 4908832451.576977,
+    "z_eval_undisc_usd": 15435344653.204573,
+    "z_eval_pv_usd": 4908832451.576977,
+    "regret_undisc_usd": 12656.750053405762,
+    "regret_pv_usd": 4025.168649673462,
+    "regret_rel": NaN
+   },
+   {
+    "year": "total",
+    "z_pf_undisc_usd": 52121661093.53342,
+    "z_pf_pv_usd": 28097021823.530487,
+    "z_chain_undisc_usd": 52121778615.88336,
+    "z_chain_pv_usd": 28097025822.470924,
+    "z_eval_undisc_usd": 52121778615.88336,
+    "z_eval_pv_usd": 28097025822.47099,
+    "regret_undisc_usd": 117522.3499507904,
+    "regret_pv_usd": 3998.940502166748,
+    "regret_rel": 1.4232613432423448e-07
+   }
+  ],
+  "builds.prm": [
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "vintage": 2025,
+    "perfect": 3728.4882640410933,
+    "myopic": 4961.313956816242,
+    "rolling2": 3747.553346770325
+   },
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "vintage": 2035,
+    "perfect": 503.62274735456856,
+    "myopic": 0.0,
+    "rolling2": 484.5576646253362
+   },
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "vintage": 2040,
+    "perfect": 2.9544620442407687,
+    "myopic": 0.0,
+    "rolling2": 2.954462044241213
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "vintage": 2025,
+    "perfect": 2780.5297898826525,
+    "myopic": 0.0,
+    "rolling2": 2757.016187849933
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "vintage": 2030,
+    "perfect": 1047.5393355620436,
+    "myopic": 1457.094282403829,
+    "rolling2": 1048.8577666562537
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "vintage": 2035,
+    "perfect": 786.0093389006537,
+    "myopic": 1241.8974340829047,
+    "rolling2": 808.2045098391599
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "vintage": 2040,
+    "perfect": 0.0,
+    "myopic": 1057.1966155704104,
+    "rolling2": 0.0
+   },
+   {
+    "tech": "solar_pv",
+    "column": "x",
+    "vintage": 2040,
+    "perfect": 645.6363839062407,
+    "myopic": 406.36719611915,
+    "rolling2": 645.6363839062407
+   },
+   {
+    "tech": "wind",
+    "column": "x",
+    "vintage": 2025,
+    "perfect": 0.0,
+    "myopic": 1843.967954331663,
+    "rolling2": 0.0
+   },
+   {
+    "tech": "wind",
+    "column": "x",
+    "vintage": 2035,
+    "perfect": 0.0,
+    "myopic": 257.00211518957093,
+    "rolling2": 0.0
+   },
+   {
+    "tech": "wind",
+    "column": "x",
+    "vintage": 2040,
+    "perfect": 2716.312121220208,
+    "myopic": 710.1640822232715,
+    "rolling2": 2716.312121220208
+   }
+  ],
+  "timing_delta.prm.myopic": [
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "build 2025": 1232.825692775149,
+    "build 2030": 0.0,
+    "build 2035": -503.62274735456856,
+    "build 2040": -2.9544620442407687,
+    "cum to 2025": 1232.825692775149,
+    "cum to 2030": 1232.825692775149,
+    "cum to 2035": 729.2029454205805,
+    "cum to 2040": 726.2484833763397
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "build 2025": -2780.5297898826525,
+    "build 2030": 409.5549468417855,
+    "build 2035": 455.88809518225105,
+    "build 2040": 1057.1966155704104,
+    "cum to 2025": -2780.5297898826525,
+    "cum to 2030": -2370.974843040867,
+    "cum to 2035": -1915.086747858616,
+    "cum to 2040": -857.8901322882057
+   },
+   {
+    "tech": "solar_pv",
+    "column": "x",
+    "build 2025": 0.0,
+    "build 2030": 0.0,
+    "build 2035": 0.0,
+    "build 2040": -239.2691877870907,
+    "cum to 2025": 0.0,
+    "cum to 2030": 0.0,
+    "cum to 2035": 0.0,
+    "cum to 2040": -239.2691877870907
+   },
+   {
+    "tech": "wind",
+    "column": "x",
+    "build 2025": 1843.967954331663,
+    "build 2030": 0.0,
+    "build 2035": 257.00211518957093,
+    "build 2040": -2006.1480389969365,
+    "cum to 2025": 1843.967954331663,
+    "cum to 2030": 1843.967954331663,
+    "cum to 2035": 2100.9700695212337,
+    "cum to 2040": 94.82203052429713
+   }
+  ],
+  "timing_delta.prm.rolling2": [
+   {
+    "tech": "gas_cc",
+    "column": "x",
+    "build 2025": 19.065082729231563,
+    "build 2030": 0.0,
+    "build 2035": -19.06508272923236,
+    "build 2040": 4.440892098500626e-13,
+    "cum to 2025": 19.065082729231563,
+    "cum to 2030": 19.065082729231563,
+    "cum to 2035": -7.958078640513122e-13,
+    "cum to 2040": -3.517186542012496e-13
+   },
+   {
+    "tech": "gas_ct",
+    "column": "x",
+    "build 2025": -23.51360203271952,
+    "build 2030": 1.3184310942101547,
+    "build 2035": 22.19517093850618,
+    "build 2040": 0.0,
+    "cum to 2025": -23.51360203271952,
+    "cum to 2030": -22.195170938509364,
+    "cum to 2035": -3.183231456205249e-12,
+    "cum to 2040": -3.183231456205249e-12
+   }
+  ],
+  "kappa.prm": [
+   {
+    "year": 2025,
+    "kappa perfect $/MW-yr": 224566.57247207203,
+    "class perfect": "PRM_MARGINAL_BUILD",
+    "kappa myopic $/MW-yr": 214375.5340054896,
+    "class myopic": "PRM_MARGINAL_BUILD",
+    "kappa rolling2 $/MW-yr": 220005.24541799247,
+    "class rolling2": "PRM_MARGINAL_BUILD"
+   },
+   {
+    "year": 2030,
+    "kappa perfect $/MW-yr": 192803.66222254667,
+    "class perfect": "PRM_MARGINAL_BUILD",
+    "kappa myopic $/MW-yr": 188984.2609365839,
+    "class myopic": "PRM_MARGINAL_BUILD",
+    "kappa rolling2 $/MW-yr": 191213.93525136096,
+    "class rolling2": "PRM_MARGINAL_BUILD"
+   },
+   {
+    "year": 2035,
+    "kappa perfect $/MW-yr": 190272.22476906836,
+    "class perfect": "PRM_MARGINAL_BUILD",
+    "kappa myopic $/MW-yr": 185857.027367496,
+    "class myopic": "PRM_MARGINAL_BUILD",
+    "kappa rolling2 $/MW-yr": 190272.2247690684,
+    "class rolling2": "PRM_MARGINAL_BUILD"
+   },
+   {
+    "year": 2040,
+    "kappa perfect $/MW-yr": 179664.48461053858,
+    "class perfect": "PRM_MARGINAL_BUILD",
+    "kappa myopic $/MW-yr": 182729.7937984081,
+    "class myopic": "PRM_MARGINAL_BUILD",
+    "kappa rolling2 $/MW-yr": 179664.48461053855,
+    "class rolling2": "PRM_MARGINAL_BUILD"
+   }
+  ],
+  "stranded.prm.myopic": [
+   {
+    "vintage": 2025,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 4961.313956816242,
+    "pv_cost_usd": 8938599022.644762,
+    "stranded_usd": 394969286.6625582,
+    "non_unique_rows": 3,
+    "stranded % of cost": 4.4186934178606245
+   },
+   {
+    "vintage": 2025,
+    "tech": "wind",
+    "column": "x",
+    "x": 1843.967954331663,
+    "pv_cost_usd": 3490648128.971031,
+    "stranded_usd": 294839126.2075675,
+    "non_unique_rows": 1,
+    "stranded % of cost": 8.446543888526508
+   },
+   {
+    "vintage": 2030,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 1457.094282403829,
+    "pv_cost_usd": 1281952412.6516979,
+    "stranded_usd": 16518073.526166411,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.2885091024556086
+   },
+   {
+    "vintage": 2035,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 1241.8974340829047,
+    "pv_cost_usd": 590804981.8516818,
+    "stranded_usd": 4137640.307336846,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.7003394410061994
+   },
+   {
+    "vintage": 2035,
+    "tech": "wind",
+    "column": "x",
+    "x": 257.00211518957093,
+    "pv_cost_usd": 142649072.66846904,
+    "stranded_usd": 2729838.4338271418,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.913674153474214
+   },
+   {
+    "vintage": 2040,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 1057.1966155704104,
+    "pv_cost_usd": 205812530.82817245,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   },
+   {
+    "vintage": 2040,
+    "tech": "solar_pv",
+    "column": "x",
+    "x": 406.36719611915,
+    "pv_cost_usd": 55699286.49099939,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   },
+   {
+    "vintage": 2040,
+    "tech": "wind",
+    "column": "x",
+    "x": 710.1640822232715,
+    "pv_cost_usd": 156522599.0235266,
+    "stranded_usd": 1.653479603639039e-07,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.056383943248034e-13
+   }
+  ],
+  "stranded_by_vintage.prm.myopic": [
+   {
+    "vintage": 2025,
+    "pv_cost_usd": 12429247151.615793,
+    "stranded_usd": 689808412.8701258,
+    "stranded % of cost": 5.549880893473513
+   },
+   {
+    "vintage": 2030,
+    "pv_cost_usd": 1281952412.6516979,
+    "stranded_usd": 16518073.526166411,
+    "stranded % of cost": 1.2885091024556086
+   },
+   {
+    "vintage": 2035,
+    "pv_cost_usd": 733454054.5201509,
+    "stranded_usd": 6867478.741163988,
+    "stranded % of cost": 0.9363202369447549
+   },
+   {
+    "vintage": 2040,
+    "pv_cost_usd": 418034416.34269845,
+    "stranded_usd": 1.653479603639039e-07,
+    "stranded % of cost": 3.95536716355799e-14
+   }
+  ],
+  "stranded.prm.rolling2": [
+   {
+    "vintage": 2025,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 3747.553346770325,
+    "pv_cost_usd": 6751815542.075972,
+    "stranded_usd": 72025385.80381784,
+    "non_unique_rows": 3,
+    "stranded % of cost": 1.0667558281912466
+   },
+   {
+    "vintage": 2025,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 2757.016187849933,
+    "pv_cost_usd": 4055386613.359276,
+    "stranded_usd": 42288801.01539077,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.0427809983907028
+   },
+   {
+    "vintage": 2030,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 1048.8577666562537,
+    "pv_cost_usd": 922785684.3108578,
+    "stranded_usd": 3494488.395641841,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.37868905587233365
+   },
+   {
+    "vintage": 2035,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 484.5576646253362,
+    "pv_cost_usd": 282289847.37108076,
+    "stranded_usd": 2.7645492557898025e-07,
+    "non_unique_rows": 0,
+    "stranded % of cost": 9.793300331328238e-14
+   },
+   {
+    "vintage": 2035,
+    "tech": "gas_ct",
+    "column": "x",
+    "x": 808.2045098391599,
+    "pv_cost_usd": 384485254.308124,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   },
+   {
+    "vintage": 2040,
+    "tech": "gas_cc",
+    "column": "x",
+    "x": 2.954462044241213,
+    "pv_cost_usd": 704284.8430789365,
+    "stranded_usd": 1.4617647612496691e-09,
+    "non_unique_rows": 0,
+    "stranded % of cost": 2.0755306260166585e-13
+   },
+   {
+    "vintage": 2040,
+    "tech": "solar_pv",
+    "column": "x",
+    "x": 645.6363839062407,
+    "pv_cost_usd": 88495051.42059347,
+    "stranded_usd": 0.0,
+    "non_unique_rows": 0,
+    "stranded % of cost": 0.0
+   },
+   {
+    "vintage": 2040,
+    "tech": "wind",
+    "column": "x",
+    "x": 2716.312121220208,
+    "pv_cost_usd": 598684506.3206483,
+    "stranded_usd": 7.905508744356361e-07,
+    "non_unique_rows": 0,
+    "stranded % of cost": 1.3204799290600424e-13
+   }
+  ],
+  "stranded_by_vintage.prm.rolling2": [
+   {
+    "vintage": 2025,
+    "pv_cost_usd": 10807202155.435247,
+    "stranded_usd": 114314186.8192086,
+    "stranded % of cost": 1.0577593087931345
+   },
+   {
+    "vintage": 2030,
+    "pv_cost_usd": 922785684.3108578,
+    "stranded_usd": 3494488.395641841,
+    "stranded % of cost": 0.37868905587233365
+   },
+   {
+    "vintage": 2035,
+    "pv_cost_usd": 666775101.6792047,
+    "stranded_usd": 2.7645492557898025e-07,
+    "stranded % of cost": 4.146149502024849e-14
+   },
+   {
+    "vintage": 2040,
+    "pv_cost_usd": 687883842.5843208,
+    "stranded_usd": 7.920126391968858e-07,
+    "stranded % of cost": 1.1513755523336063e-13
+   }
+  ],
+  "summary": [
+   {
+    "case": "my",
+    "mode": "perfect",
+    "Z_PF $": 22432140782.575073,
+    "Z_chain $": null,
+    "Z_eval $": null,
+    "regret $ PV": 0.0,
+    "regret % of Z_PF": 0.0
+   },
+   {
+    "case": "my",
+    "mode": "myopic",
+    "Z_PF $": 22432140782.575073,
+    "Z_chain $": 22432764381.99798,
+    "Z_eval $": 22432764381.99798,
+    "regret $ PV": 623599.4229049683,
+    "regret % of Z_PF": 0.0027799371845480315
+   },
+   {
+    "case": "my",
+    "mode": "rolling2",
+    "Z_PF $": 22432140782.575073,
+    "Z_chain $": 22432169907.050903,
+    "Z_eval $": 22432169907.050903,
+    "regret $ PV": 29124.475830078125,
+    "regret % of Z_PF": 0.0001298336886896749
+   },
+   {
+    "case": "prm",
+    "mode": "perfect",
+    "Z_PF $": 28097021823.53044,
+    "Z_chain $": null,
+    "Z_eval $": null,
+    "regret $ PV": 0.0,
+    "regret % of Z_PF": 0.0
+   },
+   {
+    "case": "prm",
+    "mode": "myopic",
+    "Z_PF $": 28097021823.53044,
+    "Z_chain $": 28332322625.59803,
+    "Z_eval $": 28332322625.59803,
+    "regret $ PV": 235300802.0675888,
+    "regret % of Z_PF": 0.8374581603183695
+   },
+   {
+    "case": "prm",
+    "mode": "rolling2",
+    "Z_PF $": 28097021823.53044,
+    "Z_chain $": 28097025822.470924,
+    "Z_eval $": 28097025822.470924,
+    "regret $ PV": 3998.9404830932617,
+    "regret % of Z_PF": 1.4232613364539101e-05
+   }
+  ]
+ }
+}

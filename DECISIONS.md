@@ -1071,3 +1071,212 @@
     findings". The C7-2 judge (N_y = 6 health, b over {1,2,4,6}) becomes a post-merge check (prep P33); a failure is a Gate 8 finding, not a
     reopening of Gate 7. (6) Gate 8 (foresight modes + per-year periods + GenX multi-stage) opens on branch `gate-8` from `gate-7`; first
     item G8-0 criteria draft (Opus) → AWAITING_OWNER_REVIEW.
+
+121. **G8-0 Gate 8 criteria draft (formulation lead Opus, 2026-12-24, scheduled; `docs/gates/gate-8.md`).** STATUS →
+    AWAITING_OWNER_REVIEW (criteria approval, §12 q1–q15, all recommended yes). (1) Blocks: `my.foresight` ∈ {perfect, myopic,
+    rolling(k)} (window loop over the Gate 7 builder, truncate at window end, vintage y_j fixed after window j), `my.ts = per_year`
+    (re-cluster per year on the year's load and exogenous-fleet net load), `my.eoh = perpetuity` judged as an option. (2) Spec
+    findings for F-0.9: F8-0-1 earlier vintages enter a window as fixed build columns with cost 0, never folded into K0 (F7-11-1
+    trap); F8-0-2 regret = PF LP with builds fixed at the chain values − Z_PF, cross-checked against the chain sum (rel 1e-7), negative
+    regret a hard fail; F8-0-3 window truncation gives the annual annuity-vs-saving argmin (no separate myopic cost rule); F8-0-4
+    optional `load_hourly_by_year.csv` (RTS-GMLC has one weather year, so per_year is nearly vacuous without shape change);
+    F8-0-5 F-0.8 `perpetuity` gives vintages alive at y_N infinite service for n annuities — fix: they pay forever. (3) New toys
+    with closed forms [D]: T8b (N=3; rolling(2) = PF Z 44.28 M$, myopic 54.28 M$, regret 10.0 M$), T8c rolling k ≥ N ≡ perfect,
+    T8d myopic PRM, T8e per_year identity on the collapse case, T8f per-year weights, T8g perpetuity steady state Z = (1+ρ)/ρ·Z_single;
+    T7f rechecked (39.28 / 43.28 M$, regret 4.0 M$). (4) Cases: C8-1 foresight on `rts_gmlc_x_my` (+`_prm`); C8-2 shared vs
+    per_year vs full-chronology X0^my on `rts_gmlc_x_my` and new `_my_shift` [A] (`_shift_1z` fallback). (5) GenX multi-stage at the
+    v0.4.5 pin: myopic judged per stage at Gate 6 tolerances; perfect by our Z inside GenX's DDP bound bracket; new
+    convention-independent cross-evaluation (GenX builds fixed in our LP ≤ 1e-3 Z). (6) Carries: F7-R-4 first item; F7-R-1 by
+    solver options only or root cause + ruling; F7-R-2 Q20 re-judged, diagnosis on fail, restrictions stay; F7-R-3 Q19 by tech at
+    system level; C7-P via prep P33. (7) P34 (Gate 8 outline) superseded by this draft; drop proposed (q15).
+
+122. **Owner, 2026-12-24 (live reply to the G8-0 run): Gate 8 criteria approved — "Approve"** = yes to all 15 questions of
+    `docs/gates/gate-8.md` §12, all as recommended. `gate-8.md` is frozen. (1) Scope as §1; no new accuracy feature for Q20 this gate.
+    (2) F7-R-4 FY/X0 baseline refresh under presolve on is the first item (G8-1) and the only baseline change. (3) F8-0-1..F8-0-5
+    accepted (fixed cost-0 vintage columns; regret by fixed-build PF LP, chain cross-check rel 1e-7, negative regret hard fail; window
+    truncation; optional `load_hourly_by_year.csv`; perpetuity: vintages alive at y_N pay forever). (4) Toys T8b–T8g added to T7f.
+    (5) `rts_gmlc_x_my_shift` [A]; X0^my in one 340-min Actions job, `_shift_1z` on time-out; `per_year` default-on only at ≥ 20 % Q16
+    regret cut or a failing Q turned to pass. (6) GenX: v0.4.5 multi-stage example, else `genx_3zone` in GenX multi-stage mode;
+    myopic per stage at Gate 6 tolerances, perfect by our Z inside the DDP bracket (GenX tol 1e-4), cross-evaluation ≤ 1e-3 Z.
+    (7) F7-R-1 by solver options only, else root cause + owner ruling; F7-R-2 Q20 at 0.15, diagnosis on fail, restrictions stay.
+    (8) Prep P34 dropped; work order G8-1 … G8-12 (gate-8.md §10) written into PLAN.md.
+
+123. **Owner, 2026-12-24 20:24 UTC (live): parallel burst until ~04:30 UTC.** "Run continuously and use the Fable model until the end
+    of the day … convene 4 to 8 agents … as much progress as we can over the next 8 hours." For this session only (ends ~04:30 UTC
+    Dec 25), overriding CLAUDE.md where they conflict: (1) subagents run on Fable (`model: fable`), 4–8 at once; (2) independent Gate 8
+    items run in parallel even when an earlier item is still open, provided each item's inputs exist (tests from the F-0.9 spec only after
+    G8-2; builders only after their verifier tests; judges only after the code); (3) more than one deliverable per session. Kept: builder ≠
+    verifier, linear builds (77), spec first, claims, fast tier only locally, solves > 5 min on Actions, never mark a gate done or merge.
+    Coordination: each agent works in its own git worktree and pushes only its own files to `gate-8` (fetch + rebase); the main session
+    alone edits PLAN.md, DECISIONS.md, the session log and the dashboard.
+
+124. **G8-1 F7-R-4 baseline refresh (builder Fable, 2026-12-24, burst; FY run 51661462166, X0/X0r run 51661476006, summary run
+    51679137961 → `12e5966`; harness `27eee02`).** All six X-family cases at (16, 4) re-solved once under presolve on (gate-8 @171bc0f);
+    new accepted baselines in `reports/gate5b-data/*.k4.*` and gate-8 scoreboard rows (gate-6 rows unchanged). Q2, Q3, Q15, Q16, Q17r, Q18
+    pass on all six; Q20 passes on five (worst +0.0745) and fails on `_lcstor` (−0.2136, the F7-R-2 carry). Z and MW by tech equal the
+    Gate 6 presolve-off baselines (rel ≤ 5e-11); five cases differ only by a degenerate zone split (noted per file), `_green_cp` identical;
+    `_lcstor` has an X0 baseline for the first time. `q_lines` Q3 regex fixed (114(4), 117(4)). Judgment calls: old presolve-off X(12)
+    sections dropped from the files (kept in history); derived files (inventory, health digests, gas burn) refreshed with the same runs.
+    Verifier tests: item G8-1v (builder had no spawn tool).
+
+125. **G8-2 formulation F-0.9 (formulation lead Fable, 2026-12-24, burst; `4563886`; gate-8.md §2–§4).** (1) §7.0.11 `my.foresight` ∈
+    {perfect, myopic, rolling} + `my.foresight_window`: J* = max(1, N−k+1) windows (the window holding y_N decides all its vintages,
+    F8-2-1); window LP on the case discount base (F8-2-3), truncated at the window end; earlier vintages as fixed cost-0 build columns, never
+    in K0; `cap_acc` form in every window when N ≥ 2 (F8-2-4). (2) Chain total = evaluation LP (rel 1e-7 Z_PF), regret ≥ 0 hard; health
+    `my.chain` (four legs, F8-2-6), `my.regret_sign`, `my.fingerprint` (input + window fingerprints, F8-2-8), `my.window_feasible` (per-window
+    PRM precheck, F8-2-7); outputs `foresight_chain.csv`, `regret.csv`, `stranded.csv`, `windows/`; M30–M32. New default-on sub-switch
+    `my.regret` (off = windows only; needed for timing runs, F8-2-5). (3) §7.0.12 `my.ts = per_year` (needs `ts.mode = clustered`);
+    `periods_by_year.csv`; `my.ts_year`; M33–M34; optional `load_hourly_by_year.csv` replaces `load_by_year` (exactly one, F8-2-10).
+    (4) §7.0.5 perpetuity F8-0-5 only in F-0.9 cases (F-0.8 byte-identical, F8-2-9); M35. (5) F-0.8 amendments 1–2 renumbered §7.0.13/14.
+    (6) Toys verified by an independent LP: T7f 39.28/43.28 M$; T8b 44.28/54.28; T8f 71,232,000 per_year vs 68,206,330.58 shared;
+    T8g 21·Z_single at 5 %. (7) benchmarks row G8 (definitions F8-2-12); data-schema §3.8, §5, rule 14. Code version moves to F-0.9 in G8-4.
+    All F8-2-n calls accepted by the coordinator under the owner's delegation ("do not wait on me", 2026-12-24 live).
+
+126. **G8-7 data (data lead Fable, 2026-12-24, burst; last `1d2bbc3`; runs 51661618764, 51664592409, 51669965284).** (1)
+    `rts_gmlc_x_my_shift` + `_shift_1z` (F-0.9; heating season Dec–Feb; existing wind/PV ×1.5/×2.0, CSP/hydro flat). Finding: the load
+    peak stays in August; the net-load peak moves to winter only in tail year 2040 (11 of top-100 NL hours winter in 2035). (2) GenX v0.4.5
+    has `6_three_zones_w_multistage` (3 × 10 yr, 4.5 %) → `genx_3zone_ms` (+`_myopic`); `cfix_override` per vintage = (DF·OCC + FOM·Ω)/PVA
+    so our coefficient equals GenX's DDP cost; conventions in `reports/genx-data/multistage/conventions.md` (16 rows). (3) `Can_Retire = 0`
+    also removes GenX lifetime retirement. (4) The example's stages are identical without the CO2 cap (myopic = perfect), so an assumed
+    growth variant `genx_3zone_ms_growth` (load ×1.0/1.15/1.30, cost paths) was added. (5) GenX multi-stage prices from saved balance duals.
+    (6) First runs: our Z inside the DDP bracket on both cases. **Coordinator rulings (owner delegation):** (a) the growth variant is judged
+    in G8-9 alongside the plain example (the plain example cannot discriminate foresight); (b) the frozen `_shift` case stays as the judged
+    C8-2 case; a stronger `_shift` variant is not added this gate (criteria frozen) — its weak peak shift is a review note.
+
+127. **G8-10 Gate 7 carries (builder Fable, 2026-12-24, burst; runs 51662232300, 51664712063, 51677295016; `61f284a`…`995df90`).**
+    (1) F7-R-1 **not met**: no solver-option set solves `pjm_scale_synth` N_y = 4 within 30 min (best 42.6 min IPM + crossover, tol 1e-4;
+    simplex ≥ 86 min; all health and C1–C9 pass). Root cause: IPX time per iteration ∝ N_y^1.76 at linear nnz (iterations ∝ N_y^0.20),
+    crossover < 0.3 %, tolerance/thread options without effect, HiPO missing from the highspy 1.16 wheel, runner spread ±25 %.
+    **Coordinator ruling (owner delegation, per the gate text "root cause + ruling"):** root cause accepted; the monolithic N_y = 4 bar is
+    recorded as not met and carried to Gate 20 (PJM zonal runtime); myopic/rolling N_y = 4 time is reported in G8-8; new prep item P35
+    (HiPO-enabled HiGHS build probe). (2) F7-R-2 **not met**: Q20 −0.214 (`_lcstor`, `_lcstor_1z`), +0.201 (`_x` alt year). `_lcstor`: the
+    FY peaker rent is non-unique at a kink (one-sided values contain C_fix) — a degenerate dual, not a scarcity miss; alt year: a real miss
+    of ~10 MW CT (0.5 %). DECISIONS 101(3) restrictions stay; remedies (Q20 on the FY rent interval, gap in MW, larger `ts.shoulder` k/H on
+    the alt year) in `reports/drafts/g8-q20-diagnosis.md`, proposed for Gate 9 scoping. (3) F7-R-3 Q19 by tech: PASS on `_lcstor`, `_x`,
+    `_ret`, `_hgas` (`_green*` no storage); the `_lcstor_1z` fallback (outside the criterion list) fails on its co-located existing unit,
+    reported. Verifier tests: item G8-10v.
+
+128. **P33 C7-2 post-merge check (verifier Fable, 2026-12-24, burst; `prep` `17cd676`, `reports/drafts/g7-c72-judge.md`).** PASS: N_y = 6
+    solve 9,402.7 s, health 28/28, RSS 1.79 GiB; nnz 669,257 / 1,246,854 / 2,494,068 / 3,741,522; b = 0.9634 over {1,2,4,6} (margin 0.013),
+    1.0002 over {2,4,6}. No Gate 8 finding; solve-time exponent ≈ 2.3 feeds F7-R-1.
+
+129. **G8-3 `my.foresight` tests (verifier Fable, 2026-12-24, burst; `220dad9`).** 113 strict-xfail tests + 21 verifier-own passing tests
+    (own scipy window loop reproduces T7f/T8b numbers); `cases/T7f` (myopic), `cases/T8b` (rolling 2) from `tests/g8_toys.py`; M30–M32
+    injected at the solver entry. Open spec points F8-3-1..10 → amendment G8-2a.
+
+130. **G8-4 `my.foresight` built (builder Fable, 2026-12-24, burst; `4efe8b2`).** Code version F-0.9. Myopic/rolling = J* window LPs over
+    the Gate 7 builder; fixed cost-0 columns, dead vintages no column (ragged build block, F8-4-1); chain, evaluation LP, PF LP, regret; health
+    `my.chain`, `my.regret_sign`, `my.fingerprint`, `my.window_feasible`; outputs per F-0.9; dashboard highlight kind `foresight`.
+    `perfect` byte-identical to F-0.8 on T7 toys, `rts_gmlc_x_my`, `_my_prm` (A10). All G8-3 tests pass (markers removed, no assertion
+    edits); fast tier 2065 passed / 0 failed. Toys: T7f 39.28/43.28, regret 4.0, stranded G 6.0 M$; T8b rolling 44.28 regret 0, myopic 54.28
+    regret 10.0; T8d κ 62,500. `genx_3zone_ms_growth_myopic`: regret 0.995 bn$ = 1.25 % of Z_PF. Builder calls F8-4-1..12 accepted by the
+    coordinator (owner delegation); wording into amendment G8-2a.
+
+131. **G8-5 per_year/perpetuity tests (verifier Fable, 2026-12-24, burst; `0d005b1`).** 13 pass, 36 strict xfail for G8-6, 1 tied to F-0.9
+    acceptance; `cases/T8f`. Findings F8-5-1 (M33 leaves T8f Z unchanged — judged on `periods_by_year`/`my.ts_year`), F8-5-2..7 (seams,
+    assumed output layouts, `period` vs `period_id`, bit-exactness only for power-of-two λ) → amendment G8-2a.
+
+132. **G8-1v / G8-10v verifier pairs (verifier Fable, 2026-12-24, burst; `8c6c7ce`, `d6534eb`).** G8-1 baselines: 94 tests pass, 8 seeded
+    mutations caught, no defect (notes: X0r/X16 health `warn` only; git-history tests skip on depth-1 CI). Q19-by-tech judge: 20 tests pass,
+    no defect. G8-1 and G8-10 now each carry their DECISIONS 90 verifier tests.
+
+133. **G8-6 `my.ts = per_year`, `load_hourly_by_year`, F-0.9 perpetuity built (builder Fable, 2026-12-24, burst; `abd289e`).** Per-year
+    §7.1 transform on year data (load, fuel, K0_{r,y}); `periods_by_year.csv`, `year` key on block_map/ts_fit/ts_rescale, `by_year` meta;
+    health `my.ts_year` and `ts` per year. Hourly table replaces `load_by_year` (exactly one). Perpetuity in F-0.9 cases: PVA = DF(v)(1+ρ)/ρ
+    for vintages alive at y_N; F-0.8 unchanged. Works with all foresight modes. All 50 G8-5 tests pass (markers only removed); fast tier
+    2112 / 0 failed; shared/truncate outputs byte-identical on eight toys; T8e LP byte-identical. `rts_gmlc_x_my_shift_1z` local: Z 20.003 bn$
+    per_year vs 19.977 shared; 2040 CT 667 vs 159 MW (net-load peak in January by 2040). Calls F8-6-1..10 accepted; F8-6-9 (scoreboard
+    per-year sample not built) is a review note.
+
+134. **G8-9 GenX multi-stage judge (verifier Fable, 2026-12-24/25, burst; `c1073f3`…`fb494c7`; runs 51669965284, 51688022356).**
+    (1) `genx_3zone_ms_growth`: myopic per stage 84/84, DDP bracket (Z_PF inside, gap 8.8e-5), cross-evaluation 1.3e-7, regret 394.6 vs
+    393.0 M$ — PASS. (2) `genx_3zone_ms`: bracket and cross-evaluation (2.1e-5) pass; myopic objective/capacity/energy exact; two stage-3 ME
+    mean-price rows (8.2 % / 12.2 %) outside 1e-2 — one zone-hour at the system peak whose price is non-unique (our dual interval
+    [28.35, 31,747.70] $/MWh contains GenX's 24,610.75). **Coordinator ruling (owner delegation): accepted as explained** under the
+    "every larger difference explained line by line" rule; the judge CSV keeps FAIL, the evidence carries the explanation. (3) GenX builds
+    costed in our LP equal GenX's own totals to ≤ 3e-15. (4) Conventions row 17: storage duration bounded per vintage (ours) vs on total
+    capacity (GenX); effect 2.4e-5. (5) DDP stage prices not comparable on the plain example (conventions open point 3 corrected).
+
+135. **G8-2a F-0.9 amendment 1 (formulation lead Fable, 2026-12-25, burst; `34a83bd`).** Wording only: §7.0.15 resolves F8-3-1..10,
+    F8-4-1..12, F8-5-1..7 (ragged fixed columns incl. zeros; fixed column audited as X^max = x̂ at cost 0; Z_j excludes sunk annuities;
+    decision-window tables; fingerprint encoding; `my.regret: off` → `skipped`; stopped chain returns with health fail, no chain tables;
+    stranded uses effective rent; M33 judged on `my.ts_year`; hourly outputs keep `period` + trailing `year`; hourly = scalar bit-exact only
+    for power-of-two λ). Builder findings F8-2a-1..3 (stopped-chain health rows, integer columns, `z_total_usd_yr` null) → item G8-4f.
+
+136. **G8-8 part A C8-1 foresight (verifier Fable, 2026-12-25, burst; run 51685381910; `bca7fe1`…`45bcead`).** PASS 8/8: `rts_gmlc_x_my` and
+    `_my_prm` × perfect/myopic/rolling 2 — every §2 check every window, UNEXPLAINED = 0 every window-year, C1–C9, L1, Z_chain = Z_eval, regret
+    ≥ 0, ≤ 2.2 GiB; perfect Z = Gate 7. Regret: myopic 0.003 % (PRM off), 0.84 % = 235 M$ PV (PRM on: 1.8 GW wind 15 years early, CC instead
+    of 2.8 GW CT in 2025); rolling 2 ≤ 29 k$. Stranded value of the 2025 vintage 2.3–5.5 % myopic. `pjm_scale_synth` N_y = 4 (regret off):
+    myopic 571 s, rolling 2 2,898 s. Ledger `my.foresight`: keep as option, default `perfect`. Fixed-column `status` label → G8-4f.
+
+137. **P35 HiPO probe (builder Fable, 2026-12-25, burst; `prep` `0680957`; runs 51684977364, 51688317289).** HiGHS HiPO solves
+    `pjm_scale_synth` N_y = 4 in 175–298 s (IPX 3,275–4,284 s same runner), objective rel 1.5e-12, `capex run` health 43/43, same Z; free wheel
+    `highspy-extras==1.16.0` (Apache-2.0/BSD-3) supplies it, no source build. Caveats: vertex vs IPX not compared, C1–C9 not run on HiPO,
+    `solver=ipm` may alias to HiPO on the extras binary. **Coordinator ruling (owner delegation; free dependency, DECISIONS 26 satisfied):**
+    adopt as a non-feature solver-option item G8-10b (pinned extras, `solver: hipo` on `pjm_scale_synth`, re-judge F7-R-1 at N_y = 4 and 6,
+    verifier compares builds/prices/C1–C9 vs IPX, pin `solver: ipm` cases explicitly). If it passes, F7-R-1 is met within the gate text
+    ("any per-case solver setting that keeps every health check and C1–C9").
+
+138. **G8-11 Gate 8 spec trace (formulation lead Fable + three Opus subagents, 2026-12-25, owner live; `reports/gate-8-spec-trace.md`).**
+    152 clauses of F-0.9 traced for `my.foresight`, `my.ts = per_year`, `my.eoh` perpetuity: 126 MATCH, 8 MISMATCH, 14 GAP, 4 G8-4f rows
+    re-checked MATCH at `acf204d`. The LP of all three blocks matches the spec; no finding moves an evidence number; every fix is non-feature.
+    (1) Code mismatches A-1 (deficit 1e-6..1e-3 MW raises instead of stopping), A-2, A-3, A-7/C-1, B-4, B-6 and gaps A-4 (PF/evaluation LP
+    audits not in chain health or `valid` — close before the review), A-5 (storage stranded value netted over P and E), A-6 → one item
+    G8-11-fix1 with F-0.9 amendment 2 (wording A-8, B-3, B-7, B-8, C-2, C-3) and the verifier's tests for gaps A-9, B-1, B-2, C-6.
+    (2) Review notes for G8-12: B-5 (`shared` `ts.fit` judges `load.csv` only; 2040 net-load peak missed by 5.1 % on `_shift_1z` while the
+    check reports 0), A-10 (quote stranded value with its non-unique share), C-4 (superseded F-0.8 `perpetuity` rows in Gate 7 reports).
+
+139. **G8-11-fix1 F-0.9 amendment 2 (builder: Fable main session + two Sonnet builders; verifier Sonnet, tests from the spec; 2026-12-25, owner live).**
+    §7.0.16, outputs/audit/wording only — no LP, schema-string or version change; `perfect` runs unchanged. (1) A window with a UCAP deficit
+    above 1e-6 MW stops the chain (was 1e-3 MW; deficits in between raised `SolverError`). (2) Top-level `periods_meta.json` and `stage_s` of
+    a chain cover all years / sum the windows. (3) New chain health row `my.regret_runs` (failing audits of the PF and evaluation LPs now make
+    the chain invalid); two verifier tests that pin the chain row set were updated by the verifier. (4) Storage stranded value netted over
+    power and energy. (5) Worst-row ranking fail > warn > skipped > pass. (6) Undiscounted regret blank under `perpetuity`. (7) `load.csv`
+    validated before the solve under `per_year` + hourly table; `ts.shoulder_short` names the shortest year. Tests: `test_g8_11_fix1.py` 18
+    pass (14 failed pre-fix); fast tier 2179 passed, 0 failed. Left for G8-11-fix2: C8-1 judge reads `windows/pf`/`windows/eval` health and
+    re-judges the artifacts; regression tests for the trace's test gaps. No evidence number moves.
+
+140. **G8-11-fix2 C8-1 judge J11 and re-judge (verifier Sonnet, 2026-12-25, owner live; `scripts/g8/c81_judge.py`; judge-only run 51704985099 on
+    the artifacts of 51685381910).** Trace finding A-4 closed on the evidence: the PF and evaluation LPs of all four RTS chains
+    (`rts_gmlc_x_my`, `_my_prm` × myopic, rolling 2) have 0 failing health rows (44 / 31 rows PRM off, 47 / 32 PRM on); overall C8-1 verdict
+    unchanged (PASS). `pjm_scale_synth` chains ran with `my.regret: off`, so J11 is n/a there. Artifacts predate amendment 2, so the
+    `my.regret_runs` row itself is first written by the next solve run. Remaining test gaps → G8-11-fix3.
+
+141. **G8-12 Gate 8 review (PM Fable; markets and consulting reviewers Opus; rigor audit Sonnet; 2026-12-25, owner live;
+    `reports/gate-8-review.md`).** Recommendation: pass with findings; defaults `perfect` / `shared` / `truncate`; 14 yes/no decisions for
+    the owner. Review-time additions (no model change): G8-11-fix4 tests (fail sides of g1(iv)/g2/g3, wrong-fleet mutant, storage stranded
+    rent; §7.0.16 item 4 wording corrected — `valid` is the fingerprint flag); judge check J12 (stranded value with non-unique share: 2025
+    vintage 2.26 % of cost of which 1.03 % non-unique with PRM off; 5.55 % of which 5.55 % with PRM on; run 51713104402); sensitivity case
+    `rts_gmlc_x_my_prm_flatelcc` (ELCC/IRM/pool factor held at 2030 values: myopic regret 9.5 M$ = 0.034 % vs 235.3 M$ = 0.837 %; 2025
+    wind 0 vs 1,844 MW; local run); export fixes (regret basis label on GenX twins, small unserved energy with PRM off = info, `_my` and
+    `_my_prm` on the results tab at 12 periods); evidence drafts F and G; `reports/gate-8-evidence.md` assembled. STATUS:
+    AWAITING_OWNER_REVIEW.
+
+142. **G8-8 part B C8-2 (verifier, burst session 2026-12-25; runs 51698463071, 51698784877, 51701642397, judge 51711114785; recorded by the
+    owner-live session from `reports/drafts/gate-8-evidence-B-C.md`, the burst claim being stale).** `shared` passes Q2/Q3/Q16/Q17r on
+    `rts_gmlc_x_my` and `rts_gmlc_x_my_shift` against the verifier's decomposition reference for X0^my (gap ≤ 6.8e-7); `per_year` fails Q3
+    on `_shift` (2030 CT 54 vs 208 MW; 2035 CC 264 vs 358 MW); on the fallback `_shift_1z` (monolithic IPX and HiPO, same vertex) both
+    modes fail Q3 (2030 CT 101 / 116 vs 229 MW). Keep rule met as written (Q16tot 0.9824 % → 0.1013 %, cut 89.7 %) but the gain is in the
+    tail year 2040. `my.eoh` perpetuity vs truncate on `rts_gmlc_x_my`: 4855.5 MW in reported years under both, 90.2 MW CC/CT re-split.
+    Monolithic X0^my memory 9.5–10.3 GiB. Calls left to the gate review: DECISIONS 141 / 145.
+
+143. **G8-4f stopped-chain fixes (builder + verifier, burst session 2026-12-25; `4ac2472`, `e787e37`, `1b05143`; recorded by the owner-live
+    session).** F8-2a-1..3: a stopped chain writes worst-window health rows per `check_id`, integer chain columns and null
+    `z_total_usd_yr`; fixed-column labels per §7.0.15. `tests/test_g8_4f_stopped_chain.py` 22 pass. No LP change.
+
+144. **G8-10b HiPO solver option (builder + verifier, burst session 2026-12-25; runs 51698756876, 51701379470;
+    `reports/gate8-data/g810b/verdict.md`; recorded by the owner-live session).** `solver: hipo` (pinned `highspy-extras==1.16.0`) on
+    `pjm_scale_synth` only: N_y = 4 solve 212 s and 250 s on two runners, 42/42 health, 9/9 certificate checks; N_y = 6 737 s, 3.61 GiB.
+    HiPO = IPX (Z rel 0, same vertex, same price hash) at N_y = 1 and 2 and on the 5.4 M-row `_shift_1z` X0^my LP; the N_y = 4 pair on
+    the stress case was not run. Stored workflows pinned to `solver=ipx`. F7-R-1 met within the gate text.
+
+145. **Gate 8 approved (owner live, 2026-12-25: "pass").** Read as yes to all 14 decisions of `reports/gate-8-review.md` §5, as recommended:
+    pass with findings. (4) the decomposition reference is accepted as X0^my for the three-zone cases, so C8-2 passes with `shared`; the
+    `_shift_1z` Q3 failure of both modes is a documented finding; `my.ts` default `shared`, `per_year` an option; the 9.5–10.3 GiB
+    monolithic reference runs are an exception to the memory budget. (5) the two GenX plain-example price rows are accepted as explained.
+    (6) F7-R-1 closed on HiPO (re-time at Gate 20), F7-R-3, F7-R-4, C7-P closed; F7-R-2 carried to Gate 9, both DECISIONS 101(3)
+    restrictions stay. (7) defaults `perfect` / `shared` / `truncate`. (8) F-0.9 with amendments 1–2 accepted. (9) merge `gate-8` into
+    `main` once CI is green on the head. Follow-up items approved: (10) rename stranded value to "unrecovered cost of new builds", always
+    with its non-unique share; (11) per-year `ts_fit` under `shared` (warn only) and a full-chronology adequacy check in client studies
+    with a changing shape; (12) label PRM cases "mixed-vintage ELCC/IRM", one delivery year per row by Gate 16; (13) a shift case whose
+    net-load peak moves inside the reported years; (14) price-setter share-by-technology table for multi-year runs in the gate workflow.

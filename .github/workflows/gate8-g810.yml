@@ -1,0 +1,156 @@
+# G8-10 solves (gate-8.md section 7: F7-R-1 stress study, F7-R-2 alternate-year variant). Nothing is committed from Actions;
+# the verdicts are written by .github/workflows/gate8-g810-judge.yml from this run's artifacts.
+#   stress:  pjm_scale_synth N_y = 4 (generated at run time, all data synthetic) through `capex run`, one HiGHS option set
+#            per job (F-0.6 solver-option keys only; no model change). Judged: solve <= 30 min with health and C1-C9.
+#   profile: the same LP at N_y = 1, 2, 4 solved once by HiGHS with the solver log kept (scripts/g8/g810_profile.py):
+#            IPM iterations, time per iteration, crossover and clean-up time. Timing record, never judged.
+#   altyear: rts_gmlc_x alternate-year variant (scripts/g7/make_robust_variant.py) X(16, 4), FY(16), X0, full outputs kept
+#            for Q20 and its diagnosis (the Gate 7 run 51556067252 uploaded no artifacts).
+name: gate8-g810
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gate-8]
+    paths: [".github/workflows/gate8-g810.yml"]
+
+permissions:
+  contents: read
+
+env:
+  IPM: "--option solver=ipx --option run_crossover=on --option presolve=on"
+  SX: "--option solver=simplex --option presolve=on"
+  PAR: "--option parallel=on --option threads=4"
+  FEAS7: "--option primal_feasibility_tolerance=1e-7 --option dual_feasibility_tolerance=1e-7"
+
+jobs:
+  stress:
+    name: y4_${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: ipm_base, opts: "$IPM" }
+          - { name: ipm_tol6, opts: "$IPM --option ipm_optimality_tolerance=1e-6" }
+          - { name: ipm_tol4, opts: "$IPM --option ipm_optimality_tolerance=1e-4" }
+          - { name: ipm_tol2, opts: "$IPM --option ipm_optimality_tolerance=1e-2" }
+          - { name: ipm_feas7, opts: "$IPM $FEAS7" }
+          - { name: ipm_tol4_feas7, opts: "$IPM $FEAS7 --option ipm_optimality_tolerance=1e-4" }
+          - { name: ipm_par4, opts: "$IPM $PAR" }
+          - { name: ipm_nocross, opts: "--option solver=ipx --option run_crossover=off --option presolve=on" }
+          - { name: sx_dual, opts: "$SX" }
+          - { name: sx_sip4, opts: "$SX --option simplex_strategy=2 $PAR" }
+          - { name: sx_pami4, opts: "$SX --option simplex_strategy=3 $PAR" }
+          - { name: sx_primal, opts: "$SX --option simplex_strategy=4" }
+          - { name: sx_feas7, opts: "$SX $FEAS7" }
+          - { name: sx_pami4_feas7, opts: "$SX --option simplex_strategy=3 $PAR $FEAS7" }
+    env:
+      JOB: y4_${{ matrix.name }}
+      CASE: pjm_scale_synth_y4
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Generate the case and size the LP (no solve)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/$JOB"
+          python scripts/gen_pjm_scale_synth.py --years 4 --out "cases/$CASE"
+          python scripts/g7/g710b_judge.py size "cases/$CASE" "$RUNNER_TEMP/out/$JOB/size.json"
+          python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/$JOB/machine.json"
+          cat "$RUNNER_TEMP/out/$JOB/machine.json"; echo; nproc; free -g
+      - name: Solve
+        continue-on-error: true
+        run: |
+          o="$RUNNER_TEMP/out/$JOB"
+          nohup bash -c 'while sleep 10; do for p in $(pgrep -f "[c]apex run"); do grep VmHWM /proc/$p/status; done; done' \
+            >> "$o/rss.txt" 2>/dev/null &
+          status=0
+          timeout -k 60 170m python scripts/gate5b_run.py run "$CASE" --label "$JOB" --out "$o" ${{ matrix.opts }} --slim \
+            || status=$?
+          echo "exit $status (124 = time-out at 170 min)"
+          python - "$o/$JOB.record.json" <<'PY'
+          import json, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          r = json.loads(p.read_text()) if p.exists() else {}
+          keys = ("label", "status", "valid", "median_solve_s", "stage_s", "iterations", "health", "z_total_usd_yr", "options")
+          print("RESULT", json.dumps({k: r.get(k) for k in keys}))
+          PY
+          tail -n 60 "$o/$JOB.log" || true
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g810-stress-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  profile:
+    name: profile_y${{ matrix.years }}_${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { years: 1, name: ipm, opts: "" }
+          - { years: 2, name: ipm, opts: "" }
+          - { years: 4, name: ipm, opts: "" }
+          - { years: 1, name: ipm_nopre, opts: "--option presolve=off" }
+          - { years: 2, name: ipm_nopre, opts: "--option presolve=off" }
+    env:
+      JOB: profile_y${{ matrix.years }}_${{ matrix.name }}
+      CASE: pjm_scale_synth_y${{ matrix.years }}
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: Solve once with the HiGHS log kept
+        run: |
+          o="$RUNNER_TEMP/out/$JOB"; mkdir -p "$o"
+          python scripts/gen_pjm_scale_synth.py --years ${{ matrix.years }} --out "cases/$CASE"
+          python scripts/gate5b_run.py machine --out "$o/machine.json"
+          timeout -k 60 170m python scripts/g8/g810_profile.py solve "cases/$CASE" "$o" \
+            --option solver=ipx --option run_crossover=on ${{ matrix.opts }} || echo "profile exit $?"
+          cat "$o/highs.log" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g810-profile-y${{ matrix.years }}-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  altyear:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      X16: "--switch ts.mode=clustered --switch ts.n_periods=16 --switch ts.shoulder.k=4 --switch ts.shoulder.hours=100"
+      FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all"
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: X(16, 4), FY(16), X0 of the rts_gmlc_x alternate-year variant
+        run: |
+          v="_g7_rob_rts_gmlc_x_altyear"; r="$RUNNER_TEMP/out/$v"; mkdir -p "$r"
+          python scripts/g7/make_robust_variant.py rts_gmlc_x altyear | tee "$r/variant.txt"
+          python scripts/gate5b_run.py run "$v" --label X16 --out "$r" $X16
+          python scripts/gate5b_run.py run "$v" --label FY16 --out "$r" $FULL --fixed-fleet "$r/X16"
+          python scripts/gate5b_run.py run "$v" --label X0 --out "$r" $FULL
+          python scripts/g7/g79_judge.py q20 "$RUNNER_TEMP/out" "$v"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g810-altyear
+          path: ${{ runner.temp }}/out
+          retention-days: 30

@@ -1,0 +1,10 @@
+fuel_hub,year,price_factor,source_id,vintage,retrieved,method,basis,confidence
+ct_ng,2021,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high
+ct_ng,2031,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high
+ct_ng,2041,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high
+ma_ng,2021,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high
+ma_ng,2031,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high
+ma_ng,2041,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high
+me_ng,2021,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high
+me_ng,2031,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high
+me_ng,2041,1.0,genx_examples_ms,genx@v0.4.5+c1000b9,2026-12-24,observed,published test-system value: GenX example_systems/6_three_zones_w_multistage Fuels_data.csv is byte-identical in every stage,high

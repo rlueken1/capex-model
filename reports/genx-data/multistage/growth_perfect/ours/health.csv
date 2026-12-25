@@ -1,0 +1,41 @@
+check_id,family,status,value,tolerance,detail
+solver.optimal,solver,pass,0.0,0.0,Optimal; worst year 2021
+balance,balance,pass,7.275957614183426e-12,0.001,max |LHS-D| MW; audit_profile=standard warn>0.001 fail>0.1; worst year 2041
+revenue_identity,revenue_identity,pass,2.329349056559946e-15,1e-06,; worst year 2031
+storage.closure,storage,pass,9.237055564881302e-13,1e-06,"cyclic energy closure, MWh; worst year 2041"
+storage.soc_recompute,storage,pass,5.115907697472721e-13,0.001,"st_soc residual recomputed from case eta_c, eta_d, sigma, MWh; audit_profile=standard warn>0.001 fail>0.1; worst year 2041"
+storage.simul_chdis,storage,pass,0.0,,hours with simultaneous charge and discharge (not an error); worst year 2021
+basis_valid,price_setter,pass,0.0,0.0,basic solution required (section 4); worst year 2021
+price_setter.unexplained,price_setter,pass,0.0,0.0,"UNEXPLAINED zone-hours; worst year 2021; per year 2021: 0, 2031: 0, 2041: 0"
+price_setter.link_inconsistent,price_setter,pass,0.0,0.0,link-hours with inconsistent price gap / bound / congestion rent; worst year 2021
+price_setter.shares_sum_to_one,price_setter,pass,1.1102230246251565e-16,1e-09,; worst year 2021
+strong_duality,strong_duality,pass,0.0,1e-07,primal 82336481006.857956 dual 82336481006.857956 $ (excl. Z0)
+comp_slack,comp_slack,pass,0.0,1e-08,
+dual_sign,dual_sign,pass,2.2898349882893854e-16,1e-09,
+storage.no_interyear,storage,pass,0.0,0.0,rows coupling two model years
+conditioning.matrix_ratio,conditioning,pass,9636.3720375376,1000000.0,warn>1e+06 fail>1e+09
+conditioning.objective_ratio,conditioning,pass,20499569.211117942,100000000.0,warn>1e+08 fail>1e+11
+conditioning.rhs_ratio,conditioning,pass,27.075122965621674,1000000.0,warn>1e+06 fail>1e+09
+conditioning.bound_max,conditioning,pass,21.732100000000003,100000.0,warn>100000 fail>1e+07
+conditioning.primal_infeasibility,conditioning,pass,0.0,1e-07,warn>1e-07 fail>1e-05
+conditioning.dual_infeasibility,conditioning,pass,1.7053025658242404e-12,1e-07,warn>1e-07 fail>1e-05
+conditioning.bal_residual_mw,conditioning,pass,7.275957614183426e-12,0.001,warn>0.001 fail>0.1
+ts.weights,ts,pass,1.4210854715202004e-14,1e-09,"identity 1.42e-14, floor 0, forced w != 1: 0, w vs block_map 0"
+ts.assignment,ts,pass,0.0,0.0,0 violations over 122 blocks
+ts.data_copy,ts,pass,0.0,1e-12,"demand 0, availability 0, phi 0"
+ts.fit,ts,warn,6.0,0.0,energy_err_pre 0.0723 > 0.05; corr_max_abs 0.182 > 0.1; |s_q - 1| 0.0717 for vre:ct_onshore_wind; |s_q - 1| 0.069 for vre:ct_solar_pv; |s_q - 1| 0.0688 for vre:ma_solar_pv; clipping residual 0.00871 of vre:ct_onshore_wind
+my.weights,my,pass,1.0763851085656198e-15,1e-09,sum w = D/3 and use coefficient = omega w VOLL
+my.omega,my,pass,8.117614278102728e-16,1e-12,"omega, PVA, Omega vs closed form, relative"
+my.capacity,my,pass,4.320099833421409e-12,0.001,"K0 + surviving builds vs capacity, MW/MWh; audit_profile=standard warn>0.001 fail>0.1"
+my.zero_profit,my,pass,2.211725969581054e-15,1e-06,"PV rent vs c_(r,v), worst: xP[ct_battery,2041] at_zero"
+my.decomposition,my,pass,3.706446735616274e-16,1e-09,PV by year vs Z 82336481006.857956
+my.omega_ratio,my,pass,2.411714024837405,100.0,max omega / min omega over model years
+build.dual_objective,build,pass,0.0,1e-07,strong duality and the solver's dual objective
+build.zero_profit_data,build,pass,1.2334801986442834e-15,1e-05,worst: ct_onshore_wind
+build.bound_rent,build,pass,2.211725969581054e-15,1e-06,at_zero: R <= C; at_max: R >= C
+build.cost_recompute,build,pass,1.0546192313535389e-15,1e-09,worst: ct_natural_gas_combined_cycle
+build.revenue_identity_data,build,pass,2.457875255901784e-15,1e-06,sum w (pi - MC) g = R K from case data
+build.reduced_cost,build,pass,2.211725969581054e-15,1e-06,"s_recomp vs solver column dual, and the duration rows on the primal"
+build.money_closure,build,pass,9.087322854890857e-16,1e-07,sum w pi D = Z + rents + CR + BR
+build.solver_infeas,build,pass,2.2898349882893854e-16,1e-07,status Optimal; scaled units
+build.linear,build,pass,0.0,0.0,integer or binary columns in the solver model

@@ -41,12 +41,13 @@ import yaml
 REPO = Path(__file__).resolve().parents[1]
 # Bump when export_case() changes what it reads or the table shapes: forces a re-solve of every case.
 # Changes to highlights() need no bump: findings are recomputed from the cached tables on every export.
-EXPORT_VERSION = "2"
+EXPORT_VERSION = "3"      # 3: regret.csv of a foresight chain (G8-4)
 CACHE = REPO / "reports" / "dashboard"
 CONFIG = REPO / "scripts" / "dashboard_cases.yaml"
 AGG_THRESHOLD = 60      # more resources than this -> aggregate by zone x tech, prices go to prices_large
 LONG_HOURS = 2000      # more modelled hours than this -> prices go to prices_large
 ZONE_PRICE_MAX = 8      # more zones than this -> hourly prices kept as system demand-weighted mean, min and max
+SMALL_UNSERVED_SHARE = 1e-4  # of annual load: below this, shedding without ra.prm is normal energy-only scarcity
 EQUALITY_FAMILIES = {"bal", "kvl", "ref_angle", "st_soc"}  # always "binding"; not informative
 TABLES = ("cases", "highlights", "builds", "prices", "prices_large", "resources", "setters", "links", "binding", "health")
 
@@ -184,6 +185,26 @@ def capacity_price_finding(rows: list[dict]) -> tuple[str, str]:
                        + (f", set by {r['setter_ids'].replace(';', ', ')}" if r["setter_ids"] else "")
                        + f", requirement {num(r['req_mw']):,.0f} MW vs {num(r['ucap_mw']):,.0f} MW accredited" for r in rows)
     return "Capacity price κ " + head, detail
+
+
+def regret_finding(rows: list[dict], foresight: str) -> tuple[str, str, str] | None:
+    """(severity, headline, detail) of the regret of a myopic or rolling chain (regret.csv `total` row, formulation
+    7.0.11 item 4); None for a single window, which is the perfect-foresight run."""
+    total = next((r for r in rows if r["year"] == "total"), None)
+    if total is None:
+        return None
+    name = (foresight or "myopic").capitalize()
+    chain = num(total["z_chain_pv_usd"])
+    if total["z_pf_pv_usd"] in ("", None):
+        return "info", f"{name} chain cost {chain / 1e6:,.1f} M$ (regret not computed)", "my.regret = off: windows only."
+    pf, regret = num(total["z_pf_pv_usd"]), num(total["regret_pv_usd"])
+    if regret == 0 and chain == pf:
+        return None
+    share = regret / pf if pf else 0.0
+    by_year = "; ".join(f"{r['year']} {num(r['regret_pv_usd']) / 1e6:+,.1f}" for r in rows if r["year"] != "total")
+    return ("warn" if share > 0.01 else "info", f"{name} regret {regret / 1e6:,.1f} M$ ({share:.1%} of {pf / 1e6:,.1f} M$)",
+            f"Present-value cost of the {name.lower()} builds re-dispatched with full knowledge, minus the perfect-foresight "
+            f"cost. By model year, M$ PV: {by_year}. Stranded cost by build is in stranded.csv.")
 
 
 # ---------------------------------------------------------------- read one run
@@ -411,12 +432,28 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
     })
     T["_ctx"] = {"voll": voll, "zp_fail": zp_fail, "total_h": total_h,
                  "by_year": capacity_line(run) if year is not None else "",
-                 "capacity_price": rd(run / "capacity_price.csv") if (run / "capacity_price.csv").exists() else []}
+                 "capacity_price": rd(run / "capacity_price.csv") if (run / "capacity_price.csv").exists() else [],
+                 "regret": rd(run / "regret.csv") if (run / "regret.csv").exists() else [],
+                 "foresight": rj.get("foresight")}
     return {"tables": T, "summary": summary}
 
 
 # ---------------------------------------------------------------- key findings
-def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
+def unserved_finding(c: dict, price_rows: list[dict]) -> tuple[str, str, str]:
+    """(severity, headline, detail) of unserved energy. Without a reserve margin a small amount is the energy-only
+    scarcity that pays for peakers (info); with ra.prm, or above SMALL_UNSERVED_SHARE of load, it is bad."""
+    mwh, load = c["unserved_mwh"], c.get("load_mwh")
+    head = f"Unserved energy {mwh:,.0f} MWh"
+    prm = any(f"ra.prm={v}" in (c.get("features") or "") for v in ("on", "True"))
+    if prm or not load or mwh / load > SMALL_UNSERVED_SHARE:
+        return "bad", head, "Load not met at VOLL; capacity short somewhere."
+    hours = sum({r["i"]: r["weight"] for r in price_rows if (r.get("unserved_mw") or 0) > 0}.values())
+    kind = "energy-only equilibrium" if c.get("candidates") else "fixed fleet"
+    return "info", head, (f"{hours:,.0f} scarcity hour(s) at VOLL; {kind} (no reserve margin). "
+                          f"Unserved energy is {100 * mwh / load:.2g}% of load.")
+
+
+def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None = None) -> list[dict]:
     """Ranked plain-language findings for one case: what was built and why, what binds, where prices come from,
     and anything wrong. sev: bad > warn > info > good; the tab shows them in rank order."""
     H = []
@@ -462,6 +499,12 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
         add("builds", "info", ctx["by_year"], "From capacity_by_year.csv (candidates, retirements by technical life).")
     if ctx.get("capacity_price"):
         add("prices", "info", *capacity_price_finding(ctx["capacity_price"]))
+    regret = regret_finding(ctx.get("regret") or [], ctx.get("foresight"))
+    if regret:
+        sev, headline, detail = regret
+        if regret_basis:  # the run's cost table is not the one the case is judged on
+            headline, detail = f"{headline} [annual-cost basis, not the judged basis]", f"{detail} {regret_basis}"
+        add("foresight", sev, headline, detail)
     # prices
     if c["avg_lmp"] is not None:
         bits = [f"peak ${c['peak_lmp']:,.0f}"]
@@ -471,7 +514,7 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
             bits.append(f"{c['scarcity_share']:.1%} at scarcity (≥ ½ VOLL)")
         add("prices", "warn" if c["scarcity_share"] else "info", f"Load-weighted price ${c['avg_lmp']:,.2f}/MWh", ", ".join(bits))
     if c["unserved_mwh"] and c["unserved_mwh"] > 0.5:
-        add("prices", "bad", f"Unserved energy {c['unserved_mwh']:,.0f} MWh", "Load not met at VOLL; capacity short somewhere.")
+        add("prices", *unserved_finding(c, T["prices"] + T["prices_large"]))
     # price setters (system, weighted by hours)
     st = defaultdict(float)
     for s in T["setters"]:
@@ -524,7 +567,7 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
         add("change", "warn" if moved else "good", "Changed since last export" if moved else "Same result as last export",
             ", ".join(d))
     rank = {"bad": 0, "warn": 1, "info": 2, "good": 3}
-    order = ["health", "economics", "builds", "prices", "binding", "congestion", "setters", "change", "size"]
+    order = ["health", "economics", "builds", "foresight", "prices", "binding", "congestion", "setters", "change", "size"]
     H.sort(key=lambda h: (rank[h["sev"]] if h["sev"] in ("bad", "warn") else 2, order.index(h["kind"])))
     for i, h in enumerate(H, 1):
         h["rank"] = i
@@ -630,7 +673,8 @@ def main() -> None:
             acc["highlights"].append({"case": case, "kind": "health", "sev": "bad", "rank": 1,
                                       "headline": "No result yet", "detail": note})
             continue
-        frag["tables"]["highlights"] = highlights(case, frag["tables"], frag.get("prev_summary"))
+        frag["tables"]["highlights"] = highlights(case, frag["tables"], frag.get("prev_summary"),
+                                                  (cfg.get("regret_basis") or {}).get(case))
         for k in TABLES:
             rows = frag["tables"].get(k, [])
             if k == "cases":

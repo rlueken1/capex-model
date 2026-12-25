@@ -2,6 +2,10 @@
 # workflow reads the stored gate5b-expansion artifacts inside Actions, runs the verifier's read-only section-7 analysis
 # (scripts/gate5b/g5b6b_q.py, g5b6b_nconv.py) and commits the small text results to reports/gate5b-data/ on the dispatched branch.
 # No solve runs here. Dispatch: gh api -X POST repos/<o>/<r>/actions/workflows/gate5b-summary.yml/dispatches -f ref=gate-5b
+# G8-1 (gate-8.md section 7, F7-R-4): the X-family baseline refresh under the presolve-on default is this workflow with
+#   runs="<fy run> <x0 run>" shoulder_k=4 n_star=16 ns=16 baselines=true gate=8 refresh_note=true prev_runs="49676351384 49195210269"
+# refresh_note appends to each <case>.k<k>.q.txt the recorded presolve setting per run, Q20 and the zone split against prev_runs
+# (scripts/g8/baseline_note.py). cert.health.txt is rewritten only when one of the runs holds a cert artifact.
 name: gate5b-summary
 on:
   workflow_dispatch:
@@ -17,6 +21,18 @@ on:
       shoulder_k:
         description: "G6-4: ts.shoulder k values to analyse (space-separated; 0 = Gate 5b labels, output <case>.q.txt; k > 0 -> <case>.k<k>.q.txt)"
         default: "0"
+      ns:
+        description: "n values printed per case (comma-separated; G8-1 refresh: 16)"
+        default: "8,12,16,24"
+      gate:
+        description: "gate label of the scoreboard baseline rows (G8-1 refresh: 8)"
+        default: "6"
+      refresh_note:
+        description: "G8-1: append provenance (presolve), Q20 and the zone split to each k > 0 q.txt (true/false)"
+        default: "false"
+      prev_runs:
+        description: "G8-1: run ids of the previous accepted baseline, for the zone-split comparison (space-separated; empty = none)"
+        default: ""
       baselines:
         description: "G6-9b: also write X-family scoreboard baselines (gate 6) to reports/scoreboard/ (true/false)"
         default: "false"
@@ -51,12 +67,18 @@ jobs:
             srcs="$srcs $d/all"
           done
           echo "SRCS=$srcs" >> "$GITHUB_ENV"
+          for r in ${{ inputs.prev_runs }}; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/prev/$r" -p 'gate5b-x0-*' -p 'gate5b-fy-*' || echo "prev run $r: download failed"
+          done
           du -sh "$RUNNER_TEMP/a" || true
       - name: Assemble run roots (one root per shoulder k)
         run: |
           for k in ${{ inputs.shoulder_k }}; do
             echo "### k = $k" >> "$RUNNER_TEMP/inventory.txt"
             python scripts/gate5b/assemble_roots.py --k "$k" "$RUNNER_TEMP/roots/k$k" $SRCS | tee -a "$RUNNER_TEMP/inventory.txt" || echo "k=$k: no run folders"
+            if [ -d "$RUNNER_TEMP/prev" ]; then
+              python scripts/gate5b/assemble_roots.py --k "$k" "$RUNNER_TEMP/prevroots/k$k" "$RUNNER_TEMP/prev" > /dev/null || echo "k=$k: no previous run folders"
+            fi
           done
       - name: Section-7 analysis per case and k
         run: |
@@ -70,9 +92,13 @@ jobs:
             for c in ${{ inputs.cases }}; do
               out="reports/gate5b-data/$c$sfx.q.txt"
               { echo "# shoulder k = $k"
-                python scripts/gate5b/g5b6b_q.py "$c" "$RUNNER_TEMP/roots/k$k/$c" --nstar ${{ inputs.n_star }} 2>&1 || echo "EXIT $?"
+                python scripts/gate5b/g5b6b_q.py "$c" "$RUNNER_TEMP/roots/k$k/$c" --ns "${{ inputs.ns }}" --nstar ${{ inputs.n_star }} 2>&1 || echo "EXIT $?"
                 echo; echo "## n-convergence (information only)"
                 python scripts/gate5b/g5b6b_nconv.py "$c" "$RUNNER_TEMP/roots/k$k/$c" 2>&1 || echo "EXIT $?"
+                if [ "${{ inputs.refresh_note }}" = "true" ] && [ "$k" != "0" ]; then
+                  echo
+                  python scripts/g8/baseline_note.py "$c" "$RUNNER_TEMP/roots/k$k/$c" --prev "$RUNNER_TEMP/prevroots/k$k/$c" --n ${{ inputs.n_star }} 2>&1 || echo "EXIT $?"
+                fi
               } > "$out"
               tail -n 5 "$out"
               python -I scripts/gate5b/health_digest.py "$c" "$RUNNER_TEMP/roots/k$k/$c" > "reports/gate5b-data/$c$sfx.health.txt" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/$c$sfx.health.txt"
@@ -86,7 +112,7 @@ jobs:
               > "reports/gate5b-data/gas_burn$sfx.txt" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/gas_burn$sfx.txt"
             cat "reports/gate5b-data/gas_burn$sfx.txt"
           done
-          out=reports/gate5b-data/cert.health.txt; : > "$out"
+          out="$RUNNER_TEMP/cert.health.txt"; : > "$out"
           for r in ${{ inputs.runs }}; do
             gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/cert/$r" -p 'gate5b-cert-*' 2>/dev/null || continue
             for d in "$RUNNER_TEMP/cert/$r"/*/; do
@@ -96,7 +122,7 @@ jobs:
               done
             done
           done
-          [ -s "$out" ] || rm -f "$out"
+          if [ -s "$out" ]; then cp "$out" reports/gate5b-data/cert.health.txt; fi
         env:
           GH_TOKEN: ${{ github.token }}
       - name: G6-9b X-family scoreboard baselines (gate 6, X(n_star) vs X0, status=baseline; only when baselines=true)
@@ -104,10 +130,13 @@ jobs:
         run: |
           for k in ${{ inputs.shoulder_k }}; do
             sfx=""; [ "$k" != "0" ] && sfx=".k$k"
-            python -I scripts/gate5b/g6_baselines.py "$RUNNER_TEMP/roots/k$k" reports/scoreboard --n ${{ inputs.n_star }} ${{ inputs.cases }} \
+            python -I scripts/gate5b/g6_baselines.py "$RUNNER_TEMP/roots/k$k" reports/scoreboard --n ${{ inputs.n_star }} --gate "${{ inputs.gate }}" \
+              --label "$LABEL" ${{ inputs.cases }} \
               > "reports/gate5b-data/baselines$sfx.md" 2>&1 || echo "EXIT $?" >> "reports/gate5b-data/baselines$sfx.md"
             cat "reports/gate5b-data/baselines$sfx.md"
           done
+        env:
+          LABEL: ${{ inputs.refresh_note == 'true' && 'F7-R-4 refresh under the presolve-on default (G8-1, DECISIONS 120(4))' || '' }}
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"

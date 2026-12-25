@@ -1,0 +1,100 @@
+wrapping GenX.write_outputs(Model, AbstractString, Dict, Dict)
+P-D objective error :  7.7783192279e-17
+Iteration Number: 1
+Upper Bound = Inf
+Lower Bound = 46770.25728685253
+P-D objective error :  8.6215547344e-17
+P-D objective error :  6.2181590579e-17
+P-D objective error :  2.0396691713e-16
+P-D objective error :  8.8591961652e-17
+Iteration Number: 2
+Upper Bound = 82493.84750448944
+Lower Bound = 82128.36901351053
+P-D objective error :  8.8591961652e-17
+P-D objective error :  1.1158885611e-16
+P-D objective error :  0.0000000000e+00
+P-D objective error :  5.5672527774e-17
+P-D objective error :  0.0000000000e+00
+Iteration Number: 3
+Upper Bound = 82493.84750448944
+Lower Bound = 82309.12526586434
+P-D objective error :  0.0000000000e+00
+P-D objective error :  1.0422395008e-16
+P-D objective error :  6.3538367020e-17
+P-D objective error :  1.0419945915e-16
+P-D objective error :  8.8380175994e-17
+Iteration Number: 4
+Upper Bound = 82342.52095237226
+Lower Bound = 82325.17464725318
+P-D objective error :  8.8380175994e-17
+P-D objective error :  0.0000000000e+00
+P-D objective error :  0.0000000000e+00
+P-D objective error :  0.0000000000e+00
+P-D objective error :  8.8369303139e-17
+Successful Convergence!
+Upper Bound = 82342.52095237226
+Lower Bound = 82335.30390191475
+P-D objective error :  8.8369303139e-17
+P-D objective error :  0.0000000000e+00
+P-D objective error :  6.3628150276e-17
+GenX done in 104.1 s
+0.001733628
+Time elapsed for writing storage is
+0.024228708
+Time elapsed for writing curtailment is
+0.012405971
+Time elapsed for writing nse is
+0.011952268
+Time elapsed for writing power balance is
+0.013306151
+Time elapsed for writing transmission flows is
+0.002758175
+Time elapsed for writing transmission losses is
+0.010004714
+Time elapsed for writing emissions is
+0.013721496
+Time elapsed for writing reliability is
+0.002776056
+Time elapsed for writing storage duals is
+0.004219088
+Time elapsed for writing fuel consumption is
+0.009686896
+Time elapsed for writing co2 is
+0.01253437
+Wrote outputs to /home/runner/work/_temp/gxcase/results/results_p2
+Time elapsed for writing costs is
+0.011408128
+Time elapsed for writing capacity is
+0.000307408
+Time elapsed for writing power is
+0.012119062
+Time elapsed for writing charge is
+0.009364378
+Time elapsed for writing capacity factor is
+0.001680966
+Time elapsed for writing storage is
+0.009318718
+Time elapsed for writing curtailment is
+0.012548567
+Time elapsed for writing nse is
+0.011905247
+Time elapsed for writing power balance is
+0.012347531
+Time elapsed for writing transmission flows is
+0.002764561
+Time elapsed for writing transmission losses is
+0.009380922
+Time elapsed for writing emissions is
+0.012639888
+Time elapsed for writing reliability is
+0.002653547
+Time elapsed for writing storage duals is
+0.009329572
+Time elapsed for writing fuel consumption is
+0.00943141
+Time elapsed for writing co2 is
+0.012380936
+Wrote outputs to /home/runner/work/_temp/gxcase/results/results_p3
+┌ Warning: The cost calculation of the multi-stage GenX is approximate currently, and we will be refining it more in one of the future releases.
+└ @ GenX ~/work/_temp/genx/src/multi_stage/write_multi_stage_costs.jl:54
+GenX done in 104.1 s

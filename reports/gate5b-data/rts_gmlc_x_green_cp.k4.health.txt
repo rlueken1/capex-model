@@ -1,13 +1,9 @@
 ## rts_gmlc_x_green_cp — health digest
-FY12   health pass | checks pass 35 warn 0 fail 0 | solve 0.1 s | rows 26352 cols 26354 nnz 61488
-       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
-FY16   health pass | checks pass 35 warn 0 fail 0 | solve 0.1 s | rows 26352 cols 26354 nnz 61488
+FY16   health pass | checks pass 35 warn 0 fail 0 | solve 0.0 s | rows 26352 cols 26354 nnz 61488
        C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
 X0     health pass | checks pass 35 warn 0 fail 0 | solve 0.1 s | rows 26352 cols 26354 nnz 61488
        C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
 X0r    health pass | checks pass 36 warn 0 fail 0 | solve 0.1 s | rows 26352 cols 26354 nnz 61488
        C1-C9 rows 11 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
-X12    health pass | checks pass 37 warn 0 fail 0 | solve 0.0 s | rows 2592 cols 2594 nnz 6048
-       C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0
 X16    health pass | checks pass 37 warn 0 fail 0 | solve 0.0 s | rows 3456 cols 3458 nnz 8064
        C1-C9 rows 10 not-pass none | L1 pass | UNEXPLAINED pass value 0.0

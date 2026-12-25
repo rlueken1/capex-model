@@ -306,7 +306,7 @@ def generate(n_years: int, out: Path) -> Path:
                        f"{n_years} model year(s), ra.prm on; G7-7b",
         "schema_version": "S-0.1", "formulation_version": "F-0.8", "base_dollar_year": 2024, "model_year": FIRST_YEAR,
         "dt_h": 1.0, "voll_usd_mwh": 10000, "voll_dollar_year": 2024, "finance_default": "syn_simple_crf",
-        "seed": SEED, "solver": {"name": "highs", "options": {"solver": "ipm"}},   # default simplex > 5 min at N_y = 1
+        "seed": SEED, "solver": {"name": "highs", "options": {"solver": "hipo"}},   # needs highspy-extras (DECISIONS 137)
         "switches": {"my.mode": "multi", "my.years": years, "my.tail_years": SPAN, "my.discount_rate": RHO,
                      "ra.prm": "on"},
         "audit_profile": "standard", "tables": manifest_tables}
@@ -321,7 +321,8 @@ def generate(n_years: int, out: Path) -> Path:
         "(1 per zone, CC and CT alternating).\n"
         "- Per zone one wind, one solar and one 4-h battery candidate (finite build limits; gas unlimited).\n"
         "- 16 representative 3-day periods given directly with weights (no clustering step).\n"
-        "- Solver: HiGHS `ipm` with crossover (set in case.yaml; the default simplex exceeds 5 min at N_y = 1).\n"
+        "- Solver: HiGHS `hipo` (interior point) with crossover, set in case.yaml; needs the pinned `highspy-extras`. The "
+        "default simplex exceeds 5 min at N_y = 1; `ipx` takes over 30 min at N_y = 4.\n"
         f"- Model years {', '.join(map(str, years))}; load +1.5 %/yr; existing fleet flat; ra.prm on.\n\n"
         "Provenance: source_id `pjm_scale_synth_assumed`, confidence low; see the `basis` columns and "
         "`assumptions.csv`. N_y = 2, 4, 6 are generated in GitHub Actions only and are not committed.\n").encode())

@@ -37,6 +37,8 @@ SCHEMA: dict[str, tuple[list[str], list[str], list[str]]] = {
               ["reactance_pu", "base_mva", "link_type", "dollar_year", "est_level"], ["link_id"]),
     "existing_by_year": (["resource_id", "year", "k0_mw"] + PROV, ["e0_mwh", "est_level"], ["resource_id", "year"]),
     "load_by_year": (["zone", "year", "load_factor"] + PROV, ["est_level"], ["zone", "year"]),
+    "load_hourly_by_year": (["zone", "year", "period_id", "t", "demand_mw"] + PROV, ["est_level"],
+                            ["zone", "year", "period_id", "t"]),
     "fuel_by_year": (["fuel_hub", "year", "price_factor"] + PROV, ["est_level"], ["fuel_hub", "year"]),
     "candidate_by_vintage": (["resource_id", "build_year"] + PROV,
                              ["capex_usd_mw", "capex_usd_mwh", "fom_usd_mw_yr", "fom_usd_mwh_yr", "cfix_override_usd_mw_yr",
@@ -64,6 +66,7 @@ SCHEMA: dict[str, tuple[list[str], list[str], list[str]]] = {
     "sources": (["source_id", "description"], [], ["source_id"]),
 }
 MY_TABLES = ("existing_by_year", "load_by_year", "fuel_by_year", "candidate_by_vintage")    # read under my.mode = multi only
+HOURLY_BY_YEAR = multiyear.HOURLY_BY_YEAR               # optional F-0.9 table that replaces `load_by_year` (data-schema 3.8)
 REQUIRED_TABLES = ["periods", "load", "load_meta", "zones", "resources", "finance", "deflator", "sources"]
 NULLABLE = {"links": ["ntc_fwd_mw", "ntc_rev_mw"]}      # blank rating = unlimited (data-schema 3.2)
 TX_MODELS = ("transport", "dcpf")
@@ -304,10 +307,12 @@ def read_tolerances(manifest: dict, dcpf: bool) -> Tolerances:
 def read_tables(case_dir: Path, manifest: dict) -> dict[str, pd.DataFrame]:
     """Read every listed table, verifying sha256 when the manifest gives one."""
     tables: dict[str, pd.DataFrame] = {}
+    multi = multiyear.read_config(manifest) is not None
+    multiyear.check_load_tables(manifest, multi)
     for name, entry in manifest["tables"].items():
         if name not in SCHEMA:
             raise DataError(f"unknown table '{name}'")
-        if name in MY_TABLES and multiyear.read_config(manifest) is None:
+        if name in MY_TABLES and not multi:
             continue
         if name in prm.TABLES and not prm.enabled(manifest):
             continue
@@ -362,7 +367,7 @@ def check_provenance(tables: dict[str, pd.DataFrame]) -> None:
     """Provenance fields P on every row of value-bearing tables (data-schema section 6.7)."""
     sources = set(tables["sources"]["source_id"])
     today = date.today()
-    for name in PROVENANCE_TABLES + list(MY_TABLES + prm.TABLES):
+    for name in PROVENANCE_TABLES + list(MY_TABLES + (HOURLY_BY_YEAR,) + prm.TABLES):
         if name not in tables:
             continue
         df = tables[name]
@@ -766,6 +771,16 @@ def check_network(case: Case) -> None:
         warnings.warn("dcpf: susceptance > 1e6 MW/rad or max/min > 1e4 (conditioning, formulation 6.2)", stacklevel=2)
 
 
+def _per_year_periods(tables: dict[str, pd.DataFrame], manifest: dict, my_cfg: multiyear.MyConfig | None, year: int,
+                      zones: list[str]) -> tuple[tsmod.Applied, ...] | None:
+    """`my.ts = per_year`: the 7.1 transform of every model year (formulation 7.0.12); None under shared periods. The
+    case-level period data are then those of the first model year."""
+    if my_cfg is None or not my_cfg.per_year:
+        return None
+    from .multiyear import periods as multiyear_periods     # imports this module
+    return multiyear_periods.transform(tables, manifest, my_cfg, year, zones)
+
+
 def load_case(case_dir: str | Path) -> Case:
     """Read, validate and densify a case directory. Raises DataError on any violation."""
     case_dir = Path(case_dir)
@@ -788,7 +803,8 @@ def load_case(case_dir: str | Path) -> Case:
     my_cfg = multiyear.read_config(manifest)
     check_resources(res, set(zones), set(tables["finance"]["finance_class"]), fuel_map, my_cfg is not None)
     t_ts = time.perf_counter()
-    applied = tsmod.apply(tables, manifest, year, days_in_year(year), zones)
+    by_year = _per_year_periods(tables, manifest, my_cfg, year, zones)
+    applied = by_year[0] if by_year else tsmod.apply(tables, manifest, year, days_in_year(year), zones)
     ts_seconds = time.perf_counter() - t_ts
     used = applied.tables if applied else tables           # the tables the LP is built from (source tables: fingerprint input)
     w = check_periods(used, year)
@@ -819,7 +835,7 @@ def load_case(case_dir: str | Path) -> Case:
         ts=applied.record if applied else None, ts_seconds=ts_seconds, block_map=applied.block_map if applied else None, phi=phi)
     if my_cfg is not None:
         from .multiyear import data as multiyear_data     # imports this module
-        case = multiyear_data.attach(case, my_cfg, used, deflator)
+        case = multiyear_data.attach(case, my_cfg, used, deflator, by_year)
     if prm.enabled(manifest):
         case = prm.attach(case)
     check_build_range_techs(case)

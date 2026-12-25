@@ -1,0 +1,11 @@
+resources/Thermal.csv: byte-identical in all 3 stages
+resources/Vre.csv: byte-identical in all 3 stages
+resources/Storage.csv: byte-identical in all 3 stages
+resources/Resource_multistage_data.csv: byte-identical in all 3 stages
+system/Network.csv: byte-identical in all 3 stages
+system/Generators_variability.csv: byte-identical in all 3 stages
+system/Fuels_data.csv: byte-identical in all 3 stages
+resources: 44 cost / performance values + VOM of the 10 resources equal cases/genx_3zone (Thermal.csv, Vre.csv, Storage.csv of the multi-stage example vs 1_three_zones, value by value)
+system/Network.csv: 2 lines, Line_Max_Flow_MW equal to cases/genx_3zone links.csv (no expansion, no losses)
+system/Generators_variability.csv: VRE columns equal cases/genx_3zone availability.csv.gz hour by hour (max abs difference 0); thermal and storage columns all 1
+system/Fuels_data.csv: daily prices of ['ct_ng', 'ma_ng', 'me_ng'] equal cases/genx_3zone fuel_prices.csv (max abs difference 2.22e-16 $/MMBtu); file bytes differ from 1_three_zones (other columns / CO2 row)

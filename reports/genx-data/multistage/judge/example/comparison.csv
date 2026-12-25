@@ -1,0 +1,306 @@
+case,mode,section,metric,stage,location,ours,genx,diff,tolerance,status,note
+genx_3zone_ms,perfect,P,ours_health_fail_count,,,0.0,0.0,0.0,0.0,PASS,overall warn
+genx_3zone_ms,perfect,P,genx_commit_is_pin,,,1.0,1.0,0.0,0.0,PASS,
+genx_3zone_ms,perfect,P,genx_can_retire,,,,0.0,0.0,0.0,PASS,matched setting Can_Retire = 0 (conventions.md rows 6-7)
+genx_3zone_ms,perfect,P,genx_convergence_tolerance,,,,0.0001,0.0,0.0,PASS,gate: 1e-4
+genx_3zone_ms,perfect,P,stage_years,,,,,0.0,0.0,PASS,
+genx_3zone_ms,perfect,P,omega_vs_DF_x_OPEXMULT,1,,8.268790495080125,8.268790495080125,0.0,8.268790495080126e-12,PASS,DF 1 OPEXMULT 8.26879049508; GenX meta DF 1
+genx_3zone_ms,perfect,P,genx_dual_multiplier,1,,8.268790495080125,8.268790495080125,0.0,8.268790495080126e-12,PASS,M of price = dual x 1000 / (omega x M)
+genx_3zone_ms,perfect,P,stage_demand_max_abs_diff_mw,1,all zones,,,1.8189894035458565e-12,1e-06,PASS,"GenX Demand_data.csv of the stage vs our demand, every model hour"
+genx_3zone_ms,perfect,P,omega_vs_DF_x_OPEXMULT,2,,5.324503096688997,5.324503096688996,8.881784197001252e-16,5.3245030966889955e-12,PASS,DF 0.64392768203 OPEXMULT 8.26879049508; GenX meta DF 0.64392768203
+genx_3zone_ms,perfect,P,genx_dual_multiplier,2,,5.324503096688996,5.324503096688997,-8.881784197001252e-16,5.324503096688996e-12,PASS,M of price = dual x 1000 / (omega x M)
+genx_3zone_ms,perfect,P,stage_demand_max_abs_diff_mw,2,all zones,,,1.8189894035458565e-12,1e-06,PASS,"GenX Demand_data.csv of the stage vs our demand, every model hour"
+genx_3zone_ms,perfect,P,omega_vs_DF_x_OPEXMULT,3,,3.428594937012732,3.4285949370127313,8.881784197001252e-16,3.4285949370127313e-12,PASS,DF 0.414642859685 OPEXMULT 8.26879049508; GenX meta DF 0.414642859685
+genx_3zone_ms,perfect,P,genx_dual_multiplier,3,,3.4285949370127313,3.428594937012731,4.440892098500626e-16,3.4285949370127313e-12,PASS,M of price = dual x 1000 / (omega x M)
+genx_3zone_ms,perfect,P,stage_demand_max_abs_diff_mw,3,all zones,,,1.8189894035458565e-12,1e-06,PASS,"GenX Demand_data.csv of the stage vs our demand, every model hour"
+genx_3zone_ms,perfect,B,ddp_relative_gap,,,,4.203626045221237e-05,4.203626045221237e-05,0.0001,PASS,9 iterations; LB 73742098266.80 UB 73745198108.85 $
+genx_3zone_ms,perfect,B,z_pf_inside_ddp_bracket_usd,,,73744184560.06325,73742098266.80237,2086293.2608795166,0.0,PASS,"bracket [73742024524.70, 73745271854.05]; position (Z-LB)/(UB-LB) = 0.6730; Z/LB-1 = 2.829e-05, Z/UB-1 = -1.374e-05"
+genx_3zone_ms,perfect,B,stage_peak_load_mw,1,system,23770.0,23770.0,0.0,1e-06,INFO,info
+genx_3zone_ms,perfect,B,capacity_end_mw,1,ma_natural_gas_combined_cycle,15767.0,15780.171474282968,-13.17147428296812,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,ct_natural_gas_combined_cycle,6382.909066573078,6367.86868244519,15.040384127888501,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,me_natural_gas_combined_cycle,278.9999999999999,275.1278550813212,3.872144918678714,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,ma_solar_pv,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,ct_onshore_wind,1635.259358297895,1637.538213696544,-2.278855398649057,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,ct_solar_pv,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,me_onshore_wind,-0.0,14.60938421596205,-14.60938421596205,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,ma_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,ct_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,1,me_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,energy_mwh,1,ma_natural_gas_combined_cycle,68035654.77236524,67982595.02639978,53059.7459654659,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,ct_natural_gas_combined_cycle,43400568.51302491,43385465.18678044,15103.326244473457,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,me_natural_gas_combined_cycle,4547.204946266833,4226.80900150986,320.3959447569732,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,ma_solar_pv,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,ct_onshore_wind,5863838.509663574,5872010.204249355,-8171.694585780613,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,ct_solar_pv,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,me_onshore_wind,0.0,60311.028703283206,-60311.028703283206,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,ma_battery,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,ct_battery,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,me_battery,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,1,system_total,117304608.99999999,117304608.25513436,0.7448656260967255,1173046.09,ok,
+genx_3zone_ms,perfect,B,unserved_mwh,1,system,0.0,0.744865670366579,-0.744865670366579,1173046.09,ok,reported
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,1,ma,31.480949375058408,33.05942704928243,-1.5784776742240183,0.33059427049282425,DIFF,rel diff 4.775e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,1,ma,35.874239526929934,38.69693286403019,-2.8226933371002545,0.38696932864030187,DIFF,rel diff 7.294e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,1,ma,2.0,0.0,2.0,0.0,INFO,of 1152 model hours; max |diff| 2.616e+04 $/MWh
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,1,ct,28.134029393974732,30.260109827791133,-2.1260804338164014,0.3026010982779113,DIFF,rel diff 7.026e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,1,ct,32.27981480640893,36.07056569087809,-3.790750884469162,0.3607056569087809,DIFF,rel diff 1.051e-01; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,1,ct,6.0,0.0,6.0,0.0,INFO,of 1152 model hours; max |diff| 3.091e+04 $/MWh
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,1,me,31.962205121515968,33.538929051610594,-1.5767239300946265,0.33538929051610594,DIFF,rel diff 4.701e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,1,me,36.71759207258014,39.53869195068349,-2.821099878103354,0.3953869195068349,DIFF,rel diff 7.135e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,1,me,3.0,0.0,3.0,0.0,INFO,of 1152 model hours; max |diff| 2.625e+04 $/MWh
+genx_3zone_ms,perfect,B,stage_peak_load_mw,2,system,23770.0,23770.0,0.0,1e-06,INFO,info
+genx_3zone_ms,perfect,B,capacity_end_mw,2,ma_natural_gas_combined_cycle,15767.0,15780.171474282968,-13.17147428296812,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,ct_natural_gas_combined_cycle,6382.909066573078,6367.86868244519,15.040384127888501,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,me_natural_gas_combined_cycle,279.0000000000008,275.1278550813212,3.8721449186796235,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,ma_solar_pv,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,ct_onshore_wind,1635.259358297895,1637.538213696544,-2.278855398649057,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,ct_solar_pv,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,me_onshore_wind,-0.0,14.60938421596205,-14.60938421596205,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,ma_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,ct_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,2,me_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,energy_mwh,2,ma_natural_gas_combined_cycle,68035654.77236524,67982595.02639978,53059.7459654659,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,ct_natural_gas_combined_cycle,43400568.51302491,43385465.18678044,15103.326244473457,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,me_natural_gas_combined_cycle,4547.204946266835,4226.80900150986,320.39594475697504,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,ma_solar_pv,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,ct_onshore_wind,5863838.509663574,5872010.204249355,-8171.694585780613,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,ct_solar_pv,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,me_onshore_wind,0.0,60311.028703283206,-60311.028703283206,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,ma_battery,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,ct_battery,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,me_battery,0.0,0.0,0.0,1173046.09,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,2,system_total,117304608.99999999,117304608.25513436,0.7448656260967255,1173046.09,ok,
+genx_3zone_ms,perfect,B,unserved_mwh,2,system,0.0,0.744865670366579,-0.744865670366579,1173046.09,ok,reported
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,2,ma,35.12308070201735,26.922745613031335,8.200335088986012,0.26922745613031335,DIFF,rel diff 3.046e-01; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,2,ma,42.314355794631396,27.825315660195628,14.489040134435768,0.27825315660195626,DIFF,rel diff 5.207e-01; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,2,ma,2.0,0.0,2.0,0.0,INFO,of 1152 model hours; max |diff| 4.059e+04 $/MWh
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,2,ct,32.317474451611346,24.12342839154004,8.194046060071308,0.2412342839154004,DIFF,rel diff 3.397e-01; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,2,ct,39.67937058568329,25.20128109050092,14.478089495182367,0.2520128109050092,DIFF,rel diff 5.745e-01; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,2,ct,6.0,0.0,6.0,0.0,INFO,of 1152 model hours; max |diff| 4.059e+04 $/MWh
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,2,me,35.19476633823439,32.037810685352305,3.1569556528820826,0.3203781068535231,DIFF,rel diff 9.854e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,2,me,42.43179199852511,36.894986473782915,5.536805524742192,0.36894986473782915,DIFF,rel diff 1.501e-01; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,2,me,3.0,0.0,3.0,0.0,INFO,of 1152 model hours; max |diff| 4.059e+04 $/MWh
+genx_3zone_ms,perfect,B,stage_peak_load_mw,3,system,23770.0,23770.0,0.0,1e-06,INFO,info
+genx_3zone_ms,perfect,B,capacity_end_mw,3,ma_natural_gas_combined_cycle,15767.0,15780.171474282968,-13.17147428296812,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,ct_natural_gas_combined_cycle,6382.909066573078,6367.86868244519,15.040384127888501,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,me_natural_gas_combined_cycle,278.9999999999999,275.1278550813212,3.872144918678714,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,ma_solar_pv,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,ct_onshore_wind,1635.259358297895,1637.538213696544,-2.278855398649057,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,ct_solar_pv,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,me_onshore_wind,-0.0,14.60938421596205,-14.60938421596205,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,ma_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,ct_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,capacity_end_mw,3,me_battery,-0.0,0.0,-0.0,237.70000000000002,ok,tol = 1 % of stage peak load
+genx_3zone_ms,perfect,B,energy_mwh,3,ma_natural_gas_combined_cycle,68035655.77236524,67982596.02639975,53059.745965495706,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,ct_natural_gas_combined_cycle,43400568.51302491,43385465.18678044,15103.326244473457,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,me_natural_gas_combined_cycle,4547.204946266833,4226.80900150986,320.3959447569732,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,ma_solar_pv,0.0,0.0,0.0,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,ct_onshore_wind,5863838.509663575,5872010.204249355,-8171.694585779682,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,ct_solar_pv,0.0,0.0,0.0,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,me_onshore_wind,0.0,60311.028703283206,-60311.028703283206,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,ma_battery,0.0,0.0,0.0,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,ct_battery,0.0,0.0,0.0,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,me_battery,0.0,0.0,0.0,1173046.1,ok,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,perfect,B,energy_mwh,3,system_total,117304609.99999999,117304609.25513433,0.7448656558990479,1173046.1,ok,
+genx_3zone_ms,perfect,B,unserved_mwh,3,system,0.0,0.744865670366579,-0.744865670366579,1173046.1,ok,reported
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,3,ma,32.41460401978857,30.36832164421131,2.0462823755772597,0.3036832164421131,DIFF,rel diff 6.738e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,3,ma,37.500194608607046,33.91653149221962,3.5836631163874273,0.3391653149221962,DIFF,rel diff 1.057e-01; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,3,ma,2.0,0.0,2.0,0.0,INFO,of 1152 model hours; max |diff| 2.919e+04 $/MWh
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,3,ct,29.608997769382572,27.569004422720013,2.039993346662559,0.2756900442272001,DIFF,rel diff 7.400e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,3,ct,34.866407851571964,31.29132439474709,3.575083456824874,0.3129132439474709,DIFF,rel diff 1.143e-01; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,3,ct,6.0,0.0,6.0,0.0,INFO,of 1152 model hours; max |diff| 2.919e+04 $/MWh
+genx_3zone_ms,perfect,B,mean_price_time_weighted_usd_mwh,3,me,34.91386702548973,33.76059870094229,1.1532683245474402,0.3376059870094229,DIFF,rel diff 3.416e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,mean_price_load_weighted_usd_mwh,3,me,41.927241193137334,39.92908705820697,1.9981541349303669,0.3992908705820697,DIFF,rel diff 5.004e-02; tol rel 0.01
+genx_3zone_ms,perfect,B,hourly_price_mismatch_hours,3,me,3.0,0.0,3.0,0.0,INFO,of 1152 model hours; max |diff| 2.919e+04 $/MWh
+genx_3zone_ms,perfect,B,pv_mean_price_time_weighted_usd_mwh,all,ma,32.808279364241336,30.597803028736344,2.2104763355049926,0.3059780302873634,DIFF,"rel diff 7.224e-02; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is)"
+genx_3zone_ms,perfect,B,pv_mean_price_load_weighted_usd_mwh,all,ma,38.21623349981345,34.33337359739264,3.8828599024208117,0.34333373597392636,DIFF,"rel diff 1.131e-01; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is)"
+genx_3zone_ms,perfect,B,pv_mean_price_time_weighted_usd_mwh,all,ct,29.739716989812113,27.798485807245047,1.9412311825670656,0.2779848580724505,DIFF,"rel diff 6.983e-02; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is)"
+genx_3zone_ms,perfect,B,pv_mean_price_load_weighted_usd_mwh,all,ct,35.11541894034587,31.70796973693234,3.4074492034135275,0.3170796973693234,DIFF,"rel diff 1.075e-01; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is)"
+genx_3zone_ms,perfect,B,pv_mean_price_time_weighted_usd_mwh,all,me,33.56789271735336,33.114023557721275,0.4538691596320845,0.3311402355772128,DIFF,"rel diff 1.371e-02; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is)"
+genx_3zone_ms,perfect,B,pv_mean_price_load_weighted_usd_mwh,all,me,39.55435438115136,38.790366564351466,0.7639878167998972,0.38790366564351464,DIFF,"rel diff 1.970e-02; stages weighted by omega_p (conventions.md row 11, open point 3: the split of scarcity rent between stages need not be unique, the present-value sum is)"
+genx_3zone_ms,perfect,B,genx_final_pass_total_usd,,,73744184560.06325,73745726451.0164,-1541890.9531555176,73745726.45101641,ok,GenX: sum_p DF_p x OPEXMULT_p x cTotal_p of the final forward pass (rebuilt here); reported
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,1,ma,25.621846484018267,33.05942704928243,-7.43758056526416,0.33059427049282425,INFO,rel diff 2.250e-01; ours = price of our one-year LP of 2021 with all capacity fixed at GenX's DDP builds; 2 of 1152 hours differ
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,1,ct,22.822529262526963,30.260109827791133,-7.43758056526417,0.3026010982779113,INFO,rel diff 2.458e-01; ours = price of our one-year LP of 2021 with all capacity fixed at GenX's DDP builds; 2 of 1152 hours differ
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,1,me,31.387784385685965,33.538929051610594,-2.1511446659246296,0.33538929051610594,INFO,rel diff 6.414e-02; ours = price of our one-year LP of 2021 with all capacity fixed at GenX's DDP builds; 1 of 1152 hours differ
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,1,ma:p010:65,20.9362,46330.11467821431,-46309.178478214315,49979.063855014756,ok,"our dispatch LP of 2021 at GenX's capacity: price interval of this zone-hour [20.9362, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,1,ma:p010:66,28.3518,18872.379073499837,-18844.027273499836,49971.64818904846,ok,"our dispatch LP of 2021 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,1,ct:p010:65,20.9362,46330.11467821431,-46309.178478214315,49979.063855014756,ok,"our dispatch LP of 2021 at GenX's capacity: price interval of this zone-hour [20.9362, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,1,ct:p010:66,28.3518,18872.379073499837,-18844.027273499836,49971.64818904846,ok,"our dispatch LP of 2021 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,1,me:p010:66,28.3518,18872.379073499837,-18844.027273499836,49971.64818904846,ok,"our dispatch LP of 2021 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,2,ma,25.621846484018267,26.922745613031335,-1.300899129013068,0.26922745613031335,INFO,rel diff 4.832e-02; ours = price of our one-year LP of 2031 with all capacity fixed at GenX's DDP builds; 2 of 1152 hours differ
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,2,ct,22.822529262526963,24.12342839154004,-1.3008991290130751,0.2412342839154004,INFO,rel diff 5.393e-02; ours = price of our one-year LP of 2031 with all capacity fixed at GenX's DDP builds; 2 of 1152 hours differ
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,2,me,31.387784385685965,32.037810685352305,-0.6500262996663402,0.3203781068535231,INFO,rel diff 2.029e-02; ours = price of our one-year LP of 2031 with all capacity fixed at GenX's DDP builds; 1 of 1152 hours differ
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,2,ma:p010:65,20.9362,5722.582185077254,-5701.6459850772535,49979.06374786601,ok,"our dispatch LP of 2031 at GenX's capacity: price interval of this zone-hour [20.9362, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,2,ma:p010:66,28.351800000000004,5722.582185077254,-5694.230385077253,49971.64814404335,ok,"our dispatch LP of 2031 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,2,ct:p010:65,20.9362,5722.582185077254,-5701.6459850772535,49979.06374786601,ok,"our dispatch LP of 2031 at GenX's capacity: price interval of this zone-hour [20.9362, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,2,ct:p010:66,28.351800000000004,5722.582185077254,-5694.230385077253,49971.64814404335,ok,"our dispatch LP of 2031 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,2,me:p010:66,28.351800000000004,5722.582185077254,-5694.230385077253,49971.64814404335,ok,"our dispatch LP of 2031 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,3,ma,25.621846484018267,30.36832164421131,-4.746475160193043,0.3036832164421131,INFO,rel diff 1.563e-01; ours = price of our one-year LP of 2041 with all capacity fixed at GenX's DDP builds; 2 of 1152 hours differ
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,3,ct,22.822529262526963,27.56900442272001,-4.746475160193047,0.2756900442272001,INFO,rel diff 1.722e-01; ours = price of our one-year LP of 2041 with all capacity fixed at GenX's DDP builds; 2 of 1152 hours differ
+genx_3zone_ms,perfect,D,dispatch_at_genx_capacity_mean_price_time_weighted_usd_mwh,3,me,31.387784385685965,33.76059870094229,-2.372814315256324,0.3376059870094229,INFO,rel diff 7.028e-02; ours = price of our one-year LP of 2041 with all capacity fixed at GenX's DDP builds; 1 of 1152 hours differ
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,3,ma:p010:65,20.936200000000003,20814.20520164556,-20793.26900164556,49979.06374045358,ok,"our dispatch LP of 2041 at GenX's capacity: price interval of this zone-hour [20.9363, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,3,ma:p010:66,28.351800000000004,20814.205201645564,-20785.853401645563,49971.648234391294,ok,"our dispatch LP of 2041 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,3,ct:p010:65,20.936200000000003,20814.20520164556,-20793.26900164556,49979.06374045358,ok,"our dispatch LP of 2041 at GenX's capacity: price interval of this zone-hour [20.9363, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,3,ct:p010:66,28.351800000000004,20814.205201645564,-20785.853401645563,49971.648234391294,ok,"our dispatch LP of 2041 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,perfect,D,hourly_price_inside_our_dual_interval,3,me:p010:66,28.351800000000004,20814.205201645564,-20785.853401645563,49971.648234391294,ok,"our dispatch LP of 2041 at GenX's capacity: price interval of this zone-hour [28.3518, 50000.0000] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,myopic,P,ours_health_fail_count,,,0.0,0.0,0.0,0.0,PASS,"chain health (windows worst, my.chain, my.regret_sign, my.fingerprint, my.window_feasible)"
+genx_3zone_ms,myopic,P,genx_commit_is_pin,,,1.0,1.0,0.0,0.0,PASS,
+genx_3zone_ms,myopic,P,genx_can_retire,,,,0.0,0.0,0.0,PASS,matched setting Can_Retire = 0 (conventions.md rows 6-7)
+genx_3zone_ms,myopic,P,genx_convergence_tolerance,,,,0.0001,0.0,0.0,PASS,gate: 1e-4
+genx_3zone_ms,myopic,P,stage_years,,,,,0.0,0.0,PASS,
+genx_3zone_ms,myopic,P,omega_vs_DF_x_OPEXMULT,1,,8.268790495080125,8.268790495080125,0.0,8.268790495080126e-12,PASS,DF 1 OPEXMULT 8.26879049508; GenX meta DF 1
+genx_3zone_ms,myopic,P,genx_dual_multiplier,1,,1.0,1.0,0.0,1e-12,PASS,M of price = dual x 1000 / (omega x M)
+genx_3zone_ms,myopic,P,stage_demand_max_abs_diff_mw,1,all zones,,,1.8189894035458565e-12,1e-06,PASS,"GenX Demand_data.csv of the stage vs our demand, every model hour"
+genx_3zone_ms,myopic,P,omega_vs_DF_x_OPEXMULT,2,,5.324503096688997,5.324503096688996,8.881784197001252e-16,5.3245030966889955e-12,PASS,DF 0.64392768203 OPEXMULT 8.26879049508; GenX meta DF 0.64392768203
+genx_3zone_ms,myopic,P,genx_dual_multiplier,2,,1.0,1.0,0.0,1e-12,PASS,M of price = dual x 1000 / (omega x M)
+genx_3zone_ms,myopic,P,stage_demand_max_abs_diff_mw,2,all zones,,,1.8189894035458565e-12,1e-06,PASS,"GenX Demand_data.csv of the stage vs our demand, every model hour"
+genx_3zone_ms,myopic,P,omega_vs_DF_x_OPEXMULT,3,,3.428594937012732,3.4285949370127313,8.881784197001252e-16,3.4285949370127313e-12,PASS,DF 0.414642859685 OPEXMULT 8.26879049508; GenX meta DF 0.414642859685
+genx_3zone_ms,myopic,P,genx_dual_multiplier,3,,1.0,1.0,0.0,1e-12,PASS,M of price = dual x 1000 / (omega x M)
+genx_3zone_ms,myopic,P,stage_demand_max_abs_diff_mw,3,all zones,,,1.8189894035458565e-12,1e-06,PASS,"GenX Demand_data.csv of the stage vs our demand, every model hour"
+genx_3zone_ms,myopic,A,stage_objective_usd_yr,1,system,4629532250.809483,4629532250.8095,-1.71661376953125e-05,4629532.2508095,PASS,rel diff 3.708e-15; ours = Z(W_p)/omega_p 4629532250.81 + FOM of earlier vintages 0.00
+genx_3zone_ms,myopic,A,stage_peak_load_mw,1,system,23770.0,23770.0,0.0,1e-06,INFO,info
+genx_3zone_ms,myopic,A,capacity_end_mw,1,ma_natural_gas_combined_cycle,15767.0,15767.0,0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,ct_natural_gas_combined_cycle,6360.592534154801,6360.592534154799,1.8189894035458565e-12,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,me_natural_gas_combined_cycle,278.9999999999999,278.9999999999999,0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,ma_solar_pv,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,ct_onshore_wind,1662.4710242424958,1662.471024242498,-2.2737367544323206e-12,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,ct_solar_pv,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,me_onshore_wind,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,ma_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,ct_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,1,me_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,energy_mwh,1,ma_natural_gas_combined_cycle,68044556.59850588,68044556.59850581,7.450580596923828e-08,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,ct_natural_gas_combined_cycle,43294073.71479068,43294073.71479067,7.450580596923828e-09,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,me_natural_gas_combined_cycle,4559.251944887066,4559.25194488706,6.366462912410498e-12,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,ma_solar_pv,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,ct_onshore_wind,5961416.18984523,5961416.189845235,-4.6566128730773926e-09,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,ct_solar_pv,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,me_onshore_wind,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,ma_battery,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,ct_battery,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,me_battery,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,1,system_total,117304605.75508668,117304605.7550866,7.450580596923828e-08,1173046.09,PASS,
+genx_3zone_ms,myopic,A,unserved_mwh,1,system,3.2449133113177098,3.244913311319042,-1.3322676295501878e-12,1173046.09,ok,reported
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,1,ma,34.26022191780822,34.26022191780821,7.105427357601002e-15,0.3426022191780821,PASS,rel diff 2.074e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,1,ma,40.75053244812868,40.75053244812867,7.105427357601002e-15,0.40750532448128673,PASS,rel diff 1.744e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,1,ma,0.0,0.0,0.0,0.0,INFO,of 1152 model hours; max |diff| 4.311e-10 $/MWh
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,1,ct,31.191659543379004,31.191659543379004,0.0,0.31191659543379,PASS,rel diff 0.000e+00; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,1,ct,37.64636861401587,37.64636861401587,0.0,0.3764636861401587,PASS,rel diff 0.000e+00; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,1,ct,0.0,0.0,0.0,0.0,INFO,of 1152 model hours; max |diff| 4.311e-10 $/MWh
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,1,me,35.01983527092023,35.01983527092022,1.4210854715202004e-14,0.3501983527092022,PASS,rel diff 4.058e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,1,me,42.08964408822261,42.0896440882226,1.4210854715202004e-14,0.420896440882226,PASS,rel diff 3.376e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,1,me,0.0,0.0,0.0,0.0,INFO,of 1152 model hours; max |diff| 4.311e-10 $/MWh
+genx_3zone_ms,myopic,D,stage_objective_on_genx_history_usd_yr,1,system,4629532250.809483,4629532250.8095,-1.71661376953125e-05,4629532.2508095,ok,rel diff 3.708e-15; our stage LP with earlier vintages fixed at GenX's myopic builds
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[x],1,ct_onshore_wind,,,2.2737367544323206e-12,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[xP],1,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[xE],1,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,A,stage_objective_usd_yr,2,system,3002548915.51939,3002548915.5193906,-4.76837158203125e-07,3002548.9155193907,PASS,rel diff 1.588e-16; ours = Z(W_p)/omega_p 2702296510.52 + FOM of earlier vintages 300252405.00
+genx_3zone_ms,myopic,A,stage_peak_load_mw,2,system,23770.0,23770.0,0.0,1e-06,INFO,info
+genx_3zone_ms,myopic,A,capacity_end_mw,2,ma_natural_gas_combined_cycle,15767.0,15767.0,0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,ct_natural_gas_combined_cycle,6360.592534154801,6360.592534154799,1.8189894035458565e-12,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,me_natural_gas_combined_cycle,278.9999999999999,278.9999999999999,0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,ma_solar_pv,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,ct_onshore_wind,1662.4710242424958,1662.471024242498,-2.2737367544323206e-12,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,ct_solar_pv,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,me_onshore_wind,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,ma_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,ct_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,2,me_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,energy_mwh,2,ma_natural_gas_combined_cycle,68044556.59850588,68044556.59850581,7.450580596923828e-08,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,ct_natural_gas_combined_cycle,43294073.71479068,43294073.71479067,7.450580596923828e-09,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,me_natural_gas_combined_cycle,4559.251944887066,4559.251944887061,5.4569682106375694e-12,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,ma_solar_pv,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,ct_onshore_wind,5961416.18984523,5961416.189845235,-4.6566128730773926e-09,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,ct_solar_pv,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,me_onshore_wind,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,ma_battery,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,ct_battery,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,me_battery,0.0,0.0,0.0,1173046.09,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,2,system_total,117304605.75508668,117304605.7550866,7.450580596923828e-08,1173046.09,PASS,
+genx_3zone_ms,myopic,A,unserved_mwh,2,system,3.2449133113177098,3.244913311319042,-1.3322676295501878e-12,1173046.09,ok,reported
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,2,ma,31.326372534246584,31.32721906392693,-0.0008465296803450428,0.3132721906392693,PASS,rel diff 2.702e-05; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,2,ma,35.56840561450531,35.56990834335035,-0.0015027288450397691,0.3556990834335035,PASS,rel diff 4.225e-05; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,2,ma,1.0,0.0,1.0,0.0,INFO,of 1152 model hours; max |diff| 7.416e+00 $/MWh
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,2,ct,28.526609034216463,28.527901842435632,-0.001292808219169217,0.2852790184243563,PASS,rel diff 4.532e-05; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,2,ct,32.9425246659036,32.9448190715913,-0.0022944056876994523,0.32944819071591297,PASS,rel diff 6.964e-05; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,2,ct,1.0,0.0,1.0,0.0,INFO,of 1152 model hours; max |diff| 1.132e+01 $/MWh
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,2,me,31.398904700143984,31.39890470014397,1.4210854715202004e-14,0.3139890470014397,PASS,rel diff 4.526e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,2,me,35.68755757487458,35.68755757487456,2.1316282072803006e-14,0.3568755757487456,PASS,rel diff 5.973e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,2,me,0.0,0.0,0.0,0.0,INFO,of 1152 model hours; max |diff| 1.455e-11 $/MWh
+genx_3zone_ms,myopic,D,hourly_price_inside_our_dual_interval,2,ma:p010:65,20.9362,28.3518,-7.415600000000001,25700.520622368367,ok,"our stage LP: price interval of this zone-hour [20.9362, 25721.4568] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,myopic,D,hourly_price_inside_our_dual_interval,2,ct:p010:65,17.0268,28.3518,-11.325,21116.093729259253,ok,"our stage LP: price interval of this zone-hour [17.0268, 21133.1205] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,myopic,D,stage_objective_on_genx_history_usd_yr,2,system,3002548915.5193906,3002548915.5193906,0.0,3002548.9155193907,ok,rel diff 0.000e+00; our stage LP with earlier vintages fixed at GenX's myopic builds
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[x],2,ma_natural_gas_combined_cycle,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[xP],2,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[xE],2,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,stage_objective_on_genx_history_duration_on_total_usd_yr,2,system,3002548915.5193906,3002548915.5193906,0.0,3002548.9155193907,ok,rel diff 0.000e+00; as the row above with GenX's duration rule; total-duration violation of the solution 0 MWh (0 = a solution of GenX's stage LP)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_duration_on_total_max_abs_diff[x],2,ma_natural_gas_combined_cycle,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_duration_on_total_max_abs_diff[xP],2,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_duration_on_total_max_abs_diff[xE],2,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,A,stage_objective_usd_yr,3,system,3002548940.96502,3002548940.9650183,1.9073486328125e-06,3002548.9409650182,PASS,rel diff 6.352e-16; ours = Z(W_p)/omega_p 2702296535.97 + FOM of earlier vintages 300252405.00
+genx_3zone_ms,myopic,A,stage_peak_load_mw,3,system,23770.0,23770.0,0.0,1e-06,INFO,info
+genx_3zone_ms,myopic,A,capacity_end_mw,3,ma_natural_gas_combined_cycle,15767.0,15767.0,0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,ct_natural_gas_combined_cycle,6360.592534154801,6360.592534154799,1.8189894035458565e-12,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,me_natural_gas_combined_cycle,278.9999999999999,278.9999999999999,0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,ma_solar_pv,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,ct_onshore_wind,1662.4710242424958,1662.471024242498,-2.2737367544323206e-12,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,ct_solar_pv,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,me_onshore_wind,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,ma_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,ct_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,capacity_end_mw,3,me_battery,-0.0,0.0,-0.0,237.70000000000002,PASS,tol = 1 % of stage peak load
+genx_3zone_ms,myopic,A,energy_mwh,3,ma_natural_gas_combined_cycle,68044557.59850588,68044557.5985059,-1.4901161193847656e-08,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,ct_natural_gas_combined_cycle,43294073.71479068,43294073.71479067,7.450580596923828e-09,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,me_natural_gas_combined_cycle,4559.251944887066,4559.25194488706,6.366462912410498e-12,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,ma_solar_pv,0.0,0.0,0.0,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,ct_onshore_wind,5961416.18984523,5961416.189845235,-4.6566128730773926e-09,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,ct_solar_pv,0.0,0.0,0.0,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,me_onshore_wind,0.0,0.0,0.0,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,ma_battery,0.0,0.0,0.0,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,ct_battery,0.0,0.0,0.0,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,me_battery,0.0,0.0,0.0,1173046.1,PASS,tol = 1 % of stage load; storage = discharge
+genx_3zone_ms,myopic,A,energy_mwh,3,system_total,117304606.75508668,117304606.75508669,-1.4901161193847656e-08,1173046.1,PASS,
+genx_3zone_ms,myopic,A,unserved_mwh,3,system,3.244913311318598,3.244913311319042,-4.440892098500626e-13,1173046.1,ok,reported
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,3,ma,31.326372534246577,31.32637253424657,7.105427357601002e-15,0.3132637253424657,PASS,rel diff 2.268e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,3,ma,35.568405491796554,35.56840549179655,7.105427357601002e-15,0.35568405491796545,PASS,rel diff 1.998e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,3,ma,0.0,0.0,0.0,0.0,INFO,of 1152 model hours; max |diff| 7.276e-12 $/MWh
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,3,ct,28.52660903421646,28.526609034216452,7.105427357601002e-15,0.28526609034216455,PASS,rel diff 2.491e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,3,ct,32.9425246659036,32.94252466590358,1.4210854715202004e-14,0.32942524665903583,PASS,rel diff 4.314e-16; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,3,ct,0.0,0.0,0.0,0.0,INFO,of 1152 model hours; max |diff| 7.276e-12 $/MWh
+genx_3zone_ms,myopic,A,mean_price_time_weighted_usd_mwh,3,me,31.398904700143976,34.205115050763425,-2.8062103506194482,0.34205115050763424,FAIL,rel diff 8.204e-02; tol rel 0.01
+genx_3zone_ms,myopic,A,mean_price_load_weighted_usd_mwh,3,me,35.687557574874575,40.669080314933325,-4.98152274005875,0.40669080314933326,FAIL,rel diff 1.225e-01; tol rel 0.01
+genx_3zone_ms,myopic,A,hourly_price_mismatch_hours,3,me,1.0,0.0,1.0,0.0,INFO,of 1152 model hours; max |diff| 2.458e+04 $/MWh
+genx_3zone_ms,myopic,D,hourly_price_inside_our_dual_interval,3,me:p010:65,28.351800000000004,24610.75447142647,-24582.40267142647,31719.351956836974,ok,"our stage LP: price interval of this zone-hour [28.3518, 31747.7037] $/MWh (one-sided derivatives, demand -/+ 0.01 MW); both prices are optimal duals: the price is not unique"
+genx_3zone_ms,myopic,D,stage_objective_on_genx_history_usd_yr,3,system,3002548940.9650207,3002548940.9650183,2.384185791015625e-06,3002548.9409650182,ok,rel diff 7.941e-16; our stage LP with earlier vintages fixed at GenX's myopic builds
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[x],3,ma_natural_gas_combined_cycle,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[xP],3,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_max_abs_diff[xE],3,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,stage_objective_on_genx_history_duration_on_total_usd_yr,3,system,3002548940.9650207,3002548940.9650183,2.384185791015625e-06,3002548.9409650182,ok,rel diff 7.941e-16; as the row above with GenX's duration rule; total-duration violation of the solution 0 MWh (0 = a solution of GenX's stage LP)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_duration_on_total_max_abs_diff[x],3,ma_natural_gas_combined_cycle,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_duration_on_total_max_abs_diff[xP],3,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,myopic,D,new_build_on_genx_history_duration_on_total_max_abs_diff[xE],3,ma_battery,,,0.0,237.70000000000002,ok,MW (MWh for xE)
+genx_3zone_ms,perfect,P,builds_outside_our_per_vintage_duration_rows_mwh[x_GenX_DDP in PF case],,,,,0.0,0.0,ok,feasible as is; evaluated in the unchanged LP
+genx_3zone_ms,perfect,P,builds_total_duration_violation_mwh[x_GenX_DDP in PF case],,,,,0.0,1e-06,PASS,GenX's rule: bounds on total E/P per stage
+genx_3zone_ms,perfect,P,fixed_columns_max_abs_dev[x_GenX_DDP in PF case],,,,,0.0,1e-06,PASS,solved build columns vs the fixed values
+genx_3zone_ms,perfect,P,evaluation_health_fail_count[x_GenX_DDP in PF case],,,0.0,0.0,0.0,0.0,PASS,
+genx_3zone_ms,myopic,P,builds_outside_our_per_vintage_duration_rows_mwh[x_GenX_myopic in PF case],,,,,0.0,0.0,ok,feasible as is; evaluated in the unchanged LP
+genx_3zone_ms,myopic,P,builds_total_duration_violation_mwh[x_GenX_myopic in PF case],,,,,0.0,1e-06,PASS,GenX's rule: bounds on total E/P per stage
+genx_3zone_ms,myopic,P,fixed_columns_max_abs_dev[x_GenX_myopic in PF case],,,,,0.0,1e-06,PASS,solved build columns vs the fixed values
+genx_3zone_ms,myopic,P,evaluation_health_fail_count[x_GenX_myopic in PF case],,,0.0,0.0,0.0,0.0,PASS,
+genx_3zone_ms,myopic,P,builds_outside_our_per_vintage_duration_rows_mwh[x_ours_myopic in PF case],,,,,0.0,0.0,ok,feasible as is; evaluated in the unchanged LP
+genx_3zone_ms,myopic,P,builds_total_duration_violation_mwh[x_ours_myopic in PF case],,,,,0.0,1e-06,PASS,GenX's rule: bounds on total E/P per stage
+genx_3zone_ms,myopic,P,fixed_columns_max_abs_dev[x_ours_myopic in PF case],,,,,0.0,1e-06,PASS,solved build columns vs the fixed values
+genx_3zone_ms,myopic,P,evaluation_health_fail_count[x_ours_myopic in PF case],,,0.0,0.0,0.0,0.0,PASS,
+genx_3zone_ms,myopic,P,builds_outside_our_per_vintage_duration_rows_mwh[x_GenX_myopic in myopic twin],,,,,0.0,0.0,ok,feasible as is; evaluated in the unchanged LP
+genx_3zone_ms,myopic,P,builds_total_duration_violation_mwh[x_GenX_myopic in myopic twin],,,,,0.0,1e-06,PASS,GenX's rule: bounds on total E/P per stage
+genx_3zone_ms,myopic,P,fixed_columns_max_abs_dev[x_GenX_myopic in myopic twin],,,,,0.0,1e-06,PASS,solved build columns vs the fixed values
+genx_3zone_ms,myopic,P,evaluation_health_fail_count[x_GenX_myopic in myopic twin],,,0.0,0.0,0.0,0.0,PASS,
+genx_3zone_ms,perfect,C,C1_z_ours_at_genx_ddp_builds_minus_z_star_usd,,,73745726451.0166,73744184560.06325,1541890.9533538818,73744184.56006324,PASS,rel 2.091e-05; must be >= 0 and <= 0.001
+genx_3zone_ms,perfect,C,C1b_z_ours_at_genx_ddp_builds_vs_genx_final_pass_usd,,,73745726451.0166,73745726451.0164,0.0001983642578125,73745726.45101641,ok,rel 2.690e-15; the same builds costed by both models (reported; convention check)
+genx_3zone_ms,perfect,C,C1c_genx_ub_minus_z_ours_at_genx_builds_usd,,,73745726451.0166,73745198108.8514,528342.1652069092,73745198.1088514,ok,"reported: GenX UB is the best forward pass, not necessarily the final one"
+genx_3zone_ms,myopic,C,C2_pf_basis_z_at_genx_myopic_vs_ours_myopic_usd,,,73744759514.29243,73744759514.29243,0.0,73744759.51429243,PASS,rel 0.000e+00; both build paths fixed in our PF-case LP
+genx_3zone_ms,myopic,C,C2_twin_basis_z_at_genx_myopic_vs_ours_chain_usd,,,72195671299.33842,72195671299.33842,0.0,72195671.29933843,PASS,rel 0.000e+00; myopic twin (annual cost table) evaluation LP; ours = Z_eval = Z_chain
+genx_3zone_ms,myopic,C,C3_regret_ours_vs_genx_usd,,,574954.2291870117,-966936.7241668701,1541890.9533538818,76844026.60908973,PASS,"PF-case basis; R_ours/Z_PF 0.0008%, R_GenX/Z_PF -0.0013%; tol = 1e-3 Z_PF + DDP gap 3099842 $"
+genx_3zone_ms,myopic,C,C3b_regret_ours_sign,,,574954.2291870117,0.0,574954.2291870117,0.0,PASS,regret of our myopic builds on the PF-case basis must be >= 0
+genx_3zone_ms,myopic,C,C3c_regret_genx_vs_z_star_usd,,,574954.2291870117,-966936.7241668701,1541890.9533538818,3099842.0490264893,ok,reported: GenX myopic regret against our exact Z* instead of Z(x_DDP)
+genx_3zone_ms,myopic,C,C3d_regret_twin_basis_usd,,,1054222108.6997833,1054222108.6997833,0.0,71141449.19063865,ok,reported: myopic twin's own basis (regret.csv); Z_PF twin 71141449190.64
+genx_3zone_ms,both,C,C4_objective_effect_of_build_differences_rel,,,,,2.090864469588162e-05,0.005,PASS,"max(|Z(x_DDP) - Z*|, |Z(x_ours,my) - Z(x_GenX,my)|) / Z*: an upper bound on any unexplained objective difference"

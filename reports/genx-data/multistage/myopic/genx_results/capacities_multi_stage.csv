@@ -1,0 +1,12 @@
+Resource,Zone,StartCap_p1,EndCap_p1,EndCap_p2,EndCap_p3
+MA_natural_gas_combined_cycle,1,-0.0,15767.0,15767.0,15767.0
+CT_natural_gas_combined_cycle,2,-0.0,6360.592534154799,6360.592534154799,6360.592534154799
+ME_natural_gas_combined_cycle,3,-0.0,278.9999999999999,278.9999999999999,278.9999999999999
+MA_solar_pv,1,-0.0,0.0,0.0,0.0
+CT_onshore_wind,2,-0.0,1662.471024242498,1662.471024242498,1662.471024242498
+CT_solar_pv,2,-0.0,0.0,0.0,0.0
+ME_onshore_wind,3,-0.0,0.0,0.0,0.0
+MA_battery,1,-0.0,0.0,0.0,0.0
+CT_battery,2,-0.0,0.0,0.0,0.0
+ME_battery,3,-0.0,0.0,0.0,0.0
+Total,n/a,-0.0,24069.063558397298,24069.063558397298,24069.063558397298

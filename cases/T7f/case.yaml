@@ -1,0 +1,59 @@
+case_id: T7f
+description: 'T7f myopic vs perfect foresight: G then N strands G (formulation 10, T8)'
+schema_version: S-0.1
+formulation_version: F-0.9
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2026
+  my.tail_years: 1
+  my.discount_rate: 0.0
+  my.foresight: myopic
+tables:
+  periods:
+    file: periods.csv
+    sha256: f529fc444f4ab4b953137e20d49ab90ba639849da0bc01caf3a0fb8106c3d708
+  zones:
+    file: zones.csv
+    sha256: f0f4cf2f0e5b8ea91edf79b4342ba4c371ed738c5a80316b2ef29a902b4c4453
+  load:
+    file: load.csv
+    sha256: 776736333d921b9b84644b33db68356120ab825b418b4b1526a408d47afbe2ab
+  load_meta:
+    file: load_meta.csv
+    sha256: 76510775c47567ae2dab2bab4f9bbb56d6c38d61c1248f23459173be5fc553d2
+  resources:
+    file: resources.csv
+    sha256: 7df2e2dea8b4a7387fe4eaee44a887fbe99530cdb581190879b6ff1cc51b99bf
+  finance:
+    file: finance.csv
+    sha256: e236ac74d6ae082b71ae434d553024ade1b57020c46c24cfe67371a6a4e2cc8f
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: 0228520b72bfcfd4d995f49a2f34058f2db952f04bd483a7797703c1a2cb01d5
+  load_by_year:
+    file: load_by_year.csv
+    sha256: b0efd9cff57aef4557b9bd88ba236d4da3b2ee785656be757d07c1395b518bb2
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: 0ebf2311cbc10a4c7e3ddab14a8997431a2c331b3c841a0986c6e3a9f9948fe8
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
+    sha256: 6d204a7f789674321bfa1e22afe6fefc59f2cefbb2a43cb05ff57aef937e579e

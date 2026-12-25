@@ -1,0 +1,205 @@
+# Gate 8 part E, G8-7 (docs/gates/gate-8.md section 6; DECISIONS 122): GenX multi-stage three-zone cross-check, GenX side.
+# GenX.jl is pinned at tag v0.4.5, commit c1000b9 (the Gate 6 pin). GenX code is run and read, never copied (DECISIONS 1; GPL-2.0).
+# Parts (input `part`, or the first line `part=<name>` of reports/genx-data/multistage/trigger.txt on a push):
+#   discover  clone GenX, list example_systems, record the multi-stage example's files and settings into
+#             reports/genx-data/multistage/ (scripts/genx_multistage/discover.py); GenX source lines go to the job log only.
+#   convert   scripts/convert_genx_multistage.py writes cases/genx_3zone_ms from the clone and commits it.
+#   run       scripts/genx_multistage/make_genx_ms_case.py writes a GenX multi-stage case with the matched settings, GenX solves it
+#             myopic and perfect (DDP, ConvergenceTolerance 1e-4, HiGHS), scripts/genx_multistage/summarize_ms.py commits objective,
+#             capacity by stage and zone, prices and DDP bounds to reports/genx-data/multistage/<mode>/.
+#   all       discover + convert + run.
+# Two case variants are converted and run: `example` (cases/genx_3zone_ms, the pinned example as published) and `growth`
+# (cases/genx_3zone_ms_growth: the same plus ASSUMED stage load growth and investment-cost paths, because the example's three stages
+# are identical once the CO2 cap is dropped; results in reports/genx-data/multistage/growth_<mode>/, reported).
+# The judgement (ours vs GenX) is G8-9 (verifier). Sessions cannot download artifacts (DECISIONS 91), so small text results are
+# committed to the run's branch; the full GenX case folders are kept as artifacts.
+# Triggers: workflow_dispatch, and a push to gate-8 that changes this file or the trigger file (GitHub cannot dispatch a workflow
+# the default branch does not have; the bot's result commits touch neither path, so no loop).
+name: genx-multistage
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "discover | convert | run | all"
+        type: choice
+        options: [discover, convert, run, all]
+        default: all
+      variants:
+        description: "Case variants for the run part: both | example | growth"
+        type: choice
+        options: [both, example, growth]
+        default: both
+      can_retire:
+        description: "GenX Can_Retire in the run part (0 = matched setting; 1 = example's own, reported only)"
+        type: choice
+        options: ["0", "1"]
+        default: "0"
+  push:
+    branches: [gate-8]
+    paths:
+      - .github/workflows/genx-multistage.yml
+      - reports/genx-data/multistage/trigger.txt
+
+permissions:
+  contents: write
+
+concurrency:
+  group: genx-multistage-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GENX_TAG: v0.4.5
+  GENX_COMMIT: c1000b9ce47d9c2bb616bf6914b7664f1bced6d0
+  OUT: reports/genx-data/multistage
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      part: ${{ steps.p.outputs.part }}
+      can_retire: ${{ steps.p.outputs.can_retire }}
+      variants: ${{ steps.p.outputs.variants }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: p
+        run: |
+          part="${{ inputs.part }}"
+          if [ -z "$part" ]; then part=$(sed -n 's/^part=//p' "$OUT/trigger.txt" 2>/dev/null | head -n 1); fi
+          echo "part=${part:-discover}" | tee -a "$GITHUB_OUTPUT"
+          cr="${{ inputs.can_retire }}"
+          if [ -z "$cr" ]; then cr=$(sed -n 's/^can_retire=//p' "$OUT/trigger.txt" 2>/dev/null | head -n 1); fi
+          echo "can_retire=${cr:-0}" | tee -a "$GITHUB_OUTPUT"
+          v="${{ inputs.variants }}"
+          if [ -z "$v" ]; then v=$(sed -n 's/^variants=//p' "$OUT/trigger.txt" 2>/dev/null | head -n 1); fi
+          case "${v:-both}" in example) j='["example"]';; growth) j='["growth"]';; *) j='["example", "growth"]';; esac
+          echo "variants=$j" | tee -a "$GITHUB_OUTPUT"
+
+  discover:
+    needs: plan
+    if: contains(fromJSON('["discover", "convert", "all"]'), needs.plan.outputs.part)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PART: ${{ needs.plan.outputs.part }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Clone GenX (pinned)
+        run: |
+          git clone --depth 1 --branch "$GENX_TAG" https://github.com/GenXProject/GenX.jl "$RUNNER_TEMP/genx"
+          head=$(git -C "$RUNNER_TEMP/genx" rev-parse HEAD)
+          echo "GenX HEAD $head"
+          test "$head" = "$GENX_COMMIT"
+          ls -la "$RUNNER_TEMP/genx/example_systems"
+      - name: Discover (file list, settings, small inputs; GenX source lines to the log only)
+        if: env.PART != 'convert'
+        run: |
+          rm -rf "$OUT/source"
+          python scripts/genx_multistage/discover.py "$RUNNER_TEMP/genx" "$OUT" --run-id "$GITHUB_RUN_ID" --sha "$GITHUB_SHA"
+          cat "$OUT/examples.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Convert to cases/genx_3zone_ms
+        if: env.PART != 'discover'
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+          python scripts/convert_genx_multistage.py "$RUNNER_TEMP/genx"
+          python scripts/convert_genx_multistage.py "$RUNNER_TEMP/genx" --variant growth      # assumed stage growth and cost paths (reported)
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: genx-multistage-inputs
+          path: |
+            ${{ runner.temp }}/genx/example_systems/*multistage*
+            ${{ runner.temp }}/genx/src/multi_stage
+          retention-days: 30
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          if [ -d cases/genx_3zone_ms ]; then git add cases/genx_3zone_ms cases/genx_3zone_ms_myopic; fi
+          if [ -d cases/genx_3zone_ms_growth ]; then git add cases/genx_3zone_ms_growth cases/genx_3zone_ms_growth_myopic; fi
+          git commit -m "genx-multistage: $PART from GenX $GENX_TAG (workflow run $GITHUB_RUN_ID)" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1
+
+  run:
+    needs: [plan, discover]
+    if: always() && (needs.plan.outputs.part == 'run' || (needs.plan.outputs.part == 'all' && needs.discover.result == 'success'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [myopic, perfect]
+        variant: ${{ fromJSON(needs.plan.outputs.variants) }}       # growth = the example + assumed stage load growth and investment-cost paths (reported)
+    env:
+      MODE: ${{ matrix.mode }}
+      VARIANT: ${{ matrix.variant }}
+      CASE: ${{ matrix.variant == 'growth' && 'cases/genx_3zone_ms_growth' || 'cases/genx_3zone_ms' }}
+      CAN_RETIRE: ${{ needs.plan.outputs.can_retire }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: "${{ github.ref_name }}" }     # branch tip: includes the case the convert part has just committed
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install capex
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Clone GenX (pinned)
+        run: |
+          git clone --depth 1 --branch "$GENX_TAG" https://github.com/GenXProject/GenX.jl "$RUNNER_TEMP/genx"
+          test "$(git -C "$RUNNER_TEMP/genx" rev-parse HEAD)" = "$GENX_COMMIT"
+      - uses: julia-actions/setup-julia@v2
+        with: { version: "1.10" }
+      - uses: julia-actions/cache@v2
+      - name: Instantiate GenX environment
+        run: |
+          julia --project="$RUNNER_TEMP/genx" -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); Pkg.status()'
+      - name: Our side (listed only; skipped while the case needs code that is not built yet)
+        continue-on-error: true
+        run: |
+          case="$CASE"; [ "$MODE" = myopic ] && case="${CASE}_myopic"
+          python -m capex run "$case" --out "$RUNNER_TEMP/ours" | tail -n 25
+      - name: Build the GenX multi-stage case (matched settings, our shared periods)
+        run: |
+          python scripts/genx_multistage/make_genx_ms_case.py "$RUNNER_TEMP/genx" "$RUNNER_TEMP/gxcase" --mode "$MODE" --case "$CASE" --tolerance 1e-4 --can-retire "$CAN_RETIRE"
+      - name: Run GenX multi-stage (HiGHS)
+        shell: bash
+        run: |
+          julia --project="$RUNNER_TEMP/genx" scripts/genx_multistage/run_genx_ms.jl "$RUNNER_TEMP/gxcase" 2>&1 | tee "$RUNNER_TEMP/gxcase/genx_log.txt" | { grep -E "Upper Bound|Lower Bound|Iteration Number|Convergence|Running stage|GenX done|rror|wrapping|dump_duals" || true; } | tail -n 400
+      - name: Summarize into reports/genx-data/multistage/<mode>
+        if: always()
+        run: |
+          [ "$CAN_RETIRE" = 1 ] && MODE_DIR="${MODE}_can_retire" || MODE_DIR="$MODE"
+          [ "$VARIANT" = growth ] && MODE_DIR="growth_${MODE_DIR}"
+          echo "MODE_DIR=$MODE_DIR" >> "$GITHUB_ENV"
+          python scripts/genx_multistage/summarize_ms.py "$RUNNER_TEMP/gxcase" "$OUT/$MODE_DIR" --mode "$MODE" --ours "$RUNNER_TEMP/ours" \
+            --run-id "$GITHUB_RUN_ID" --sha "$GITHUB_SHA"
+          grep -E "Upper Bound|Lower Bound|Iteration Number|Convergence|Running stage|GenX done|rror|wrapping|dump_duals" "$RUNNER_TEMP/gxcase/genx_log.txt" | tail -n 300 > "$OUT/$MODE_DIR/genx_log_tail.txt" 2>/dev/null || true
+          tail -n 60 "$RUNNER_TEMP/gxcase/genx_log.txt" >> "$OUT/$MODE_DIR/genx_log_tail.txt" 2>/dev/null || true
+          cat "$OUT/$MODE_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: genx-multistage-${{ matrix.variant }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/gxcase
+          retention-days: 30
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT/${MODE_DIR:-$MODE}"
+          git commit -m "genx-multistage: GenX $GENX_TAG multi-stage $MODE on ${CASE#cases/} (workflow run $GITHUB_RUN_ID)" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          exit 1

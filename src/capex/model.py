@@ -43,11 +43,53 @@ class Block:
         """Slice of a full-length vector reshaped to this block's shape."""
         return vec[self.offset:self.offset + self.size].reshape(self.shape)
 
+    def at(self, flat: np.ndarray) -> np.ndarray:
+        """Vector positions of row-major positions inside this block's shape."""
+        return self.offset + flat
+
+    def members(self, values: np.ndarray) -> np.ndarray:
+        """A shape-like array as the vector of this block's members, in `frame()` order."""
+        return np.broadcast_to(values, self.shape).ravel()
+
     def frame(self) -> pd.DataFrame:
         """Labelled index table: one row per member, columns = dims."""
         grids = np.indices(self.shape).reshape(len(self.shape), -1)
         cols = {d: np.asarray(ids, dtype=object)[g] for d, ids, g in zip(self.dims, self.ids, grids)}
         return pd.DataFrame({"label": self.name, **cols})
+
+
+@dataclass(frozen=True, eq=False)
+class RaggedBlock(Block):
+    """A block with members only where `present` (an array of the block's shape) is True: the build columns of a foresight
+    window, where a vintage dead before the window has no column (formulation 7.0.11 item 2e). `view` gives a read-only
+    array of the full shape with 0 for absent members."""
+    present: np.ndarray
+
+    @property
+    def size(self) -> int:
+        return int(self.present.sum())
+
+    def at(self, flat: np.ndarray) -> np.ndarray:
+        rank = np.cumsum(self.present.ravel()) - 1
+        if not self.present.ravel()[flat].all():
+            raise IndexError(f"block {self.name}: absent member addressed")
+        return self.offset + rank[flat]
+
+    def idx(self, *ix: np.ndarray) -> np.ndarray:
+        grids = np.broadcast_arrays(*(np.asarray(a, dtype=np.int64) for a in ix))
+        return self.at(np.ravel_multi_index(tuple(grids), self.shape))
+
+    def view(self, vec: np.ndarray) -> np.ndarray:
+        out = np.zeros(self.shape, dtype=vec.dtype)
+        out[self.present] = vec[self.offset:self.offset + self.size]
+        out.flags.writeable = False
+        return out
+
+    def members(self, values: np.ndarray) -> np.ndarray:
+        return np.broadcast_to(values, self.shape)[self.present]
+
+    def frame(self) -> pd.DataFrame:
+        return super().frame()[self.present.ravel()].reset_index(drop=True)
 
 
 @dataclass(frozen=True)
@@ -122,8 +164,10 @@ class _Layout:
         self.blocks: dict[str, Block] = {}
         self.size = 0
 
-    def add(self, name: str, dims: tuple[str, ...], ids: tuple[tuple, ...]) -> Block:
-        block = Block(name, dims, ids, self.size)
+    def add(self, name: str, dims: tuple[str, ...], ids: tuple[tuple, ...], present: np.ndarray | None = None) -> Block:
+        """`present` (default: every member) marks the members of a ragged block."""
+        whole = present is None or bool(present.all())
+        block = Block(name, dims, ids, self.size) if whole else RaggedBlock(name, dims, ids, self.size, present)
         self.blocks[name] = block
         self.size += block.size
         return block

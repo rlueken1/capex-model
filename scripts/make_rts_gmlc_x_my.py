@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write cases/rts_gmlc_x_my, _my_prm, _my_collapse (G7-7a; gate-7.md section 4 C7-1) from cases/rts_gmlc_x.
+"""Write cases/rts_gmlc_x_my, _my_prm, _my_collapse (G7-7a; gate-7.md section 4 C7-1) from cases/rts_gmlc_x, and
+_my_prm_flatelcc (Gate 8 review sensitivity: _my_prm with class ELCC, IRM and pool factor held at 2030 values).
 
 Deterministic. All new values are method=assumed (or derived for the peak); basis per row. No network use.
 """
@@ -44,6 +45,7 @@ CLASS_OF_TECH = {"nuclear": "nuclear", "coal": "coal", "gas_cc": "gas_cc", "gas_
                  "ldes_100h": "storage_10h"}
 # (IRM, pool-wide accredited UCAP factor): 2025 <- DY 2025/26 IRM and 2026/27 factor; 2030+ <- DY 2027/28 / 2028/29.
 REQ = {2025: (0.178, 0.7699), 2030: (0.20, 0.772), 2035: (0.20, 0.772), 2040: (0.20, 0.772)}
+HOLD = 2030  # flatelcc sensitivity: the year whose accreditation values are used in every model year
 
 F702 = ("F7-0-2 BANNER: no age retirement. RTS-GMLC has no commissioning years, so existing capacity is held at its "
         "base-year value in every model year (assumed; gate-7.md F7-0-2)")
@@ -104,6 +106,27 @@ def collapse_table(res: pd.DataFrame, ann: pd.DataFrame, years: list[int]) -> pd
                 "rts_gmlc_x single-year cfix (annuity + FOM) for every vintage; L = n = 1", "assumed", "low")
 
 
+def hold_accreditation(own: dict[str, pd.DataFrame]) -> None:
+    """Sensitivity: elcc_frac, irm_frac and pool_ucap_frac of every model year := the HOLD-year value (in place).
+    Rows whose value changes get their own vintage and basis; unchanged rows keep the _my_prm provenance."""
+    for name, keys, cols in (("elcc", ["class"], ["elcc_frac"]),
+                             ("ra_requirement", ["area"], ["irm_frac", "pool_ucap_frac"])):
+        df = own[name]
+        held = df[df.year == HOLD].set_index(keys[0])
+        for i, row in df.iterrows():
+            changed = [c for c in cols if row[c] != held.loc[row[keys[0]], c]]
+            if not changed:
+                continue
+            what = ", ".join(f"{c} {row[c]:g} -> {held.loc[row[keys[0]], c]:g}" for c in changed)
+            for c in changed:
+                df.loc[i, c] = held.loc[row[keys[0]], c]
+            basis = (f"assumed (sensitivity: held at {HOLD} value): {what} in {row.year}; not a forecast; "
+                     f"{HOLD} basis: {held.loc[row[keys[0]], 'basis']}")
+            if name == "ra_requirement":     # the row also carries the derived peak, which does not change
+                basis = f"peak_mw unchanged from rts_gmlc_x_my_prm (derived). {basis}"
+            df.loc[i, ["vintage", "method", "confidence", "basis"]] = ["G8-review", "assumed", "low", basis]
+
+
 def main() -> None:
     base_manifest = yaml.safe_load((BASE / "case.yaml").read_text())
     base = load_case(BASE)
@@ -116,7 +139,8 @@ def main() -> None:
     zones = list(pd.read_csv(ROOT / "cases/rts_gmlc/zones.csv")["zone_id"])
 
     for case_id, variant in (("rts_gmlc_x_my", "my"), ("rts_gmlc_x_my_prm", "prm"),
-                             ("rts_gmlc_x_my_collapse", "collapse")):
+                             ("rts_gmlc_x_my_collapse", "collapse"),
+                             ("rts_gmlc_x_my_prm_flatelcc", "flatelcc")):
         out = ROOT / "cases" / case_id
         out.mkdir(exist_ok=True)
         flat = variant == "collapse"
@@ -174,7 +198,7 @@ def main() -> None:
                  "assumed; verify: NREL ATB 2024 Moderate shape, recalled, not looked up")
             note("M6", "fuel", "flat real", "assumed (DECISIONS 102(6))")
 
-        if variant == "prm":
+        if variant in ("prm", "flatelcc"):
             r2["elcc_class"] = [CLASS_OF_TECH[t] for t in r2.tech]
             c2 = pd.concat([c2, pd.DataFrame([{
                 "table": "resources", "row_key": "*", "column": "elcc_class", "source_id": SRC, "vintage": "G7-7a",
@@ -201,6 +225,12 @@ def main() -> None:
             note("M7", "ra.prm", "IRM 17.8 % (2025), 20 % after; class ELCC in elcc.csv",
                  "assumed; verify: PJM public BRA parameters, docs/drafts/pjm-rpm-notes.md")
 
+        if variant == "flatelcc":
+            hold_accreditation(own)
+            extra_rows[-1]["value"] = "IRM 20 % in every year; class ELCC in elcc.csv (2030 values in every year)"
+            note("M8", "ra accreditation trajectory", f"class ELCC, IRM, pool UCAP factor held at {HOLD} values",
+                 f"assumed (sensitivity: held at {HOLD} value); peak_mw and every other input as rts_gmlc_x_my_prm")
+
         if variant != "my":
             write(r2, out / "resources.csv")
             tables["resources"] = {"file": "resources.csv", "sha256": sha(out / "resources.csv")}
@@ -213,10 +243,12 @@ def main() -> None:
         switches = {"ts.mode": "clustered", "ts.n_periods": 16, "ts.shoulder.k": 4, "ts.shoulder.hours": 100,
                     "my.mode": "multi", "my.years": years, "my.tail_years": 1 if flat else 5,
                     "my.discount_rate": 0.0 if flat else RHO}
-        if variant == "prm":
+        if variant in ("prm", "flatelcc"):
             switches["ra.prm"] = "on"
         what = {"my": "multi-year 2025/30/35 + tail 2040, load +1.5 %/yr, ATB-Moderate-shaped candidate costs, flat fuel",
                 "prm": "rts_gmlc_x_my with the planning reserve margin ra.prm on (PJM-style ELCC and IRM)",
+                "flatelcc": f"sensitivity: rts_gmlc_x_my_prm with class ELCC, IRM and pool UCAP factor held at {HOLD} values "
+                            "in every model year",
                 "collapse": "year-collapse check (growth 0, rho 0, L = n = 1): must equal 4 x rts_gmlc_x at (16, 4)"}[variant]
         manifest = {**base_manifest, "case_id": case_id, "formulation_version": "F-0.8",
                     "description": f"{what}; G7-7a. All trajectories assumed. F7-0-2: no age retirement.",

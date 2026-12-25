@@ -1,0 +1,124 @@
+# G8-10b (DECISIONS 127(1), 137): F7-R-1 re-judged with HiGHS HiPO (`highspy-extras`), a per-case solver option. No model change.
+#   y<N>_hipo: pjm_scale_synth N_y = 1, 2, 4, 6 (generated at run time, all data synthetic) through `capex run` on the case's
+#              own solver options (`solver: hipo`, crossover on). Judged at N_y = 4: solve <= 30 min with every health check and
+#              C1-C9 (the G8-10 judge's `stress_row`, unchanged). y4_hipo_rep is a second sample on another runner.
+#   y<N>_ipx:  the same case at N_y = 1, 2 with `--option solver=ipx` (what `solver: ipm` ran before the extras): control for
+#              the verifier's builds / prices / C1-C9 comparison.
+# Each job prints `G810B_SUMMARY <json>` and `G810B_COMPARE <json>` (scripts/g8/g810b_summary.py) and uploads the run folder
+# without its bulk tables (zone_hourly.csv gzipped). Job `compare` then runs the verifier's scripts/g8/g810b_compare.py on
+# those files: HiPO against IPX at N_y = 1, 2 and the single-run F7-R-1 check on every run. Nothing is committed from
+# Actions; the summaries are copied to reports/gate8-data/g810b/.
+name: gate8-g810b
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gate-8]
+    paths: [".github/workflows/gate8-g810b.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  solve:
+    name: y${{ matrix.years }}_${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { years: 1, name: hipo, opts: "" }
+          - { years: 2, name: hipo, opts: "" }
+          - { years: 4, name: hipo, opts: "" }
+          - { years: 4, name: hipo_rep, opts: "" }
+          - { years: 6, name: hipo, opts: "" }
+          - { years: 1, name: ipx, opts: "--option solver=ipx" }
+          - { years: 2, name: ipx, opts: "--option solver=ipx" }
+    env:
+      JOB: y${{ matrix.years }}_${{ matrix.name }}
+      CASE: pjm_scale_synth_y${{ matrix.years }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+          python -m pip list | grep -i highs
+          python scripts/g8/g810b_alias.py
+      - name: Generate the case and size the LP (no solve)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/$JOB"
+          python scripts/gen_pjm_scale_synth.py --years ${{ matrix.years }} --out "cases/$CASE"
+          grep -A3 '^solver:' "cases/$CASE/case.yaml"
+          python scripts/g7/g710b_judge.py size "cases/$CASE" "$RUNNER_TEMP/out/$JOB/size.json"
+          python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/$JOB/machine.json"
+          cat "$RUNNER_TEMP/out/$JOB/machine.json"; echo; nproc; free -g
+      - name: Solve
+        continue-on-error: true
+        run: |
+          o="$RUNNER_TEMP/out/$JOB"
+          nohup bash -c 'while sleep 10; do for p in $(pgrep -f "[c]apex run"); do grep VmHWM /proc/$p/status; done; done' \
+            >> "$o/rss.txt" 2>/dev/null &
+          status=0
+          timeout -k 60 170m python scripts/gate5b_run.py run "$CASE" --label "$JOB" --out "$o" ${{ matrix.opts }} || status=$?
+          echo "exit $status (124 = time-out at 170 min)"
+          tail -n 40 "$o/$JOB.log" || true
+          exit "$status"
+      - name: Summary and F7-R-1 row
+        run: |
+          o="$RUNNER_TEMP/out/$JOB"
+          python scripts/g8/g810b_summary.py "$o"
+          python - "$o/summary.json" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          s = json.load(open(sys.argv[1]))
+          row = s["f7r1_row"]
+          print(f"### {s['job']}: solve {s['solve_time_s']:.1f} s, wall {s['wall_s']:.1f} s, Z {s['z_total_usd_yr']!r}, "
+                f"health {s['health']} {s['health_counts']}, C1-C9 rows {row['C1-C9 rows']}, peak {row['peak GiB']} GiB, "
+                f"solve <= 30 min with health and C1-C9: {row['verdict']}")
+          PY
+      - name: Drop the bulk tables
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/out/$JOB/$JOB" || exit 0
+          gzip -9 zone_hourly.csv || true
+          rm -f dispatch.csv duals_raw.csv reduced_costs.csv storage.csv flows.csv curtailment.csv binding.csv binding_bounds.csv
+          du -sh . ; ls -la
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g810b-${{ env.JOB }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  compare:
+    needs: solve
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: g810b-*
+          path: ${{ runner.temp }}/runs
+          merge-multiple: true
+      - name: Verifier compare (HiPO vs IPX at N_y = 1, 2) and single-run F7-R-1
+        run: |
+          r="$RUNNER_TEMP/runs"; status=0
+          { echo "# G8-10b verifier compare (run $GITHUB_RUN_ID)"; echo
+            for n in 1 2; do
+              python3 scripts/g8/g810b_compare.py "$r/y${n}_hipo/compare.json" "$r/y${n}_ipx/compare.json" || status=1; echo
+            done
+            echo "## F7-R-1 single-run check"; echo
+            for f in "$r"/y*/compare.json; do python3 scripts/g8/g810b_compare.py --single "$f" || status=1; done
+          } > "$RUNNER_TEMP/compare.md"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/compare.md"
+          echo "G810B_COMPARE_EXIT $status"
+          exit "$status"

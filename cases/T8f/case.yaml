@@ -1,0 +1,62 @@
+case_id: T8f
+description: 'T8f per-year weights: a 150 MW peak moves from block 40 (2025) to block
+  90 (2026) (formulation 10, T8)'
+schema_version: S-0.1
+formulation_version: F-0.9
+base_dollar_year: 2024
+model_year: 2024
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  ts.mode: clustered
+  ts.n_periods: 2
+  ts.shoulder.k: 0
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2026
+  my.tail_years: 1
+  my.discount_rate: 0.0
+  my.ts: per_year
+tables:
+  periods:
+    file: periods.csv
+    sha256: 3555a09201c6b32e2b901c384868f209090da9015248c388816fbd5f6b0ee413
+  zones:
+    file: zones.csv
+    sha256: 60082c9f24337eeeb598cdfd55572cae8f4d7f6cbb3f6a3500c0395fbe8538c0
+  load:
+    file: load.csv
+    sha256: 3576a32de6511b880b979d157c99fb02261b29afb146fae7ca7b58de9e636b21
+  load_meta:
+    file: load_meta.csv
+    sha256: dd54c53ed0f32869498c8dd96a7fe179922c7b52ad5d310bbee294535123ba8b
+  resources:
+    file: resources.csv
+    sha256: 20da6cad014387ff412e8b842287dc31532d1e814d337c413be266fc78ea0484
+  finance:
+    file: finance.csv
+    sha256: 2b082ca347e5526c70327665b1d716af82e58a6eca33f6402bd1710feaf6ad78
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: 2341d52ea9f4fa7cca04eb1f75cdc0d6a98354623698cea6d1f801e95d0eaade
+  load_hourly_by_year:
+    file: load_hourly_by_year.csv.gz
+    sha256: 6e4724f39817a9fe2be6fc7468804bea6b70f78c46383b2848b295d1feb9ea35
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: be6978fd70cc2673f274d6037a1646226c397c5bd922351d7884ac7ad6be4876
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv

@@ -1,0 +1,68 @@
+wrapping GenX.write_outputs(Model, AbstractString, Dict, Dict)
+Running stage 1...
+P-D objective error :  0.0000000000e+00
+Running stage 2...
+P-D objective error :  1.8447990277e-16
+Running stage 3...
+P-D objective error :  5.8220460998e-17
+GenX done in 20.5 s
+0.002586742
+Time elapsed for writing storage is
+0.013977642
+Time elapsed for writing curtailment is
+0.017234412
+Time elapsed for writing nse is
+0.016181841
+Time elapsed for writing power balance is
+0.034537536
+Time elapsed for writing transmission flows is
+0.004025844
+Time elapsed for writing transmission losses is
+0.013457626
+Time elapsed for writing emissions is
+0.020025096
+Time elapsed for writing reliability is
+0.004592059
+Time elapsed for writing storage duals is
+0.008071667
+Time elapsed for writing fuel consumption is
+0.020243958
+Time elapsed for writing co2 is
+0.018770787
+Wrote outputs to /home/runner/work/_temp/gxcase/results/results_p2
+Time elapsed for writing costs is
+0.01752497
+Time elapsed for writing capacity is
+0.00065139
+Time elapsed for writing power is
+0.030519974
+Time elapsed for writing charge is
+0.01345401
+Time elapsed for writing capacity factor is
+0.002172372
+Time elapsed for writing storage is
+0.012532121
+Time elapsed for writing curtailment is
+0.017795459
+Time elapsed for writing nse is
+0.017531169
+Time elapsed for writing power balance is
+0.019005363
+Time elapsed for writing transmission flows is
+0.003839689
+Time elapsed for writing transmission losses is
+0.012444262
+Time elapsed for writing emissions is
+0.016746744
+Time elapsed for writing reliability is
+0.003547028
+Time elapsed for writing storage duals is
+0.005514007
+Time elapsed for writing fuel consumption is
+0.024867623
+Time elapsed for writing co2 is
+0.016850366
+Wrote outputs to /home/runner/work/_temp/gxcase/results/results_p3
+┌ Warning: The cost calculation of the multi-stage GenX is approximate currently, and we will be refining it more in one of the future releases.
+└ @ GenX ~/work/_temp/genx/src/multi_stage/write_multi_stage_costs.jl:54
+GenX done in 20.5 s

@@ -800,3 +800,30 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-24 12:44 UTC (scheduled) skipped: nothing claimable. STATUS AWAITING_OWNER_REVIEW; P33 claimed then released — C7-2 run 51566029986
   still in progress (job y6_ipm running since 10:30Z, cap 340 min; judge job not started), so no judge log to read; P34 needs P33. No tests run.
 - 2026-12-24 14:17 UTC (owner live reply in the burst session) Gate 7 approved "pass with findings" (DECISIONS 120); merged `gate-7` into `main`; opened `gate-8` (next G8-0 criteria draft, Opus). No tests changed.
+- 2026-12-24 18:47 UTC (scheduled) G8-0 formulation lead (Opus, main session, no subagent) on `gate-8`: `docs/gates/gate-8.md` drafted
+  (foresight myopic/rolling, per_year periods, perpetuity fix, C8-1/C8-2 RTS runs vs X0^my, GenX multi-stage, carries F7-R-1..4 + C7-P; toys
+  T8b–g closed forms; F8-0-1..5). DECISIONS 121. **STATUS: AWAITING_OWNER_REVIEW** (15 yes/no questions, §12). No tests run (docs only).
+  Owner: approve Gate 8 criteria.
+- 2026-12-24 19:03 UTC (owner live reply) Gate 8 criteria approved "Approve" (DECISIONS 122, yes to all 15); gate-8.md frozen; G8-1..G8-12 in PLAN, P34 dropped; STATUS IN_PROGRESS. No tests changed.
+- 2026-12-25 00:43 UTC (scheduled) skipped: nothing claimable. G8-6, G8-8, G8-9, G8-2a and prep P35 all under live burst claims (23:55Z, 47 min, commits up to 00:17Z); G8-11/12 wait on earlier items (strict order). No tests run.
+- 2026-12-25 01:13–01:40 UTC (owner live in the scheduled session: "keep going hard") G8-11 formulation lead (Fable) + 3 Opus subagents (one per block, read-only) on `gate-8`:
+  `reports/gate-8-spec-trace.md` — 152 clauses, 126 MATCH, 8 MISMATCH, 14 GAP; LP matches F-0.9; no evidence number moves (DECISIONS 138).
+  Tests: g8_3 + g8_4f 156 pass, g8_5 + g8_7 60 pass (no code change). New item G8-11-fix1 before G8-12. Prep CI red: `prep` lacks the gate-branch
+  golden-compare fix (DECISIONS 88), float last-digit noise in `test_g4_pjm5_golden`; not changed (sync `prep` from the gate branch is a coordinator/owner call).
+- 2026-12-25 01:27–01:50 UTC (owner live) G8-11-fix1 builder (Fable main + 2 Sonnet builder subagents) + verifier subagent (Sonnet, from the spec) on `gate-8`:
+  F-0.9 amendment 2 §7.0.16 (stop threshold, chain top-level files, `my.regret_runs`, storage stranded netting, ranking, perpetuity undiscounted
+  blank, `load.csv` validation, `ts.shoulder_short`); DECISIONS 139. Verifier tests 18 pass (14 failed pre-fix); fast tier 2179 passed / 0 failed /
+  29 xfailed. New item G8-11-fix2 (judge reads pf/eval health; gap regression tests). Owner: nothing blocking.
+  (Correction: the G8-11 line above ran 01:13–01:26 UTC.)
+- 2026-12-25 01:52–01:59 UTC (owner live) G8-11-fix2 verifier subagent (Sonnet) on `gate-8`: C8-1 judge J11 (PF/eval LP health, `my.regret_runs`);
+  judge-only run 51704985099 re-judged the C8-1 artifacts: J11 PASS on 4/4 RTS chains, overall PASS (DECISIONS 140). 7 new tests pass. Left: G8-11-fix3 (test gaps).
+- 2026-12-25 02:00–02:05 UTC (owner live) G8-11-fix3 two verifier subagents (Sonnet) on `gate-8`, tests only: perpetuity × PRM/storage/FOM/n≠L and per_year with a
+  VRE fleet that changes by year — all pass, no code finding. Open test gaps listed on the PLAN line for the G8-12 review.
+- 2026-12-25 02:23–02:40 UTC (owner live) G8-11-fix4 verifier subagent (Sonnet), tests only: per_year wrong-fleet mutant (caught), fail sides of g1(iv)/g2/g3, storage stranded rent — 20 pass.
+  The tests exposed a wrong sentence in §7.0.16 item 4 (`valid` is the fingerprint flag, not a health summary); wording corrected, no code change.
+- 2026-12-25 02:23–02:59 UTC (owner live) G8-12 PM (Fable) + markets and consulting reviewers (Opus) + rigor audit, data lead, builder, 2 verifiers (Sonnet) on `gate-8`:
+  `reports/gate-8-review.md` (pass with findings, 14 decisions), `reports/gate-8-evidence.md` A–G, flat-ELCC sensitivity case, judge J12, export fixes; DECISIONS 141.
+  **STATUS: AWAITING_OWNER_REVIEW.** Tests: targeted files pass (56 + 20); full fast tier last run after fix1 (2179 pass). Owner: gate review decision list.
+- 2026-12-25 03:16 UTC (owner live reply "pass") Gate 8 approved as pass with findings (DECISIONS 145, yes to all 14). Stale burst claims G8-8 part B, G8-4f, G8-10b closed
+  from their committed work (DECISIONS 142–144). Fast tier 2220 passed / 0 failed on `0fa2ab5`. Merge to main follows once CI is green on the head.
+- 2026-12-25 03:31 UTC (owner live) CI green on `2fcd2c5`; `gate-8` merged into `main` on the owner's "pass" (DECISIONS 145(9)); `gate-9` opened from `gate-8`.

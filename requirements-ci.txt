@@ -2,6 +2,7 @@
 # Python 3.12. Install:  pip install -r requirements-ci.txt && pip install -e . --no-deps
 # Exact == pins for every direct and transitive runtime + test dependency.
 highspy==1.16.0
+highspy-extras==1.16.0    # HiPO (solver: hipo) for highspy; Apache-2.0 AND BSD-3-Clause, no dependencies (DECISIONS 137)
 iniconfig==2.3.1
 numpy==2.5.3
 packaging==26.4

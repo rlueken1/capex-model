@@ -28,12 +28,12 @@ def _rel(value: np.ndarray, expected: np.ndarray) -> float:
 def weights(sv: Solved, own: Recomputed) -> dict:
     """(a) sum w = D/3 (window rule: <=) and the `use` objective coefficient = omega_y w_p VOLL."""
     case = sv.case
-    total, target = float(np.sum(case.w)), days_in_year(case.model_year) / 3
-    window = case.ts is None and total < target and bool((case.w == 1.0).all())
-    identity = 0.0 if window else abs(total - target) / target
+    w, target = np.stack([c.w for c in case.my.cases]), days_in_year(case.model_year) / 3      # w_{y,p} (7.0.12 item 3)
+    window = case.ts is None and bool((w.sum(axis=1) < target).all()) and bool((w == 1.0).all())
+    identity = 0.0 if window else float(np.abs(w.sum(axis=1) - target).max()) / target
     block = sv.lp.cols["use"]
     used = block.view(sv.lp.c * sv.lp.col_scale) / (sv.lp.scaling.k_c * sv.lp.scaling.s_obj)
-    expected = (own.omega[:, None] * case.w[None, :])[None, :, :, None] * case.voll
+    expected = (own.omega[:, None] * w)[None, :, :, None] * case.voll
     worst = max(identity, _rel(used, np.broadcast_to(expected, used.shape)))
     return report._check("my.weights", "my", worst, TOL_WEIGHT, "sum w = D/3 and use coefficient = omega w VOLL")
 
@@ -46,9 +46,10 @@ def omega(sv: Solved, own: Recomputed, builds: pd.DataFrame) -> dict:
     for name in BUILD_BLOCKS:
         b, family = my.builds[name], own.families[name]
         for i in np.flatnonzero(b.candidate):
-            used = table.loc[(name, b.ids[i])].loc[list(my.cfg.years)]
-            worst = max(worst, _rel(used["pva"].to_numpy(float), family.pva[i]),
-                        _rel(used["omega_life"].to_numpy(float), family.omega_life[i]))
+            here = b.present[i]
+            used = table.loc[(name, b.ids[i])].loc[list(np.asarray(my.vintages)[here])]
+            worst = max(worst, _rel(used["pva"].to_numpy(float), family.pva[i, here]),
+                        _rel(used["omega_life"].to_numpy(float), family.omega_life[i, here]))
     return report._check("my.omega", "my", worst, TOL_OMEGA, "omega, PVA, Omega vs closed form, relative")
 
 
@@ -65,7 +66,9 @@ def capacity(sv: Solved, builds: pd.DataFrame, table: pd.DataFrame) -> dict:
         for i, rid in enumerate(b.ids):
             expected = existing.loc[rid].loc[years]["e0_mwh" if name == "xE" else "k0_mw"].to_numpy(float)
             if b.candidate[i]:
-                expected = expected + x.loc[(name, rid)].loc[years].to_numpy(float) @ survival[i]
+                here = b.present[i]
+                built = x.loc[(name, rid)].loc[list(np.asarray(my.vintages)[here])].to_numpy(float)
+                expected = expected + built @ survival[i, here]
             worst = max(worst, float(np.abs(totals.loc[(name, rid)].loc[years].to_numpy(float) - expected).max()))
             if b.candidate[i] and CAP_BLOCKS[name] in sv.lp.cols:
                 column = sv.var(CAP_BLOCKS[name])[int(b.candidate[:i].sum())]
@@ -79,7 +82,8 @@ def _identity_gap(sv: Solved, own: Recomputed, rent: Rents) -> float:
         return 0.0
     builds = sv.case.my.builds
     pv_rent = np.concatenate([(own.omega * rent.by_year[n])[builds[n].candidate] for n in BUILD_BLOCKS])
-    cost = np.concatenate([own.families[n].cost[builds[n].candidate] for n in BUILD_BLOCKS])
+    own_vintage = sv.case.my.year_pos
+    cost = np.concatenate([own.families[n].cost[builds[n].candidate][:, own_vintage] for n in BUILD_BLOCKS])
     return float((np.abs(-sv.row_dual("cap_acc") - pv_rent) / np.maximum(np.abs(cost), 1.0)).max(initial=0.0))
 
 
@@ -91,9 +95,9 @@ def zero_profit(sv: Solved, own: Recomputed, rent: Rents, builds: pd.DataFrame) 
     for name in BUILD_BLOCKS:
         b, cost = my.builds[name], own.families[name].cost
         for i in np.flatnonzero(b.candidate):
-            for j, v in enumerate(my.cfg.years):
-                if b.xmax[i, j] <= sv.case.tolerances.tol_q_abs_mw:
-                    continue
+            for j, v in enumerate(my.vintages):
+                if b.fixed[i, j] or not b.present[i, j] or b.xmax[i, j] <= sv.case.tolerances.tol_q_abs_mw:
+                    continue                       # a fixed column has both bounds active: no condition (7.0.11 item 7)
                 diff = float(rent.effective[name][i, j] - cost[i, j])
                 side = status[(name, b.ids[i], v)]
                 gap = abs(diff) if side == "interior" else max(diff if side == "at_zero" else -diff, 0.0)

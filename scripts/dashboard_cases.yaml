@@ -13,16 +13,34 @@ skip: [raw,                   # raw source data, not a case
        rts_gmlc_x_rep4,        # 12 zones, 595k x 599k LP at X(12); about 4.7x rep2 (128 s) in size, expected > 10 min (rep2 128 s)
        rts_gmlc_x_rep7,        # 21 zones, 1.04M x 1.05M LP at X(12); expected > 20 min
        rts_gmlc_x_tr8,         # 350k x 328k LP at X(12); solved in 675 s on the 2-core box (tr4 178 s), over the ~5 min per-case allowance
-       # G7-7a RTS multi-year cases: 4 model years x X(16), several minutes each; full runs are Actions-only (G7-8):
-       rts_gmlc_x_my,
-       rts_gmlc_x_my_prm,
+       # G7-7a RTS multi-year collapse check (4 model years x X(16)); full runs are Actions-only (G7-8):
        rts_gmlc_x_my_collapse,
+       # Gate 8 review sensitivity (rts_gmlc_x_my_prm with ELCC/IRM/pool factor held at 2030 values): same size as _my_prm:
+       rts_gmlc_x_my_prm_flatelcc,
        # G7-10a: reduced-zone fallback of rts_gmlc_x_lcstor (D7-4), judged on Actions only; not a model result of its own:
        rts_gmlc_x_lcstor_1z,
        # T7p_c errors by design (prm.precheck DataError):
        T7p_c]
 
+# Text added to the regret finding of a case whose own regret is not on the basis its gate judges (the run's regret.csv
+# uses the case's cost table; the judged figure needs a cross-evaluation on another case, which the export does not do).
+regret_basis:
+  genx_3zone_ms_myopic: >-
+    This case uses GenX's myopic annual-cost table (Inv + FOM, charged over the capital recovery period only). The judged
+    regret values the same kind of builds on GenX's DDP (perfect-foresight) cost table and is 0.57 M$ (0.0008%);
+    see gate-8 evidence E.
+  genx_3zone_ms_growth_myopic: >-
+    This case uses GenX's myopic annual-cost table (Inv + FOM, charged over the capital recovery period only). The judged
+    regret values the same builds on GenX's DDP (perfect-foresight) cost table and is 394.6 M$ (0.48%);
+    see gate-8 evidence E.
+
 overrides:
+  rts_gmlc_x_my:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: 4 model years; the committed 16 periods take about 7 min to solve, the tab shows 12 representative 3-day periods (about 3 min)
+  rts_gmlc_x_my_prm:
+    switches: {ts.mode: clustered, ts.n_periods: 12}
+    why: 4 model years with ra.prm; the tab shows 12 representative 3-day periods instead of the committed 16 (same as rts_gmlc_x_my)
   rts_gmlc_x:
     switches: {ts.mode: clustered, ts.n_periods: 12}
     why: full-year 122x72h build run takes ~20 min; the tab shows the Gate 5 default (12 representative 3-day periods)

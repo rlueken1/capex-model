@@ -1,0 +1,185 @@
+# G8-8 part A (verifier): C8-1 foresight runs, docs/gates/gate-8.md section 5 (C8-1), section 2 (checks), section 8 (memory).
+#   rts:   rts_gmlc_x_my and rts_gmlc_x_my_prm (Gate 7 cases, unchanged) in `perfect` (case as is), `myopic`, `rolling` k = 2.
+#          The foresight switches are overridden at run time by scripts/g8/c81_run.py (gate5b_run.py + F-0.9 staging).
+#   synth: pjm_scale_synth N_y = 4 (generated at run time, synthetic) `myopic` and `rolling` k = 2 with `my.regret: off`
+#          (timing only, F7-R-1 companion, DECISIONS 127(1); not a regret result, not a substitute for the monolithic bar).
+#   judge: scripts/g8/c81_judge.py (read-only) prints the verdict tables to the job log and step summary, and the tables as
+#          `C81B64` lines (the work session can read job logs but cannot download artifacts, DECISIONS 91).
+# Nothing is committed from Actions. Triggers: workflow_dispatch once this file is on `main`; until then a push to gate-8
+# that touches this file or reports/gate8-data/c81/trigger.txt. trigger.txt holds `solve`, or `judge <run_id>` to judge the
+# stored artifacts of an earlier run again without solving.
+name: gate8-c81
+
+on:
+  workflow_dispatch:
+    inputs:
+      judge_run: { description: "judge only: run id with g88-c81-* artifacts (empty = solve)", default: "" }
+  push:
+    branches: [gate-8]
+    paths: [".github/workflows/gate8-c81.yml", "reports/gate8-data/c81/trigger.txt"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.p.outputs.mode }}
+      run: ${{ steps.p.outputs.run }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: p
+        env:
+          JUDGE_RUN: ${{ inputs.judge_run }}
+        run: |
+          read -r mode run < reports/gate8-data/c81/trigger.txt || true
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [ -n "$JUDGE_RUN" ]; then mode=judge; run="$JUDGE_RUN"; else mode=solve; run=""; fi
+          fi
+          if [ "$mode" != judge ]; then mode=solve; run="$GITHUB_RUN_ID"; fi
+          case "$run" in ''|*[!0-9]*) echo "bad run id"; exit 1;; esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"; echo "run=$run" >> "$GITHUB_OUTPUT"; echo "$mode $run"
+
+  rts:
+    name: rts_${{ matrix.name }}_${{ matrix.mode }}
+    needs: plan
+    if: needs.plan.outputs.mode == 'solve'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: my,  case: rts_gmlc_x_my,     mode: perfect,  args: "" }
+          - { name: my,  case: rts_gmlc_x_my,     mode: myopic,   args: "--switch my.foresight=myopic" }
+          - { name: my,  case: rts_gmlc_x_my,     mode: rolling2, args: "--switch my.foresight=rolling --switch my.foresight_window=2" }
+          - { name: prm, case: rts_gmlc_x_my_prm, mode: perfect,  args: "" }
+          - { name: prm, case: rts_gmlc_x_my_prm, mode: myopic,   args: "--switch my.foresight=myopic" }
+          - { name: prm, case: rts_gmlc_x_my_prm, mode: rolling2, args: "--switch my.foresight=rolling --switch my.foresight_window=2" }
+    env:
+      LABEL: c81.${{ matrix.name }}.${{ matrix.mode }}
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - name: Solve
+        run: |
+          o="$RUNNER_TEMP/out"; mkdir -p "$o"
+          python scripts/gate5b_run.py machine --out "$o/machine.$LABEL.json"; cat "$o/machine.$LABEL.json"; echo; nproc; free -g
+          status=0
+          python scripts/g8/c81_run.py run "${{ matrix.case }}" --label "$LABEL" --out "$o" ${{ matrix.args }} || status=$?
+          tail -n 80 "$o/$LABEL.log" || true
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g88-c81-rts-${{ matrix.name }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  synth:
+    name: synth_y4_${{ matrix.mode }}
+    needs: plan
+    if: needs.plan.outputs.mode == 'solve'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mode: myopic,   args: "--switch my.foresight=myopic --switch my.regret=off" }
+          - { mode: rolling2, args: "--switch my.foresight=rolling --switch my.foresight_window=2 --switch my.regret=off" }
+    env:
+      LABEL: c81.synth.${{ matrix.mode }}
+      CASE: pjm_scale_synth_y4
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: Generate the case (synthetic, N_y = 4)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python scripts/gen_pjm_scale_synth.py --years 4 --out "cases/$CASE"
+          python scripts/gate5b_run.py machine --out "$RUNNER_TEMP/out/machine.$LABEL.json"; cat "$RUNNER_TEMP/out/machine.$LABEL.json"; echo; nproc; free -g
+      - name: Solve (case solver options; my.regret off = windows only)
+        run: |
+          o="$RUNNER_TEMP/out"
+          nohup bash -c 'while sleep 10; do for p in $(pgrep -f "[c]apex run"); do grep VmHWM /proc/$p/status; done; done' \
+            >> "$o/rss.$LABEL.txt" 2>/dev/null &
+          status=0
+          timeout -k 60 330m python scripts/g8/c81_run.py run "$CASE" --label "$LABEL" --out "$o" ${{ matrix.args }} || status=$?
+          echo "exit $status (124 = time-out at 330 min)"
+          if [ -d "$o/$LABEL" ]; then python scripts/g8/c81_run.py slim "$o/$LABEL"; fi
+          sort -k2 -n "$o/rss.$LABEL.txt" | tail -n 1 || true
+          tail -n 80 "$o/$LABEL.log" || true
+          exit "$status"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g88-c81-synth-${{ matrix.mode }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  judge:
+    name: judge_${{ matrix.part }}
+    needs: [plan, rts, synth]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rts, synth]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: gate-8            # the judge is read-only; a judge-only run picks up a fixed script
+      - *python
+      - *install
+      - name: Judge C8-1
+        shell: bash        # -o pipefail: a judge FAIL or crash fails the job, not hidden by tee
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_RUN: ${{ needs.plan.outputs.run }}
+        run: |
+          gh run download "$SRC_RUN" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/a" -p "g88-c81-${{ matrix.part }}-*"
+          python scripts/g8/c81_judge.py "$RUNNER_TEMP/a" --part "${{ matrix.part }}" --emit | tee "$RUNNER_TEMP/c81.md"
+      - name: Summary
+        if: always()
+        run: grep -v '^C81B64' "$RUNNER_TEMP/c81.md" | head -c 900000 >> "$GITHUB_STEP_SUMMARY" || true
+
+  judge_rts_early:
+    # the RTS verdict does not wait for the long synthetic timing jobs
+    needs: [plan, rts]
+    if: ${{ !cancelled() && needs.plan.outputs.mode == 'solve' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: gate-8
+      - *python
+      - *install
+      - name: Judge C8-1 (RTS runs)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/a" -p "g88-c81-rts-*"
+          python scripts/g8/c81_judge.py "$RUNNER_TEMP/a" --part rts --emit | tee "$RUNNER_TEMP/c81.md"

@@ -3,7 +3,9 @@ For each case root (assemble_roots layout: ROOT/<case>/<tag>) score X<N> against
 (every row `status=baseline`, `ref_source_id` = X0 run_id). A case without X0 (`_lcstor`, C6-1 time-out) is scored without a
 reference (`ref_*` empty, reported in the summary). Rows are never overwritten: `history.csv` gets a run's rows only if its
 run_id is not there yet. Read-only on run folders; runs inside Actions (gate5b-summary.yml), where the artifacts are reachable.
-Usage: python -I scripts/gate5b/g6_baselines.py ROOTS_DIR DEST_DIR --n 16 CASE [CASE ...]"""
+G8-1 (F7-R-4): `--gate 8 --label TEXT` writes the refreshed rows as gate 8 and puts TEXT in the summary title, so the refresh
+is labelled (gate-8.md section 8); the gate 6 rows stay in `history.csv`.
+Usage: python -I scripts/gate5b/g6_baselines.py ROOTS_DIR DEST_DIR --n 16 [--gate 6] [--label TEXT] CASE [CASE ...]"""
 from __future__ import annotations
 
 import argparse
@@ -18,13 +20,13 @@ sys.path.insert(0, str(REPO / "src"))
 from capex import scoreboard  # noqa: E402
 
 
-def score_case(root: Path, dest: Path, case: str, n: int) -> str:
+def score_case(root: Path, dest: Path, case: str, n: int, gate: str) -> str:
     xn, x0 = root / case / f"X{n}", root / case / "X0"
     if not (xn / "run.json").exists():
         return f"| {case} | X{n} missing | | | | |"
     ref = x0 if (x0 / "zone_hourly.csv").exists() else None
     tmp = dest / "_tmp" / case
-    res = scoreboard.run(xn, tmp, ref, REPO / "cases" / case, gate="6")
+    res = scoreboard.run(xn, tmp, ref, REPO / "cases" / case, gate=gate)
     table: pd.DataFrame = res["rows"]
     run_id = str(table["run_id"].iloc[0])
     out = dest / run_id
@@ -48,15 +50,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("roots", type=Path)
     p.add_argument("dest", type=Path)
     p.add_argument("--n", type=int, default=16)
+    p.add_argument("--gate", default="6")
+    p.add_argument("--label", default="")
     p.add_argument("cases", nargs="+")
     a = p.parse_args(argv)
     a.dest.mkdir(parents=True, exist_ok=True)
-    lines = [f"# X-family scoreboard baselines, gate 6, X({a.n}) vs X0 (shoulder k from the roots)", "",
+    title = f"# X-family scoreboard baselines, gate {a.gate}, X({a.n}) vs X0 (shoulder k from the roots)"
+    lines = [title + (f" — {a.label}" if a.label else ""), "",
              "| case | run_id | rows | status | ref_source_id (X0) | M1.4 system (trimmed W1/mean vs X0) |", "|---|---|---|---|---|---|"]
     rc = 0
     for case in a.cases:
         try:
-            lines.append(score_case(a.roots, a.dest, case, a.n))
+            lines.append(score_case(a.roots, a.dest, case, a.n, a.gate))
         except Exception as exc:  # report, keep going
             rc = 1
             lines.append(f"| {case} | ERROR {type(exc).__name__}: {exc} | | | | |")

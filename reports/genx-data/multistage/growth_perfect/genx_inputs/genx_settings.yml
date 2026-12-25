@@ -1,0 +1,16 @@
+NetworkExpansion: 0
+Trans_Loss_Segments: 1
+EnergyShareRequirement: 0
+CapacityReserveMargin: 0
+CO2Cap: 0
+StorageLosses: 1
+MinCapReq: 0
+MaxCapReq: 0
+OperationalReserves: 0
+ParameterScale: 1
+WriteShadowPrices: 1
+UCommit: 0
+TimeDomainReduction: 0
+OutputFullTimeSeries: 0
+WriteOutputs: full
+MultiStage: 1

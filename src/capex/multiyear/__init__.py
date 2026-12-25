@@ -1,4 +1,4 @@
 """`my.*` multi-year expansion with perfect foresight (formulation 7.0)."""
-from .config import SWITCH_KEYS, MyConfig, read_config
+from .config import HOURLY_BY_YEAR, SWITCH_KEYS, MyConfig, check_load_tables, read_config
 
-__all__ = ["SWITCH_KEYS", "MyConfig", "read_config"]
+__all__ = ["HOURLY_BY_YEAR", "SWITCH_KEYS", "MyConfig", "check_load_tables", "read_config"]

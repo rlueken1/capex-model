@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from .audit.solved import Solved
 from .config import Scaling
 from .data import Case, load_case
 from .model import build_lp
-from .solver import Solver, SolverError, make_solver
+from .solver import Solution, Solver, SolverError, make_solver
 
 
 def solve_case(case: Case, scaling: Scaling | None = None, solver: Solver | None = None,
@@ -64,14 +65,22 @@ def _flows(sv: Solved, eco: duals.Economics) -> pd.DataFrame:
         flow_mw=flow.ravel(), congestion_rent_usd_mwh=eco.mu_link.ravel(), at_bound=at_bound.ravel())
 
 
-def _stage_s(sv: Solved, stages: perf.Stages) -> dict:
-    """`stage_s` of hook 15: `solve` is the adapter's solve time; `presolve` and `crossover` only where the HiGHS log reports them."""
-    sol, sec = sv.sol, stages.seconds
-    return {"load": sec.get("load"), "ts": sec.get("ts"), "build": sec.get("build"), "solve": sol.solve_time_s,
-            "presolve": sol.presolve_s, "crossover": sol.crossover_s, "audit": sec.get("audit"), "write": sec.get("write")}
+def _reported_sum(values: list[float | None]) -> float | None:
+    known = [v for v in values if v is not None]
+    return sum(known) if known else None
 
 
-def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Stages | None = None) -> dict:
+def _stage_s(sols: Sequence[Solution], stages: perf.Stages) -> dict:
+    """`stage_s` of hook 15: `solve` is the adapter's solve time; `presolve` and `crossover` only where the HiGHS log
+    reports them. A chain passes the solutions of its decision windows, summed (formulation 7.0.16 item 3)."""
+    sec = stages.seconds
+    return {"load": sec.get("load"), "ts": sec.get("ts"), "build": sec.get("build"),
+            "solve": sum(s.solve_time_s for s in sols), "presolve": _reported_sum([s.presolve_s for s in sols]),
+            "crossover": _reported_sum([s.crossover_s for s in sols]), "audit": sec.get("audit"), "write": sec.get("write")}
+
+
+def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Stages | None = None,
+             sols: Sequence[Solution] | None = None) -> dict:
     c, sol = sv.case, sv.sol
     stages = stages or perf.Stages()
     comps = fp.components
@@ -83,7 +92,7 @@ def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Sta
         "packages": comps["packages"], "seed": c.seed, "timestamp": datetime.now(timezone.utc).isoformat(),
         "solve_time_s": sol.solve_time_s, "rows": sv.lp.n_rows, "cols": sv.lp.n_cols, "nnz": int(sv.lp.a.nnz),
         "status": sol.status, "excluded_links": list(c.excluded_links), "crossover_ran": sol.crossover_ran,
-        "machine": perf.machine(sol.options.get("threads")), "stage_s": _stage_s(sv, stages),
+        "machine": perf.machine(sol.options.get("threads")), "stage_s": _stage_s(sols or [sol], stages),
         "iterations": {"simplex": sol.simplex_iterations, "ipm": sol.ipm_iterations, "crossover": sol.crossover_iterations},
         "stage_rss_mb": stages.rss_mb, "z_total_usd_yr": sv.z_total, "z0_usd_yr": sv.z0, "health": health.status, "scaling": comps["scaling"]}
 
@@ -127,19 +136,23 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
     return tables
 
 
-def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.Stages | None = None) -> Fingerprint:
+def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.Stages | None = None,
+                  fingerprint: Fingerprint | None = None, extra: dict | None = None,
+                  meta_case: Case | None = None, sols: Sequence[Solution] | None = None) -> Fingerprint:
     """Write all output tables (CSV), conditioning.json, run.json, assumptions.md and health_report.md.
-    The `write` stage of `run.json` covers the output tables (run.json cannot time its own write)."""
+    The `write` stage of `run.json` covers the output tables (run.json cannot time its own write). A foresight chain
+    passes its own `fingerprint` and the `extra` keys of `run.json` (formulation 7.0.11 items 9, 11), its whole case
+    for `periods_meta.json` and the window solutions for `stage_s` (formulation 7.0.16 items 2, 3)."""
     stages = stages or perf.Stages()
     out_dir.mkdir(parents=True, exist_ok=True)
     with stages.stage("write"):
         for name, table in output_tables(sv, health).items():
             table.to_csv(out_dir / f"{name}.csv", index=False)
-    fp = fingerprint_of(sv, health)
-    run = run_json(sv, health, fp, stages)
+    fp = fingerprint or fingerprint_of(sv, health)
+    run = run_json(sv, health, fp, stages, sols) | (extra or {})
     (out_dir / "run.json").write_text(json.dumps(run, indent=2, default=str))
     if sv.case.ts is not None:
-        (out_dir / "periods_meta.json").write_text(ts.meta_json(sv.case))
+        (out_dir / "periods_meta.json").write_text(ts.meta_json(meta_case or sv.case))
     (out_dir / "conditioning.json").write_text(json.dumps(
         {"metrics": health.audit.conditioning.metrics, "status": health.audit.conditioning.status}, indent=2, default=str))
     (out_dir / "assumptions.md").write_text(assumptions.assumptions_book(sv.case, run["run_id"], run["fingerprint"]))
@@ -148,11 +161,16 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.
 
 
 def run_case(case_dir: str | Path, out_dir: str | Path) -> tuple[Solved, HealthReport, Fingerprint]:
+    """Load, solve, audit and write one case. Under `my.foresight = myopic | rolling` the run is a chain of window LPs
+    (formulation 7.0.11): the returned solve is the last window's, the health report and the fingerprint are the chain's."""
     stages = perf.Stages()
     with stages.stage("load"):
         case = load_case(case_dir)
     stages.seconds["ts"] = case.ts_seconds
     stages.seconds["load"] -= case.ts_seconds
+    if case.my is not None and case.my.cfg.foresight != "perfect":
+        from .multiyear import chain_io     # imports this module
+        return chain_io.run_foresight(case, Path(out_dir), stages)
     sv = solve_case(case, stages=stages)
     with stages.stage("audit"):
         health = health_report(sv)

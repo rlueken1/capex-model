@@ -22,14 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: y1_ipm, years: 1, cap: 60, opts: "--option solver=ipm --option run_crossover=on --option presolve=on" }
-          - { name: y2_ipm, years: 2, cap: 180, opts: "--option solver=ipm --option run_crossover=on --option presolve=on" }
-          - { name: y4_ipm, years: 4, cap: 300, opts: "--option solver=ipm --option run_crossover=on --option presolve=on" }
-          - { name: y6_ipm, years: 6, cap: 340, opts: "--option solver=ipm --option run_crossover=on --option presolve=on" }
+          - { name: y1_ipm, years: 1, cap: 60, opts: "--option solver=ipx --option run_crossover=on --option presolve=on" }
+          - { name: y2_ipm, years: 2, cap: 180, opts: "--option solver=ipx --option run_crossover=on --option presolve=on" }
+          - { name: y4_ipm, years: 4, cap: 300, opts: "--option solver=ipx --option run_crossover=on --option presolve=on" }
+          - { name: y6_ipm, years: 6, cap: 340, opts: "--option solver=ipx --option run_crossover=on --option presolve=on" }
           - { name: y1_simplex, years: 1, cap: 180, opts: "--option solver=simplex --option presolve=on" }
           - { name: y2_simplex, years: 2, cap: 330, opts: "--option solver=simplex --option presolve=on" }
-          - { name: y1_ipm_nopresolve, years: 1, cap: 120, opts: "--option solver=ipm --option run_crossover=on --option presolve=off" }
-          - { name: y2_ipm_nopresolve, years: 2, cap: 240, opts: "--option solver=ipm --option run_crossover=on --option presolve=off" }
+          - { name: y1_ipm_nopresolve, years: 1, cap: 120, opts: "--option solver=ipx --option run_crossover=on --option presolve=off" }
+          - { name: y2_ipm_nopresolve, years: 2, cap: 240, opts: "--option solver=ipx --option run_crossover=on --option presolve=off" }
     env:
       JOB: ${{ matrix.name }}
       CASE: pjm_scale_synth_y${{ matrix.years }}

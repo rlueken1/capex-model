@@ -1,0 +1,10 @@
+resource_id,year,k0_mw,e0_mwh,source_id,vintage,retrieved,method,basis,confidence
+G,2025,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+G,2026,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+G,2027,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+T,2025,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+T,2026,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+T,2027,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+Nw,2025,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+Nw,2026,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low
+Nw,2027,0,,toy_spec,F-0.9,2026-12-24,assumed,docs/formulation.md section 10 T8; docs/gates/gate-8.md section 2,low

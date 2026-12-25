@@ -1,0 +1,26 @@
+key,genx_file,example_value,matched_value,reason
+UCommit,settings/genx_settings.yml,2,0,no unit commitment (gate-6.md section 4)
+NetworkExpansion,settings/genx_settings.yml,1,0,no transmission expansion
+Trans_Loss_Segments / Line_Loss_Percentage,settings/genx_settings.yml; system/Network.csv,"1 / 0.0123, 0.0197","any / 0, 0",no losses
+CO2Cap,settings/genx_settings.yml,2,0,"no CO2 policy (the example's rate-based cap tightens by stage, CO_2_Max_tons_MWh 1.0 / 0.5 / 0.05 in policies/CO2_cap.csv; dropped, so the stages differ only in demand)"
+MinCapReq,settings/genx_settings.yml,0,0,no min-capacity policy
+EnergyShareRequirement,settings/genx_settings.yml,0,0,no ESR
+CapacityReserveMargin,settings/genx_settings.yml,0,0,no CRM
+OperationalReserves,settings/genx_settings.yml,absent,0,no operating reserves
+TimeDomainReduction,settings/genx_settings.yml,1,0,"GenX reads OUR periods: Rep_Periods 16, Timesteps_per_Rep_Period 72, Sub_Weights = our weights x 72"
+LongDurationStorage / OutputFullTimeSeries,settings/genx_settings.yml,1,off,cyclic storage within each 72-h period
+Demand segments,system/Demand_data.csv,4 segments,"1 segment: Voll 50000, cost fraction 1, max share 1","one NSE segment (G4, G11)"
+Min_Power,resources/Thermal.csv,"0.468, 0.338, 0.474",0,our model has no Pmin without UC (G7)
+Ramp_Up_Percentage / Ramp_Dn_Percentage,resources/Thermal.csv,"0.64, 0.64","1, 1",our model has no ramp limits without UC (G7)
+Fuel prices,system/Fuels_data.csv,"hourly, constant within each day",unchanged (equal to the daily means),daily values (G14)
+Capacity limits / existing,resources/*.csv,"Max_Cap -1, Existing 0, Can_Retire [1]",Can_Retire 0,no endogenous retirement (gate-8.md section 6); in GenX this also switches off lifetime retirement (conventions.md row 5)
+Costs,resources/*.csv,Inv_Cost + Fixed_OM per MW-yr / MWh-yr,unchanged,our case uses them as-is (G5)
+MultiStage,settings/genx_settings.yml,1,1,multi-stage run
+NumStages / StageLengths,settings/multi_stage_settings.yml,"3 / [10, 10, 10]",unchanged,"our my.years [2021, 2031, 2041], spans [10, 10], my.tail_years 10"
+WACC (system discount rate),settings/multi_stage_settings.yml,0.045,unchanged,our my.discount_rate 0.045
+Myopic,settings/multi_stage_settings.yml,1,1 (myopic run) and 0 (DDP run),both foresight modes are run (gate-8.md section 6)
+ConvergenceTolerance,settings/multi_stage_settings.yml,0.01,0.0001,"DDP relative gap 1e-4 (gate-8.md section 6, owner q12)"
+WriteIntermittentOutputs,settings/multi_stage_settings.yml,0,0,final outputs only
+Resource_multistage_data.csv WACC / Capital_Recovery_Period / Lifetime,resources/Resource_multistage_data.csv,"tech WACC 0.017-0.039, CRP 20, Lifetime 20",unchanged,read by GenX as given; our side carries them through the derived cfix_override per vintage (perfect) and life_yr
+Min_Retired_Cap_MW (all three),resources/Resource_multistage_data.csv,0,unchanged,no forced retirement
+Stage periods,inputs/inputs_p*/system,"8,760 h per stage, TDR on",our shared periods in every stage,my.ts = shared: the same N x 72 h representative periods and weights in every stage
