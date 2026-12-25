@@ -170,6 +170,10 @@ def judge_mode(x0: dict, xn: dict | None, ev: dict | None, mc_src: dict | None =
     if xn:
         ok3, rows3, guard = q3(builds_mw(xn), builds_mw(x0), reported)
         out |= {"q3_rows": rows3, "q3g": guard, "q3_ok": bool(ok3 and guard["ok"])}
+        bx, b0 = builds_mw(xn), builds_mw(x0)
+        out["tail_builds"] = [{"tech": t, "x": float(bx.get((t, years[-1]), 0.0)), "x0": float(b0.get((t, years[-1]), 0.0))}
+                              for t in sorted(set(bx.index.get_level_values(0)) | set(b0.index.get_level_values(0)))
+                              if max(bx.get((t, years[-1]), 0.0), b0.get((t, years[-1]), 0.0)) > EPS]
         ok_all &= out["q3_ok"]
         out["z_xn_pv"] = pv_total(xn["pv_cost_by_year"])
         out["q2_tot"] = (out["z_xn_pv"] - zt0) / zt0
@@ -212,6 +216,13 @@ def judge_mode(x0: dict, xn: dict | None, ev: dict | None, mc_src: dict | None =
                 row |= {"q17r_ok": False, "q17r_error": f"{type(e).__name__}: {e}"}
             ok_all &= row["q17r_ok"]
         out["rows"].append(row)
+    yt = years[-1]                                   # tail year: reported, not judged (benchmarks G8 (c): y1..y_N-1)
+    tail: dict = {"year": yt, "z_x0": z0[yt], "use_x0": use0[yt]}
+    if xn:
+        tail["q2"] = abs(zx[yt] - z0[yt]) / z0[yt]
+    if ev:
+        tail |= {"q16": (ze[yt] - z0[yt]) / z0[yt], "use_ev": usee[yt]}
+    out["tail"] = tail
     out["pass"] = bool(ok_all)
     return out
 
@@ -418,9 +429,14 @@ def render(res: dict) -> str:
                              f"{fnum(r.get('q17r_value'), 2)} {pf('q17r_ok')} | {fnum(r.get('q17r_limit'), 2)} | {r.get('pk', r.get('q17r_error'))} | "
                              f"{fnum(r.get('dk'), 1)} | {fnum(r.get('h_star'), 3)} | {fnum(r.get('mc_pk'), 2)} | {fnum(r.get('cfix_pk'), 0)} | "
                              f"{fnum(r.get('use_ev'), 1)} / {fnum(r.get('use_x0'), 1)} |")
+                t = j["tail"]
+                L += ["", f"Tail year {t['year']} (reported, not judged): Q2 {pct(t.get('q2'))}, Q16 {pct(t.get('q16'))}, "
+                          f"USE eval / X0 {fnum(t.get('use_ev'), 1)} / {fnum(t.get('use_x0'), 1)} MWh."]
                 L += ["", "| vintage | tech | X(16) MW | X0my MW | diff MW | limit MW | Q3 |", "|---|---|---|---|---|---|---|"]
                 for r in j["q3_rows"]:
                     L.append(f"| {r['vintage']} | {r['tech']} | {fnum(r['x'])} | {fnum(r['x0'])} | {fnum(r['diff'])} | {fnum(r['limit'])} | {'PASS' if r['ok'] else 'FAIL'} |")
+                for r in j.get("tail_builds", []):
+                    L.append(f"| {j['tail']['year']} (tail) | {r['tech']} | {fnum(r['x'])} | {fnum(r['x0'])} | {fnum(r['x'] - r['x0'])} | - | not judged |")
                 L.append("")
         mt = c.get("modes")
         if mt:
