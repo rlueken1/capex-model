@@ -1368,3 +1368,12 @@
     audit 9.5 → 4.6 s, LP and outputs hash-identical. Proposals not applied (they change the matrix): `res_ramp` as bounds, cached
     audit data. **Open for the owner:** reference runs with reserves stop on F9-0-5 because linked batteries are reserve-eligible
     (PLAN "Needs owner").
+154. **G9-2-fix1 `TIE_AT_BOUND` price interval (finding F9-2-1; formulation lead rule + builder, verifier Sonnet tests from the spec; scheduled
+    run 2026-12-25).** F-0.10 amendment 1 (§4 "`TIE_AT_BOUND` interval", audit only, LP unchanged): in an F-0.10 case a `TIE_AT_BOUND` hour writes
+    the `CAPACITY_RENT` check interval [max MC at cap, min(VOLL, min MC with room)] in `price_lo`/`price_hi` when both ends are finite and hold
+    the price; no flag added, so the scoreboard C2 midpoint is unchanged; under dcpf only in uncongested component-hours. **Version-gated to F-0.10**
+    because goldens are refreshed only at gate boundaries (gate2 T1 has 34 tie hours); the A10 sentence (top, §7.3.12) now exempts these two
+    cells. §4.1: the three means live only in `run.json`; the G9-9 judge/evidence and the results-tab export must print `mean_lo`/`mean_hi`
+    beside each mean price (export: with G9-8). Verifier: `tests/test_g9_2_price_range_b2.py` single-year toy now declared F-0.10;
+    `tests/test_g9_2_fix1_tie_interval.py` (F-0.10 hand interval, earlier versions empty, VOLL end, infinite end empty, scoreboard unchanged,
+    dcpf uncongested [10, 14] / congested empty). Fast tier 2486 passed, 0 failed, 29 xfailed.

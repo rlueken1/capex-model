@@ -7,7 +7,10 @@ review (criteria `docs/gates/gate-5b.md`, approved DECISIONS 79).
 F-0.10 changes (gate-9.md §2–§4, approved DECISIONS 148; findings F9-0-1..7 and F9-3-1..10): one new block, default off, no integer variable.
 **§7.3 `reserves.*`**: upward reserve products sharing headroom with energy, cumulative ramp and storage-energy rows, a stepped demand curve (ORDC) with an
 unbounded deepest step, sub-switch `reserves.online_proxy`; §4 class `RESERVE_ORDC` and a reserve price-setter report; mutations M36–M42; toys T9a–j. Also §4.1 price ranges (M8-7).
-An F-0.10 case with `reserves.enabled` off or absent has the LP and every canonical output of the same case declared F-0.9; an F-0.9 case stays F-0.9 (A10).
+An F-0.10 case with `reserves.enabled` off or absent has the LP and every canonical output of the same case declared F-0.9, except the `price_lo`/`price_hi` cells of
+`TIE_AT_BOUND` hours in `price_setter` (F-0.10 amendment 1, §4); an F-0.9 case stays F-0.9 (A10).
+F-0.10 amendment 1 (G9-2-fix1, 2026-12-25, finding F9-2-1, DECISIONS 154): audit only, LP unchanged — §4 "`TIE_AT_BOUND` interval" (a tie hour reports
+its price interval); §4.1 says where the three means are printed.
 F-0.9 changes (gate-8.md §2–§4, approved DECISIONS 122; spec findings F8-0-1..F8-0-5 resolved here): **three blocks inside `my.*`,
 all default off; no integer or binary variable in any window (DECISIONS 77).** (1) §7.0.11 **foresight** `my.foresight` ∈
 {`perfect`, `myopic`, `rolling`} with `my.foresight_window` and `my.regret`: a loop of Gate 7 LPs over year windows, truncated at the
@@ -723,7 +726,25 @@ cost term of the class's price check, so `residual` is within $tol_\pi$ of 0 for
 (not $VOM_r$ alone); `STORAGE_CH` $\eta^c_r v_{r,p,t}$; `VOLL` VOLL; `BLACKOUT` VOLL (residual $=\mu^{use}\ge0$);
 `CAPACITY_RENT` the interval's lower end $\max MC_{\text{at cap}}$ (residual = scarcity rent), with the interval
 reported in `price_lo`/`price_hi` (this does not change with the setter subset). Several setters (other
-classes): mean of their costs. Further column `rent_ids` (the `CAPACITY_RENT` rent set $S$, else empty). Aggregate: share of
+classes): mean of their costs.
+
+**`TIE_AT_BOUND` interval (F-0.10 amendment 1, G9-2-fix1, finding F9-2-1; F-0.10 cases only, earlier versions unchanged by A10).**
+A tie hour is a kink of the hour's supply curve: no unit is interior, so the price is not unique (load exactly 100 MW on a 100 MW
+unit at 20 \$/MWh followed by one at 80: every $\pi\in[20,80]$ is optimal). In an F-0.10 case a zone-hour whose primary class is
+`TIE_AT_BOUND` writes in `price_lo`/`price_hi` the same interval as the `CAPACITY_RENT` price check, over the hour's island:
+$lo=\max MC_{\text{at cap}}$, $hi=\min(\text{VOLL},\min MC_{\text{with room}})$, "at cap", "with room" and storage as in the
+`CAPACITY_RENT` row and "Storage at a power bound" (with reserves on, the §7.3.9 reading and reserve terms). The tie unit itself is
+at cap (it enters $lo$) or at zero with room (it enters $hi$), so its cost lies in the interval. Rules:
+1. Both cells are written only if both ends are finite and $lo-tol_\pi\le\pi\le hi+tol_\pi$; otherwise both stay empty and the
+   hour counts as unique (§4.1 takes the solver price). $lo=hi$ is written as it is (a unique price).
+2. `setter_cost` stays $MC_r$ (residual within $tol_\pi$ of 0), `flags` gain nothing (no `DEGENERATE`), so the scoreboard C2
+   midpoint rule (benchmarks, "Degenerate hours") and every other class are unchanged; only §4.1 reads the new cells.
+3. Under `tx.model = dcpf` (§7.4a.7) the interval is written only in uncongested component-hours, where the component is the
+   island; a bus-local tie in a congested component-hour keeps empty cells (its price is tied to other buses through the network,
+   so a bus interval would be too wide).
+4. Other classes keep their cells: `MARGINAL_UNIT`, `STORAGE_DIS`/`STORAGE_CH` (given $v$) and `VOLL` have a unique price;
+   `BLACKOUT` keeps the VOLL reading; `RESERVE_ORDC` energy hours keep §7.3.9; `CONGESTION_LOOP` keeps §7.4a.7.
+The interval is an hour-by-hour outer bound like every §4.1 end (an interior build's rent ties its kink hours together). Further column `rent_ids` (the `CAPACITY_RENT` rent set $S$, else empty). Aggregate: share of
 weighted hours ($\sum w_p$) by marginal fuel/tech per zone — the IMM comparison metric.
 Ties between several marginal units split the hour equally among them; a `CAPACITY_RENT` hour is split
 equally among its setters only (not among all of `rent_ids`).
@@ -748,7 +769,9 @@ Hours whose price is not unique carry an interval in `price_setter` (`price_lo` 
 reports, next to each mean price, the annual mean at three points, per zone (and model year):
 $$\bar\pi^{x}_z=\frac{\sum_pw_p\sum_t\pi^x_{z,p,t}}{\sum_pw_p\,\lvert\mathcal T\rvert},\quad x\in\{lo,\,solver,\,hi\},\qquad \pi^{lo},\pi^{hi}=\text{the interval ends where }\texttt{price\_lo}<\texttt{price\_hi},\ \text{else }\pi .$$
 - Written to `run.json` key `price_range` (non-canonical, so A10 holds): per zone (year) `mean_lo`, `mean_solver`, `mean_hi`, `hours_nonunique` (weighted h/yr); with reserves on the
-  same for each (product, area) from `reserve_price_setter`. An infinite end is written as `null` and counted. The summary prints the three numbers beside every mean price.
+  same for each (product, area) from `reserve_price_setter`. An infinite end is written as `null` and counted. **Where the means are printed** (F-0.10 amendment 1): only `run.json` carries them; no canonical file
+  (CSV, `health_report.md`) does, so A10 holds. Every reader that shows a mean energy or reserve price from a run — the gate judge and evidence tables
+  (G9-9 on) and the results-tab export (`scripts/export_dashboard.py`) — prints `mean_lo` / `mean_hi` beside it from `run.json`, or says that the run has no `price_range` record.
 - Shape (G9-2): `price_range` is a list of records, one per zone (per `year` and zone in a multi-year run), from the run's `price_setter` table
   (empty without one). The (product, area) records follow with `reserve_price_setter` (G9-6).
 - ⚠ The ends are hour-by-hour bounds taken together. They need not be one dual solution: with an interior build the annual rent fixes the **sum** over its kink hours. Read the range as an outer bound.
@@ -2055,7 +2078,7 @@ Mutations (LP only, case data untouched; verifier writes the tests, each with a 
 
 #### 7.3.12 Identity and versioning (A10)
 - `reserves.enabled` off or absent: LP, fingerprint inputs other than the version string, and every canonical output equal those of the same case declared F-0.9
-  (T9j a). An F-0.9 case stays F-0.9: nothing in it changes when the code moves to F-0.10, apart from the code version in the fingerprint (once, DECISIONS 64(8)).
+  (T9j a), except the `price_lo`/`price_hi` cells of `TIE_AT_BOUND` hours (§4, F-0.10 amendment 1). An F-0.9 case stays F-0.9: nothing in it changes when the code moves to F-0.10, apart from the code version in the fingerprint (once, DECISIONS 64(8)).
 - **Inert test** (T9j b): on, with $\bar R=0$ everywhere: $Z$ equal within $10^{-9}$ rel, weighted block-average $\pi$ within $tol_\pi$; every reserve payment 0. $\lambda$ itself may be
   positive in an hour where every eligible MW is used (`KINK`), and is not tested.
 - The code constant moves to `F-0.10` with the build item G9-5, not with this text.

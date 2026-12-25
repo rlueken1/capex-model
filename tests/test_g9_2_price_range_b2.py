@@ -4,7 +4,8 @@ finding F8-11-B-2 (formulation 7.0.12, 7.0.16 item 10(g) as amended; gate-8-spec
 Price-range toys: cases/T1 data with the two units existing (cheap 100 MW at 20 $/MWh, peaker 100 MW at 80 $/MWh, no builds),
 one 72 h period, w = 365/3, VOLL 10,000. Load 80 MW has the unique price 20, 150 MW the unique price 80. At exactly 100 MW
 (cheap unit full, peaker off) every price in [20, 80] is an optimal dual; at exactly 200 MW (both full, nothing unserved) every
-price in [80, VOLL]. Means are time-weighted (4.1: sum w_p sum_t pi / sum w_p |T|), not load-weighted.
+price in [80, VOLL]. The single-year toys are declared F-0.10 (F-0.10 amendment 1: a TIE_AT_BOUND hour carries its interval
+only there; earlier versions are unchanged, see test_g9_2_fix1_tie_interval.py); the multi-year toy stays F-0.9 (unique prices). Means are time-weighted (4.1: sum w_p sum_t pi / sum w_p |T|), not load-weighted.
 
 B-2 mutants are seeded on the production side only (`capex.ts.forced`, `capex.ts.profiles`, `capex.ts.aggregate`); the audit
 has its own selection (`capex.audit.ts_select`) and its own rescale factor. Each replays what the first model year computed.
@@ -53,7 +54,7 @@ def _toy(load: dict, years: dict | None = None):
 
 
 def _run(tmp, load, years=None) -> Run:
-    kw = {}
+    kw = dict(version="F-0.10")        # the TIE_AT_BOUND interval exists from F-0.10 (amendment 1, G9-2-fix1)
     if years:
         kw = dict(version="F-0.9", switches={"my.mode": "multi", "my.years": list(years), "my.tail_years": 1,
                                              "my.discount_rate": 0.0})

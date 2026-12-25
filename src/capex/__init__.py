@@ -6,5 +6,6 @@ DCPF_FORMULATIONS = ("F-0.3", "F-0.4", "F-0.5", "F-0.6", "F-0.7", "F-0.8", "F-0.
 F04_FORMULATIONS = ("F-0.4", "F-0.5", "F-0.6", "F-0.7", "F-0.8", "F-0.9", "F-0.10")                  # F-0.4 inputs (link_type, tx.dc_links, audit_profile) need one
 F05_FORMULATIONS = ("F-0.5", "F-0.6", "F-0.7", "F-0.8", "F-0.9", "F-0.10")                        # F-0.5 inputs (ts.*, storage.inter_period, remainder) need one
 F06_FORMULATIONS = ("F-0.6", "F-0.7", "F-0.8", "F-0.9", "F-0.10")                           # F-0.6 inputs/outputs (build certificates, formulation 3.1) need one
+F010_FORMULATIONS = ("F-0.10",)                                       # F-0.10 amendment 1: TIE_AT_BOUND price interval (formulation 4)
 F07_FORMULATIONS = ("F-0.7", "F-0.8", "F-0.9", "F-0.10")                           # F-0.7 inputs (ts.shoulder.*, formulation 7.1.3a) need one
 SCHEMA_VERSION = "S-0.1"

@@ -253,7 +253,8 @@ def dcpf_price_setter(sv: Solved, eco: Economics, rep: NetworkReport) -> PriceSe
                _loop_class(loops, eco.pi, tol_pi), _merge(by_island[N_LOCAL], by_bus[N_LOCAL], cong_z)]
     merged = _Interval(*(np.where(cong_z[:, None] if x.ndim == 4 else cong_z, y, x) for x, y in
                          zip((interval.lo, interval.hi, interval.rent), (bus_interval.lo, bus_interval.hi,
-                                                                       bus_interval.rent))), interval.invest)
+                                                                       bus_interval.rent))), interval.invest,
+                       None if interval.tie_ok is None else interval.tie_ok & ~cong_z)   # F-0.10 amdt 1 rule 3
     binding = _binding_masks(g, comp, binding_ac, priced & dc & limit)
     separated, _, bad = _link_state(sv, eco, tol_pi)
     ps = assemble(sv, eco, classes, merged, np.broadcast_to(g.node[:, None, None], shape) + 1, binding,

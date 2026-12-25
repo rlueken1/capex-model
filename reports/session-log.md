@@ -849,3 +849,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   every reported year, fails Q3 in 2030 only. DECISIONS 152. Owner (gate review): `my.ts` default; F9-3-1 and F9-3-3 (DECISIONS 149).
 - 2026-12-25 06:41–07:15 UTC (owner live) G9-8 two builder subagents (Sonnet), beside the scheduled run's G9-2-fix1: `gate9-reserves.yml` + runner, smoke run started by push; timing study (solve is the slow stage; `rts_gmlc_res` 3.2–4.1 × base solve locally,
   `_lcstor_1z_res` not solved locally). DECISIONS 153. Reserve tests 218 pass in the files run; full fast tier not re-run after the audit read fix (hash-identical outputs). Owner: linked batteries and reserves in the reference runs (PLAN Needs owner).
+- 2026-12-25 06:42–07:30 UTC (scheduled) G9-2-fix1 on `gate-9`: formulation lead rule F-0.10 amendment 1 (§4 `TIE_AT_BOUND` interval, F-0.10 cases only; §4.1 where the means print) + builder fix
+  in `audit/pricesetter.py`, `audit/loopsetter.py`; verifier subagent (Sonnet) `tests/test_g9_2_fix1_tie_interval.py` from the spec, b2 kink test now F-0.10. F9-2-1 closed (DECISIONS 154).
+  Fast tier 2486 passed / 0 failed / 29 xfailed. Goldens unchanged. Owner: nothing blocking.

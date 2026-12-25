@@ -9,7 +9,7 @@ import pandas as pd
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
-from .. import F06_FORMULATIONS
+from .. import F06_FORMULATIONS, F010_FORMULATIONS
 from .duals import Economics
 from .reserve_setter import Members, ReserveSetter
 from .solved import Solved
@@ -34,6 +34,7 @@ class _Interval(NamedTuple):
     hi: np.ndarray
     rent: np.ndarray        # (Z,G,P,T) rent set S: at-cap units in the island with rho > tol_pi
     invest: np.ndarray      # (G,) interior build (0 < x < xmax)
+    tie_ok: np.ndarray | None = None   # (Z,P,T) TIE_AT_BOUND hours that report [lo, hi] (F-0.10 amendment 1); None before F-0.10
 
 
 class LoopRow(NamedTuple):
@@ -207,7 +208,8 @@ def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray,
     rent_setters = _rent_setters(rent_units, invest, rent_cost, tpi_z)
     cond_cr = ~violators & rent_units.any(axis=1)
     ok_cr = cond_cr & (pi >= lo - tol_pi) & (pi <= hi + tol_pi)
-    return [*base, _Class("CAPACITY_RENT", cond_cr, ok_cr, rent_setters, kind)], _Interval(lo, hi, rent_units, invest)
+    tie_ok = np.ones(pi.shape, bool) if case.formulation_version in F010_FORMULATIONS else None
+    return [*base, _Class("CAPACITY_RENT", cond_cr, ok_cr, rent_setters, kind)], _Interval(lo, hi, rent_units, invest, tie_ok)
 
 
 def _reserve_class(base: list[_Class], inisl_z: np.ndarray, res: ReserveSetter) -> tuple[_Class, np.ndarray, np.ndarray]:
@@ -305,6 +307,16 @@ class _Ctx:
     loops: dict[tuple[int, int, int], LoopRow]
     reserve: Members | None = None
 
+    def _tie_interval(self, z: int, p: int, t: int, price: float) -> tuple[float, float]:
+        """Formulation 4, `TIE_AT_BOUND` interval rule 1: the CAPACITY_RENT check interval if both ends are finite and hold
+        the price within tol_pi, else both empty."""
+        lo, hi = float(self.interval.lo[z, p, t]), float(self.interval.hi[z, p, t])
+        tol = self.sv.case.tolerances
+        tpi = max(tol.tol_pi_abs, tol.tol_pi_rel * abs(price))
+        if np.isfinite(lo) and np.isfinite(hi) and lo - tpi <= price <= hi + tpi:
+            return lo, hi
+        return np.nan, np.nan
+
     def record(self, z: int, p: int, t: int) -> tuple[dict, list[tuple]]:
         """Table row and (zone, tech, fuel, class, hours) pieces for the summary, for one zone-hour."""
         case, price = self.sv.case, self.eco.pi[z, p, t]
@@ -334,6 +346,8 @@ class _Ctx:
                 costs = [lo]
                 rent_ids = sorted(pool["ids"][self.interval.rent[z, :, p, t]])
                 flags.append("INVESTMENT_MARGIN" if self.interval.invest[members].any() else "DEGENERATE")
+            if cls.name == "TIE_AT_BOUND" and self.interval.tie_ok is not None and self.interval.tie_ok[z, p, t]:
+                lo, hi = self._tie_interval(z, p, t, price)
             if cls.name == "VOLL_BLACKOUT":
                 flags.append("BLACKOUT")
         if any(sz != zones[z] for sz in szones):
