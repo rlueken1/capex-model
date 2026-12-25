@@ -139,6 +139,8 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
         tables |= {"capacity_price": a.prm.price, "capacity_mix": a.prm.mix}
     if sv.case.reserves is not None:
         tables |= reserve_outputs.output_tables(sv)
+        if a.price_setter is not None:
+            tables["reserve_price_setter"] = a.price_setter.reserve
     if a.network is not None:
         tables["zone_hourly"] = tables["zone_hourly"].assign(**network.zone_hourly_columns(sv, a.network))
         tables |= {"angles": network.angles_table(sv, a.network), "islands": network.islands_table(sv.case, a.network)}
@@ -162,7 +164,7 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.
             table.to_csv(out_dir / f"{name}.csv", index=False)
     fp = fingerprint or fingerprint_of(sv, health)
     run = run_json(sv, health, fp, stages, sols) | (extra or {})
-    run["price_range"] = price_range(tables.get("price_setter"))
+    run["price_range"] = price_range(tables.get("price_setter"), tables.get("reserve_price_setter"))
     (out_dir / "run.json").write_text(json.dumps(run, indent=2, default=str))
     if sv.case.ts is not None:
         (out_dir / "periods_meta.json").write_text(ts.meta_json(meta_case or sv.case))

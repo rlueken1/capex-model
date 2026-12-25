@@ -11,6 +11,7 @@ from scipy.sparse.csgraph import connected_components
 
 from .. import F06_FORMULATIONS
 from .duals import Economics
+from .reserve_setter import Members, ReserveSetter
 from .solved import Solved
 
 CLASS_ORDER = ["VOLL", "VOLL_BLACKOUT", "MARGINAL_UNIT", "STORAGE_DIS", "STORAGE_CH", "TIE_AT_BOUND", "CAPACITY_RENT"]
@@ -62,6 +63,7 @@ class PriceSetter:
     loop: pd.DataFrame | None = None   # price_setter_loop (dcpf only)
     loop_interval: int = 0             # price_setter.loop_interval value (dcpf only)
     storage_rows_used: bool = False    # an S2 storage row entered some interval LP
+    reserve: pd.DataFrame | None = None   # reserve_price_setter (reserves.enabled only)
 
 
 def _components(edges: np.ndarray, origin: np.ndarray, end: np.ndarray, n_zones: int) -> np.ndarray:
@@ -113,12 +115,17 @@ class _StorageBound(NamedTuple):
     invest: np.ndarray      # (S,) interior power build
 
 
-def _storage_bound(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) -> _StorageBound:
+def _storage_bound(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray,
+                   res: ReserveSetter | None = None) -> _StorageBound:
     st, tol = sv.case.storage, sv.case.tolerances
     ch, dis, xp = sv.var("ch"), sv.var("dis"), sv.var("xP")
     p_cap = (st.p0 + xp)[:, None, None]
     tq = np.maximum(tol.tol_q_abs_mw, tol.tol_q_rel * p_cap)
     at_bound = ch + dis >= p_cap - tq
+    rho_p = eco.rho_p
+    if res is not None:                           # reserves: a priced award uses power too (formulation 7.3.9)
+        at_bound = at_bound | (dis - ch + res.q_hat[res.n_gen:] >= p_cap - tq)
+        rho_p = rho_p + res.mu_h
     dis_b, ch_b = at_bound & (dis > tq), at_bound & (ch > tq)
     k_dis = st.vom[:, None, None] + eco.v / st.eta_d[:, None, None]
     k_ch = st.eta_c[:, None, None] * eco.v
@@ -126,20 +133,22 @@ def _storage_bound(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarr
     pi_z, tpi_z = eco.pi[:, None], tol_pi[:, None]
     tie = inisl & ((dis_b[None] & (np.abs(pi_z - k_dis[None]) <= tpi_z)) | (ch_b[None] & (np.abs(pi_z - k_ch[None]) <= tpi_z)))
     at_cap = inisl & dis_b[None]
-    rent = at_cap & (eco.rho_p > tol_pi[st.zone])[None]
+    rent = at_cap & (rho_p > tol_pi[st.zone])[None]
     invest = (xp > tq[:, 0, 0]) & (xp < st.xp_max - tq[:, 0, 0])
     return _StorageBound(np.where(dis_b, k_dis, k_ch), tie, rent, at_cap, k_dis, invest)
 
 
-def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) -> tuple[list[_Class], _Interval]:
+def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray,
+             res: ReserveSetter | None = None) -> tuple[list[_Class], _Interval]:
     case, gen, st, tol = sv.case, sv.case.gen, sv.case.storage, sv.case.tolerances
     pi, pi_z = eco.pi, eco.pi[:, None]
     tpi_z = tol_pi[:, None]
     g, x = sv.var("g"), sv.var("x")
     cap = gen.avail * (gen.k0 + x)[:, None, None]
     tq = np.maximum(tol.tol_q_abs_mw, tol.tol_q_rel * (gen.k0 + x))[:, None, None]
-    present, interior = cap > tq, (g > tq) & (g < cap - tq)
-    at_cap, room = present & (g >= cap - tq), present & (g < cap - tq)
+    used = g if res is None else g + res.q_hat[:res.n_gen]      # priced awards use capacity (formulation 7.3.9)
+    present, interior = cap > tq, (g > tq) & (used < cap - tq)
+    at_cap, room = present & (used >= cap - tq), present & (used < cap - tq)
     isl_g = isl[gen.zone]
     inisl_g = isl[:, None] == isl_g[None]                                     # (Z,G,P,T)
     near_mc = np.abs(pi_z - gen.mc[None]) <= tpi_z
@@ -148,6 +157,8 @@ def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) ->
     p_cap = (st.p0 + xp)[:, None, None]
     tq_s = np.maximum(tol.tol_q_abs_mw, tol.tol_q_rel * p_cap)
     pwr_slack = p_cap - ch - dis > tq_s
+    if res is not None:
+        pwr_slack &= p_cap - dis + ch - res.q_hat[res.n_gen:] > tq_s
     inisl_s = isl[:, None] == isl[st.zone][None]
     pc_dis = np.abs(pi_z - st.vom[None, :, None, None] - eco.v[None] / st.eta_d[None, :, None, None]) <= tpi_z
     pc_ch = np.abs(pi_z - st.eta_c[None, :, None, None] * eco.v[None]) <= tpi_z
@@ -166,31 +177,65 @@ def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray) ->
     mc_b = np.broadcast_to(gen.mc[None], inisl_g.shape)
     violators = (inisl_g & room[None] & (mc_b < pi_z - tpi_z)).any(axis=1)
     rent_units = inisl_g & (at_cap & (eco.rho > tol_pi[gen.zone]))[None]
-    lo = np.where(inisl_g & at_cap[None], mc_b, -np.inf).max(axis=1, initial=-np.inf)
+    lo_units = at_cap if res is None else at_cap & (g > tq)
+    lo = np.where(inisl_g & lo_units[None], mc_b, -np.inf).max(axis=1, initial=-np.inf)
     hi = np.minimum(case.voll, np.where(inisl_g & room[None], mc_b, np.inf).min(axis=1, initial=np.inf))
     invest = (x > tq[:, 0, 0]) & (x < gen.xmax - tq[:, 0, 0])
     tie_gen, kind, rent_cost, tie_cost = inisl_g & near_mc & (present & ~interior)[None], "gen", mc_b, None
     tie = _gen_class("TIE_AT_BOUND", present & ~interior, np.ones_like(near_mc), inisl_g & near_mc)
     if case.formulation_version in F06_FORMULATIONS:       # storage at its power bound joins both classes (formulation 4)
-        sb = _storage_bound(sv, eco, isl, tol_pi)
+        sb = _storage_bound(sv, eco, isl, tol_pi, res)
         kind, n_g = "resource", len(gen.ids)
         cand = np.concatenate([tie_gen, sb.tie], axis=1)
         tie = _Class("TIE_AT_BOUND", cand.any(axis=1), cand.any(axis=1), cand, kind, np.concatenate([gen.mc, sb.cost]))
         rent_cost = np.concatenate([mc_b, np.broadcast_to(sb.k_dis[None], sb.at_cap.shape)], axis=1)
-        lo = np.maximum(lo, np.where(sb.at_cap, rent_cost[:, n_g:], -np.inf).max(axis=1, initial=-np.inf))
+        lo_cost = rent_cost[:, n_g:] if res is None else np.broadcast_to(sb.cost[None], sb.at_cap.shape)
+        lo = np.maximum(lo, np.where(sb.at_cap, lo_cost, -np.inf).max(axis=1, initial=-np.inf))
         rent_units = np.concatenate([rent_units, sb.rent], axis=1)
         invest = np.concatenate([invest, sb.invest])
-    rent_setters = _rent_setters(rent_units, invest, rent_cost, tpi_z)
-    cond_cr = ~violators & rent_units.any(axis=1)
-    ok_cr = cond_cr & (pi >= lo - tol_pi) & (pi <= hi + tol_pi)
-    classes = [
+    base = [
         voll, black,
         _gen_class("MARGINAL_UNIT", interior, near_mc, inisl_g),
         _storage_class("STORAGE_DIS", (dis > tq_s) & pwr_slack, pc_dis, inisl_s),
         _storage_class("STORAGE_CH", (ch > tq_s) & pwr_slack, pc_ch, inisl_s),
-        tie,
-        _Class("CAPACITY_RENT", cond_cr, ok_cr, rent_setters, kind)]
-    return classes, _Interval(lo, hi, rent_units, invest)
+        tie]
+    if res is not None:
+        ordc, lo_r, hi_r = _reserve_class(base, inisl_z, res)
+        base.append(ordc)
+        lo_res, hi = _reserve_interval(res, lo_units, at_cap, inisl_g, mc_b, hi, lo_r, hi_r)
+        lo = np.maximum(lo, lo_res)
+    rent_setters = _rent_setters(rent_units, invest, rent_cost, tpi_z)
+    cond_cr = ~violators & rent_units.any(axis=1)
+    ok_cr = cond_cr & (pi >= lo - tol_pi) & (pi <= hi + tol_pi)
+    return [*base, _Class("CAPACITY_RENT", cond_cr, ok_cr, rent_setters, kind)], _Interval(lo, hi, rent_units, invest)
+
+
+def _reserve_class(base: list[_Class], inisl_z: np.ndarray, res: ReserveSetter) -> tuple[_Class, np.ndarray, np.ndarray]:
+    """RESERVE_ORDC and the ends of lambda_eff, after the explained-input procedure (formulation 7.3.9)."""
+    matched = np.stack([c.cond for c in base])
+    first = matched.argmax(axis=0)
+    explained = matched.any(axis=0) & np.take_along_axis(np.stack([c.ok for c in base]), first[None], 0)[0]
+    members, lo, hi = res.resolve(inisl_z, explained)
+    setters = inisl_z[:, res.d.zone] & members.member[None]
+    cond = setters.any(axis=1)
+    return _Class("RESERVE_ORDC", cond, cond, setters, "resource", members.cost), lo, hi
+
+
+def _reserve_interval(res: ReserveSetter, at_cap_on: np.ndarray, at_cap: np.ndarray, inisl_g: np.ndarray,
+                      mc: np.ndarray, hi: np.ndarray, lam_lo: np.ndarray, lam_hi: np.ndarray
+                      ) -> tuple[np.ndarray, np.ndarray]:
+    """Reserve terms of the CAPACITY_RENT interval: a freed MW goes to reserve (lo), a unit at cap with a priced award
+    can give it up (hi)."""
+    d, n = res.d, res.n_gen
+    up, down = np.zeros(at_cap.shape), np.full(at_cap.shape, np.inf)
+    for r, k in zip(*np.nonzero(d.eligible[:n])):
+        z = d.zone[r]
+        free = ~res.tight[r][d.tau >= d.tau[k]].any(axis=0)
+        up[r] = np.maximum(up[r], np.where(free, lam_lo[k, z], 0.0))
+        held = res.awarded[r, k] & res.priced[k, z]
+        down[r] = np.minimum(down[r], np.where(held, lam_hi[k, z], np.inf))
+    lo = np.where(inisl_g & at_cap_on[None], mc + up[None], -np.inf).max(axis=1, initial=-np.inf)
+    return lo, np.minimum(hi, np.where(inisl_g & at_cap[None], mc + down[None], np.inf).min(axis=1, initial=np.inf))
 
 
 def _rent_setters(rent: np.ndarray, invest: np.ndarray, mc: np.ndarray, tol_pi: np.ndarray) -> np.ndarray:
@@ -258,6 +303,7 @@ class _Ctx:
     touching_bad: np.ndarray
     islands: np.ndarray
     loops: dict[tuple[int, int, int], LoopRow]
+    reserve: Members | None = None
 
     def record(self, z: int, p: int, t: int) -> tuple[dict, list[tuple]]:
         """Table row and (zone, tech, fuel, class, hours) pieces for the summary, for one zone-hour."""
@@ -297,6 +343,11 @@ class _Ctx:
             flags.append("CONGESTED")
         if self.touching_bad[z, :, p, t].any():
             flags.append("LINK_INCONSISTENT")
+        steps: list[str] = []
+        if explained and cls.name == "RESERVE_ORDC":
+            members = np.flatnonzero(cls.setters[z, :, p, t])
+            steps = sorted(label for label, held in self.reserve.steps.items() if held[members, p, t].any())
+            flags.append("SHORTAGE" if self.reserve.shortage[members, p, t].any() else "OPP_COST")
         cost = float(np.mean(costs)) if costs else np.nan
         all_classes = [PRIMARY_NAME.get(c.name, c.name) + (":BLACKOUT" if c.name == "VOLL_BLACKOUT" else "")
                        for c, m in zip(self.classes, matched) if m]
@@ -306,6 +357,8 @@ class _Ctx:
                "setter_cost": cost, "residual": price - cost, "island_id": int(self.islands[z, p, t]),
                "binding_links": _join(links), "flags": _join(flags), "price_lo": lo, "price_hi": hi,
                "rent_ids": _join(rent_ids), "weight_hours": case.w[p]}
+        if self.reserve is not None:
+            row["reserve_steps"] = _join(steps)
         n = len(ids)
         pieces = [(zones[z], "none", "none", name, case.w[p])] if n == 0 else \
             [(zones[z], tc, fl, name, case.w[p] / n) for tc, fl in zip(techs, fuels)]
@@ -321,26 +374,28 @@ def price_setter(sv: Solved, eco: Economics) -> PriceSetter:
     tol_pi = np.maximum(sv.case.tolerances.tol_pi_abs, sv.case.tolerances.tol_pi_rel * np.abs(eco.pi))
     separated, at_bound, bad = _link_state(sv, eco, tol_pi)
     isl = _components(~separated, lk.origin, lk.end, n_z)
-    classes, interval = _classes(sv, eco, isl, tol_pi)
+    res = None if sv.case.reserves is None else ReserveSetter(sv, eco)
+    classes, interval = _classes(sv, eco, isl, tol_pi, res)
     binding, touching_bad = _boundary_links(sv, isl, at_bound, bad)
-    return assemble(sv, eco, classes, interval, isl, binding, touching_bad, (separated, bad), {})
+    return assemble(sv, eco, classes, interval, isl, binding, touching_bad, (separated, bad), {}, res)
 
 
 def assemble(sv: Solved, eco: Economics, classes: list[_Class], interval: _Interval, isl: np.ndarray,
              binding: np.ndarray, touching_bad: np.ndarray, link_state: tuple[np.ndarray, np.ndarray],
-             loops: dict[tuple[int, int, int], LoopRow]) -> PriceSetter:
+             loops: dict[tuple[int, int, int], LoopRow], res: ReserveSetter | None = None) -> PriceSetter:
     """First matching class per zone-hour (section 4 Step 2) and the output tables for the given class list."""
     n_z, n_p, n_t = eco.pi.shape
     matched = np.stack([c.cond for c in classes])
     ok = np.stack([c.ok for c in classes])
     primary = matched.argmax(axis=0)
     explained = matched.any(axis=0) & np.take_along_axis(ok, primary[None], 0)[0]
-    ctx = _Ctx(sv, eco, classes, interval, matched, primary, explained, binding, touching_bad, isl, loops)
+    ctx = _Ctx(sv, eco, classes, interval, matched, primary, explained, binding, touching_bad, isl, loops,
+               None if res is None else res.members)
     records = [ctx.record(z, p, t) for z in range(n_z) for p in range(n_p) for t in range(n_t)]
     separated, bad = link_state
     return PriceSetter(table=_empty_cells(pd.DataFrame([r for r, _ in records])), summary=_summary([pc for _, ps in records for pc in ps]),
                        link_issues=_link_issues(sv, separated, bad), unexplained=int((~explained).sum()),
-                       link_inconsistent=int(bad.sum()), islands=isl)
+                       link_inconsistent=int(bad.sum()), islands=isl, reserve=None if res is None else res.table())
 
 
 def _empty_cells(table: pd.DataFrame) -> pd.DataFrame:

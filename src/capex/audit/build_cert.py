@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from ..data import Case
+from . import reserves as reserve_audit
 from .duality import DualityReport
 from .duals import Economics, head_dual
 from .prm import capacity_revenue
@@ -123,7 +124,10 @@ def candidate_costs(case: Case) -> dict[str, tuple[float, float]]:
 # ------------------------------------------------------------------------------------------------ rent side (3, 7.2)
 def gen_rent(sv: Solved) -> np.ndarray:
     """R_r = sum_{p,t} w_p A rho = -sum y_gen_max A, $/MW-yr (rho = -y/w)."""
-    return -(head_dual(sv) * sv.case.gen.avail).sum(axis=(1, 2))
+    rent = -(head_dual(sv) * sv.case.gen.avail).sum(axis=(1, 2))
+    if sv.case.reserves is not None:                      # ramp part (7.3.7)
+        rent = rent + reserve_audit.ramp_rent(sv)[:len(sv.case.gen.ids)].sum(axis=(1, 2))
+    return rent
 
 
 def _block_sum(sv: Solved, name: str, n: int) -> np.ndarray:
@@ -139,7 +143,11 @@ def _block_sum(sv: Solved, name: str, n: int) -> np.ndarray:
 def storage_rents(sv: Solved) -> tuple[np.ndarray, np.ndarray]:
     """(R^P $/MW-yr, R^E $/MWh-yr): R^E from `st_emax` (unlinked) or `st_link_hi` (linked, sum_j rho^E_{r,j}; 7.2)."""
     n = len(sv.case.storage.ids)
-    return _block_sum(sv, "st_pwr", n), _block_sum(sv, "st_emax", n) + _block_sum(sv, "st_link_hi", n)
+    power = _block_sum(sv, "st_pwr", n)
+    if sv.case.reserves is not None:                      # reserve power rent and ramp part (7.3.7)
+        ramp = reserve_audit.ramp_rent(sv)[len(sv.case.gen.ids):].sum(axis=(1, 2))
+        power = power + _block_sum(sv, "res_st_head", n) + ramp
+    return power, _block_sum(sv, "st_emax", n) + _block_sum(sv, "st_link_hi", n)
 
 
 def _duration_duals(sv: Solved) -> tuple[np.ndarray, np.ndarray]:
@@ -262,11 +270,16 @@ def revenue_identity(sv: Solved, eco: Economics) -> float:
     w = case.w[None, :, None]
     cand = gen.status == "candidate"
     lhs = (w * (eco.pi[gen.zone] - gen.mc) * sv.var("g")).sum(axis=(1, 2))
+    paid = np.zeros(len(gen.ids) + len(st.ids))
+    if case.reserves is not None:
+        paid = reserve_audit.revenue(sv)
+    lhs = lhs + paid[:len(gen.ids)]
     rhs = gen_rent(sv) * (gen.k0 + sv.var("x"))
     gap = (np.abs(lhs - rhs) / np.maximum(1.0, np.abs(rhs)))[cand]
     if len(st.ids):
         r_p, r_e = storage_rents(sv)
         s_lhs = (w * (eco.pi[st.zone] * (sv.var("dis") - sv.var("ch")) - st.vom[:, None, None] * sv.var("dis"))).sum(axis=(1, 2))
+        s_lhs = s_lhs + paid[len(gen.ids):]
         s_rhs = r_p * (st.p0 + sv.var("xP")) + r_e * (st.e0 + sv.var("xE"))
         gap = np.concatenate([gap, (np.abs(s_lhs - s_rhs) / np.maximum(1.0, np.abs(s_rhs)))[st.status == "candidate"]])
     return float(gap.max(initial=0.0))
@@ -284,6 +297,8 @@ def market_terms(sv: Solved, eco: Economics) -> dict[str, float]:
     if case.prm is not None:           # capacity payments to new capacity: they pay part of the investment in Z
         value_g, value_s = capacity_revenue(sv)
         paid = {"capacity_new": -float(value_g @ sv.var("x") + value_s @ sv.var("xP"))}
+    if case.reserves is not None:
+        paid |= reserve_audit.market_terms(sv)
     return paid | {"money": float((w * eco.pi * case.demand).sum()), "existing": existing,
             "congestion": float((w * eco.mu_link * sv.var("flow")).sum()),
             "blackout": float((w * (eco.pi - case.voll) * sv.var("use")).sum())}
@@ -298,7 +313,10 @@ def money_terms(z_lp: float, market: dict[str, float], cols: pd.DataFrame) -> di
              "c6_congestion_rent_usd_yr": market["congestion"], "c6_blackout_rent_usd_yr": market["blackout"]}
     if "capacity_new" in market:
         terms["c6_capacity_rev_new_usd_yr"] = market["capacity_new"]
-    residual = money - sum(v for k, v in terms.items() if k != "c6_money_usd_yr")
+    value = market.get("reserve_value")
+    if value is not None:
+        terms |= {"c6_reserve_value": value, "c6_ordc_step_rent": market["ordc_step_rent"]}
+    residual = money + (value or 0.0) - sum(v for k, v in terms.items() if k not in ("c6_money_usd_yr", "c6_reserve_value"))
     return {**terms, "c6_residual_usd_yr": residual, "c6_rel_residual": abs(residual) / max(1.0, abs(money))}
 
 
@@ -314,7 +332,7 @@ def _solver_terms(sv: Solved, duality: DualityReport) -> dict[str, float]:
 
 
 def _unit(term: str) -> str:
-    for key, unit in (("usd_yr", "$/yr"), ("infeasibility", "scaled LP units"), ("optimal", "flag")):
+    for key, unit in (("usd_yr", "$/yr"), ("c6_reserve_value", "$/yr"), ("c6_ordc_step_rent", "$/yr"), ("infeasibility", "scaled LP units"), ("optimal", "flag")):
         if key in term:
             return unit
     return "ratio"
@@ -364,7 +382,8 @@ def _run_checks(sv: Solved, terms: dict[str, float]) -> list[dict]:
         c7["status"] = "pass" if sol.optimal else "fail"
     else:
         c7 = _row("build.solver_infeas", max(infeas), TOL["c7"], f"status {sol.status}; scaled units", fail=not sol.optimal or max(infeas) > TOL["c7"])
-    c6 = _row("build.money_closure", terms["c6_rel_residual"], TOL["c6"], "sum w pi D = Z + rents + CR + BR")
+    c6 = _row("build.money_closure", terms["c6_rel_residual"], TOL["c6"], "sum w pi D = Z + rents + CR + BR"
+              + (" + SR - sum w lambda R_bar" if "c6_reserve_value" in terms else ""))
     ints = int(np.count_nonzero(sol.integrality))
     return [c1, c6, c7, _row("build.linear", ints, 0, "integer or binary columns in the solver model")]
 

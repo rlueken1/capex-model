@@ -8,8 +8,10 @@ import pandas as pd
 
 from .. import F06_FORMULATIONS, storage_link
 from ..data import build_range_mode
+from ..reserves import outputs as reserve_outputs
 from . import conditioning as cond
 from . import duals, economics
+from . import reserves as reserve_audit
 from .build_cert import BuildCert, build_certificates
 from .build_range import BuildRange, build_ranges
 from .duality import DualityReport, duality_report
@@ -177,7 +179,7 @@ def _conditioning_checks(c: cond.Conditioning) -> list[dict]:
 
 
 NO_BASIS_SKIPPED = ("basis_valid", "price_setter.basis", "comp_slack", "zero_profit", "build.zero_profit_data",
-                    "build.bound_rent", "build.reduced_cost")    # formulation 4: basis-dependent checks of a timing record
+                    "build.bound_rent", "build.reduced_cost", "reserves.price_setter")    # formulation 4: basis-dependent checks of a timing record
 
 
 def _skip_without_basis(sv: Solved, checks: pd.DataFrame) -> pd.DataFrame:
@@ -223,7 +225,8 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
         *_price_setter_checks(sv, audit), *_conditioning_checks(audit.conditioning), *(_network_checks(sv, audit) if sv.case.dcpf else []),
         *(ts_checks(sv) if sv.case.ts is not None else []), *(_link_checks(sv, audit) if audit.link else []),
         *(audit.build_cert.checks if audit.build_cert else []), *(audit.build_range.checks if audit.build_range else []),
-        *(prm_checks(audit.prm.recompute, audit.prm.zero_profit, audit.prm.price) if audit.prm else [])]
+        *(prm_checks(audit.prm.recompute, audit.prm.zero_profit, audit.prm.price) if audit.prm else []),
+        *(reserve_audit.checks(sv, audit, reserve_outputs.output_tables(sv)) if sv.case.reserves is not None else [])]
     return _skip_without_basis(sv, pd.DataFrame(checks))
 
 

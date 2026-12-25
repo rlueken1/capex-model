@@ -138,8 +138,9 @@ def year_columns(sv: Solved, view: Solved, k: int, rents_table: pd.DataFrame, ca
     build_status = np.array([status.get(("x" if i < len(gen.ids) else "xP", r), "existing") for i, r in enumerate(ids)])
     worst = builds_table.groupby("resource_id")["zero_profit_gap_rel"].max().reindex(ids).to_numpy(float)
     cap_rev = rents_table["cap_rev"] if "cap_rev" in rents_table else 0.0
+    paid = rents_table["reserve_rev"] if "reserve_rev" in rents_table else 0.0
     rents_table = rents_table.assign(
-        cfix=cfix, fixed_cost=fixed, profit=rents_table["energy_revenue"] - rents_table["variable_cost"] - fixed + cap_rev,
+        cfix=cfix, fixed_cost=fixed, profit=rents_table["energy_revenue"] + paid - rents_table["variable_cost"] - fixed + cap_rev,
         build_status=build_status, excess_rent=np.where(cand, rent + np.concatenate(capacity_revenue(view)) - cfix, np.nan),
         zero_profit_ok=~cand | (worst <= sv.case.tolerances.zero_profit_rel),
         rent_note=np.where(build_status == "at_zero", "non-unique (bound)", ""))

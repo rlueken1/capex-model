@@ -82,7 +82,7 @@ def _areas(tables: dict[str, pd.DataFrame], zones: tuple[str, ...], req: pd.Data
     """(areas with a requirement in table order, their zones (A,Z), A_k as (K,A))."""
     table = tables["reserve_areas"]
     if not table["zone"].isin(zones).all():
-        raise DataError("reserve_areas: unknown zone")
+        raise DataError(f"reserve_areas: unknown zone {sorted(set(table['zone']) - set(zones))}")
     used = set(req["reserve_area"])
     if not used <= set(table["reserve_area"]):
         raise DataError(f"reserve_requirements: areas not in reserve_areas: {sorted(used - set(table['reserve_area']))}")
@@ -174,7 +174,7 @@ def _eligibility(tables: dict[str, pd.DataFrame], ids: list[str], zone: np.ndarr
     """(E as (R,K), ramp fraction per resource)."""
     table = tables["reserve_eligibility"]
     if not table["resource_id"].isin(ids).all():
-        raise DataError("reserve_eligibility: unknown resource_id")
+        raise DataError(f"reserve_eligibility: unknown resource_id {sorted(set(table['resource_id']) - set(ids))}")
     keyed = table.set_index(["resource_id", "product_id"])
     keys = pd.MultiIndex.from_product([ids, products], names=keyed.index.names)
     absent = keys.difference(keyed.index)
@@ -230,7 +230,7 @@ def attach(case, deflator: econ.Deflator):
     known = set(tables["reserve_products"]["product_id"])
     for name in ("reserve_requirements", "reserve_requirements_meta", "reserve_eligibility", "ordc_curve"):
         if not tables[name]["product_id"].isin(known).all():
-            raise DataError(f"{name}: unknown product_id")
+            raise DataError(f"{name}: unknown product_id {sorted(set(tables[name]['product_id']) - known)}")
     req = tables["reserve_requirements"]
     req = req[req["product_id"].isin(products)]
     areas, in_area, has_req = _areas(tables, case.zones, req, products)

@@ -31,7 +31,7 @@ from scipy.optimize import linprog
 import g9_toys as g9
 
 BUILT_CORE = True
-BUILT_AUDIT = False
+BUILT_AUDIT = True
 
 core = pytest.mark.xfail(not BUILT_CORE, strict=True, reason="Gate 9: G9-5/G9-6 not built")
 audit = pytest.mark.xfail(not BUILT_AUDIT, strict=True, reason="Gate 9: G9-5/G9-6 not built")

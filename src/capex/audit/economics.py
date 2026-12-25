@@ -8,6 +8,7 @@ import pandas as pd
 
 from ..reserves import outputs as reserve_outputs
 from ..storage_link import linked_mask
+from . import reserves as reserve_audit
 from .duals import Economics
 from .prm import accreditation, capacity_revenue
 from .solved import Solved
@@ -59,17 +60,37 @@ def gen_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     energy_rev = (w * price * sv.var("g")).sum(axis=(1, 2))
     var_cost = (w * gen.mc * sv.var("g")).sum(axis=(1, 2))
     rent = (w * gen.avail * eco.rho).sum(axis=(1, 2))
+    paid, ramp = _reserve_terms(sv)
+    paid, ramp = paid[:len(gen.ids)], ramp[:len(gen.ids)]
+    rent = rent + ramp
     status = _status(x, gen.xmax, _tol_q(sv, k))
     candidate = gen.status == "candidate"
     excess = rent + capacity_revenue(sv)[0] - gen.cfix
     ok = np.where(candidate, _zero_profit_ok(excess, gen.cfix, status, sv.case.tolerances.zero_profit_rel), True)
     fixed = gen.cfix * x + gen.fom0
-    return pd.DataFrame({
+    table = pd.DataFrame({
         "resource_id": gen.ids, "kind": gen.kind, "energy_revenue": energy_rev, "variable_cost": var_cost,
         "rent_cap_usd_mw_yr": rent, "rent_pwr": np.nan, "rent_en": np.nan, "cfix": gen.cfix,
-        "fixed_cost": fixed, "profit": energy_rev - var_cost - fixed, "build_status": np.where(candidate, status, "existing"),
+        "fixed_cost": fixed, "profit": energy_rev + paid - var_cost - fixed,
+        "build_status": np.where(candidate, status, "existing"),
         "excess_rent": np.where(candidate, excess, np.nan), "zero_profit_ok": ok,
-        "revenue_identity_residual": energy_rev - var_cost - rent * k})
+        "revenue_identity_residual": energy_rev + paid - var_cost - rent * k})
+    return _with_reserves(sv, table, paid, ramp)
+
+
+def _reserve_terms(sv: Solved) -> tuple[np.ndarray, np.ndarray]:
+    """(reserve revenue $/yr, ramp rent $/MW-yr) of every resource, generators then storage; zeros when off."""
+    n = len(sv.case.gen.ids) + len(sv.case.storage.ids)
+    if sv.case.reserves is None:
+        return np.zeros(n), np.zeros(n)
+    ramp = reserve_audit.ramp_rent(sv).sum(axis=(1, 2))          # -y summed is already sum w rho
+    return reserve_audit.revenue(sv), ramp
+
+
+def _with_reserves(sv: Solved, table: pd.DataFrame, paid: np.ndarray, ramp: np.ndarray) -> pd.DataFrame:
+    if sv.case.reserves is None:
+        return table
+    return table.assign(reserve_rev=paid, rent_ramp_usd_mw_yr=ramp)
 
 
 def energy_rent(w: np.ndarray, eco: Economics) -> np.ndarray:
@@ -85,7 +106,9 @@ def storage_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     price = eco.pi[st.zone]
     energy_rev = (w * price * (sv.var("dis") - sv.var("ch"))).sum(axis=(1, 2))
     var_cost = (w * st.vom[:, None, None] * sv.var("dis")).sum(axis=(1, 2))
-    r_p = (w * eco.rho_p).sum(axis=(1, 2))
+    paid, ramp = _reserve_terms(sv)
+    paid, ramp = paid[len(sv.case.gen.ids):], ramp[len(sv.case.gen.ids):]
+    r_p = power_rent(sv, eco)
     r_e = energy_rent(w, eco)
     status = _status(xp, st.xp_max, _tol_q(sv, p_cap))
     candidate = st.status == "candidate"
@@ -95,12 +118,24 @@ def storage_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     ok = np.where(fixed_dur, _zero_profit_ok(excess, st.cp + delta * st.ce, status, sv.case.tolerances.zero_profit_rel),
                   np.where(candidate, _column_sign_ok(sv, status, _status(xe, st.xe_max, _tol_q(sv, e_cap))), True))
     fixed = st.cp * xp + st.ce * xe + st.fom0
-    return pd.DataFrame({
+    table = pd.DataFrame({
         "resource_id": st.ids, "kind": "ST", "energy_revenue": energy_rev, "variable_cost": var_cost,
         "rent_cap_usd_mw_yr": np.nan, "rent_pwr": r_p, "rent_en": r_e, "cfix": st.cp + delta * st.ce,
-        "fixed_cost": fixed, "profit": energy_rev - var_cost - fixed, "build_status": np.where(candidate, status, "existing"),
+        "fixed_cost": fixed, "profit": energy_rev + paid - var_cost - fixed,
+        "build_status": np.where(candidate, status, "existing"),
         "excess_rent": np.where(candidate, excess, np.nan), "zero_profit_ok": ok,
-        "revenue_identity_residual": energy_rev - var_cost - (r_p * p_cap + r_e * e_cap)})
+        "revenue_identity_residual": energy_rev + paid - var_cost - (r_p * p_cap + r_e * e_cap)})
+    return _with_reserves(sv, table, paid, ramp)
+
+
+def power_rent(sv: Solved, eco: Economics) -> np.ndarray:
+    """R^P in $/MW-yr: sum w (rho^P + mu^h + ramp part); the last two only with reserves on (formulation 7.3.7)."""
+    w = sv.case.w[None, :, None]
+    rent = (w * eco.rho_p).sum(axis=(1, 2))
+    if sv.case.reserves is None:
+        return rent
+    mu_h = -reserve_audit.storage_row(sv, "res_st_head")
+    return rent + mu_h.sum(axis=(1, 2)) + _reserve_terms(sv)[1][len(sv.case.gen.ids):]
 
 
 def _sign_ok(s: np.ndarray, status: np.ndarray, tol: float) -> np.ndarray:
@@ -119,7 +154,7 @@ def storage_reduced_cost_residual(sv: Solved, eco: Economics) -> float:
     cand = np.flatnonzero(st.status == "candidate")
     if len(cand) == 0:
         return 0.0
-    r_p = (w * eco.rho_p).sum(axis=(1, 2))[cand]
+    r_p = power_rent(sv, eco)[cand]
     r_e = energy_rent(w, eco)[cand]
     y_lo = np.zeros(len(st.ids))
     y_hi = np.zeros(len(st.ids))
