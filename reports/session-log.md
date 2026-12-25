@@ -805,3 +805,4 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   T8b–g closed forms; F8-0-1..5). DECISIONS 121. **STATUS: AWAITING_OWNER_REVIEW** (15 yes/no questions, §12). No tests run (docs only).
   Owner: approve Gate 8 criteria.
 - 2026-12-24 19:03 UTC (owner live reply) Gate 8 criteria approved "Approve" (DECISIONS 122, yes to all 15); gate-8.md frozen; G8-1..G8-12 in PLAN, P34 dropped; STATUS IN_PROGRESS. No tests changed.
+- 2026-12-25 00:43 UTC (scheduled) skipped: nothing claimable. G8-6, G8-8, G8-9, G8-2a and prep P35 all under live burst claims (23:55Z, 47 min, commits up to 00:17Z); G8-11/12 wait on earlier items (strict order). No tests run.
