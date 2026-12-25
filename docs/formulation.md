@@ -18,6 +18,8 @@ carry the section numbers gate-8.md names. (6) Versioning: every new key, value 
 F-0.9`; F-0.9 is a superset of F-0.8. An F-0.8 case is untouched (LP and canonical outputs byte-identical, incl. `perpetuity`, which
 keeps its F-0.8 coefficients there); an F-0.9 case with `my.foresight = perfect`, `my.ts = shared`, `my.eoh = truncate` and no
 `load_hourly_by_year` table has the LP and every canonical output of the same case declared F-0.8 (A10).
+F-0.9 amendment 2 (G8-11-fix1, DECISIONS 138–139; outputs, audit and wording only): **§7.0.16** — stop threshold, chain top-level
+files, `my.regret_runs`, storage stranded value, worst-row ranking, undiscounted columns under `perpetuity`, `load.csv` validation.
 F-0.9 amendment 1 (G8-2a, DECISIONS 129–131; wording only, LP, schema string and version unchanged): **§7.0.15** — the open points of
 the G8-3 tests (F8-3-1..10), the G8-4 build (F8-4-1..12) and the G8-5 tests (F8-5-1..7): which fixed columns exist (ragged build
 block), window audit of fixed columns, chain tables by decision-window rows, fingerprint encoding, `skipped` rows under
@@ -1347,6 +1349,48 @@ are **not** an A10 identity: the scalar path computes $\lambda\cdot(s_zD)$, the 
 sums. The A10 identities of §7.0.12 item 8 are unaffected (T8e: factors exactly 1.0, a byte-identical LP; judged in the fast tier
 on the built LP without a solve, the solved run belongs to the Actions runs). The "F-0.9 `shared`, no table = F-0.8 LP" identity
 holds from the first build that accepts F-0.9 (G8-4), independent of G8-6.
+
+#### 7.0.16 F-0.9 amendment 2 (G8-11-fix1, DECISIONS 138–139; outputs, audit and wording only: no LP, schema-string or version change)
+
+Closes the findings of the Gate 8 spec trace (`reports/gate-8-spec-trace.md`, ids F8-11-A/B/C-n). Nothing here changes an LP coefficient, a
+bound, a row, or any output of a run with `my.foresight = perfect` (A10); items 1–7 apply to chains (`myopic`, `rolling`) only.
+
+1. **Stop threshold of a window (A-1; §7.0.11 item 6).** A window is stopped (the chain returns as in §7.0.15 item 8, `my.window_feasible`
+   = `fail`, the finished windows written) when the UCAP deficit of the fixed fleet with no free accredited candidate exceeds
+   $\varepsilon_{stop}$ = 1e-6 MW (the solver's primal feasibility tolerance 1e-9 divided by the power scale $k_P$ = 1e-3). `tol_q_abs_mw`
+   (1e-3 MW) stays the scale of the health row's reported value only. A deficit in (1e-6, 1e-3] MW therefore stops the chain; it never
+   reaches the solver and never raises `SolverError`.
+2. **Top-level `periods_meta.json` of a chain (A-2).** It describes the whole case (every model year), as the top-level `ts` CSV tables
+   do, not the last window; under `my.ts = per_year` it has one entry per model year.
+3. **Top-level `run.json` `stage_s` of a chain (A-3).** Each entry (`build`, `presolve`, `solve`, `crossover`, …) is the sum over the
+   decision windows; the PF and evaluation LPs are not included (their times are in `windows/pf`, `windows/eval`).
+4. **Health row `my.regret_runs` (A-4; §7.0.11 item 8).** A chain's `health.csv` has one more row, `my.regret_runs`: value = the number of
+   `fail` rows in the health reports of the perfect-foresight LP (`windows/pf`) and the evaluation LP (`windows/eval`); `pass` if 0, `fail`
+   otherwise; `skipped` under `my.regret: off`. A `fail` makes the chain's `run.json` `valid` false and the CLI exit code nonzero, like any
+   other failing row. Runs with `my.foresight = perfect` do not have the row.
+5. **Stranded value of a storage vintage (A-5; §7.0.15 item 9).** For a storage resource the power and energy columns of one vintage are
+   one asset: `stranded_usd` = $\max\bigl(0,\,-(\text{net}_P\,\hat x^P+\text{net}_E\,\hat x^E)\bigr)$, written on the `xP` row; the `xE` row's
+   `stranded_usd` is blank. (The duration duals only move value between the two columns.) Non-storage rows are unchanged.
+6. **Worst-window ranking (A-6; §7.0.15 item 4e).** The worst row over windows (and over years) is chosen by
+   `fail` > `warn` > `skipped` > `pass`; a `skipped` row is never hidden by another window's `pass`.
+7. **Undiscounted columns under `perpetuity` (A-7, C-1, C-2; data-schema §5).** With an infinite last span, undiscounted level columns
+   (`pv_cost_by_year.undiscounted_usd`, `regret.csv` `z_*_undisc_usd`) are `inf` for $y_N$ and for `total` where the component is nonzero;
+   `regret_undisc_usd` is **blank** for $y_N$ and for `total` (never a partial sum). Only PV columns are comparable across `my.eoh` values.
+8. **`load.csv` under `per_year` with the hourly table (B-4; §7.0.12).** `load.csv` is validated at load time with the same rules as
+   under `shared` (complete hours, no negative value): a malformed file raises `DataError` before any LP is built.
+9. **`ts.shoulder_short` (B-6).** Under `per_year` the info row names the **shortest** year (smallest $k_{eff}$), ties to the earliest.
+10. **Wording.** (a) (A-8) A chain's `objective`, `pv_cost_by_year` total and `z_total_usd_yr` include the constant $\sum_k\omega_kZ^0$
+    (Gate 7 convention); `z_chain_usd` does not. `windows/pf/run.json` `fingerprint` is the chain's `input_fingerprint`. The top-level
+    `conditioning.json` of a chain is the worst window's. (b) (B-3, F8-6-9) The per-year scoreboard sample of §7.0.12 item 3 is built when
+    the scoreboard first scores a multi-year run; until then `scoreboard.read_sample` rejects a `per_year` run with an error. (c) (B-7)
+    §7.0.12 item 1: candidate **capacity** never enters the features; candidate availability enters only through the §7.1.2
+    $\kappa_r=1$ rule (a zone-group with no existing capacity in that year). (d) (B-8) §7.0.15 item 14(b): bit-identity holds when
+    every value survives the loader's decimal parser exactly (e.g. ≤ 15 significant digits). (e) (C-3) the $N=1$ identities of §7.0.5 and
+    §7.0.10 hold under `truncate`; under `perpetuity` the factor is $(1+\rho)/\rho$ (T8g). (f) (B-5) Under `shared` with
+    `load_hourly_by_year`, `ts.fit` and `ts.shoulder` judge the case-level `load.csv` only; they are not evidence of fit in later years
+    (C8-2 is). (g) (B-2) Medoid choice under `per_year` is judged only through `ts_fit` and C8-2; `my.ts_year` does not re-derive
+    $s_{q,y}$ or every feature block (open: review note).
+
 
 ### 7.1 Representative periods (Gate 5; full spec F-0.5, DECISIONS 63, 64) — `ts.*`
 Settled inputs: DECISIONS 3 (weighted 3-day periods, forced peak/scarcity periods, inter-period linking, no 8760
