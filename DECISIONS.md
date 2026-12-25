@@ -1235,3 +1235,9 @@
     validated before the solve under `per_year` + hourly table; `ts.shoulder_short` names the shortest year. Tests: `test_g8_11_fix1.py` 18
     pass (14 failed pre-fix); fast tier 2179 passed, 0 failed. Left for G8-11-fix2: C8-1 judge reads `windows/pf`/`windows/eval` health and
     re-judges the artifacts; regression tests for the trace's test gaps. No evidence number moves.
+
+140. **G8-11-fix2 C8-1 judge J11 and re-judge (verifier Sonnet, 2026-12-25, owner live; `scripts/g8/c81_judge.py`; judge-only run 51704985099 on
+    the artifacts of 51685381910).** Trace finding A-4 closed on the evidence: the PF and evaluation LPs of all four RTS chains
+    (`rts_gmlc_x_my`, `_my_prm` × myopic, rolling 2) have 0 failing health rows (44 / 31 rows PRM off, 47 / 32 PRM on); overall C8-1 verdict
+    unchanged (PASS). `pjm_scale_synth` chains ran with `my.regret: off`, so J11 is n/a there. Artifacts predate amendment 2, so the
+    `my.regret_runs` row itself is first written by the next solve run. Remaining test gaps → G8-11-fix3.

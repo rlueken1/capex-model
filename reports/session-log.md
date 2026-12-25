@@ -815,3 +815,5 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   blank, `load.csv` validation, `ts.shoulder_short`); DECISIONS 139. Verifier tests 18 pass (14 failed pre-fix); fast tier 2179 passed / 0 failed /
   29 xfailed. New item G8-11-fix2 (judge reads pf/eval health; gap regression tests). Owner: nothing blocking.
   (Correction: the G8-11 line above ran 01:13–01:26 UTC.)
+- 2026-12-25 01:52–01:59 UTC (owner live) G8-11-fix2 verifier subagent (Sonnet) on `gate-8`: C8-1 judge J11 (PF/eval LP health, `my.regret_runs`);
+  judge-only run 51704985099 re-judged the C8-1 artifacts: J11 PASS on 4/4 RTS chains, overall PASS (DECISIONS 140). 7 new tests pass. Left: G8-11-fix3 (test gaps).
