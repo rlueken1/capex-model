@@ -830,3 +830,8 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-25 03:17–03:35 UTC (owner live) on `gate-9`: G9-0 formulation lead subagent (Opus) drafted `docs/gates/gate-9.md` (15 owner questions; DECISIONS 146) → **STATUS: AWAITING_OWNER_REVIEW**;
   data lead (Sonnet) `rts_gmlc_x_my_shift2` + PRM labels (fast tier 2232 passed); verifier (Sonnet) price-setter share script + dispatch-only workflow (not yet run: needs `main`). Owner: approve Gate 9 criteria.
 - 2026-12-25 03:40 UTC (owner live) Status page: Model results tab rewritten on the owner's request (problems-first case list, attention card, readable/full/log price scale with off-scale markers, price levels and highest-price hours); copy in `reports/dashboard/page/index.html`. Checked in a local harness (no script errors, wide and 420 px); the live page check had not run (tab hidden).
+- 2026-12-24 20:24 → 2026-12-25 03:45 UTC (owner-requested parallel burst, DECISIONS 123; Fable subagents, 4 waves of 5) on `gate-8`/`prep`: G8-1 (+G8-1v),
+  G8-2, G8-7, G8-10 (+G8-10v), P33, G8-3, G8-4, G8-5, G8-6, G8-2a, G8-8 A+B, G8-9, P35, G8-4f, G8-10b (DECISIONS 124–137; 142–144 recorded by the
+  owner-live session, which in parallel ran G8-11, G8-12, Gate 8 approval/merge (145) and G9-0). Key results: foresight + per_year + perpetuity built
+  (fast tier ~2160 pass / 0 fail); myopic regret 0.84 % with PRM; GenX multi-stage inside DDP bracket; HiPO closes F7-R-1 (N_y = 4 in 3–4 min).
+  Ended early: nothing claimable (Gate 9 criteria awaiting owner review, no prep items). Owner: answer gate-9.md questions.
