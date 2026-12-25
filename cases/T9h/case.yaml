@@ -1,0 +1,66 @@
+case_id: T9h
+description: T9h reserves with ra.prm (formulation 10, T9)
+schema_version: S-0.1
+formulation_version: F-0.10
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  ra.prm: 'on'
+  reserves.enabled: 'on'
+tables:
+  periods:
+    file: periods.csv
+    sha256: c2a3448e7c21c2140570ee019b186ef4a19d28a2e37968c5bed499df43949bbf
+  zones:
+    file: zones.csv
+    sha256: 0160d441c0f69048bbb1a24cac2d66aa165ea506807ec73138b89ad550a012f5
+  load:
+    file: load.csv
+    sha256: 306ff875a0c033c165d52b4d6c971c1aeeac0b586a5bc3aab16fa18e721b74d5
+  load_meta:
+    file: load_meta.csv
+    sha256: c3356eee8a9acbc0f9ed5deea423d2fd5a3dd5260d08e8dee629834d9f24e731
+  finance:
+    file: finance.csv
+    sha256: 5a0026041ae9b495e83720fba17801228c2461214770caad94153e0649064cfb
+  resources:
+    file: resources.csv
+    sha256: 93ede3410369c9b73eeef36384fdfcefc64651fd985254a0260b10b85a0d331b
+  elcc:
+    file: elcc.csv
+    sha256: d2a3f0b8ccf406912cb18bd8ff68511350b60566658c78af59fad9ba9078f2f3
+  ra_requirement:
+    file: ra_requirement.csv
+    sha256: 1480c9126dcbd163762b77bf2ebbad53a493d5e2f8a64ad6dc5fb455db7aa729
+  reserve_products:
+    file: reserve_products.csv
+    sha256: ca2f0c76cb13d6ff6aeb7396944309f193b88a7551f8484456108aeaabff15cd
+  reserve_areas:
+    file: reserve_areas.csv
+    sha256: 5a8018a52a5a367fa2d3132a21dfba3db86c3702160ddef855050880333ad800
+  reserve_requirements:
+    file: reserve_requirements.csv
+    sha256: 17a278940a66683e4d087a287059630c5a0321682c6d90454bc8c24ab4d494c2
+  reserve_requirements_meta:
+    file: reserve_requirements_meta.csv
+    sha256: 091bbd036ddea5f76c59ef6ca1a68b42b9bb89675b2eb33aaa4b9bbb030562bf
+  reserve_eligibility:
+    file: reserve_eligibility.csv
+    sha256: 71d0a8735bc78f2274c548aca09615b6cee8c61c5ad7d2914f71cc3e28c979d7
+  ordc_curve:
+    file: ordc_curve.csv
+    sha256: 017f19aca3f89378b0927b31c7f3aff771f5e233acd192ed5da5521c81824838
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
+    sha256: 6d204a7f789674321bfa1e22afe6fefc59f2cefbb2a43cb05ff57aef937e579e

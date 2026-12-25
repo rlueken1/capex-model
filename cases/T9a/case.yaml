@@ -1,0 +1,59 @@
+case_id: T9a
+description: T9a opportunity cost (formulation 10, T9)
+schema_version: S-0.1
+formulation_version: F-0.10
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  reserves.enabled: 'on'
+tables:
+  periods:
+    file: periods.csv
+    sha256: be54c447078291544753fa0ddab586e08260008a654435adaa57c084cd6ca686
+  zones:
+    file: zones.csv
+    sha256: 0160d441c0f69048bbb1a24cac2d66aa165ea506807ec73138b89ad550a012f5
+  load:
+    file: load.csv
+    sha256: 3b9a061e677e5d438fa4b81ee9b5082cab263475e21f5628dea81ce97759e91a
+  load_meta:
+    file: load_meta.csv
+    sha256: c3356eee8a9acbc0f9ed5deea423d2fd5a3dd5260d08e8dee629834d9f24e731
+  finance:
+    file: finance.csv
+    sha256: 5a0026041ae9b495e83720fba17801228c2461214770caad94153e0649064cfb
+  resources:
+    file: resources.csv
+    sha256: 7d2d8cca2124c9681d0f930ccd5fc36cd4cb90e35fe6045504e58ff2b91061af
+  reserve_products:
+    file: reserve_products.csv
+    sha256: ca2f0c76cb13d6ff6aeb7396944309f193b88a7551f8484456108aeaabff15cd
+  reserve_areas:
+    file: reserve_areas.csv
+    sha256: 5a8018a52a5a367fa2d3132a21dfba3db86c3702160ddef855050880333ad800
+  reserve_requirements:
+    file: reserve_requirements.csv
+    sha256: 3e4c8435eb17758ae3c5421e5861ece18c59db0b920dc468d3c8ab5a4461b61a
+  reserve_requirements_meta:
+    file: reserve_requirements_meta.csv
+    sha256: 091bbd036ddea5f76c59ef6ca1a68b42b9bb89675b2eb33aaa4b9bbb030562bf
+  reserve_eligibility:
+    file: reserve_eligibility.csv
+    sha256: 379f790d7e050f801bd6a462e6c1d2a8a30825f4d829a7794716360fae561b5f
+  ordc_curve:
+    file: ordc_curve.csv
+    sha256: 017f19aca3f89378b0927b31c7f3aff771f5e233acd192ed5da5521c81824838
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
+    sha256: 6d204a7f789674321bfa1e22afe6fefc59f2cefbb2a43cb05ff57aef937e579e

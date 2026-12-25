@@ -1,0 +1,77 @@
+case_id: T9i
+description: T9i T9b over two identical years (formulation 10, T9)
+schema_version: S-0.1
+formulation_version: F-0.10
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2026
+  my.tail_years: 1
+  my.discount_rate: 0.0
+  reserves.enabled: 'on'
+tables:
+  periods:
+    file: periods.csv
+    sha256: be54c447078291544753fa0ddab586e08260008a654435adaa57c084cd6ca686
+  zones:
+    file: zones.csv
+    sha256: 0160d441c0f69048bbb1a24cac2d66aa165ea506807ec73138b89ad550a012f5
+  load:
+    file: load.csv
+    sha256: a2bf07044e3eadb99d69b391699107aea28970410e04fdfc2dfd13c0982b3737
+  load_meta:
+    file: load_meta.csv
+    sha256: c3356eee8a9acbc0f9ed5deea423d2fd5a3dd5260d08e8dee629834d9f24e731
+  finance:
+    file: finance.csv
+    sha256: 5a0026041ae9b495e83720fba17801228c2461214770caad94153e0649064cfb
+  resources:
+    file: resources.csv
+    sha256: 7d2d8cca2124c9681d0f930ccd5fc36cd4cb90e35fe6045504e58ff2b91061af
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: d524e9400ec4743944a8613c63d4f01cb0b1a8fa10dc8a5e3fd6aa46cd649c9a
+  load_by_year:
+    file: load_by_year.csv
+    sha256: edc6bc166cc1eeb8997c18d2e856fbc4fea150ecf332f3976561e80b8ddcce2a
+  fuel_by_year:
+    file: fuel_by_year.csv
+    sha256: 6e4362ec3fb1272fff3934b861fa770885399c0a93abc5bed072893a82b689d0
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: 03c8edc7e3f0e6785e70c781b96788699cdf043d7c92cdfa3b2dd35bcf0b71cd
+  reserve_products:
+    file: reserve_products.csv
+    sha256: ca2f0c76cb13d6ff6aeb7396944309f193b88a7551f8484456108aeaabff15cd
+  reserve_areas:
+    file: reserve_areas.csv
+    sha256: 5a8018a52a5a367fa2d3132a21dfba3db86c3702160ddef855050880333ad800
+  reserve_requirements:
+    file: reserve_requirements.csv
+    sha256: 3e4c8435eb17758ae3c5421e5861ece18c59db0b920dc468d3c8ab5a4461b61a
+  reserve_requirements_meta:
+    file: reserve_requirements_meta.csv
+    sha256: 091bbd036ddea5f76c59ef6ca1a68b42b9bb89675b2eb33aaa4b9bbb030562bf
+  reserve_eligibility:
+    file: reserve_eligibility.csv
+    sha256: 870c0aac28336cb938aad88d3b74cbc112277851d91319cf4d80bf23d91391e6
+  ordc_curve:
+    file: ordc_curve.csv
+    sha256: ca72d644ad0cb709c9385a910b0026b6f2d9f21742aa9512a8de1a6037705225
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
+    sha256: 6d204a7f789674321bfa1e22afe6fefc59f2cefbb2a43cb05ff57aef937e579e

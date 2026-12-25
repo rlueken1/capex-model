@@ -1,0 +1,4 @@
+resource_id,product_id,eligible,ramp_frac_min,min_load_frac,source_id,vintage,retrieved,method,basis,confidence
+A,spin,1,1,,toy_spec,F-0.10,2026-12-25,assumed,docs/formulation.md section 10 T9; docs/gates/gate-9.md section 4,low
+B,spin,0,,,toy_spec,F-0.10,2026-12-25,assumed,docs/formulation.md section 10 T9; docs/gates/gate-9.md section 4,low
+sto,spin,1,1,,toy_spec,F-0.10,2026-12-25,assumed,docs/formulation.md section 10 T9; docs/gates/gate-9.md section 4,low

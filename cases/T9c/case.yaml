@@ -1,0 +1,59 @@
+case_id: T9c
+description: 'T9c nesting: sync counts toward primary (formulation 10, T9)'
+schema_version: S-0.1
+formulation_version: F-0.10
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  reserves.enabled: 'on'
+tables:
+  periods:
+    file: periods.csv
+    sha256: be54c447078291544753fa0ddab586e08260008a654435adaa57c084cd6ca686
+  zones:
+    file: zones.csv
+    sha256: 0160d441c0f69048bbb1a24cac2d66aa165ea506807ec73138b89ad550a012f5
+  load:
+    file: load.csv
+    sha256: c7357ea8f410045dd29558dd0c06a3ed61f94f8813edbbfc5f002050f1ac5c8d
+  load_meta:
+    file: load_meta.csv
+    sha256: c3356eee8a9acbc0f9ed5deea423d2fd5a3dd5260d08e8dee629834d9f24e731
+  finance:
+    file: finance.csv
+    sha256: 5a0026041ae9b495e83720fba17801228c2461214770caad94153e0649064cfb
+  resources:
+    file: resources.csv
+    sha256: a6e21a2a8bc860cc6a124933a27517557db38003ea42aaef390acb8498c4a7ae
+  reserve_products:
+    file: reserve_products.csv
+    sha256: 506e1a685d18f5ea3232681bc7ad11b03c630bfcd214cd8d85369c6e8f48b73d
+  reserve_areas:
+    file: reserve_areas.csv
+    sha256: 5a8018a52a5a367fa2d3132a21dfba3db86c3702160ddef855050880333ad800
+  reserve_requirements:
+    file: reserve_requirements.csv
+    sha256: fabeed2acbdd7b94b6ba5b436bdfadd012537c644938d7e75d379aee61031e21
+  reserve_requirements_meta:
+    file: reserve_requirements_meta.csv
+    sha256: 932449cdb713415a624f31faf720fff5d3159aed31793020ae714ab786f3fb63
+  reserve_eligibility:
+    file: reserve_eligibility.csv
+    sha256: d7dc218a3d6c9384baed0a8416e53ef48545e0a875a8df9a7b92159bc88f728c
+  ordc_curve:
+    file: ordc_curve.csv
+    sha256: 1186d804a69c39ceb569f216d13fa8a3b6af3d942c35f9f8a65d4483b898f7dc
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
+    sha256: 6d204a7f789674321bfa1e22afe6fefc59f2cefbb2a43cb05ff57aef937e579e
