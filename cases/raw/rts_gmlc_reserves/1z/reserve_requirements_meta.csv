@@ -1,0 +1,4 @@
+product_id,reserve_area,load_frac,source_id,vintage,retrieved,method,basis,confidence,est_level
+spin_up,rts,0.03,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,derived,"DAY_AHEAD_regional_Spin_Up_R{1,2,3}.csv = 3.000 % of area load (DAY_AHEAD_regional_Load) in every hour; stored as a load fraction so it follows case load scaling (gate-9.md F9-0-4); requirement_mw = 0",high,1
+reg_up,system,0,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,"DAY_AHEAD_regional_Reg_Up.csv hourly MW, system-wide, mapped to periods.csv source_start_date; not rescaled with case load; reserves.csv single MW value not used",high,
+flex_up,system,0,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,"DAY_AHEAD_regional_Flex_Up.csv hourly MW, system-wide, mapped to periods.csv source_start_date; not rescaled with case load; reserves.csv single MW value not used",high,

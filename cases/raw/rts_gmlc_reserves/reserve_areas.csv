@@ -1,0 +1,7 @@
+reserve_area,zone,source_id,vintage,retrieved,method,basis,confidence,est_level
+r1,r1,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,reserves.csv Eligible Regions of Spin_Up_R1..R3 = bus.csv Area = zone,high,
+r2,r2,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,reserves.csv Eligible Regions of Spin_Up_R1..R3 = bus.csv Area = zone,high,
+r3,r3,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,reserves.csv Eligible Regions of Spin_Up_R1..R3 = bus.csv Area = zone,high,
+system,r1,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,"reserves.csv Eligible Regions (1,2,3) of Reg_Up, Flex_Up",high,
+system,r2,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,"reserves.csv Eligible Regions (1,2,3) of Reg_Up, Flex_Up",high,
+system,r3,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,"reserves.csv Eligible Regions (1,2,3) of Reg_Up, Flex_Up",high,

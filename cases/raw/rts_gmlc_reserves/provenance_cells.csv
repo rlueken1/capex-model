@@ -1,0 +1,13 @@
+table,row_key,column,source_id,vintage,retrieved,method,basis,confidence,est_level
+products,spin_up,sustain_h,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed 1 h (one model time step): RTS-GMLC gives only the response time; gate-9.md F9-0-2, q8",low,
+products,spin_up,nests_into,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,assumed blank: RTS-GMLC products are not documented as nested (gate-9.md section 1),medium,
+products,spin_up,in_set_s1,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed: test product sets S1 and S3 (gate-9.md section 1, owner q2)",high,
+products,spin_up,in_set_s3,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed: test product sets S1 and S3 (gate-9.md section 1, owner q2)",high,
+products,reg_up,sustain_h,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed 1 h (one model time step): RTS-GMLC gives only the response time; gate-9.md F9-0-2, q8",low,
+products,reg_up,nests_into,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,assumed blank: RTS-GMLC products are not documented as nested (gate-9.md section 1),medium,
+products,reg_up,in_set_s1,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed: test product sets S1 and S3 (gate-9.md section 1, owner q2)",high,
+products,reg_up,in_set_s3,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed: test product sets S1 and S3 (gate-9.md section 1, owner q2)",high,
+products,flex_up,sustain_h,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed 1 h (one model time step): RTS-GMLC gives only the response time; gate-9.md F9-0-2, q8",low,
+products,flex_up,nests_into,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,assumed blank: RTS-GMLC products are not documented as nested (gate-9.md section 1),medium,
+products,flex_up,in_set_s1,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed: test product sets S1 and S3 (gate-9.md section 1, owner q2)",high,
+products,flex_up,in_set_s3,rts_gmlc_reserves_assumed,G9-7,2026-12-25,assumed,"assumed: test product sets S1 and S3 (gate-9.md section 1, owner q2)",high,
