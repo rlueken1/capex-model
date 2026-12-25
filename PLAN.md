@@ -129,7 +129,7 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
 - [x] G9-6 Builder [Sonnet]: `reserves.enabled` audit — `src/capex/audit/{reserves,reserve_setter}.py`, class `RESERVE_ORDC`, rents and certificates with reserve revenue, outputs, reserve price ranges. Done 2026-12-25 owner-live (DECISIONS 150): all G9-4 tests pass; smoke `rts_gmlc_res` 65 s, health clean, **no hour with a reserve price** (spin never binds on the fixed fleet without `online_proxy`).
 - [x] G9-7 Data lead [Sonnet]: `cases/raw/rts_gmlc_reserves/` (requirements, eligibility and capability, ORDC O2/O8, provenance), generator `scripts/make_rts_gmlc_reserves.py`, 57 tests. Done 2026-12-25 owner-live. The loader rejects unknown tables, so the `*_res` case folders are created with the builder item (G9-5/G9-8).
 - [x] G9-8 Builder [2 Sonnet subagents]: `gate9-reserves.yml` + `scripts/g9/res_run.py` (parts `smoke`, `all` = 37 jobs, `judge` placeholder); timing study `reports/gate9-data/reserves/timing_study.md`. Done 2026-12-25 owner-live (DECISIONS 153); smoke run started by push (4 jobs: `rts_gmlc_x_lcstor_1z` and `rts_gmlc`, each off and S1/O2). **Findings:** the solve is the slow stage (`res_head` rows cannot be presolved into bounds; 1-zone presolved rows 208k → 733k): `rts_gmlc_res` solve 3.2–4.1 × the base locally (budget 2 ×), `_lcstor_1z_res` not solved locally under simplex, IPX or HiPO. **Left for G9-9/G9-10:** read the smoke run; start part `all` only after G9-2-fix1; alternate-year `_res` variant, S3 + proxy and VRE-eligible sensitivity entries are not in the matrix yet; which `_res` cases the results tab shows.
-- [~] G9-9 Verifier [Sonnet], Actions: judge script and C9-1, C9-2; Q20i code. (claimed 2026-12-25T18:42Z)
+- [x] G9-9 Verifier [Sonnet], Actions: judge script and C9-1, C9-2; Q20i code. Done 2026-12-25 scheduled run (DECISIONS 155): `scripts/g9/res_judge.py`, `scripts/g9/q20i.py`, `res_run.py --delta-mw/--pk-from`, part `c912`; evidence run 51833868721, judge 51835213115 (`reports/gate9-data/reserves/judge_run51833868721.md`). **C9-1 and C9-2 pass but are vacuous: no hour with λ>0 under S1 or S3; Z_off = Z_S1 = Z_S3.** C9-5 budgets missed on these cases (S3 RSS 5.07–5.54 GiB > 5.0; S3 solve 6–9 × off > 4 ×; S1 solve 2.8–3.6 × > 2 ×). Not run: S3 + proxy (G9-13/14), VRE-eligible sensitivity (no VRE capability data).
 - [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.
 - [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict.
 - [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity).
@@ -155,6 +155,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-25 (scheduled) G9-9 done (DECISIONS 155): C9-1/C9-2 judge; pass, vacuous (reserves never bind on the RTS fixed fleet).** Next gate item: G9-10 (C9-3, C9-4, Q21) — its X0 runs still need the owner's ruling on linked batteries (Needs owner above). Note: sessions cannot download Actions artifacts (storage host blocked); judges must print their verdict to the job log.
 
 **Needs owner (2026-12-25, blocks the X0 / full-year reference runs of G9-9…G9-11, not the smoke):** with reserves on, the reference runs
 (`storage.inter_period = all`) stop with `DataError` F9-0-5 on `_x`, `_lcstor`, `_lcstor_1z`, because linked batteries are reserve-eligible

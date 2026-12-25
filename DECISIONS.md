@@ -1377,3 +1377,16 @@
     beside each mean price (export: with G9-8). Verifier: `tests/test_g9_2_price_range_b2.py` single-year toy now declared F-0.10;
     `tests/test_g9_2_fix1_tie_interval.py` (F-0.10 hand interval, earlier versions empty, VOLL end, infinite end empty, scoreboard unchanged,
     dcpf uncongested [10, 14] / congested empty). Fast tier 2486 passed, 0 failed, 29 xfailed.
+155. **G9-9 C9-1 / C9-2 judge and Q20i code (verifier Sonnet, scheduled run 2026-12-25; `5066427`…`32a2e8b`).** `scripts/g9/res_judge.py`
+    (C9-1 criteria 1–3, C9-2 criteria 4–5, health and UNEXPLAINED per run, `mean_lo`/`mean_hi` beside every mean price, NOT RUN for any missing
+    artifact), `scripts/g9/q20i.py` (R⁻, R⁺, distance, width, convexity check; Z^op = variable + unserved + reserve shortage) and
+    `res_run.py run --fixed-fleet … --delta-mw ±1 --pk-from X0` (checked on `T5b_screen` against the closed form); workflow part `c912` and the
+    judge job. Evidence run 51833868721 (12/12 jobs), judge 51835213115: health and UNEXPLAINED = 0 (energy, reserve) on all 12; C9-1 Z_off ≤ Z_S1
+    ≤ Z_S3 holds (equal to rounding), C1 7.0968 % (px) / 7.1360 % (px_cp) against stored 7.10 / 7.14, every G1 equal to its stored gap, unserved 0;
+    C9-2 Gate 5 Q-metrics 24/24 pass with S1 and S3 (Q11/Q12 judge nothing: no storage above the revenue floor). **Both are vacuous: λ > 0 in 0 h
+    with S1 and S3, reserve payment 0** — plumbing evidence only, no evidence of reserve value. C9-1 compares the 336-h window cut from the
+    full-year runs (valid: no storage, reserve rows do not link hours); Gate 4 stored values have two decimals, so C1/G1 are compared at that
+    precision. **C9-5 budgets missed on these cases:** S3 peak RSS 5.07–5.54 GiB (budget 5.0), S3 solve 6–9 × off (4 ×), S1 solve 2.8–3.6 × (2 ×).
+    Not run: S3 + proxy (G9-13/14); VRE-eligible sensitivity (the eligibility table carries no VRE capability). Matrix wiring of the Q20i re-solves
+    and the battery power/energy variants: G9-11. Sessions cannot download Actions artifacts (proxy blocks the storage host); job logs work. Fast
+    tier 2507 passed / 0 failed / 29 xfailed. No change under `src/capex/` or `cases/`.

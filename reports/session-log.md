@@ -852,3 +852,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-25 06:42–07:30 UTC (scheduled) G9-2-fix1 on `gate-9`: formulation lead rule F-0.10 amendment 1 (§4 `TIE_AT_BOUND` interval, F-0.10 cases only; §4.1 where the means print) + builder fix
   in `audit/pricesetter.py`, `audit/loopsetter.py`; verifier subagent (Sonnet) `tests/test_g9_2_fix1_tie_interval.py` from the spec, b2 kink test now F-0.10. F9-2-1 closed (DECISIONS 154).
   Fast tier 2486 passed / 0 failed / 29 xfailed. Goldens unchanged. Owner: nothing blocking.
+- 2026-12-25 18:42–19:35 UTC (scheduled) G9-9 on `gate-9`: verifier subagent (Sonnet) C9-1/C9-2 judge, Q20i code (`--delta-mw`), part `c912`; run 51833868721, judge 51835213115.
+  C9-1 and C9-2 pass but are **vacuous** (no hour with a reserve price under S1 or S3). C9-5 budgets missed on these cases (S3 5.5 GiB, solve 6–9 ×). DECISIONS 155.
+  Fast tier 2507 passed / 0 failed / 29 xfailed. Owner: linked batteries in the reference runs (Needs owner) still blocks G9-10's X0 runs.
