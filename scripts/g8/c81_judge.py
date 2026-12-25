@@ -23,6 +23,8 @@ Judged (thresholds from the frozen gate text; none is set here):
       max zero_profit_gap_rel over interior free columns <= 1e-6
   J9  windows/pf equals the separately solved `perfect` run: Z rel <= 1e-9 (same LP, two solves)
   J10 peak RSS <= 5.0 GiB (warn > 4.0 GiB)
+  J11 no health row `fail` in windows/pf or windows/eval, where their health.csv is present (formulation 7.0.16 item 4,
+      finding F8-11-A-4); the chain's `my.regret_runs` row is reported, and is absent in pre-amendment-2 artifacts
 Timing runs (`my.regret = off`): J1, J3, J6, J7, J10 and `my.chain` pass; legs (iv) and g2 must read `skipped`, never `pass`.
 Reported, not judged: builds by vintage and tech, kappa per year, stranded value, myopic - perfect build timing, solve times.
 """
@@ -128,6 +130,26 @@ def judge_common(v: Verdict, d: Path, rec: dict, levels: list[tuple[str, Path]])
     v.add("J10 memory", rss <= RSS_FAIL_MB, f"peak RSS {rss / GIB:.2f} GiB (limit 5.0, warn 4.0{'; WARN' if rss > RSS_WARN_MB else ''})")
 
 
+def judge_regret_runs(v: Verdict, d: Path) -> None:
+    """J11: the health reports of the perfect-foresight and the evaluation LP, read directly (7.0.16 item 4)."""
+    seen, parts, bad = 0, [], []
+    for name in ("pf", "eval"):
+        f = d / "windows" / name / "health.csv"
+        if not f.exists():
+            parts.append(f"windows/{name}/health.csv absent")
+            continue
+        h = rd(f)
+        fails = h[h["status"] == "fail"]
+        seen += 1
+        parts.append(f"windows/{name}: {len(fails)} fail of {len(h)} rows")
+        bad += [f"{name}:{r.check_id} ({r.value})" for r in fails.itertuples()]
+    row = hrow(health(d), "my.regret_runs")
+    parts.append("my.regret_runs absent (pre-amendment-2 artifact)" if row is None
+                 else f"my.regret_runs {row['status']}, value {row['value']}")
+    ok = False if bad or (row is not None and row["status"] == "fail") else (True if seen else None)
+    v.add("J11 PF and evaluation LP health", ok, "; ".join(parts) + (f"; fail rows {bad}" if bad else ""))
+
+
 def judge_unexplained(v: Verdict, levels: list[tuple[str, Path]]) -> None:
     counts = {name: unexplained(p) for name, p in levels}
     seen = sum(len(c) for c in counts.values())
@@ -146,6 +168,7 @@ def judge_foresight(v: Verdict, d: Path, rec: dict, perfect: Path | None, timing
         r = hrow(health(d), "price_setter.unexplained")
         v.add("J2 UNEXPLAINED = 0", r is not None and r["status"] == "pass" and float(r["value"]) == 0.0,
               f"health row only (slim timing run): {None if r is None else r['detail']}")
+    judge_regret_runs(v, d)
     h = health(d)
     chain = rd(d / "foresight_chain.csv")
     top = rd(d / "builds.csv")

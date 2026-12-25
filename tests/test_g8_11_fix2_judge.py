@@ -1,0 +1,85 @@
+"""Verifier tests, G8-11-fix2: the C8-1 judge (scripts/g8/c81_judge.py) reads the health of `windows/pf` and
+`windows/eval` and reports `my.regret_runs` (formulation 7.0.16 item 4; finding F8-11-A-4).
+
+The run folders are real toy runs (T7f, perfect and myopic) laid out as the C8-1 artifacts are; faults are edits of the
+written health.csv files, so the chain's own rows stay `pass` and only the judge's direct read can catch them."""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from test_g8_3_foresight import MODES, REPO, Run, stage
+
+J11 = "J11 PF and evaluation LP health"
+LABEL = "c81.my.myopic"
+
+
+@pytest.fixture(scope="module")
+def artifacts(tmp_path_factory):
+    root = tmp_path_factory.mktemp("g811f2")
+    for mode in ("perfect", "myopic"):
+        label = f"c81.my.{mode}"
+        Run(stage("T7f", root / f"stage_{mode}", **MODES[mode]), root / "art" / label)
+        (root / "art" / f"{label}.record.json").write_text(json.dumps({"returncode": 0, "peak_rss_mb": 100.0}))
+    return root / "art"
+
+
+def judge(artifacts: Path, tmp: Path, edit=None) -> dict:
+    """{check: (verdict, detail)} of the myopic run, after `edit(run_dir)` on a copy of the artifacts."""
+    art = tmp / "art"
+    shutil.copytree(artifacts, art)
+    if edit:
+        edit(art / LABEL)
+    out = tmp / "judge.json"
+    # the other C8-1 labels are missing here, so the overall exit is 1; only the myopic verdicts are read
+    subprocess.run([sys.executable, str(REPO / "scripts/g8/c81_judge.py"), str(art), "--part", "rts", "--json", str(out)],
+                   capture_output=True, text=True, check=False)
+    rows = json.loads(out.read_text())["tables"]["verdicts"]
+    return {r["check"]: (r["verdict"], r["detail"]) for r in rows if r["run"] == LABEL}
+
+
+def failed(v: dict) -> list[str]:
+    return [k for k, (verdict, _) in v.items() if verdict == "FAIL"]
+
+
+def _set_first_row_fail(sub: str):
+    def edit(d: Path):
+        f = d / sub / "health.csv"
+        h = pd.read_csv(f, dtype=str, keep_default_na=False)
+        h.loc[0, "status"] = "fail"
+        h.to_csv(f, index=False)
+    return edit
+
+
+def test_clean_chain_passes(artifacts, tmp_path):
+    v = judge(artifacts, tmp_path)
+    assert failed(v) == [], v
+    verdict, detail = v[J11]
+    assert verdict == "PASS"
+    assert "windows/pf: 0 fail" in detail and "windows/eval: 0 fail" in detail
+    assert "my.regret_runs pass" in detail
+
+
+@pytest.mark.parametrize("sub", ["windows/eval", "windows/pf"])
+def test_fail_row_in_pf_or_eval_fails_the_run(artifacts, tmp_path, sub):
+    v = judge(artifacts, tmp_path, _set_first_row_fail(sub))
+    assert failed(v) == [J11], v
+    assert f"{sub}: 1 fail" in v[J11][1]
+
+
+def test_artifact_without_regret_runs_row_is_reported_not_failed(artifacts, tmp_path):
+    def drop(d: Path):
+        f = d / "health.csv"
+        h = pd.read_csv(f, dtype=str, keep_default_na=False)
+        h[h.check_id != "my.regret_runs"].to_csv(f, index=False)
+
+    v = judge(artifacts, tmp_path, drop)
+    assert failed(v) == [], v
+    assert v[J11][0] == "PASS"
+    assert "my.regret_runs absent (pre-amendment-2 artifact)" in v[J11][1]
