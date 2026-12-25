@@ -267,6 +267,30 @@ def forced_periods(d: dict | None) -> list[dict]:
              "weight_blocks": r.get("weight_blocks")} for r in rows if r.get("forced_reason") not in (None, "", float("nan")) and r.get("forced_reason") == r.get("forced_reason")]
 
 
+def modes_table(case: str, found: dict) -> dict | None:
+    """No reference needed: both modes' X(16) cost, their full-chronology evaluation and builds side by side."""
+    xs = {m: found["digest"].get(f"c82.{case}.{m}.X16") for m in MODES}
+    evs = {m: found["ev"].get(f"c82.{case}.{m}") for m in MODES}
+    if not all(xs.values()) or not all(evs.values()):
+        return None
+    span, voll = spans(xs["shared"]), float(xs["shared"]["voll_usd_mwh"])
+    out: dict = {"z_xn_pv": {m: pv_total(xs[m]["pv_cost_by_year"]) for m in MODES}, "z_ev_pv": {m: pv_total(evs[m]["pv"]) for m in MODES}}
+    out["ev_minus_xn_rel"] = {m: (out["z_ev_pv"][m] - out["z_xn_pv"][m]) / out["z_xn_pv"][m] for m in MODES}
+    out["per_year_minus_shared_ev_usd_pv"] = out["z_ev_pv"]["per_year"] - out["z_ev_pv"]["shared"]
+    out["per_year_minus_shared_ev_rel"] = out["per_year_minus_shared_ev_usd_pv"] / out["z_ev_pv"]["shared"]
+    zx = {m: z_by_year(xs[m]["pv_cost_by_year"]) for m in MODES}
+    ze = {m: z_by_year(evs[m]["pv"]) for m in MODES}
+    ue = {m: use_by_year(evs[m]["pv"], span, voll) for m in MODES}
+    ux = {m: use_by_year(xs[m]["pv_cost_by_year"], span, voll) for m in MODES}
+    out["years"] = [{"year": y} | {f"z_xn_{m}": zx[m][y] for m in MODES} | {f"z_ev_{m}": ze[m][y] for m in MODES}
+                    | {f"use_xn_{m}": ux[m][y] for m in MODES} | {f"use_ev_{m}": ue[m][y] for m in MODES} for y in sorted(zx["shared"])]
+    b = {m: builds_mw(xs[m]) for m in MODES}
+    keys = sorted(set(b["shared"].index) | set(b["per_year"].index))
+    out["builds"] = [{"tech": t, "vintage": int(v), "shared": float(b["shared"].get((t, v), 0.0)), "per_year": float(b["per_year"].get((t, v), 0.0))}
+                     for t, v in keys if max(b["shared"].get((t, v), 0.0), b["per_year"].get((t, v), 0.0)) > EPS]
+    return out
+
+
 def judge(root: Path) -> dict:
     found = find(root)
     res: dict = {"labels": sorted(found["digest"]), "ev_labels": sorted(found["ev"]), "cases": {}, "perf": []}
@@ -290,6 +314,7 @@ def judge(root: Path) -> dict:
             if found["ev"].get(f"c82.{case}.{m}"):
                 res["perf"].append(perf_row(f"c82.{case}.{m}.EV", None, found["ev"][f"c82.{case}.{m}"]["record"]))
         entry["forced"] = {m: forced_periods(found["digest"].get(f"c82.{case}.{m}.X16")) for m in MODES}
+        entry["modes"] = modes_table(case, found)
         res["cases"][case] = entry
     for e in ("truncate", "perpetuity"):
         if found["digest"].get(f"c82.eoh.{e}"):
@@ -368,6 +393,22 @@ def render(res: dict) -> str:
                 for r in j["q3_rows"]:
                     L.append(f"| {r['vintage']} | {r['tech']} | {fnum(r['x'])} | {fnum(r['x0'])} | {fnum(r['diff'])} | {fnum(r['limit'])} | {'PASS' if r['ok'] else 'FAIL'} |")
                 L.append("")
+        mt = c.get("modes")
+        if mt:
+            L += [f"### {case}: shared vs per_year without a reference (X(16) cost and the full-chronology evaluation of its builds)", "",
+                  f"PV cost of the X(16) LP: shared {fnum(mt['z_xn_pv']['shared'] / 1e6, 3)} M$, per_year {fnum(mt['z_xn_pv']['per_year'] / 1e6, 3)} M$. "
+                  f"Full-chronology evaluation Zhat (PV): shared {fnum(mt['z_ev_pv']['shared'] / 1e6, 3)} M$, per_year {fnum(mt['z_ev_pv']['per_year'] / 1e6, 3)} M$; "
+                  f"per_year - shared = {fnum(mt['per_year_minus_shared_ev_usd_pv'] / 1e6, 3)} M$ ({pct(mt['per_year_minus_shared_ev_rel'], 4)}; negative = per_year builds are cheaper on the full chronology). "
+                  f"Zhat - Z(X16): shared {pct(mt['ev_minus_xn_rel']['shared'], 3)}, per_year {pct(mt['ev_minus_xn_rel']['per_year'], 3)}.", "",
+                  "| year | Z_y X(16) shared M$ | Z_y X(16) per_year M$ | Zhat_y shared M$ | Zhat_y per_year M$ | USE X(16) shared / per_year MWh | USE eval shared / per_year MWh |",
+                  "|---|---|---|---|---|---|---|"]
+            for r in mt["years"]:
+                L.append(f"| {r['year']} | {fnum(r['z_xn_shared'] / 1e6, 2)} | {fnum(r['z_xn_per_year'] / 1e6, 2)} | {fnum(r['z_ev_shared'] / 1e6, 2)} | {fnum(r['z_ev_per_year'] / 1e6, 2)} | "
+                         f"{fnum(r['use_xn_shared'])} / {fnum(r['use_xn_per_year'])} | {fnum(r['use_ev_shared'])} / {fnum(r['use_ev_per_year'])} |")
+            L += ["", "| tech | vintage | shared MW | per_year MW | per_year - shared MW |", "|---|---|---|---|---|"]
+            for r in mt["builds"]:
+                L.append(f"| {r['tech']} | {r['vintage']} | {fnum(r['shared'])} | {fnum(r['per_year'])} | {fnum(r['per_year'] - r['shared'])} |")
+            L.append("")
         for m, rows in c["forced"].items():
             if rows:
                 L.append(f"Forced periods ({m}): " + "; ".join(f"{r['year'] or 'all'} {r['period']} {r['start']} {r['reason']}" for r in rows))
