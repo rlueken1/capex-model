@@ -826,3 +826,4 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   **STATUS: AWAITING_OWNER_REVIEW.** Tests: targeted files pass (56 + 20); full fast tier last run after fix1 (2179 pass). Owner: gate review decision list.
 - 2026-12-25 03:16 UTC (owner live reply "pass") Gate 8 approved as pass with findings (DECISIONS 145, yes to all 14). Stale burst claims G8-8 part B, G8-4f, G8-10b closed
   from their committed work (DECISIONS 142–144). Fast tier 2220 passed / 0 failed on `0fa2ab5`. Merge to main follows once CI is green on the head.
+- 2026-12-25 03:31 UTC (owner live) CI green on `2fcd2c5`; `gate-8` merged into `main` on the owner's "pass" (DECISIONS 145(9)); `gate-9` opened from `gate-8`.

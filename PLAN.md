@@ -1,7 +1,8 @@
 # PLAN
 
-STATUS: AWAITING_OWNER_REVIEW
-CURRENT GATE: 8 (foresight modes + per-year periods + GenX multi-stage) — criteria approved 2026-12-24 (DECISIONS 122, `docs/gates/gate-8.md` frozen); branch `gate-8` (from `gate-7`)
+STATUS: IN_PROGRESS
+CURRENT GATE: 9 (reserves + shortage pricing) — criteria draft G9-0 next; branch `gate-9` (from `gate-8`)
+GATE 8: approved by owner 2026-12-25 as "pass with findings" (DECISIONS 145, yes to all 14); merged into `main` 2026-12-25 on owner instruction (live session)
 GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
 GATE 5b: approved by owner 2026-12-11 as "done with documented failure" (DECISIONS 93: LP correct; n=12 build accuracy FAILED, Q3/Q16/Q17); merged into `main` 2026-12-11 on owner instruction (live session)
@@ -119,6 +120,10 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-25 Gate 8 approved (owner live, DECISIONS 145, "pass" = yes to all 14 of gate-8-review.md §5):** `gate-8` merged into `main`;
+branch `gate-9` opened from `gate-8`. **Next gate item: G9-0** (Gate 9 criteria draft → AWAITING_OWNER_REVIEW). Approved follow-ups
+(DECISIONS 145 (10)–(14)) are the first Gate 9 items.
 
 **2026-12-25 G8-12 done (owner-live): Gate 8 review → STATUS: AWAITING_OWNER_REVIEW.** `reports/gate-8-review.md` recommends pass with
 findings; 14 yes/no decisions (§5). Main calls: C8-2 reference (decomposition vs `_shift_1z` fallback), `my.ts` default `shared`, GenX
