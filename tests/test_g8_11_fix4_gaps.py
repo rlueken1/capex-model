@@ -138,7 +138,7 @@ def test_storage_chain_stranded_from_own_arithmetic_on_output_tables(tmp_path):
     rent = sum(omega[y] * (rents.rent_pwr[y] * builds["xP"] + rents.rent_en[y] * builds["xE"]) for y in years)
     assert cost == pytest.approx(2 * (AP * P_MW + AE * E_MWH), rel=1e-6), "closed form of the case cost"
     assert rent == pytest.approx(AP * P_MW + AE * E_MWH, rel=1e-6), "closed form: one annuity of two is repaid"
-    s = r.csv("stranded")
+    s = r.csv("unrecovered")
     s = s[(s.resource_id == "sto") & (s.vintage == 2025)].set_index("column")
-    assert s.loc["xP", "stranded_usd"] == pytest.approx(max(0.0, cost - rent), rel=1e-9)
-    assert np.isnan(s.loc["xE", "stranded_usd"]), "the xE row's stranded_usd is blank"
+    assert s.loc["xP", "unrecovered_usd"] == pytest.approx(max(0.0, cost - rent), rel=1e-9)
+    assert np.isnan(s.loc["xE", "unrecovered_usd"]), "the xE row's unrecovered_usd is blank"

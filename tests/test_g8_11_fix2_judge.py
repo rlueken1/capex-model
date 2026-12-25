@@ -112,17 +112,60 @@ def test_stranded_is_reported_with_non_unique_share(t8b, tmp_path):
     assert "net (unclipped) $ -17,000,000" in detail
 
 
-def test_storage_flag_on_the_energy_row_covers_the_power_row(t8b, tmp_path):
+@pytest.mark.parametrize("gate8_names", [False, True], ids=["new_names", "gate8_names"])
+def test_storage_flag_on_the_energy_row_covers_the_power_row(t8b, tmp_path, gate8_names):
     def edit(d: Path):
-        f = d / "stranded.csv"
+        f = d / "unrecovered.csv"
         s = pd.read_csv(f, dtype=str, keep_default_na=False)
-        xe = s[s.resource_id == "G"].assign(column="xE", x="0", stranded_usd="", rent_note="non-unique")
+        xe = s[s.resource_id == "G"].assign(column="xE", x="0", unrecovered_usd="", rent_note="non-unique")
+        for c in ("net_usd", "cost_usd", "non_unique"):           # 7.0.17 item 2: blank on xE; the flag stands on xP
+            if c in s:
+                xe[c] = ""
+        if "non_unique" in s:
+            s.loc[s.resource_id == "G", "non_unique"] = "true"
         pd.concat([s, xe]).to_csv(f, index=False)
+        if gate8_names:
+            _to_gate8_names(d)
 
     assert "of which non-unique $ 17,000,000 (100.0%)" in judge(t8b, tmp_path, edit)[J12][1]
 
 
 def test_missing_stranded_table_never_fails(t8b, tmp_path):
-    v = judge(t8b, tmp_path, lambda d: (d / "stranded.csv").unlink())
-    assert v[J12] == ("n/a", "stranded.csv absent")
+    v = judge(t8b, tmp_path, lambda d: (d / "unrecovered.csv").unlink())
+    # 7.0.17 item 1 fixes no wording for the missing-table text: it may name either file
+    assert v[J12] in (("n/a", "unrecovered.csv absent"), ("n/a", "stranded.csv absent"))
     assert J12 not in failed(v)
+
+
+def _to_gate8_names(d: Path):
+    """The stored Gate 8 artifact layout: `stranded.csv` / `stranded_usd`, none of the amendment 3 columns or files."""
+    new = d / "unrecovered.csv"
+    f = new if new.exists() else d / "stranded.csv"
+    s = pd.read_csv(f, dtype=str, keep_default_na=False).rename(columns={"unrecovered_usd": "stranded_usd"})
+    s = s.drop(columns=[c for c in ("net_usd", "cost_usd", "non_unique") if c in s])
+    new.unlink(missing_ok=True)
+    (d / "unrecovered_summary.csv").unlink(missing_ok=True)
+    s.to_csv(d / "stranded.csv", index=False)
+
+
+def _j12_numbers(v: dict):
+    verdict, detail = v[J12]
+    assert verdict == "n/a"
+    assert "total stranded $ 17,000,000, of which non-unique $ 5,000,000 (29.4%)" in detail
+    assert "First vintage 2025 stranded 66.67% of its cost $ 18,000,000" in detail
+    assert "net (unclipped) $ -17,000,000" in detail
+
+
+def test_gate8_artifact_with_old_names_is_still_read(t8b, tmp_path):
+    v = judge(t8b, tmp_path, _to_gate8_names)
+    assert failed(v) == [], v
+    _j12_numbers(v)
+
+
+def test_new_names_are_read(t8b, tmp_path):
+    def check(d: Path):
+        assert (d / "unrecovered.csv").exists() and not (d / "stranded.csv").exists()
+
+    v = judge(t8b, tmp_path, check)
+    assert failed(v) == [], v
+    _j12_numbers(v)

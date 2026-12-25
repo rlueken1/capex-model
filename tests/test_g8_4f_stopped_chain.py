@@ -38,7 +38,7 @@ ANN = {"base": 100_050.0, "peaker": 50_000.0}
 Z_WIN = [100 * 100_050 + 31.25 * 50_000 + 100 * H * 20, 10 * 100_050 + 3.125 * 50_000 + 110 * H * 20]
 DEFICIT = REQ[2027] - (0.9 * 10 + 0.8 * 3.125)
 INT_COLS = ["window", "first_year", "last_year", "t_end", "n_fixed_cols", "n_free_cols", "rows", "cols", "nnz"]
-CHAIN_TABLES = ("builds", "regret", "stranded", "objective", "pv_cost_by_year", "capacity_by_year", "capacity_price", "rents",
+CHAIN_TABLES = ("builds", "regret", "stranded", "unrecovered", "unrecovered_summary", "objective", "pv_cost_by_year", "capacity_by_year", "capacity_price", "rents",
                 "dispatch", "zone_hourly", "flows", "storage", "unserved", "curtailment", "price_setter", "capacity")
 KEPT = ("foresight_chain.csv", "health.csv", "health_report.md", "run.json", "assumptions.md", "conditioning.json",
         "periods_meta.json")
