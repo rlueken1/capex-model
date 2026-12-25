@@ -364,6 +364,14 @@ def judge(root: Path) -> dict:
         res["gate_same_mode_both_cases"] = bool(same)
         res["gate_some_mode_each_case"] = bool(each)
         res["gate"] = "PASS" if same else "FAIL"
+    res["gate_refs"] = {c: res["cases"][c]["judged_ref"] for c in ("my", shift)}
+    res["by_shift_case"] = {}
+    for sc in ("my_shift", "my_shift_1z"):           # the verdict with either shift case, each on its own judged reference
+        vv = {(c, m): verdict(c, m) for c in ("my", sc) for m in MODES}
+        res["by_shift_case"][sc] = {"refs": {c: res["cases"][c]["judged_ref"] for c in ("my", sc)},
+                                    "verdicts": {f"{c}.{m}": val for (c, m), val in vv.items()},
+                                    "gate": "NOT JUDGED" if any(val is None for val in vv.values()) else
+                                    ("PASS" if any(vv[("my", m)] and vv[(sc, m)] for m in MODES) else "FAIL")}
     c = res["cases"][shift]
     if c["judged_ref"] and all("q16_tot" in c["by_ref"][c["judged_ref"]][m] for m in MODES):
         s, p = (c["by_ref"][c["judged_ref"]][m] for m in MODES)
@@ -382,6 +390,10 @@ def render(res: dict) -> str:
          f"Digests found: {res['labels']}", f"Evaluation LPs found: {res['ev_labels']}", ""]
     L += [f"## Gate rule: **{res['gate']}**", "",
           f"Judged shift case: `rts_gmlc_x_{res['shift_case_judged']}`. Verdicts on the judged reference (True = every Q passes in every reported year): {res['verdicts']}.",
+          f"References this verdict rests on: {res.get('gate_refs')} (ipx / hipo = the gate's monolithic X0^my; benders = the verifier's "
+          f"decomposition reference, a proven bracket, NOT the gate's monolithic solve).",
+          f"With each shift case on its own judged reference: " + "; ".join(
+              f"`{sc}` -> {v['gate']} (references {v['refs']})" for sc, v in res.get("by_shift_case", {}).items()) + ".",
           f"Same mode passes on both cases (judged reading): {res.get('gate_same_mode_both_cases', 'n/a')}; "
           f"some mode passes on each case (loose reading): {res.get('gate_some_mode_each_case', 'n/a')}.", ""]
     if "keep" in res:
