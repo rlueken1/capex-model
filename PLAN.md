@@ -121,12 +121,12 @@ this list when the owner approves the criteria.
 - [~] G9-F13b (run started 2026-12-25T03:55Z by push; Actions run 51720349304, 1–2 h) Verifier [Sonnet], Actions: `gate9-c82-shift2.yml` — shared vs per_year vs X0^my on `rts_gmlc_x_my_shift2` (+`_1z`). **Left: read the judge job, write `reports/gate9-data/c82s2/` verdict and a DECISIONS entry.**
 Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data may run beside the spec and tests):
 - [x] G9-1 reporting carries (decisions 10, 11, 12, 14): done as G9-F10, G9-F11, G9-F13, G9-F14 above (DECISIONS 146, 147). Left under G9-8: dispatch `gate8-setters.yml` once it is on `main`.
-- [ ] G9-2 Builder [Sonnet] + verifier subagent [Sonnet] (audit, no feature; after G9-3 so the wording is in the spec): M8-7 price ranges at kinked peak hours; trace B-2 check.
-- [~] G9-3 (claimed 2026-12-25T04:47Z, owner-live session) Formulation lead [Opus]: F-0.10 — §7.3 reserves in full (gate-9.md §2, §3; F9-0-1..7), price-setter classes, rents and certificates, §8 hook, toys T9a–j; data-schema tables; benchmarks Q20i, Q21; DECISIONS entry.
-- [ ] G9-4 Verifier [Sonnet]: tests for the core block (T9a–e, g–j, checks, M36–M42); strict xfail until code exists.
-- [ ] G9-5 Builder [Sonnet]: `reserves.enabled` in `src/capex/`: loader, LP rows, objective, duals. Done = T9 Z and price tests pass.
+- [~] G9-2 (claimed 2026-12-25T05:06Z, owner-live session) Builder [Sonnet] + verifier subagent [Sonnet] (audit, no feature; after G9-3 so the wording is in the spec): M8-7 price ranges at kinked peak hours; trace B-2 check.
+- [x] G9-3 Formulation lead [Opus]: F-0.10 — §7.3 `reserves.*` in full (rows `res_req`, `res_head`, `res_ramp`, `res_st_head`, `res_st_soc`, `res_online`; keys `reserves.enabled`, `.online_proxy`, `.products`, `.curve`), class `RESERVE_ORDC`, toys T9a–j (checked by scratch LP except the T9j(a) byte identity), schema, benchmarks Q20i/Q21. Done 2026-12-25 owner-live (DECISIONS 149; findings F9-3-1..11).
+- [~] G9-4 (claimed 2026-12-25T05:06Z, owner-live session) Verifier [Sonnet]: tests for the core block (T9a–e, g–j, checks, M36–M42); strict xfail until code exists.
+- [~] G9-5 (claimed 2026-12-25T05:06Z, owner-live session) Builder [Sonnet]: `reserves.enabled` in `src/capex/`: loader, LP rows, objective, duals. Done = T9 Z and price tests pass.
 - [ ] G9-6 Builder [Sonnet]: `reserves.enabled` audit: health checks, both price-setter reports, rents and certificates, outputs. Done = all G9-4 tests pass, fast tier green.
-- [~] G9-7 (claimed 2026-12-25T04:47Z, owner-live session) Data lead [Sonnet]: RTS reserve tables with provenance, `*_res` variants, curves O2 and O8.
+- [x] G9-7 Data lead [Sonnet]: `cases/raw/rts_gmlc_reserves/` (requirements, eligibility and capability, ORDC O2/O8, provenance), generator `scripts/make_rts_gmlc_reserves.py`, 57 tests. Done 2026-12-25 owner-live. The loader rejects unknown tables, so the `*_res` case folders are created with the builder item (G9-5/G9-8).
 - [ ] G9-8 Builder [Sonnet], Actions: `gate9-reserves.yml` (cases × sets × curves, stored summaries, price-setter tables); smoke on `_1z`.
 - [ ] G9-9 Verifier [Sonnet], Actions: judge script and C9-1, C9-2; Q20i code.
 - [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.

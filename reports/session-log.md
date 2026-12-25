@@ -839,3 +839,5 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   DECISIONS 147. Fast tier 2266 passed / 0 failed / 29 xfailed. G9-F13b: workflow `gate9-c82-shift2.yml` started (run 51720349304; a later session reads the judge). Export: all model years for multi-year cases.
   Owner: Gate 9 criteria still await approval; assumed limit peak_err 0.03 in `ts.fit_year`.
 - 2026-12-25 04:46 UTC (owner live reply "yes") Gate 9 criteria approved (DECISIONS 148, yes to all 15; 3 % peak limit confirmed); gate-9.md frozen; G9-1..G9-17 in PLAN; STATUS IN_PROGRESS. G9-3 and G9-7 claimed.
+- 2026-12-25 04:47–05:06 UTC (owner live; owner repeated "yes to all 15") on `gate-9`: G9-3 formulation lead subagent (Opus) F-0.10 §7.3 reserves spec (DECISIONS 149; F9-3-1 and F9-3-3 rulings to confirm at review);
+  G9-7 data lead (Sonnet) RTS reserve tables + generator (57 tests). No src change. Claimed G9-2, G9-4, G9-5.

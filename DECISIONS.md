@@ -1308,3 +1308,14 @@
     `online_proxy` sub-switch until Gate 11, PV/wind/CSP ineligible, candidate batteries eligible with 1 h of energy per reserve MW,
     scarcity rent judged as a range (Q20i), DECISIONS 101(3) lifted only by the §7 rule, no PLEXOS reserve comparison, tolerances and
     performance budget as drafted, work order G9-1 … G9-17.
+
+149. **G9-3 F-0.10 (formulation lead Opus, 2026-12-25, owner live; `f9e15d1`).** §7.3 `reserves.*` specified in full, default off; an F-0.9
+    case is unchanged. Unbounded deepest ORDC step, cumulative ramp, separate sustain duration. Class `RESERVE_ORDC` plus a reserve
+    price-setter report; circular pairs get an interval test. Selectors `reserves.products` (S1 / S3), `reserves.curve` (O2 / O8).
+    Reserves with `dcpf` or linked storage: `DataError`. Benchmarks Q20i, Q21. Findings F9-3-1..11; toys T9a–T9i and T9j(b) match a
+    scratch LP. **Two rulings taken on the formulation lead's recommendation, for the owner to confirm at the gate review:** F9-3-1 —
+    storage may hold reserve while load is shed (5 MW shed for 16 h with 13.5 MW of storage reserve in a test), which contradicts the
+    gate-9.md §2.5 sentence "reserves run out first"; the LP is left as specified and the case is reported. F9-3-3 — a circular
+    energy/reserve price pair is judged by an interval test instead of being counted `UNEXPLAINED` (read literally, `UNEXPLAINED` = 0 is
+    unreachable). Same session: G9-7 reserve data (`cases/raw/rts_gmlc_reserves/`; spin = 3 % of load derived, regulation and flex
+    series observed, ORDC values assumed; the 38-of-336-hour committed-headroom gap reproduced).
