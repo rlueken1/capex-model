@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import F06_FORMULATIONS, SCHEMA_VERSION, perf, ts
+from . import F06_FORMULATIONS, SCHEMA_VERSION, perf, reserves, ts
 from .audit import assumptions, duals, network
 from .audit.fingerprint import Fingerprint, run_fingerprint
 from .audit.report import HealthReport, health_report
@@ -18,6 +18,7 @@ from .audit.solved import Solved
 from .config import Scaling
 from .data import Case, load_case
 from .model import build_lp
+from .reserves import outputs as reserve_outputs
 from .solver import Solution, Solver, SolverError, make_solver
 
 
@@ -79,6 +80,12 @@ def _stage_s(sols: Sequence[Solution], stages: perf.Stages) -> dict:
             "crossover": _reported_sum([s.crossover_s for s in sols]), "audit": sec.get("audit"), "write": sec.get("write")}
 
 
+def _ignored_tables(case: Case) -> dict:
+    """Reserve tables listed by a case with reserves off: neither read nor hashed, only named here (A2)."""
+    listed = [n for n in case.config["tables"] if n in reserves.TABLES and n not in case.tables]
+    return {"ignored_tables": listed} if listed else {}
+
+
 def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Stages | None = None,
              sols: Sequence[Solution] | None = None) -> dict:
     c, sol = sv.case, sv.sol
@@ -91,6 +98,7 @@ def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Sta
         "solver_version": sol.solver_version, "solver_options": sol.options, "python": comps["python"],
         "packages": comps["packages"], "seed": c.seed, "timestamp": datetime.now(timezone.utc).isoformat(),
         "solve_time_s": sol.solve_time_s, "rows": sv.lp.n_rows, "cols": sv.lp.n_cols, "nnz": int(sv.lp.a.nnz),
+        **_ignored_tables(c),
         "status": sol.status, "excluded_links": list(c.excluded_links), "crossover_ran": sol.crossover_ran,
         "machine": perf.machine(sol.options.get("threads")), "stage_s": _stage_s(sols or [sol], stages),
         "iterations": {"simplex": sol.simplex_iterations, "ipm": sol.ipm_iterations, "crossover": sol.crossover_iterations},
@@ -128,6 +136,8 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
         tables["build_range"] = a.build_range.table
     if a.prm is not None:
         tables |= {"capacity_price": a.prm.price, "capacity_mix": a.prm.mix}
+    if sv.case.reserves is not None:
+        tables |= reserve_outputs.output_tables(sv)
     if a.network is not None:
         tables["zone_hourly"] = tables["zone_hourly"].assign(**network.zone_hourly_columns(sv, a.network))
         tables |= {"angles": network.angles_table(sv, a.network), "islands": network.islands_table(sv.case, a.network)}

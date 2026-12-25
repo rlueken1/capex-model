@@ -52,7 +52,7 @@ def _operating(run: WindowRun, year: int) -> float:
     my = run.solved.case.my
     k = my.cfg.years.index(year)
     table = run.health.audit.objectives[k]
-    return float(my.omega[k] * table.loc[table["component"].isin(["Z_var", "Z_use"]), "value_usd_yr"].sum())
+    return float(my.omega[k] * table.loc[table["component"].isin(["Z_var", "Z_use", "reserve_shortage"]), "value_usd_yr"].sum())
 
 
 def _investment(chain: Chain, years: tuple[int, ...]) -> float:

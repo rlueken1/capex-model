@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from ..model import Block
+from ..model import Block, RaggedBlock
 from ..storage_link import linking, unlinked
 from .solved import Solved
 
@@ -47,11 +47,17 @@ def energy_rents(sv: Solved, w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return hourly, block
 
 
+def head_dual(sv: Solved) -> np.ndarray:
+    """Raw dual of the capacity row of every generator-hour: `gen_max`, or `res_head` where it replaces it (7.3.7)."""
+    dual = sv.row_dual("gen_max")
+    return dual + sv.row_dual("res_head") if "res_head" in sv.lp.rows else dual
+
+
 def economic_duals(sv: Solved) -> Economics:
     w = sv.case.w[None, :, None]
     rho_e, rho_e_block = energy_rents(sv, w)
     return Economics(
-        pi=nodal_price(sv), rho=-sv.row_dual("gen_max") / w, rho_p=-sv.row_dual("st_pwr") / w,
+        pi=nodal_price(sv), rho=-head_dual(sv) / w, rho_p=-sv.row_dual("st_pwr") / w,
         rho_e=rho_e, rho_e_block=rho_e_block, v=-sv.row_dual("st_soc") / w, mu_link=-sv.col_dual("flow") / w,
         mu_use=-np.minimum(sv.col_dual("use"), 0.0) / w)
 
@@ -112,7 +118,10 @@ def _binding_rows(sv: Solved, tol: float) -> list[tuple[str, np.ndarray, np.ndar
     """(family, binding mask, weights) over members whose bound is present."""
     out = []
     for name, blk in sv.lp.rows.items():
-        out.append((name, sv.row_slack(name) <= tol, sv.weights(blk)))
+        binding, weights = sv.row_slack(name) <= tol, sv.weights(blk)
+        if isinstance(blk, RaggedBlock):              # absent members of a ragged family are not rows
+            binding, weights = blk.members(binding), blk.members(weights)
+        out.append((name, binding, weights))
     for label, (col, side) in BOUND_FAMILIES.items():
         blk = sv.lp.cols[col]
         lo, hi = blk.view(sv.col_lo), blk.view(sv.col_hi)

@@ -11,6 +11,7 @@ from . import network
 from .config import Scaling
 from .data import T, Case
 from .prm import AREA
+from .reserves import lp as reserves_lp
 from .storage_link import Linking, linking, unlinked
 
 INF = np.inf
@@ -47,6 +48,14 @@ class Block:
         """Vector positions of row-major positions inside this block's shape."""
         return self.offset + flat
 
+    def flats(self) -> np.ndarray:
+        """Row-major positions inside the shape of the members, in `frame()` order."""
+        return np.arange(self.size)
+
+    def put(self, vec: np.ndarray, values: np.ndarray) -> None:
+        """Write a shape-like array into the members' positions of a full-length vector."""
+        vec[self.at(self.flats())] = self.members(values)
+
     def members(self, values: np.ndarray) -> np.ndarray:
         """A shape-like array as the vector of this block's members, in `frame()` order."""
         return np.broadcast_to(values, self.shape).ravel()
@@ -79,9 +88,12 @@ class RaggedBlock(Block):
         grids = np.broadcast_arrays(*(np.asarray(a, dtype=np.int64) for a in ix))
         return self.at(np.ravel_multi_index(tuple(grids), self.shape))
 
+    def flats(self) -> np.ndarray:
+        return np.flatnonzero(self.present)
+
     def view(self, vec: np.ndarray) -> np.ndarray:
         out = np.zeros(self.shape, dtype=vec.dtype)
-        out[self.present] = vec[self.offset:self.offset + self.size]
+        out[self.present] = vec[self.at(self.flats())]
         out.flags.writeable = False
         return out
 
@@ -90,6 +102,17 @@ class RaggedBlock(Block):
 
     def frame(self) -> pd.DataFrame:
         return super().frame()[self.present.ravel()].reset_index(drop=True)
+
+
+@dataclass(frozen=True, eq=False)
+class InterleavedBlock(RaggedBlock):
+    """One of two row families sharing a span of rows member by member (`gen_max` / `res_head`, formulation 7.3.5):
+    `offset` is the start of the span, and a member sits at its row-major position in the full shape."""
+
+    def at(self, flat: np.ndarray) -> np.ndarray:
+        if not self.present.ravel()[flat].all():
+            raise IndexError(f"block {self.name}: absent member addressed")
+        return self.offset + flat
 
 
 @dataclass(frozen=True)
@@ -172,6 +195,20 @@ class _Layout:
         self.size += block.size
         return block
 
+    def split(self, first: str, second: str, dims: tuple[str, ...], ids: tuple[tuple, ...], present: np.ndarray,
+              offset: int | None = None) -> None:
+        """Two interleaved families over one span: `first` holds the members of `present`, `second` the rest. With
+        `offset` the span already exists and `first` is relabelled in place; without it the span is appended."""
+        span = offset is None
+        offset = self.size if span else offset
+        pair = {first: InterleavedBlock(first, dims, ids, offset, present),
+                second: InterleavedBlock(second, dims, ids, offset, ~present)}
+        blocks: dict[str, Block] = {}
+        for name, block in self.blocks.items():       # keep the order: the pair takes the place of `first`
+            blocks.update(pair if name == first else {name: block})
+        self.blocks = blocks if first in blocks else {**blocks, **pair}
+        self.size += present.size if span else 0
+
 
 def _layouts(case: Case, dur_lo_ix: np.ndarray, dur_hi_ix: np.ndarray, net: _Net | None, link: Linking | None
              ) -> tuple[_Layout, _Layout]:
@@ -200,6 +237,8 @@ def _layouts(case: Case, dur_lo_ix: np.ndarray, dur_hi_ix: np.ndarray, net: _Net
         _add_linking(case, cols, rows, link, pt)
     if case.prm is not None:
         rows.add("prm", ("area",), ((AREA,),))
+    if case.reserves is not None:
+        reserves_lp.add_blocks(case, cols, rows, pt)
     return cols, rows
 
 
@@ -381,6 +420,8 @@ def _matrix(case: Case, cols: _Layout, rows: _Layout, dur_lo_ix: np.ndarray, dur
         parts += _link_parts(case, cols, rows, link)
     if case.prm is not None:
         parts += _prm_parts(case, cols, rows)
+    if case.reserves is not None:
+        parts += reserves_lp.matrix_parts(case, cols, rows)
     return _triplets(parts, (rows.size, cols.size))
 
 
@@ -395,6 +436,8 @@ def _costs(case: Case, cols: _Layout) -> np.ndarray:
     cb["g"].view(c)[:] = wt * gen.mc
     cb["dis"].view(c)[:] = wt * st.vom[:, None, None]
     cb["use"].view(c)[:] = wt * case.voll
+    if case.reserves is not None:
+        reserves_lp.costs(case, cols, c)
     return c
 
 
@@ -413,6 +456,8 @@ def _col_bounds(case: Case, cols: _Layout, link: Linking | None) -> tuple[np.nda
         cb["soc"].view(lo)[link.res] = -INF
         cb["soc_lo"].view(lo)[:] = -INF
         cb["soc_lo"].view(hi)[:] = 0.0
+    if case.reserves is not None:
+        reserves_lp.col_bounds(case, cols, hi)
     return lo, hi
 
 
@@ -446,6 +491,8 @@ def _row_bounds(case: Case, rows: _Layout, net: _Net | None, link: Linking | Non
     if case.prm is not None:                      # Req minus the accredited existing fleet, MW UCAP
         rb["prm"].view(lo)[:] = case.prm.req - case.prm.eps_gen @ gen.k0 - case.prm.eps_st @ st.p0
         rb["prm"].view(hi)[:] = INF
+    if case.reserves is not None:
+        reserves_lp.row_bounds(case, rows, lo, hi)
     return lo, hi
 
 
@@ -474,6 +521,9 @@ def build_lp(case: Case, scaling: Scaling = Scaling()) -> LP:
     col_lo, col_hi = _col_bounds(case, cols, link)
     scale = column_scale(cols.blocks, cols.size, scaling.k_p)
     k_row = row_scale(rows.blocks, rows.size, scaling.k_p)
-    return LP(a=_matrix(case, cols, rows, dur_lo_ix, dur_hi_ix, net, link, scaling.k_p),
+    a = _matrix(case, cols, rows, dur_lo_ix, dur_hi_ix, net, link, scaling.k_p)
+    if case.reserves is not None:
+        reserves_lp.split_head(case, rows)          # after the matrix: coefficients are addressed as `gen_max`
+    return LP(a=a,
               c=_costs(case, cols) * scaling.cost_factor, row_lo=row_lo * k_row, row_hi=row_hi * k_row,
               col_lo=col_lo * scale, col_hi=col_hi * scale, rows=rows.blocks, cols=cols.blocks, scaling=scaling)

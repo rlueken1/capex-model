@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, multiyear, network, prm
+from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, multiyear, network, prm, reserves
 from . import ts as tsmod
 from .config import NetworkTolerances, Tolerances
 from .errors import DataError
@@ -64,16 +64,29 @@ SCHEMA: dict[str, tuple[list[str], list[str], list[str]]] = {
     "fuel_map": (["fuel", "fuel_hub"], ["zone"], ["fuel"]),
     "deflator": (["year", "gdp_deflator_index", "is_projection"] + PROV, ["est_level"], ["year"]),
     "sources": (["source_id", "description"], [], ["source_id"]),
+    "reserve_products": (["product_id", "direction", "response_time_min", "sustain_h", "nests_into"] + PROV,
+                         ["area_scope", "in_set_s1", "in_set_s3", "est_level"], ["product_id"]),
+    "reserve_areas": (["reserve_area", "zone"] + PROV, ["est_level"], ["reserve_area", "zone"]),
+    "reserve_requirements": (["product_id", "reserve_area", "period_id", "t", "load_frac", "requirement_mw"], [],
+                             ["product_id", "reserve_area", "period_id", "t"]),
+    "reserve_requirements_meta": (["product_id", "reserve_area", "load_frac"] + PROV, ["est_level"],
+                                  ["product_id", "reserve_area"]),
+    "reserve_eligibility": (["resource_id", "product_id", "eligible"] + PROV,
+                            ["zone", "tech", "status", "k0_mw", "eligible_source_list", "response_time_min", "ramp_frac_min",
+                             "capability_frac", "capability_mw", "capability_10min_mw", "min_load_frac", "est_level"],
+                            ["resource_id", "product_id"]),
+    "ordc_curve": (["curve_id", "product_id", "reserve_area", "step_s", "width_req_frac", "penalty_usd_mwh", "unbounded",
+                    "dollar_year"] + PROV, ["est_level"], ["curve_id", "product_id", "reserve_area", "step_s"]),
 }
 MY_TABLES = ("existing_by_year", "load_by_year", "fuel_by_year", "candidate_by_vintage")    # read under my.mode = multi only
 HOURLY_BY_YEAR = multiyear.HOURLY_BY_YEAR               # optional F-0.9 table that replaces `load_by_year` (data-schema 3.8)
 REQUIRED_TABLES = ["periods", "load", "load_meta", "zones", "resources", "finance", "deflator", "sources"]
-NULLABLE = {"links": ["ntc_fwd_mw", "ntc_rev_mw"]}      # blank rating = unlimited (data-schema 3.2)
+NULLABLE = {"links": ["ntc_fwd_mw", "ntc_rev_mw"], "reserve_products": ["nests_into"]}      # blank rating = unlimited (data-schema 3.2)
 TX_MODELS = ("transport", "dcpf")
 DCPF_FORMS = ("angle", "ptdf")
 F06_SOLVER_OPTIONS = ("solver", "simplex_strategy", "presolve", "run_crossover", "parallel", "threads",
                       "ipm_optimality_tolerance", "primal_feasibility_tolerance", "dual_feasibility_tolerance")
-SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS + multiyear.SWITCH_KEYS + ("ra.prm",)    # implemented switches (7.4a.1, 7.1.11)
+SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS + multiyear.SWITCH_KEYS + ("ra.prm",) + reserves.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
 DC_LINK_MODES = ("controllable", "exclude")
 LINK_TYPES = ("ac", "dc")
 AUDIT_PROFILES = ("exact", "standard")
@@ -165,6 +178,7 @@ class Case:
     resolved_provenance: pd.DataFrame = field(default_factory=pd.DataFrame)    # one row per value cell (data-schema 0)
     ts: tsmod.TsRecord | None = None            # F-0.5 cases: the aggregation record (formulation 7.1); None below F-0.5
     prm: prm.Prm | None = None                  # ra.prm = on: the row of the model year (formulation 7.9)
+    reserves: reserves.Reserves | None = None   # reserves.enabled = on (formulation 7.3)
     ts_seconds: float = 0.0                     # wall time of the aggregation inside the load (performance record, non-canonical)
     block_map: pd.DataFrame | None = None    # F-0.5 cases: block_map.csv (data-schema 2.2)
     phi: dict[str, np.ndarray] = field(default_factory=dict)    # phi_{f,p,t} by hub, base-year $/MMBtu (data copy audit)
@@ -208,6 +222,7 @@ def read_manifest(case_dir: Path) -> dict:
     tsmod.read_config(manifest)
     multiyear.read_config(manifest)
     prm.enabled(manifest)
+    reserves.enabled(manifest)
     return manifest
 
 
@@ -316,6 +331,8 @@ def read_tables(case_dir: Path, manifest: dict) -> dict[str, pd.DataFrame]:
             continue
         if name in prm.TABLES and not prm.enabled(manifest):
             continue
+        if name in reserves.TABLES and not reserves.enabled(manifest):
+            continue
         path = case_dir / entry["file"]
         if "sha256" in entry and _sha256(path) != entry["sha256"]:
             raise DataError(f"sha256 mismatch for {entry['file']}")
@@ -367,8 +384,8 @@ def check_provenance(tables: dict[str, pd.DataFrame]) -> None:
     """Provenance fields P on every row of value-bearing tables (data-schema section 6.7)."""
     sources = set(tables["sources"]["source_id"])
     today = date.today()
-    for name in PROVENANCE_TABLES + list(MY_TABLES + (HOURLY_BY_YEAR,) + prm.TABLES):
-        if name not in tables:
+    for name in PROVENANCE_TABLES + list(MY_TABLES + (HOURLY_BY_YEAR,) + prm.TABLES + reserves.TABLES):
+        if name not in tables or name == "reserve_requirements":     # provenance per series, in its _meta table
             continue
         df = tables[name]
         bad = invalid_provenance(df, sources)
@@ -838,6 +855,8 @@ def load_case(case_dir: str | Path) -> Case:
         case = multiyear_data.attach(case, my_cfg, used, deflator, by_year)
     if prm.enabled(manifest):
         case = prm.attach(case)
+    if reserves.enabled(manifest):
+        case = reserves.attach(case, deflator)
     check_build_range_techs(case)
     if case.dcpf:
         check_network(case)

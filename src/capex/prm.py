@@ -10,7 +10,7 @@ import pandas as pd
 from .errors import DataError
 
 TABLES = ("elcc", "ra_requirement")       # read under ra.prm = on only
-VERSIONS = ("F-0.8", "F-0.9")
+VERSIONS = ("F-0.8", "F-0.9", "F-0.10")
 AREA = "system"
 
 

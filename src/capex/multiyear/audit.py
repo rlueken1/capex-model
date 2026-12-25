@@ -80,7 +80,7 @@ def _interyear_rows(sv: Solved) -> int:
         if name in BUILD_BLOCKS:
             build[sl] = True
         elif "year" in b.dims:
-            year_of[sl] = np.indices(b.shape)[b.dims.index("year")].ravel()
+            year_of[sl] = b.members(np.indices(b.shape)[b.dims.index("year")])
     a = sv.lp.a.tocoo()
     exempt = np.zeros(sv.lp.n_rows, bool)
     for name in ("cap_acc", "st_dur_lo", "st_dur_hi"):

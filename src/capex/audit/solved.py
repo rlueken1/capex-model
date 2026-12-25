@@ -8,6 +8,7 @@ import numpy as np
 
 from ..data import Case
 from ..model import LP, Block
+from ..reserves import outputs as reserve_outputs
 from ..solver import Solution
 
 
@@ -69,6 +70,11 @@ class Solved:
     @property
     def z_total(self) -> float:
         return self.z_lp + self.z0
+
+    @cached_property
+    def reserve_prices(self) -> reserve_outputs.Prices | None:
+        """Requirement and clearing prices of the reserve block, $/MW per hour (formulation 7.3.7); None when off."""
+        return reserve_outputs.prices(self) if "res_req" in self.lp.rows else None
 
     def var(self, name: str) -> np.ndarray:
         return self.lp.cols[name].view(self.x)

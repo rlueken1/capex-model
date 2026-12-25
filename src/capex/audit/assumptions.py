@@ -4,6 +4,7 @@ from __future__ import annotations
 import pandas as pd
 
 from ..data import HOURLY_BY_YEAR, MY_TABLES, PROV, PROVENANCE_TABLES, Case
+from ..reserves import outputs as reserve_outputs
 from ..prm import TABLES as PRM_TABLES
 
 
@@ -98,6 +99,8 @@ def assumptions_book(case: Case, run_id: str, fingerprint: str) -> str:
                              hourly_summary(case.tables[HOURLY_BY_YEAR])))
     if case.prm is not None:
         sections += [(f"Reserve margin table {name} (formulation 7.9.1)", case.tables[name]) for name in PRM_TABLES]
+    if case.reserves is not None:
+        sections += reserve_outputs.assumption_tables(case)
     parts = [f"# Assumptions book: {case.case_id}", "\n".join(run_header(case, run_id, fingerprint))]
     for title, table in sections:
         parts += [f"## {title}", table.to_string(index=False) if len(table) else "(none)"]

@@ -197,7 +197,8 @@ def pv_cost(my: MultiYear, tables: list[pd.DataFrame], cost: Investment) -> pd.D
         annual = tables[k].groupby("component")["value_usd_yr"].sum()
         parts = {name: (sum(a[:, k].sum() for a in part.values()), sum(a[:, k].sum() for a in pv.values()))
                  for name, part, pv in (("inv", cost.inv, cost.inv_pv), ("fom", cost.fom, cost.fom_pv))}
-        for name, source in (("var", "Z_var"), ("use", "Z_use"), ("z0", "Z0")):
+        reserve = (("res", "reserve_shortage"),) if my.cases[k].reserves is not None else ()
+        for name, source in (("var", "Z_var"), ("use", "Z_use"), *reserve, ("z0", "Z0")):
             value = annual.get(source, 0.0)
             parts[name] = (value * my.spans[k] if value else 0.0, value * my.omega[k])
         rows += [{"year": year, "component": c, "undiscounted_usd": u, "pv_usd": p, "omega": my.omega[k]}

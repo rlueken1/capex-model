@@ -14,7 +14,7 @@ import pandas as pd
 
 from ..data import Case
 from .duality import DualityReport
-from .duals import Economics
+from .duals import Economics, head_dual
 from .prm import capacity_revenue
 from .solved import Solved
 
@@ -123,7 +123,7 @@ def candidate_costs(case: Case) -> dict[str, tuple[float, float]]:
 # ------------------------------------------------------------------------------------------------ rent side (3, 7.2)
 def gen_rent(sv: Solved) -> np.ndarray:
     """R_r = sum_{p,t} w_p A rho = -sum y_gen_max A, $/MW-yr (rho = -y/w)."""
-    return -(sv.row_dual("gen_max") * sv.case.gen.avail).sum(axis=(1, 2))
+    return -(head_dual(sv) * sv.case.gen.avail).sum(axis=(1, 2))
 
 
 def _block_sum(sv: Solved, name: str, n: int) -> np.ndarray:

@@ -8,8 +8,8 @@ from ..errors import DataError
 SUB_KEYS = ("my.years", "my.tail_years", "my.discount_rate", "my.eoh", "my.foresight", "my.foresight_window", "my.regret",
             "my.ts")
 SWITCH_KEYS = ("my.mode",) + SUB_KEYS
-VERSIONS = ("F-0.8", "F-0.9")
-F09_VERSIONS = ("F-0.9",)
+VERSIONS = ("F-0.8", "F-0.9", "F-0.10")
+F09_VERSIONS = ("F-0.9", "F-0.10")
 F09_KEYS = ("my.foresight_window", "my.regret")                       # keys that need an F-0.9 case
 HOURLY_BY_YEAR = "load_hourly_by_year"                               # optional F-0.9 table (7.0.12 item 4; data-schema 3.8)
 F09_VALUES = {"my.foresight": ("myopic", "rolling"), "my.ts": ("per_year",)}    # values that need an F-0.9 case

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from ..reserves import outputs as reserve_outputs
 from ..storage_link import linked_mask
 from .duals import Economics
 from .prm import accreditation, capacity_revenue
@@ -27,6 +28,8 @@ def objective_decomposition(sv: Solved) -> pd.DataFrame:
         + [("Z_var", i, "storage", v) for i, v in zip(st.ids, var_st)]
         + [("Z_use", z, "", v) for z, v in zip(case.zones, use)]
         + [("Z0", i, "", v) for i, v in zip(gen.ids, gen.fom0)] + [("Z0", i, "", v) for i, v in zip(st.ids, st.fom0)])
+    if case.reserves is not None:
+        rows += [(c, i, "", v) for c, i, v in reserve_outputs.shortage_cost(sv)]
     table = pd.DataFrame(rows, columns=["component", "id", "fuel", "value_usd_yr"])
     return pd.concat([table, pd.DataFrame([{"component": "total", "id": "", "fuel": "",
                                             "value_usd_yr": table["value_usd_yr"].sum()}])], ignore_index=True)

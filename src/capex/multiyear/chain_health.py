@@ -104,7 +104,7 @@ def _leg_objective(run: WindowRun) -> float:
     invest = sum(float((own.families[n].cost * sv.var(n)).sum()) for n in BUILD_BLOCKS)
     operate = 0.0
     for k, table in enumerate(run.health.audit.objectives):
-        operate += my.omega[k] * table.loc[table["component"].isin(["Z_var", "Z_use"]), "value_usd_yr"].sum()
+        operate += my.omega[k] * table.loc[table["component"].isin(["Z_var", "Z_use", "reserve_shortage"]), "value_usd_yr"].sum()
     return abs(sv.z_lp - invest - operate) / max(1.0, abs(sv.z_lp))
 
 

@@ -27,7 +27,7 @@ from gate4_fullyear import summary
 
 REPO = Path(__file__).resolve().parents[1]
 F05 = "F-0.5"
-F06 = ("F-0.6", "F-0.7", "F-0.8", "F-0.9")      # G5b-4a: F-0.6+ cases keep their version when staged (F-0.8: G7-8; F-0.9: G8-4)
+F06 = ("F-0.6", "F-0.7", "F-0.8", "F-0.9", "F-0.10")      # G5b-4a: F-0.6+ cases keep their version when staged (F-0.8: G7-8; F-0.9: G8-4)
 WINDOW = ("p063", "p064", "p065", "p066", "p067")          # Gate 4 PLEXOS reference window
 FULL = {"ts.mode": "full_blocks"}
 BASE = {"R0": ("rts_gmlc", {**FULL, "storage.inter_period": "all"}),
