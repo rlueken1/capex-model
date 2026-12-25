@@ -160,7 +160,7 @@ jobs:
           PYTHONPATH=src python scripts/g9/res_judge.py "$RUNNER_TEMP/a" --out "$RUNNER_TEMP/judge/verdict.md" > /dev/null
           code=$?
           cat "$RUNNER_TEMP/judge/verdict.md" >> "$GITHUB_STEP_SUMMARY"
-          sed -n '/^## Summary/,/^## Health/p' "$RUNNER_TEMP/judge/verdict.md"
+          cat "$RUNNER_TEMP/judge/verdict.md"    # whole verdict in the log: sessions cannot reach the artifact host
           exit $code
       - uses: actions/upload-artifact@v7
         if: always()
