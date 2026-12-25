@@ -25,6 +25,7 @@ from .rents import Rents, rents
 # per-year checks that do not hold on one year of a multi-year solve (replaced by whole-LP or `my.*` checks)
 NOT_PER_YEAR = ("strong_duality", "comp_slack", "dual_sign", "zero_profit", "storage_reduced_costs", "decomposition",
                 "prm.zero_profit", "capacity_price.unexplained")
+STATUS_RANK = {"fail": 3, "warn": 2, "skipped": 1}      # worst of several years or windows; `pass` ranks 0 (7.0.16 item 6)
 
 
 @dataclass(frozen=True)
@@ -64,7 +65,7 @@ def _worst(checks: list[pd.DataFrame], years: tuple[int, ...]) -> pd.DataFrame:
     """One row per check_id: the worst status, then the largest value, over years; the detail names that year (7.0.13 item 5)."""
     table = pd.concat([c.assign(year=y) for c, y in zip(checks, years)], ignore_index=True)
     order = list(dict.fromkeys(table["check_id"]))
-    table["rank"] = table["status"].map({"fail": 2, "warn": 1}).fillna(0)
+    table["rank"] = table["status"].map(STATUS_RANK).fillna(0)
     top = table.sort_values(["rank", "value"], ascending=False, kind="stable").drop_duplicates("check_id")
     top = top.set_index("check_id").loc[order].reset_index()
     top["detail"] = top["detail"] + "; worst year " + top["year"].astype(str)

@@ -1,5 +1,5 @@
 """Health checks of a foresight chain (formulation 7.0.11 item 8): every window check as its worst window, `my.chain`
-(g1), `my.regret_sign` (g2), `my.fingerprint` (g3) and `my.window_feasible`. Expected values come from the stored window
+(g1), `my.regret_sign` (g2), `my.fingerprint` (g3), `my.window_feasible` and `my.regret_runs`. Expected values come from the stored window
 solutions and case data by the checks' own rules, never from the window builder."""
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import pandas as pd
 
 from ..audit import report
 from ..audit.solved import Solved
+from .audit import STATUS_RANK
 from .chain import Totals
 from .data import BUILD_BLOCKS
 from .foresight import Chain, WindowRun
@@ -18,7 +19,6 @@ from .recompute import alive, recompute
 
 TOL_WINDOW_OBJECTIVE = 1e-9
 TOL_CHAIN = 1e-7                # legs (iv) and g2, relative to Z^PF: three separately solved LPs are compared
-RANK = {"fail": 2, "warn": 1}
 
 
 def worst_rows(chain: Chain) -> pd.DataFrame:
@@ -28,7 +28,7 @@ def worst_rows(chain: Chain) -> pd.DataFrame:
         return chain.windows[0].health.checks
     table = pd.concat([w.health.checks.assign(window=w.window.index) for w in chain.windows], ignore_index=True)
     order = list(dict.fromkeys(table["check_id"]))
-    table["rank"] = table["status"].map(RANK).fillna(0)
+    table["rank"] = table["status"].map(STATUS_RANK).fillna(0)
     top = table.sort_values(["rank", "value"], ascending=False, kind="stable").drop_duplicates("check_id")
     top = top.set_index("check_id").loc[order].reset_index()
     top["detail"] = top["detail"] + "; worst window w" + top["window"].map("{:02d}".format)
@@ -163,8 +163,21 @@ def _sha(*parts: object) -> str:
     return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
 
 
+def regret_runs(chain: Chain) -> dict:
+    """`my.regret_runs`: failing rows in the health reports of the perfect-foresight and the evaluation LP (7.0.16
+    item 4). A single window solves neither: its own rows are already in the chain's table."""
+    if not chain.case.my.cfg.regret:
+        return {"check_id": "my.regret_runs", "family": "my", "status": "skipped", "value": np.nan, "tolerance": 0.0,
+                "detail": "skipped: my.regret = off"}
+    reports = [] if chain.pf is None else [chain.pf[1], chain.evaluation[1]]
+    failed = sum(int((r.checks["status"] == "fail").sum()) for r in reports)
+    return report._check("my.regret_runs", "my", failed, 0,
+                         f"failing health rows of {len(reports)} regret LP(s) (windows/pf, windows/eval)")
+
+
 def window_feasible(chain: Chain) -> dict:
-    """`my.window_feasible`: the item 6 precheck of every window (the largest UCAP deficit, MW)."""
+    """`my.window_feasible`: the item 6 precheck of every window (the largest UCAP deficit, MW). The row fails whenever
+    a window was stopped, also by a deficit below the reporting tolerance (7.0.16 item 1)."""
     tol = chain.case.tolerances.tol_q_abs_mw
     if chain.case.prm is None:
         return report._check("my.window_feasible", "my", 0.0, tol, "ra.prm off: no reserve margin row to precheck")
@@ -173,12 +186,14 @@ def window_feasible(chain: Chain) -> dict:
     if chain.stopped is not None:
         s = chain.stopped
         detail = f"window w{s.window.index:02d} year {s.year}: UCAP deficit {s.deficit_mw:.6g} MW; run stopped"
-    return report._check("my.window_feasible", "my", worst, tol, detail)
+    row = report._check("my.window_feasible", "my", worst, tol, detail)
+    return row if chain.stopped is None else row | {"status": "fail"}
 
 
 def chain_checks(chain: Chain, total: Totals, chain_sha: str) -> pd.DataFrame:
     """health.csv of the chain."""
-    own = [chain_check(chain, total), regret_sign(total), fingerprint_check(chain, chain_sha), window_feasible(chain)]
+    own = [chain_check(chain, total), regret_sign(total), fingerprint_check(chain, chain_sha), window_feasible(chain),
+           regret_runs(chain)]
     return pd.concat([worst_rows(chain), pd.DataFrame(own)], ignore_index=True)
 
 

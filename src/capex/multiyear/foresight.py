@@ -15,10 +15,15 @@ from .. import perf, prm, run
 from ..audit.fingerprint import run_fingerprint
 from ..audit.report import HealthReport, health_report
 from ..audit.solved import Solved
-from ..data import Case
+from ..config import Scaling
+from ..data import Case, DataError
+from ..solver import DEFAULT_HIGHS_OPTIONS
 from .audit import evaluation_report
 from .config import MyConfig
 from .data import BUILD_BLOCKS, Builds, MultiYear, annuity_pv
+
+# item 6: UCAP deficit that stops a window, MW: the LP's own primal feasibility tolerance over the power scale k_P
+TOL_STOP_MW = DEFAULT_HIGHS_OPTIONS["primal_feasibility_tolerance"] / Scaling().k_p
 
 
 @dataclass(frozen=True)
@@ -252,7 +257,9 @@ def run_chain(case: Case) -> Chain:
         wcase = case if window.final and window.first == 0 else window_case(case, window, carried)
         deficit, year = _deficit(wcase)
         deficits.append(deficit)
-        if deficit > case.tolerances.tol_q_abs_mw:
+        if deficit > TOL_STOP_MW:
+            if not runs:        # nothing finished to report: the same stop as the load-time precheck
+                raise DataError(f"prm.precheck: year {year} UCAP deficit {deficit:.6g} MW")
             stopped = Infeasible(window, year, deficit)
             break
         sv, stages = _solve(wcase)

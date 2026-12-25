@@ -79,8 +79,10 @@ def _top_level(out_dir: Path, chain: Chain, checks, tables: dict, total: Totals 
                stages: perf.Stages) -> tuple[Solved, HealthReport, Fingerprint]:
     last = chain.windows[-1]
     health = HealthReport(checks=checks, audit=MultiAudit(_worst_conditioning(chain), tables | {"health": checks}))
-    fp = replace(prints[-1], sha256=chain_fingerprint(chain), valid=all(p.valid for p in prints))
-    run.write_outputs(out_dir, last.solved, health, _stages(chain, stages), fp, _run_extra(chain, total))
+    regret_failed = ((checks["check_id"] == "my.regret_runs") & (checks["status"] == "fail")).any()
+    fp = replace(prints[-1], sha256=chain_fingerprint(chain), valid=all(p.valid for p in prints) and not regret_failed)
+    run.write_outputs(out_dir, last.solved, health, _stages(chain, stages), fp, _run_extra(chain, total),
+                      meta_case=chain.case, sols=[w.solved.sol for w in chain.windows])
     return last.solved, health, fp
 
 

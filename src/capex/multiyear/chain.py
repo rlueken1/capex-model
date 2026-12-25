@@ -187,7 +187,8 @@ def _by_year(pv_cost: pd.DataFrame, years: tuple[int, ...]) -> pd.DataFrame:
 
 def regret(chain: Chain, total: Totals, chain_cost: pd.DataFrame) -> pd.DataFrame:
     """regret.csv: Z^PF, Z^chain, Z^eval and the regret by model year and in total (item 9); the pf, eval and regret
-    columns are blank under my.regret = off."""
+    columns are blank under my.regret = off. Under `perpetuity` the last span is infinite: the undiscounted regret of
+    y_N and of the total is blank (7.0.16 item 7)."""
     years = chain.case.my.cfg.years
     blank = pd.DataFrame(np.nan, index=list(years), columns=["undiscounted_usd", "pv_usd"])
     parts = {"chain": _by_year(chain_cost, years), "pf": blank, "eval": blank}
@@ -207,7 +208,10 @@ def regret(chain: Chain, total: Totals, chain_cost: pd.DataFrame) -> pd.DataFram
     if total.z_pf is not None:
         last |= {"z_pf_pv_usd": total.z_pf, "z_eval_pv_usd": total.z_eval, "regret_pv_usd": total.regret,
                  "regret_rel": total.regret / total.z_pf if total.z_pf else 0.0}
-    return pd.concat([table.assign(regret_rel=np.nan), pd.DataFrame([last])], ignore_index=True)[REGRET_COLUMNS]
+    out = pd.concat([table.assign(regret_rel=np.nan), pd.DataFrame([last])], ignore_index=True)[REGRET_COLUMNS]
+    if chain.case.my.cfg.eoh == "perpetuity":
+        out.loc[out["year"].isin([years[-1], "total"]), "regret_undisc_usd"] = np.nan
+    return out
 
 
 def _at_limit(sv: Solved, name: str, k: int) -> np.ndarray:
@@ -267,12 +271,22 @@ def _stranded_row(chain: Chain, name: str, i: int, j: int, rent: float, loose: b
             "net_usd_per_unit": net, "stranded_usd": max(0.0, -net) * x, "rent_note": "non-unique" if loose else ""}
 
 
+def _net_storage(table: pd.DataFrame) -> pd.DataFrame:
+    """Power and energy of one storage vintage are one asset: their net loss on the `xP` row, the `xE` row blank
+    (7.0.16 item 5)."""
+    storage = table[table["column"] != "x"]
+    value = storage["net_usd_per_unit"] * storage["x"]
+    loss = -value.groupby([storage["resource_id"], storage["vintage"]]).transform("sum")
+    table.loc[storage.index, "stranded_usd"] = (loss.clip(lower=0.0) + 0.0).where(storage["column"] == "xP")
+    return table
+
+
 def stranded(chain: Chain, effective: dict[str, np.ndarray]) -> pd.DataFrame:
     """stranded.csv: one row per decided build column with x^ > 0 (item 7); a report, not a check."""
     my, loose = chain.case.my, non_unique(chain)
     rows = [_stranded_row(chain, name, i, j, effective[name][i, j], loose[name][i, j]) for name in BUILD_BLOCKS
             for i, j in zip(*np.nonzero(my.builds[name].candidate[:, None] & (chain.xhat[name] > 0)))]
-    return pd.DataFrame(rows, columns=STRANDED_COLUMNS)
+    return _net_storage(pd.DataFrame(rows, columns=STRANDED_COLUMNS))
 
 
 def _reported(chain: Chain, pv_rent: dict[str, np.ndarray]) -> dict[str, pd.DataFrame]:
