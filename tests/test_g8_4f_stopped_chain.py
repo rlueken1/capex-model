@@ -230,7 +230,6 @@ def test_control_stopped_fixture_separates_the_windows(stopped):
     assert all(set(pw) == {"w01", "w02"} for pw in per.values())
 
 
-@G84F
 def test_stopped_health_has_one_row_per_check_id(stopped):
     h = stopped.health()
     counts = h.check_id.value_counts()
@@ -239,7 +238,6 @@ def test_stopped_health_has_one_row_per_check_id(stopped):
     assert stopped.failing() == ["my.window_feasible"], "the finished windows pass; the stop is the only failing row"
 
 
-@G84F
 def test_stopped_health_rows_are_the_worst_finished_window(stopped):
     _assert_worst_window_rows(stopped, ("w01", "w02"),
                               own_rows={"my.window_feasible", "my.chain", "my.regret_sign", "my.fingerprint"})
@@ -266,7 +264,6 @@ def test_stopped_foresight_chain_rows(stopped):
     assert c["eoh"].iloc[:2].tolist() == ["truncate", "truncate"]
 
 
-@G84F
 def test_stopped_foresight_chain_integer_columns_are_integers(stopped):
     c = stopped.chain()
     bad = {col: c[col].tolist() for col in INT_COLS if not c[col].map(lambda s: s == "" or re.fullmatch(r"-?\d+", s) is not None).all()}
@@ -289,7 +286,6 @@ def test_finished_chain_integer_columns_are_integers(t8b):
 
 
 # ================================================================ F8-2a-3: stopped run.json has no total
-@G84F
 def test_stopped_run_json_total_is_null(stopped):
     rj = stopped.run_json()
     assert "z_total_usd_yr" in rj, "the key stays; its value is null"
