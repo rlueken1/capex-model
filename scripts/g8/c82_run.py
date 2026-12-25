@@ -2,6 +2,7 @@
 
   run CASE --label L --out DIR [--switch K=V ...] [--option K=V ...]
         as scripts/gate5b_run.py run. When an F-0.9 switch (`my.ts`, `my.eoh`, `my.foresight*`, `my.regret`) is overridden the
+        `--switch KEY=null` removes a switch of the case (X0^my: the clustering switches, which need `ts.mode = clustered`).
         staged copy gets `formulation_version: F-0.9` (an F-0.9 case with `shared` / `truncate` has the F-0.8 LP, formulation
         7.0.5, 7.0.12 item 8). No other change to the case.
   eval CASE --label L --out DIR --builds XN_RUN_DIR [--switch K=V ...] [--option K=V ...]
@@ -36,11 +37,12 @@ _stage = gate5b_run.stage_case
 
 def stage_case(case, label, switches, options, dest, fixed_fleet):
     case_dir = _stage(case, label, switches, options, dest, fixed_fleet)
+    path = case_dir / "case.yaml"
+    cfg = yaml.safe_load(path.read_text())
+    cfg["switches"] = {k: v for k, v in cfg["switches"].items() if v is not None}      # KEY=null removes a case switch
     if any(k in switches for k in F09_KEYS):
-        path = case_dir / "case.yaml"
-        cfg = yaml.safe_load(path.read_text())
         cfg["formulation_version"] = "F-0.9"
-        path.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    path.write_text(yaml.safe_dump(cfg, sort_keys=False))
     return case_dir
 
 

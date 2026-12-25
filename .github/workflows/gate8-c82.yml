@@ -29,7 +29,7 @@ permissions:
   actions: read
 
 env:
-  FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all"
+  FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all --switch ts.n_periods=null --switch ts.shoulder.k=null --switch ts.shoulder.hours=null"
   HIPO: "--option solver=hipo --option run_crossover=on --option presolve=on"
   IPX: "--option solver=ipm --option run_crossover=on --option presolve=on"
 
