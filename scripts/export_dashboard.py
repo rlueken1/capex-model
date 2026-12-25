@@ -18,6 +18,9 @@ Multi-year cases show builds by vintage and capacity by year. Their prices and s
 (field `year`) and their cases row has `years`, `by_year` and `shown_year`; the other KPIs and annual tables show
 `shown_year`. Single-year rows carry none of these fields.
 
+Cases with `reserves.enabled` on add `reserve_*` fields to their cases row (and by_year entries) and a `reserves`
+finding (formulation 7.3); other cases carry none of them.
+
 Datasets: cases, highlights (key findings per case, ranked), builds (new capacity by tech), prices, prices_large,
 resources, setters, links, binding, health. Numbers come straight from run outputs; only sums, weighted means, shares
 and differences from the previous export are computed here. Build decisions are linear (DECISIONS 77).
@@ -46,6 +49,8 @@ REPO = Path(__file__).resolve().parents[1]
 EXPORT_VERSION = "3"      # 3: regret.csv of a foresight chain (G8-4)
 # Bump when the per-year tables of multi-year cases change: re-solves those cases only (as code-stale, within budget).
 YEARS_VERSION = "1"
+# Bump when the reserve fields change: re-solves the cases with reserves on only (same rule).
+RESERVES_VERSION = "1"
 CACHE = REPO / "reports" / "dashboard"
 CONFIG = REPO / "scripts" / "dashboard_cases.yaml"
 AGG_THRESHOLD = 60      # more resources than this -> aggregate by zone x tech, prices go to prices_large
@@ -143,9 +148,13 @@ def model_years(run: Path) -> list[int]:
     return sorted({int(r["year"]) for r in rd(run / "capacity_by_year.csv")})
 
 
-def is_multi_year(case: str, override: dict | None) -> bool:
+def case_switches(case: str, override: dict | None) -> dict:
     cy = yaml.safe_load((REPO / "cases" / case / "case.yaml").read_text())
-    sw = {**(cy.get("switches") or {}), **((override or {}).get("switches") or {})}
+    return {**(cy.get("switches") or {}), **((override or {}).get("switches") or {})}
+
+
+def is_multi_year(case: str, override: dict | None) -> bool:
+    sw = case_switches(case, override)
     return sw.get("my.mode") == "multi" and len(sw.get("my.years") or []) > 1
 
 
@@ -324,6 +333,68 @@ def setter_rows(case: str, summary: list[dict]) -> list[dict]:
              "hours": clean(num(r["weighted_hours"]), 2), "share": clean(num(r["share_weighted_hours"]))} for r in summary]
 
 
+# ---------------------------------------------------------------- operating reserves (formulation 7.3)
+def has_reserves(case: str, override: dict | None) -> bool:
+    return case_switches(case, override).get("reserves.enabled") in ("on", True)
+
+
+def reserve_curve(case: str, override: dict | None) -> str:
+    """The ORDC curve used: `reserves.curve`, else the only `curve_id` of the case's table."""
+    curve = case_switches(case, override).get("reserves.curve")
+    if curve:
+        return curve
+    d = REPO / "cases" / case
+    spec = yaml.safe_load((d / "case.yaml").read_text())["tables"]["ordc_curve"]
+    return rd((d / spec["file"]).resolve())[0]["curve_id"]
+
+
+def priced_hours(rows: list[dict]) -> float:
+    """Weighted hours with a clearing reserve price > 1e-6 in any of the rows."""
+    return sum({(r["period"], r["t"]): num(r["weight_hours"]) for r in rows
+                if num(r["clearing_price_usd_mwh"]) > 1e-6}.values())
+
+
+def mean_price(rows: list[dict]) -> float | None:
+    """Requirement-weighted mean clearing price over all hours."""
+    req = [(num(r["weight_hours"]) * num(r["requirement_mw"]), num(r["clearing_price_usd_mwh"])) for r in rows]
+    total = sum(q for q, _ in req)
+    return clean(sum(q * p for q, p in req) / total, 4) if total else None
+
+
+def reserve_kpis(prices: list[dict], shortage: list[dict], rents: list[dict]) -> dict:
+    """The reserve fields of a cases row (and of one by_year entry) from one year's output rows.
+    Payment is what providers receive; value is price x top of the curve (formulation 7.3.7)."""
+    wl = [(num(r["weight_hours"]) * num(r["price_usd_mwh"]), r) for r in prices]
+    payment = sum(v * num(r["award_mw"]) for v, r in wl)
+    received = sum(num(r.get("reserve_rev")) for r in rents)
+    if not math.isclose(payment, received, rel_tol=1e-6, abs_tol=1e-2):
+        raise ValueError(f"reserve payment {payment} differs from sum of rents.reserve_rev {received}")
+    products = list(dict.fromkeys(r["product"] for r in prices))
+    return {
+        "reserve_priced_hours": clean(priced_hours(prices), 2),
+        "reserve_mean_price_usd_mwh": {k: mean_price([r for r in prices if r["product"] == k]) for k in products},
+        "reserve_payment_usd_yr": clean(payment, 0),
+        "reserve_value_usd_yr": clean(sum(v * num(r["curve_top_mw"]) for v, r in wl), 0),
+        "reserve_short_mwh": {
+            "total": clean(sum(num(r["shortfall_mwh"]) for r in shortage), 2),
+            "by_step": {f"{r['product']}@{r['reserve_area']}:{r['step_s']}": clean(num(r["shortfall_mwh"]), 2)
+                        for r in shortage}},
+    }
+
+
+def reserve_year(run: Path, year: int | None) -> dict:
+    return reserve_kpis(*(rd_year(run / f, year) for f in ("reserve_prices.csv", "reserve_shortage.csv", "rents.csv")))
+
+
+def reserve_detail(run: Path, year: int | None) -> list[dict]:
+    """Per product, for the reserves finding: priced hours and weighted hours with a shortfall on each ORDC step."""
+    prices, shortage = rd_year(run / "reserve_prices.csv", year), rd_year(run / "reserve_shortage.csv", year)
+    return [{"product": k, "priced_hours": priced_hours([r for r in prices if r["product"] == k]),
+             "steps": [{"area": r["reserve_area"], "step": int(r["step_s"]), "penalty": num(r["penalty_usd_mwh"]),
+                        "hours": num(r["hours"])} for r in shortage if r["product"] == k]}
+            for k in dict.fromkeys(r["product"] for r in prices)]
+
+
 # ---------------------------------------------------------------- read one run
 def export_case(case: str, run: Path, override: dict | None) -> dict:
     """All dashboard rows for one case, plus a `summary` used for deltas next time."""
@@ -485,6 +556,13 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
     if multi:
         T["prices_large" if long else "prices"], T["setters"], entries = all_years(case, run, voll, long, T["builds"])
         by_year = {"shown_year": year, "years": [e["year"] for e in entries], "by_year": entries}
+    reserves = {}
+    if has_reserves(case, override):
+        kpis = reserve_year(run, year)
+        reserves = {"reserve_products": list(kpis["reserve_mean_price_usd_mwh"]),
+                    "reserve_curve": reserve_curve(case, override), **kpis}
+        for e in by_year.get("by_year", []):
+            e.update(reserve_year(run, e["year"]))
     if year is not None:
         shows = (f"prices and price-setters cover every model year, headline figures and annual tables show {year}"
                  if multi else f"hourly and annual tables show {year}")
@@ -505,7 +583,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         "lp_rows": rj.get("rows"), "lp_cols": rj.get("cols"), "lp_nnz": rj.get("nnz"),
         "solve_s": clean(summary["solve_s"], 3), "solver": f"{rj.get('solver')} {rj.get('solver_version')}",
         "fingerprint": str(rj.get("fingerprint", ""))[:12], "git_commit": str(rj.get("git_commit", ""))[:10],
-        "run_at": rj.get("timestamp"), **by_year,
+        "run_at": rj.get("timestamp"), **by_year, **reserves,
     })
     T["_ctx"] = {"voll": voll, "zp_fail": zp_fail, "total_h": total_h,
                  "by_year": capacity_line(run) if year is not None else "",
@@ -513,6 +591,8 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
                  "regret": rd(run / "regret.csv") if (run / "regret.csv").exists() else [],
                  "unrecovered": rd(run / "unrecovered_summary.csv"),
                  "foresight": rj.get("foresight")}
+    if reserves:
+        T["_ctx"]["reserves"] = reserve_detail(run, year)
     return {"tables": T, "summary": summary}
 
 
@@ -542,6 +622,39 @@ def unserved_finding(c: dict, price_rows: list[dict]) -> tuple[str, str, str]:
     kind = "energy-only equilibrium" if c.get("candidates") else "fixed fleet"
     return "info", head, (f"{hours:,.0f} scarcity hour(s) at VOLL; {kind} (no reserve margin). "
                           f"Unserved energy is {100 * mwh / load:.2g}% of load.")
+
+
+def reserves_finding(c: dict, products: list[dict], setters: list[dict]) -> tuple[str, str, str]:
+    """(severity, headline, detail) of operating reserves; warn when no model year has a priced hour."""
+    years = c.get("by_year") or []
+    if not any(e["reserve_priced_hours"] for e in years or [c]):
+        return ("warn", "Reserve requirement never binds: 0 hours with a reserve price",
+                "Providers are paid nothing: idle capacity holds reserve for free (gate-9.md q6; the "
+                "reserves.online_proxy sub-switch addresses this).")
+    means = c["reserve_mean_price_usd_mwh"]
+    mean = {k: "n/a" if v is None else f"${v:,.2f}" for k, v in means.items()}
+    price = (f"mean {next(iter(mean.values()))}/MW-h" if len(mean) == 1
+             else "mean per MW-h " + ", ".join(f"{k} {v}" for k, v in mean.items()))
+    shown = f" {c['shown_year']}" if years else ""
+    head = (f"Reserves{shown}: {', '.join(means)} priced in "
+            f"{c['reserve_priced_hours']:,.0f} h/yr, {price}; {c['reserve_short_mwh']['total']:,.0f} MW-h short; "
+            f"providers paid ${c['reserve_payment_usd_yr'] / 1e6:,.2f} M/yr")
+    parts = []
+    for p in products:
+        steps = ", ".join(f"{s['area']} step {s['step']} (${s['penalty']:,.0f}) {s['hours'] / c['represented_hours']:.1%}"
+                          for s in p["steps"])
+        parts.append(f"{p['product']}: mean {mean[p['product']]}, priced {p['priced_hours']:,.0f} h; "
+                     f"share of hours short by ORDC step: {steps}")
+    hours = [s for s in setters if s.get("year") in (None, c.get("shown_year"))]
+    coupled = sum(s["hours"] or 0 for s in hours if s["class"] == "RESERVE_ORDC")
+    if coupled:
+        share = coupled / sum(s["hours"] or 0 for s in hours)
+        parts.append(f"Energy price set through the reserve coupling (RESERVE_ORDC) in {share:.1%} of hours")
+    parts.append(f"Reserve value (price x top of the curve) ${c['reserve_value_usd_yr'] / 1e6:,.2f} M/yr")
+    if years:
+        parts.append("By year: " + ", ".join(f"{e['year']} {e['reserve_priced_hours']:,.0f} h priced, "
+                                             f"${e['reserve_payment_usd_yr'] / 1e6:,.2f} M paid" for e in years))
+    return "info", head, ". ".join(parts) + "."
 
 
 def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None = None) -> list[dict]:
@@ -607,6 +720,8 @@ def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None =
     if c["unserved_mwh"] and c["unserved_mwh"] > 0.5:
         add("prices", *unserved_finding(c, [r for r in T["prices"] + T["prices_large"]
                                             if r.get("year") in (None, c.get("shown_year"))]))
+    if "reserve_products" in c:
+        add("reserves", *reserves_finding(c, ctx["reserves"], T["setters"]))
     # price setters (system, weighted by hours)
     st = defaultdict(float)
     for s in (s for s in T["setters"] if s.get("year") in (None, c.get("shown_year"))):
@@ -661,7 +776,7 @@ def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None =
         add("change", "warn" if moved else "good", "Changed since last export" if moved else "Same result as last export",
             ", ".join(d))
     rank = {"bad": 0, "warn": 1, "info": 2, "good": 3}
-    order = ["health", "economics", "builds", "foresight", "prices", "binding", "congestion", "setters", "change", "size", "years"]
+    order = ["health", "economics", "builds", "foresight", "prices", "reserves", "binding", "congestion", "setters", "change", "size", "years"]
     H.sort(key=lambda h: (rank[h["sev"]] if h["sev"] in ("bad", "warn") else 2, order.index(h["kind"])))
     for i, h in enumerate(H, 1):
         h["rank"] = i
@@ -710,7 +825,8 @@ def main() -> None:
             state = "new"
         elif frag["input_hash"] != ih:
             state = "changed"
-        elif frag["code_hash"] != ch or (is_multi_year(case, ov) and frag.get("years_version") != YEARS_VERSION):
+        elif (frag["code_hash"] != ch or (is_multi_year(case, ov) and frag.get("years_version") != YEARS_VERSION)
+              or (has_reserves(case, ov) and frag.get("reserves_version") != RESERVES_VERSION)):
             state = "code"
         else:
             state = "fresh"
@@ -739,7 +855,8 @@ def main() -> None:
             res = export_case(case, run, p["ov"])
             frag = {"case": case, "input_hash": p["ih"], "code_hash": ch, "commit": commit, "branch": branch,
                     "exported_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "wall_s": round(wall, 1),
-                    "years_version": YEARS_VERSION, "summary": res["summary"], "prev_summary": prev, "tables": res["tables"]}
+                    "years_version": YEARS_VERSION, "reserves_version": RESERVES_VERSION,
+                    "summary": res["summary"], "prev_summary": prev, "tables": res["tables"]}
             save_frag(case, frag)
             p["frag"], p["state"], p["note"] = frag, "fresh", "refreshed this export"
             print(f"  solved {case} in {wall:.0f} s")
