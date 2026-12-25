@@ -817,3 +817,5 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   (Correction: the G8-11 line above ran 01:13–01:26 UTC.)
 - 2026-12-25 01:52–01:59 UTC (owner live) G8-11-fix2 verifier subagent (Sonnet) on `gate-8`: C8-1 judge J11 (PF/eval LP health, `my.regret_runs`);
   judge-only run 51704985099 re-judged the C8-1 artifacts: J11 PASS on 4/4 RTS chains, overall PASS (DECISIONS 140). 7 new tests pass. Left: G8-11-fix3 (test gaps).
+- 2026-12-25 02:00–02:05 UTC (owner live) G8-11-fix3 two verifier subagents (Sonnet) on `gate-8`, tests only: perpetuity × PRM/storage/FOM/n≠L and per_year with a
+  VRE fleet that changes by year — all pass, no code finding. Open test gaps listed on the PLAN line for the G8-12 review.
