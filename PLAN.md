@@ -1,6 +1,6 @@
 # PLAN
 
-STATUS: IN_PROGRESS
+STATUS: AWAITING_OWNER_REVIEW
 CURRENT GATE: 8 (foresight modes + per-year periods + GenX multi-stage) — criteria approved 2026-12-24 (DECISIONS 122, `docs/gates/gate-8.md` frozen); branch `gate-8` (from `gate-7`)
 GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
@@ -101,7 +101,7 @@ every feature has a switch, ablation identity test and complexity-ledger row. Cr
 - [x] G8-11-fix2 Verifier [Sonnet], branch `gate-8`, Actions: C8-1 judge check J11 (PF and evaluation LP health, `my.regret_runs`); C8-1 artifacts re-judged (run 51704985099): J11 PASS on all four RTS chains (0 fail of 44/31 rows PRM off, 47/32 PRM on); synthetic n/a (regret off). Gap tests: perpetuity × myopic (T7f, T8b), `per_year` × myopic (T8f). Done 2026-12-25 owner-live (DECISIONS 140).
 - [x] G8-11-fix3 Verifier [2 Sonnet subagents], branch `gate-8` (tests only): `test_g8_11_fix3_perpetuity.py` (perpetuity × PRM T7q, storage T2b, FOM > 0 with n/L 5/5, 10/5, 3/15) and `test_g8_11_fix3_per_year.py` (two-year `T6_365day_ld` toy, VRE fleet changes by year; periods follow each year's fleet). All pass, no code finding. Done 2026-12-25 owner-live. Still open (review note for G8-12): wrong-fleet seeded mutant, storage chain closed-form stranded rent, fail sides of g1(iv)/g2/g3.
 - [x] G8-11-fix4 Verifier [Sonnet], tests only: `test_g8_11_fix4_gaps.py` — `per_year` first-year-fleet mutant caught by `my.ts_year`; fail sides of g1(iv)/g2/g3 (health `fail`, nonzero exit); storage-chain stranded rent closed form. 20 pass. §7.0.16 item 4 wording corrected (`valid` is the fingerprint flag). Done 2026-12-25 owner-live.
-- [~] G8-12 (claimed 2026-12-25T02:23Z, owner-live session; part A reviewer inputs on finished evidence now, review text after G8-8B / G8-10b land) PM + markets reviewer [Opus], branch `gate-8`: `reports/gate-8-review.md`, decision list §11 → AWAITING_OWNER_REVIEW.
+- [x] G8-12 PM [Fable] + markets and consulting reviewers [Opus] + rigor audit [Sonnet], branch `gate-8`: `reports/gate-8-review.md` (pass with findings; 14 yes/no decisions), `reports/gate-8-evidence.md` assembled A–G → **AWAITING_OWNER_REVIEW**. Done 2026-12-25 owner-live (DECISIONS 141). Conditions for the merge: CI green on head; burst session ticks G8-8, G8-4f, G8-10b.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -119,6 +119,10 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-25 G8-12 done (owner-live): Gate 8 review → STATUS: AWAITING_OWNER_REVIEW.** `reports/gate-8-review.md` recommends pass with
+findings; 14 yes/no decisions (§5). Main calls: C8-2 reference (decomposition vs `_shift_1z` fallback), `my.ts` default `shared`, GenX
+price rows, F7-R-2 carry. Burst-session items G8-8 part B, G8-4f, G8-10b are committed but unticked: their ticks are a merge condition.
 
 **2026-12-24 Gate 8 criteria approved (owner live, DECISIONS 122, "Approve" = yes to all 15 of gate-8.md §12).** `gate-8.md` frozen.
 **Next gate item: G8-1** (F7-R-4 X-family FY/X0 baseline refresh under presolve on, Actions). Prep: P33 (C7-2 judge read) still open.
