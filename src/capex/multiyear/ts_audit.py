@@ -48,11 +48,20 @@ def year_source(case: Case, year: int) -> dict[str, pd.DataFrame]:
     return out
 
 
+def _shortest_year_first(frames: list[pd.DataFrame]) -> list[pd.DataFrame]:
+    """`ts.shoulder_short` names the shortest year (7.0.16 item 9). The per-year merge takes the largest value, so the
+    value of every year above the smallest k_eff is blanked (blanks sort last, ties keep the earliest year)."""
+    least = min((v for f in frames for v in f.loc[f["check_id"] == shoulder_mod.SHORT, "value"]), default=None)
+    return [f.assign(value=f["value"].mask((f["check_id"] == shoulder_mod.SHORT) & (f["value"] > least)))
+            if least is not None else f for f in frames]
+
+
 def year_checks(sv: Solved) -> list[pd.DataFrame]:
     """`my.ts = per_year`: the hook-13 checks of every model year, each against its own year source data."""
     case = sv.case
-    return [pd.DataFrame(audit_ts.ts_checks(Solved(replace(yc, tables=year_source(case, y)), sv.lp, sv.sol)))
-            for y, yc in zip(case.my.cfg.years, case.my.cases)]
+    return _shortest_year_first([pd.DataFrame(audit_ts.ts_checks(Solved(replace(yc, tables=year_source(case, y)),
+                                                                        sv.lp, sv.sol)))
+                                 for y, yc in zip(case.my.cfg.years, case.my.cases)])
 
 
 def _load_source(case: Case, year: int) -> Source:

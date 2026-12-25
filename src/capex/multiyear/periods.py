@@ -7,6 +7,7 @@ import pandas as pd
 from .. import data as D
 from .. import ts as tsmod
 from ..errors import DataError
+from ..ts.source import read_source
 from .config import MyConfig
 from .data import YearInputs, year_inputs
 
@@ -32,6 +33,8 @@ def transform(tables: dict[str, pd.DataFrame], manifest: dict, cfg: MyConfig, mo
               ) -> tuple[tsmod.Applied, ...]:
     """The aggregation of every model year with the case's `ts.*` settings (item 2); a 7.1 load error names the year."""
     inputs = year_inputs(tables, cfg, zones)
+    if inputs.hourly is not None:     # `load.csv` is then in no year's LP; validate it as under shared (7.0.16 item 8)
+        read_source({"periods": tables["periods"], "load": tables["load"]}, D.days_in_year(model_year), zones)
     out = []
     for k, year in enumerate(cfg.years):
         try:
