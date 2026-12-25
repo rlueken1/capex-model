@@ -67,3 +67,15 @@ A rolling window of two model years costs about 7x a one-year window (N_y^2.8 on
 than the monolithic LP here and is over the 30-min bar; myopic is under it. These chains give a different answer from the
 monolithic perfect-foresight LP and do not meet F7-R-1. Health pass, 9/9 build-certificate rows in every window, `my.chain`
 leg (iv) and `my.regret_sign` `skipped` as the spec requires.
+
+Gate 8 rows (G8-8 part B, 2026-12-25, C8-2 per-year periods and `my.eoh`; Actions runs 51698463071 (X0^my), 51698784877 (X(16), evaluation,
+`my.eoh`), 51701642397 (decomposition reference); `gate8-c82.yml`, judge `scripts/g8/c82_judge.py`, output
+`reports/gate8-data/c82/judge_run51711114785.md`): `G8-C82-*` are one sample each on different CPU models, so no speed claim. `*-X16` =
+one `capex run` at (16, 4); previous gate s for `rts_gmlc_x_my` = the G8-C81 `perfect` solve (231.3 s, same LP). `*-EV` = the Q16
+evaluation, four full-chronology year LPs with every build fixed: size is one year LP, solve s the sum of the four, peak RSS the whole
+process. `*-X0-ipx` / `*-X0-hipo` = the monolithic X0^my (`full_blocks`, all years, presolve on, interior point + crossover; HiPO from
+`highspy-extras==1.16.0`): 5243 s vs 2236 s on `rts_gmlc_x_my_shift_1z`, same vertex, **peak RSS 9.5 and 10.3 GiB, above the 5.0 GiB
+budget** (DECISIONS 102(10)). `*-X0-benders` = the verifier's decomposition reference (`scripts/g8/c82_benders.py`, cutting planes over the
+build columns, four warm-started year LPs in parallel): size is one year LP, solve s the whole run (17 / 27 / 24 iterations, gap <= 6.8e-7),
+memory not measured (four processes of about 2.5-3 GiB by the `*-EV` rows). The three-zone monolithic X0^my jobs (6.16 M rows) were
+still running when these rows were written.
