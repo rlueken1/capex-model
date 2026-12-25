@@ -183,6 +183,6 @@ def chain_checks(chain: Chain, total: Totals, chain_sha: str) -> pd.DataFrame:
 
 
 def stopped_checks(chain: Chain) -> pd.DataFrame:
-    """health.csv of a chain stopped by the precheck: the finished windows and the failing `my.window_feasible` row."""
-    done = [w.health.checks.assign(detail=w.health.checks["detail"] + f"; window w{w.window.index:02d}") for w in chain.windows]
-    return pd.concat([*done, pd.DataFrame([window_feasible(chain)])], ignore_index=True)
+    """health.csv of a chain stopped by the precheck (7.0.15 item 8): one row per check_id, the worst finished window,
+    and the failing `my.window_feasible` row."""
+    return pd.concat([worst_rows(chain), pd.DataFrame([window_feasible(chain)])], ignore_index=True)

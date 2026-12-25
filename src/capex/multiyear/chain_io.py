@@ -57,7 +57,7 @@ def _run_extra(chain: Chain, total: Totals | None) -> dict:
              "window_fingerprints": [w.fingerprint for w in chain.windows], "input_fingerprint": chain.input_fingerprint,
              "solve_time_s": sum(s.sol.solve_time_s for s in solves), "z0_usd_yr": chain.case.my.z0}
     if total is None:
-        return extra | {"status": f"stopped: my.window_feasible, window {chain.stopped.window.index}"}
+        return extra | {"status": f"stopped: my.window_feasible, window {chain.stopped.window.index}", "z_total_usd_yr": None}
     return extra | {"z_total_usd_yr": total.z_chain + chain.case.my.z0, "z_chain_usd": total.z_chain, "z_pf_usd": total.z_pf,
                     "z_eval_usd": total.z_eval, "regret_usd": total.regret}
 

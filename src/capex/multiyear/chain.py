@@ -17,6 +17,7 @@ CASE_TABLES = ("annualization", "existing_by_year")      # the same in every win
 OWN_TABLES = ("builds", "objective", "pv_cost_by_year", "health")
 CHAIN_COLUMNS = ["window", "first_year", "last_year", "years", "t_end", "eoh", "decided_vintages", "fixed_vintages",
                  "n_fixed_cols", "n_free_cols", "rows", "cols", "nnz", "z_window_usd", "z_chain_term_usd", "status"]
+CHAIN_INTEGERS = ("window", "first_year", "last_year", "t_end", "n_fixed_cols", "n_free_cols", "rows", "cols", "nnz")
 REGRET_COLUMNS = ["year", "z_pf_undisc_usd", "z_pf_pv_usd", "z_chain_undisc_usd", "z_chain_pv_usd", "z_eval_undisc_usd",
                   "z_eval_pv_usd", "regret_undisc_usd", "regret_pv_usd", "regret_rel"]
 STRANDED_COLUMNS = ["resource_id", "vintage", "column", "zone", "tech", "x", "decision_window", "c_case_pv_usd",
@@ -155,14 +156,26 @@ def _chain_row(run: WindowRun, term: float) -> dict:
             "z_window_usd": sv.z_lp, "z_chain_term_usd": term, "status": str(sv.sol.status)}
 
 
+def _stopped_row(chain: Chain) -> dict:
+    """The window the item 6 precheck stopped: its years and status, the LP columns blank (7.0.15 item 8)."""
+    w = chain.stopped.window
+    return {"window": w.index, "first_year": w.years[0], "last_year": w.years[-1], "years": ";".join(map(str, w.years)),
+            "status": f"infeasible: prm {chain.stopped.year}"}
+
+
+def _blank_integers(table: pd.DataFrame) -> pd.DataFrame:
+    """Integer columns that a blank cell turned into floats, as nullable integers: written `2025`, blank where unknown.
+    (`t_end` stays as it is when it holds `inf`.)"""
+    floats = [c for c in CHAIN_INTEGERS if pd.api.types.is_float_dtype(table[c])]
+    return table.astype({c: "Int64" for c in floats})
+
+
 def foresight_chain(chain: Chain, total: Totals) -> pd.DataFrame:
     """foresight_chain.csv: one row per window; a window stopped by the item 6 precheck is listed with its status."""
     rows = [_chain_row(run, term) for run, term in zip(chain.windows, total.terms)]
-    if chain.stopped is not None:
-        w = chain.stopped.window
-        rows.append({"window": w.index, "first_year": w.years[0], "last_year": w.years[-1],
-                     "years": ";".join(map(str, w.years)), "status": f"infeasible: prm {chain.stopped.year}"})
-    return pd.DataFrame(rows, columns=CHAIN_COLUMNS)
+    if chain.stopped is None:
+        return pd.DataFrame(rows, columns=CHAIN_COLUMNS)
+    return _blank_integers(pd.DataFrame([*rows, _stopped_row(chain)], columns=CHAIN_COLUMNS))
 
 
 def _by_year(pv_cost: pd.DataFrame, years: tuple[int, ...]) -> pd.DataFrame:
