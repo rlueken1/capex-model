@@ -3,7 +3,12 @@
 `reports/gate8-data/g810b/` and compared across solvers without the run artifacts. The F7-R-1 row is the G8-10 judge's own
 `stress_row` (scripts/g8/g810_judge.py), unchanged.
 
-  python scripts/g8/g810b_summary.py JOB_DIR     writes JOB_DIR/summary.json, prints `G810B_SUMMARY <json>` on one line
+  python scripts/g8/g810b_summary.py JOB_DIR     writes JOB_DIR/summary.json and JOB_DIR/compare.json, prints
+                                                 `G810B_SUMMARY <json>` and `G810B_COMPARE <json>`, one line each
+
+`compare.json` is the same run in the input format of the verifier's `scripts/g8/g810b_compare.py` (a re-keying, no new
+numbers): `mw` is the build `x`; a build column other than `x` (storage energy `x_e`, MWh) is kept apart as resource
+`<resource_id>:<column>` of tech `<tech>:<column>`; `price_hash` is the PRICE_HASH_DECIMALS-decimal LMP hash.
 
 JOB_DIR is named `y<N>_<solver>` and holds `<job>.record.json`, `machine.json`, `size.json`, `rss.txt` and the run folder
 `<job>/`. Prices are summarised as the weighted mean LMP per zone and year plus a sha256 of the LMP column at each rounding of
@@ -12,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -21,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g810_judge  # noqa: E402
 
 PRICE_DECIMALS = (2, 4, 6)
+PRICE_HASH_DECIMALS = 6
 PRICE_KEYS = ["zone", "year", "period", "t"]
 
 
@@ -74,7 +81,7 @@ def summary(job: Path) -> dict:
         "build_cert_rows": None if cert is None else {
             "n": len(cert), "pass": int(cert["pass"].sum()), "max_abs_rel_gap": float(cert["rel_gap"].abs().max()),
             "by_status": cert["status"].value_counts().to_dict()},
-        "builds": records(run / "builds.csv", ["resource_id", "vintage", "column", "x", "x_max", "status"]),
+        "builds": records(run / "builds.csv", ["resource_id", "vintage", "column", "zone", "tech", "x", "x_max", "status"]),
         "objective_by_component": [] if not (run / "objective.csv").exists() else json.loads(
             pd.read_csv(run / "objective.csv").groupby(["component", "year"], as_index=False)["value_usd_yr"].sum()
             .to_json(orient="records", double_precision=15)),
@@ -82,11 +89,28 @@ def summary(job: Path) -> dict:
     }
 
 
+def compare_record(s: dict) -> dict:
+    """`summary` re-keyed to the run-summary format `scripts/g8/g810b_compare.py` reads."""
+    def suffix(b: dict) -> str:
+        return "" if b["column"] == "x" else f":{b['column']}"
+    return {
+        "case": s["case"], "n_years": s["n_years"], "solver": (s["solver_options"] or {}).get("solver"),
+        "run_id": f"{os.environ.get('GITHUB_RUN_ID', 'local')}/{s['job']}",
+        "finished": s["status"] == "Optimal", "z": s["z_total_usd_yr"], "solve_s": s["solve_time_s"],
+        "health": [{k: h[k] for k in ("check_id", "family", "status")} for h in s["health_rows"]],
+        "builds": [{"resource_id": b["resource_id"] + suffix(b), "zone": b["zone"], "tech": b["tech"] + suffix(b),
+                    "vintage": b["vintage"], "mw": b["x"]} for b in s["builds"]],
+        "price_hash": s["prices"].get("sha256_by_decimals", {}).get(str(PRICE_HASH_DECIMALS)),
+    }
+
+
 def main() -> int:
     job = Path(sys.argv[1])
     out = summary(job)
     (job / "summary.json").write_text(json.dumps(out, indent=1))
+    (job / "compare.json").write_text(json.dumps(compare_record(out), indent=1))
     print("G810B_SUMMARY", json.dumps(out, separators=(",", ":")))
+    print("G810B_COMPARE", json.dumps(compare_record(out), separators=(",", ":")))
     return 0
 
 

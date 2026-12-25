@@ -4,8 +4,10 @@
 #              C1-C9 (the G8-10 judge's `stress_row`, unchanged). y4_hipo_rep is a second sample on another runner.
 #   y<N>_ipx:  the same case at N_y = 1, 2 with `--option solver=ipx` (what `solver: ipm` ran before the extras): control for
 #              the verifier's builds / prices / C1-C9 comparison.
-# Each job prints `G810B_SUMMARY <json>` (scripts/g8/g810b_summary.py) and uploads the run folder without its bulk tables
-# (zone_hourly.csv gzipped). Nothing is committed from Actions; the summaries are copied to reports/gate8-data/g810b/.
+# Each job prints `G810B_SUMMARY <json>` and `G810B_COMPARE <json>` (scripts/g8/g810b_summary.py) and uploads the run folder
+# without its bulk tables (zone_hourly.csv gzipped). Job `compare` then runs the verifier's scripts/g8/g810b_compare.py on
+# those files: HiPO against IPX at N_y = 1, 2 and the single-run F7-R-1 check on every run. Nothing is committed from
+# Actions; the summaries are copied to reports/gate8-data/g810b/.
 name: gate8-g810b
 
 on:
@@ -92,3 +94,31 @@ jobs:
           name: g810b-${{ env.JOB }}
           path: ${{ runner.temp }}/out
           retention-days: 30
+
+  compare:
+    needs: solve
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: g810b-*
+          path: ${{ runner.temp }}/runs
+          merge-multiple: true
+      - name: Verifier compare (HiPO vs IPX at N_y = 1, 2) and single-run F7-R-1
+        run: |
+          r="$RUNNER_TEMP/runs"; status=0
+          { echo "# G8-10b verifier compare (run $GITHUB_RUN_ID)"; echo
+            for n in 1 2; do
+              python3 scripts/g8/g810b_compare.py "$r/y${n}_hipo/compare.json" "$r/y${n}_ipx/compare.json" || status=1; echo
+            done
+            echo "## F7-R-1 single-run check"; echo
+            for f in "$r"/y*/compare.json; do python3 scripts/g8/g810b_compare.py --single "$f" || status=1; done
+          } > "$RUNNER_TEMP/compare.md"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/compare.md"
+          echo "G810B_COMPARE_EXIT $status"
+          exit "$status"
