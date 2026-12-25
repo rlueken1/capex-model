@@ -5,13 +5,14 @@
 #          Each case is solved twice in parallel jobs: `ipx` (highspy 1.16.0 `solver=ipm`, the gate text) and `hipo` (HiGHS HiPO from
 #          the pinned free wheel highspy-extras==1.16.0, DECISIONS 137). The judge records which solver produced each number.
 #   xn   : per case and mode (`shared`, `per_year`): X(16, 4) with the case's own solver options, then the Q16 evaluation LP =
-#          the X0^my LP with every build column fixed at the X(n) builds (scripts/g8/c82_run.py eval; HiPO, simplex as fallback).
+#          the X0^my LP with every build column fixed at the X(n) builds, solved as one LP per model year (exact: the years
+#          share no row once every build is fixed; scripts/g8/c82_run.py eval --by-year; simplex, HiPO only as fallback).
 #   eoh  : rts_gmlc_x_my staged F-0.9 at (16, 4): `my.eoh = truncate` and `perpetuity`.
 #   judge: scripts/g8/c82_judge.py (read-only) on the digests; tables to the job log / step summary and as `C82B64` lines
 #          (the work session reads job logs, it cannot download artifacts, DECISIONS 91).
 # Nothing is committed from Actions. Trigger: a push to gate-8 that touches reports/gate8-data/c82/trigger.txt (workflow_dispatch
 # works once this file is on `main`). trigger.txt holds one line:
-#   `x0` | `xn` | `eoh` | `all`            solve those parts
+#   `x0` | `xn` | `eoh` | `all` | `xn+eoh` solve those parts
 #   `judge <run_id>[,<run_id>...]`         judge the stored artifacts of earlier runs (also while their long jobs still run)
 name: gate8-c82
 
@@ -51,14 +52,14 @@ jobs:
         run: |
           read -r part runs < reports/gate8-data/c82/trigger.txt || true
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then part="$IN_PART"; runs="$IN_RUNS"; fi
-          case "$part" in x0|xn|eoh|all) runs="$GITHUB_RUN_ID";; judge) ;; *) echo "bad part '$part'"; exit 1;; esac
+          case "$part" in judge) ;; ''|*[!a-z0-9+]*) echo "bad part '$part'"; exit 1;; *) runs="$GITHUB_RUN_ID";; esac
           case "$runs" in ''|*[!0-9,]*) echo "bad run ids"; exit 1;; esac
           echo "part=$part" >> "$GITHUB_OUTPUT"; echo "runs=$runs" >> "$GITHUB_OUTPUT"; echo "$part $runs"
 
   x0:
     name: x0_${{ matrix.name }}_${{ matrix.solver }}
     needs: plan
-    if: needs.plan.outputs.part == 'x0' || needs.plan.outputs.part == 'all'
+    if: contains(needs.plan.outputs.part, 'x0') || needs.plan.outputs.part == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -128,7 +129,7 @@ jobs:
   xn:
     name: xn_${{ matrix.name }}_${{ matrix.mode }}
     needs: plan
-    if: needs.plan.outputs.part == 'xn' || needs.plan.outputs.part == 'all'
+    if: contains(needs.plan.outputs.part, 'xn') || needs.plan.outputs.part == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -153,17 +154,19 @@ jobs:
           python scripts/g8/c82_run.py run "$CASE" --label "$LABEL.X16" --out "$o" --switch "my.ts=$MODE" || status=$?
           tail -n 60 "$o/$LABEL.X16.log" || true
           exit "$status"
-      - *extras
-      - name: Q16 evaluation LP (X0^my LP, every build column fixed at the X(16) builds; HiPO, then simplex if HiPO fails)
+      - name: Q16 evaluation (X0^my LP with every build column fixed at the X(16) builds, one LP per year; case solver, presolve on)
         run: |
           o="$RUNNER_TEMP/out"
-          status=0
-          timeout -k 60 150m python scripts/g8/c82_run.py eval "$CASE" --label "$LABEL.EV" --out "$o" --builds "$o/$LABEL.X16" $FULL $HIPO \
-            2>&1 | tee "$o/$LABEL.EV.log" | tail -n 60 || status=$?
+          timeout -k 60 100m python scripts/g8/c82_run.py eval "$CASE" --label "$LABEL.EV" --out "$o" --builds "$o/$LABEL.X16" --by-year $FULL \
+            --option presolve=on 2>&1 | tee "$o/$LABEL.EV.log" | grep -v "^Running HiGHS\|third-party" | tail -n 60 || true
+          test -f "$o/$LABEL.EV.record.json" || echo "simplex evaluation did not finish in 100 min"
+      - *extras
+      - name: Q16 evaluation with HiPO (only if the simplex evaluation did not finish)
+        run: |
+          o="$RUNNER_TEMP/out"
           if [ ! -f "$o/$LABEL.EV.record.json" ]; then
-            echo "HiPO evaluation did not finish (exit $status): simplex, presolve on"
-            timeout -k 60 150m python scripts/g8/c82_run.py eval "$CASE" --label "$LABEL.EV" --out "$o" --builds "$o/$LABEL.X16" $FULL \
-              --option presolve=on 2>&1 | tee "$o/$LABEL.EV.simplex.log" | tail -n 60
+            timeout -k 60 200m python scripts/g8/c82_run.py eval "$CASE" --label "$LABEL.EV" --out "$o" --builds "$o/$LABEL.X16" --by-year $FULL \
+              $HIPO 2>&1 | tee "$o/$LABEL.EV.hipo.log" | grep -v "^Running HiGHS\|third-party" | tail -n 60 || true
           fi
           test -f "$o/$LABEL.EV.record.json"
       - *late
@@ -185,7 +188,7 @@ jobs:
   eoh:
     name: eoh_${{ matrix.eoh }}
     needs: plan
-    if: needs.plan.outputs.part == 'eoh' || needs.plan.outputs.part == 'all'
+    if: contains(needs.plan.outputs.part, 'eoh') || needs.plan.outputs.part == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
