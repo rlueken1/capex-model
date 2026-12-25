@@ -28,11 +28,21 @@ Run summary (one JSON file per run; the format this script expects):
              certificates, keyed by check_id),
    "builds": [{"resource_id": "...", "zone": "...", "tech": "...", "vintage": 2030, "mw": 123.4}, ...],
    "price_hash": "sha256 of the price table"}
+   optional: "column" on a build row (`x`, `xP`, `xE`; part of the key, and the tech total is then per tech and column),
+   "size": {"rows", "cols", "nnz"} (must then be equal on both runs).
 A missing field is reported as missing and fails the run; nothing is filled in.
+
+Raw job summaries of `reports/gate8-data/g810b/` (keys `z_total_usd_yr`, `health_rows`, `build_cert_rows`; builds as
+resource x vintage x column without zone / tech) are read directly: `adapt()` re-keys them here, independently of the
+builder's re-keyed copies. Zone and tech come from --resources (a case `resources.csv`, default
+`cases/pjm_scale_synth_y1/resources.csv`); a resource not in that table fails the run. The certificates are the 9 health
+rows of family `build` plus one entry `build_cert.rows` (pass only if every per-column row of `build_cert.csv` passes)
+and `c7_optimal`; the price hash is the sha256 of the LMP column at 6 decimals.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import sys
@@ -43,6 +53,56 @@ BUILD_REL = 1e-6
 BUILD_FLOOR_MW = 1.0
 SOLVE_MAX_S = 30 * 60
 TOP = 10
+REPO = Path(__file__).resolve().parents[2]
+RESOURCES = REPO / "cases" / "pjm_scale_synth_y1" / "resources.csv"
+
+
+def is_raw(s: dict) -> bool:
+    return "health_rows" in s or "z_total_usd_yr" in s
+
+
+def adapt(raw: dict, resources: dict) -> dict:
+    """Builder's raw job summary -> this script's format. resources: {resource_id: (zone, tech)}. Nothing is filled in:
+    an absent raw field stays absent, an unknown resource makes `builds` malformed (None)."""
+    out = {"case": raw.get("case"), "n_years": raw.get("n_years"), "run_id": f"{raw.get('run_id')}/{raw.get('job')}",
+           "solver": (raw.get("solver_options") or {}).get("solver"), "z": raw.get("z_total_usd_yr"),
+           "solve_s": raw.get("solve_time_s"), "size": {k: (raw.get("size") or {}).get(k) for k in ("rows", "cols", "nnz")},
+           "finished": raw.get("status") == "Optimal" and raw.get("valid") is True,
+           "iterations": raw.get("iterations"), "cpu": (raw.get("machine") or {}).get("cpu_model"),
+           "peak_rss_mb": raw.get("peak_rss_mb")}
+    if isinstance(raw.get("health_rows"), list):
+        out["health"] = raw["health_rows"]
+        certs = {str(r.get("check_id")): r.get("status") for r in raw["health_rows"] if r.get("family") == "build"}
+        bc = raw.get("build_cert_rows") or {}
+        n, npass = _num(bc.get("n")), _num(bc.get("pass"))
+        certs["build_cert.rows"] = "pass" if n and npass == n else "fail"
+        c7 = [r.get("value") for r in raw.get("build_cert_summary") or [] if r.get("term") == "c7_optimal"]
+        certs["c7_optimal"] = "pass" if c7 == [1.0] else "fail"
+        out["certs"] = certs
+        out["cert_rows"] = None if n is None else f"{int(npass or 0)}/{int(n)}"
+    b = raw.get("builds")
+    if isinstance(b, list):
+        rows = []
+        for r in b:
+            zt = resources.get(str(r.get("resource_id")))
+            if zt is None:
+                rows = None
+                break
+            rows.append({"resource_id": r.get("resource_id"), "vintage": r.get("vintage"), "column": r.get("column"),
+                         "zone": zt[0], "tech": zt[1], "mw": r.get("x")})
+        out["builds"] = rows
+    out["price_hash"] = ((raw.get("prices") or {}).get("sha256_by_decimals") or {}).get("6")
+    return out
+
+
+def read_resources(path) -> dict:
+    with open(path, newline="") as f:
+        return {r["resource_id"]: (r["zone"], r["tech"]) for r in csv.DictReader(f)}
+
+
+def load_summary(path, resources_path=RESOURCES) -> dict:
+    s = json.loads(Path(path).read_text())
+    return adapt(s, read_resources(resources_path)) if is_raw(s) else s
 
 
 def rel(a: float, b: float, floor: float = 0.0) -> float:
@@ -135,11 +195,12 @@ def _builds(s: dict) -> dict | None:
         return None
     out: dict = {}
     for r in b:
-        k = (str(r.get("resource_id")), str(r.get("vintage")))
+        col = r.get("column")
+        k = (str(r.get("resource_id")) + ("" if col in (None, "x") else f"[{col}]"), str(r.get("vintage")))
         mw = _num(r.get("mw"))
         if mw is None or k in out:
             return None
-        out[k] = (mw, str(r.get("tech")), str(r.get("zone")))
+        out[k] = (mw, str(r.get("tech")) + ("" if col in (None, "x") else f"[{col}]"), str(r.get("zone")))
     return out
 
 
@@ -176,6 +237,12 @@ def compare(a: dict, b: dict, explain: dict | None = None) -> dict:
         fails += [f"{lab} ({st['solver']}): {p}" for p in st["problems"]]
     if sa["certs"] and sb["certs"] and set(sa["certs"]) != set(sb["certs"]):
         fails.append("certificate ids differ: " + ", ".join(sorted(set(sa["certs"]) ^ set(sb["certs"]))[:TOP]))
+
+    za, zb = a.get("size"), b.get("size")
+    if isinstance(za, dict) and isinstance(zb, dict) and za != zb:
+        fails.append(f"LP size differs: {za} vs {zb}")
+    if a.get("solver") and a.get("solver") == b.get("solver"):
+        notes.append(f"both runs report solver = {a.get('solver')}: not a HiPO vs IPX comparison")
 
     z_rel = None
     if sa["z"] is not None and sb["z"] is not None:
@@ -263,9 +330,10 @@ def main(argv=None) -> int:
     ap.add_argument("files", nargs="+")
     ap.add_argument("--single", action="store_true")
     ap.add_argument("--explain")
+    ap.add_argument("--resources", default=str(RESOURCES))
     ap.add_argument("--json")
     ns = ap.parse_args(argv)
-    load = lambda p: json.loads(Path(p).read_text())  # noqa: E731
+    load = lambda p: load_summary(p, ns.resources)  # noqa: E731
     if ns.single:
         res = [judge_single(load(p)) for p in ns.files]
         print("\n".join(render_single(r) for r in res))
@@ -273,7 +341,7 @@ def main(argv=None) -> int:
     else:
         if len(ns.files) != 2:
             ap.error("give HIPO.json IPX.json")
-        res = compare(load(ns.files[0]), load(ns.files[1]), load(ns.explain) if ns.explain else None)
+        res = compare(load(ns.files[0]), load(ns.files[1]), json.loads(Path(ns.explain).read_text()) if ns.explain else None)
         print(render(res))
         ok = res["verdict"] == "PASS"
     if ns.json:

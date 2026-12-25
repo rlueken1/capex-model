@@ -200,3 +200,73 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert cmp.main([str(pc), str(pb)]) == 1
     assert cmp.main(["--single", str(pa)]) == 0
     assert "PASS" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- raw job summaries (reports/gate8-data/g810b format)
+RES = {"cc_A": ("A", "cc"), "cc_B": ("B", "cc"), "bat_B": ("B", "bat")}
+
+
+def raw(solver="ipx", **kw):
+    r = {"job": f"y2_{solver}", "run_id": 1, "n_years": 2, "case": "pjm_scale_synth_y2", "status": "Optimal", "valid": True,
+         "solver_options": {"solver": solver}, "size": {"rows": 10, "cols": 12, "nnz": 30, "load_build_s": 0.5},
+         "z_total_usd_yr": 2.39e11, "solve_time_s": 190.0, "machine": {"cpu_model": "x"},
+         "health_rows": [{"check_id": "balance.residual", "family": "balance", "status": "pass"}]
+         + [{"check_id": f"build.c{i}", "family": "build", "status": "pass"} for i in range(9)],
+         "build_cert_summary": [{"term": "c7_optimal", "value": 1.0, "unit": "flag"}],
+         "build_cert_rows": {"n": 4, "pass": 4},
+         "builds": [{"resource_id": "cc_A", "vintage": 2025, "column": "x", "x": 100.0},
+                    {"resource_id": "cc_B", "vintage": 2025, "column": "x", "x": 50.0},
+                    {"resource_id": "bat_B", "vintage": 2025, "column": "xP", "x": 10.0},
+                    {"resource_id": "bat_B", "vintage": 2025, "column": "xE", "x": 40.0}],
+         "prices": {"sha256_by_decimals": {"6": "h6"}}}
+    r.update(kw)
+    return r
+
+
+def test_raw_adapter_identical_and_fields():
+    a, b = cmp.adapt(raw("hipo"), RES), cmp.adapt(raw(), RES)
+    assert cmp.is_raw(raw()) and not cmp.is_raw(summary())
+    assert a["solver"] == "hipo" and a["finished"] is True and a["price_hash"] == "h6" and len(a["certs"]) == 11
+    r = cmp.compare(a, b)
+    assert r["verdict"] == "PASS" and r["same_vertex"] is True
+    assert {t["tech"] for t in r["diffs"]["tech"]} == {"cc", "bat[xP]", "bat[xE]"}       # MW and MWh never summed
+
+
+def test_raw_adapter_failures_are_kept():
+    ok = cmp.adapt(raw(), RES)
+    assert cmp.compare(cmp.adapt(raw("hipo", build_cert_rows={"n": 4, "pass": 3}), RES), ok)["verdict"] == "FAIL"
+    assert cmp.compare(cmp.adapt(raw("hipo", build_cert_rows={}), RES), ok)["verdict"] == "FAIL"
+    assert cmp.compare(cmp.adapt(raw("hipo", build_cert_summary=[]), RES), ok)["verdict"] == "FAIL"
+    assert cmp.compare(cmp.adapt(raw("hipo", status="Time limit reached"), RES), ok)["verdict"] == "FAIL"
+    assert cmp.compare(cmp.adapt(raw("hipo", valid=False), RES), ok)["verdict"] == "FAIL"
+    assert cmp.compare(cmp.adapt(raw("hipo", size={"rows": 11, "cols": 12, "nnz": 30}), RES), ok)["verdict"] == "FAIL"
+    assert cmp.compare(cmp.adapt(raw("hipo"), {"cc_A": ("A", "cc")}), ok)["verdict"] == "FAIL"   # unknown resource
+    assert cmp.compare(cmp.adapt(raw("hipo", z_total_usd_yr=2.39e11 * (1 + 1e-6)), RES), ok)["verdict"] == "FAIL"
+    bad = raw("hipo")
+    bad["health_rows"][3]["status"] = "fail"
+    assert cmp.compare(cmp.adapt(bad, RES), ok)["verdict"] == "FAIL"
+    del bad["health_rows"]
+    assert cmp.compare(cmp.adapt(bad, RES), ok)["verdict"] == "FAIL"
+
+
+def test_raw_zone_swap_and_same_solver_note():
+    sw = raw("hipo")
+    sw["builds"][0]["x"], sw["builds"][1]["x"] = 90.0, 60.0
+    r = cmp.compare(cmp.adapt(sw, RES), cmp.adapt(raw(), RES))
+    assert r["verdict"] == "PASS" and any("degenerate" in n for n in r["notes"])
+    sw["builds"][2]["x"] = 11.0                                                          # battery power differs system-wide
+    assert cmp.compare(cmp.adapt(sw, RES), cmp.adapt(raw(), RES))["verdict"] == "REVIEW"
+    r = cmp.compare(cmp.adapt(raw("ipx"), RES), cmp.adapt(raw("ipx"), RES))
+    assert any("not a HiPO vs IPX comparison" in n for n in r["notes"])
+
+
+def test_cli_reads_raw_files(tmp_path):
+    res = tmp_path / "resources.csv"
+    res.write_text("resource_id,zone,type,tech\n" + "".join(f"{k},{z},TH,{t}\n" for k, (z, t) in RES.items()))
+    pa, pb = tmp_path / "a.json", tmp_path / "b.json"
+    pa.write_text(json.dumps(raw("hipo")))
+    pb.write_text(json.dumps(raw()))
+    assert cmp.main([str(pa), str(pb), "--resources", str(res)]) == 0
+    assert cmp.main(["--single", str(pa), "--resources", str(res)]) == 0
+    pa.write_text(json.dumps(raw("hipo", solve_time_s=1801.0)))
+    assert cmp.main(["--single", str(pa), "--resources", str(res)]) == 1
