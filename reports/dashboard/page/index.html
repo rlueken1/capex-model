@@ -296,12 +296,24 @@
 
     <div class="cx-tiles" data-draw="kpis" data-source="cases" id="res-kpis"></div>
 
+    <div class="cx-card" id="res-years" data-source="cases">
+      <h3 class="cx-h3">Model years</h3>
+      <p class="cx-note">Multi-year cases only. One row per model year; click a year to show its prices and price-setters below. The tiles above describe the year marked "tiles".</p>
+      <div class="cx-wrap">
+        <table class="cx-table">
+          <thead><tr><th>Year</th><th class="r">Load-weighted LMP</th><th class="r">Peak LMP</th><th class="r">Hours at scarcity</th><th class="r">Hours at $0</th><th class="r">Unserved MWh</th><th class="r">Load GWh</th><th class="r">New MW (vintage)</th><th class="r">Capacity price $/MW-yr</th></tr></thead>
+          <tbody data-draw="yeartable"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="cx-card" id="res-prices">
       <h3 class="cx-h3">3 · Prices</h3>
       <p class="cx-note">LMPs are the energy-balance duals. The readable scale stops just above the normal price range, so a few hours at the price cap do not flatten the rest; those hours are drawn as ▲ at the top edge and listed below.</p>
       <div class="cx-controls">
         <label>Scale <span class="cx-seg" role="group" aria-label="Price scale"><button type="button" data-scale="read" aria-pressed="true">Readable</button><button type="button" data-scale="full" aria-pressed="false">Full</button><button type="button" data-scale="log" aria-pressed="false">Log</button></span></label>
         <label>Zone <select class="dash-select" data-draw="zonepick" data-source="prices prices_large" aria-label="Zone"></select></label>
+        <label>Model year <select class="dash-select" data-draw="yearpick" data-source="cases" aria-label="Model year"></select></label>
       </div>
       <div class="cx-cols" style="margin-top: var(--cds-gap-sm)">
         <div id="res-pdc">
@@ -432,7 +444,7 @@ cx.enc = (v) => encodeURIComponent(String(v));
 cx.isSkip = (r) => r.result === 'skipped' || /^skipped|nothing claimable/i.test(String(r.summary || ''));
 cx.kind = (r) => /scrum/i.test(r.task || '') ? 'scrum' : (/owner|chat|kickoff/i.test(r.task || '') ? 'owner' : 'work');
 cx.state = cx.state || { runf: 'all', showSkipped: false, caseId: null };
-cx.state.scale = cx.state.scale || 'read'; cx.state.zone = cx.state.zone || ''; cx.state.caseQ = cx.state.caseQ || ''; cx.state.probOnly = !!cx.state.probOnly;
+cx.state.year = cx.state.year || null; cx.state.scale = cx.state.scale || 'read'; cx.state.zone = cx.state.zone || ''; cx.state.caseQ = cx.state.caseQ || ''; cx.state.probOnly = !!cx.state.probOnly;
 
 function one(id, field, fmt) {
   return (el) => {
@@ -621,8 +633,8 @@ cx.isLarge = (c) => c && (+c.resources > 60 || +c.modelled_hours > 2000);
 cx.priceSrc = (c) => cx.isLarge(c) ? 'prices_large' : 'prices';
 cx.eqFam = new Set(['bal', 'kvl', 'ref_angle', 'st_soc']);
 cx.zname = (z) => z === 'system' ? 'System (load-weighted)' : 'Zone ' + z;
-cx.pickCase = (id) => { cx.state.caseId = id; cx.state.zone = ''; const sel = document.querySelector('[data-draw="casepick"]'); if (sel) sel.value = id; cx.resultDraws.forEach((n) => dash.draw(n)); const t = document.getElementById('res-diag'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-cx.resultDraws = ['casename', 'casedesc', 'freshness', 'diag', 'repro', 'findings', 'kpis', 'buildsum', 'buildchart', 'buildtable', 'econsum', 'healthsum', 'zonepick', 'pdc', 'chrono', 'leveltable', 'tophours', 'setters', 'econtable', 'linktable', 'bindtable', 'healthtable', 'casetable'];
+cx.pickCase = (id) => { cx.state.caseId = id; cx.state.zone = ''; cx.state.year = null; cx.syncYears(); const sel = document.querySelector('[data-draw="casepick"]'); if (sel) sel.value = id; cx.resultDraws.forEach((n) => dash.draw(n)); const t = document.getElementById('res-diag'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+cx.resultDraws = ['casename', 'casedesc', 'freshness', 'diag', 'repro', 'findings', 'kpis', 'buildsum', 'buildchart', 'buildtable', 'econsum', 'healthsum', 'yeartable', 'yearpick', 'zonepick', 'pdc', 'chrono', 'leveltable', 'tophours', 'setters', 'econtable', 'linktable', 'bindtable', 'healthtable', 'casetable'];
 cx.sevLabel = { bad: 'Problem', warn: 'Watch', info: '', good: 'OK' };
 
 dash.draw('casepick', (sel) => {
@@ -631,7 +643,7 @@ dash.draw('casepick', (sel) => {
   sel.replaceChildren();
   (r.status === 'ok' ? r.data : []).forEach((x) => sel.appendChild(new Option((x.refresh && x.refresh !== 'fresh' ? '⚠ ' : '') + (+x.health_fail ? '✗ ' : '') + x.case + ' — ' + String(x.description || '').slice(0, 34), x.case)));
   if (c) { sel.value = c.case; cx.state.caseId = c.case; }
-  sel.onchange = () => { cx.state.caseId = sel.value; cx.state.zone = ''; cx.resultDraws.forEach((n) => dash.draw(n)); };
+  sel.onchange = () => { cx.state.caseId = sel.value; cx.state.zone = ''; cx.state.year = null; cx.syncYears(); cx.resultDraws.forEach((n) => dash.draw(n)); };
 });
 dash.draw('casedesc', (el) => { const c = cx.caseRow(); el.textContent = c ? (c.description || '') + ' · formulation ' + (c.formulation || '—') + ' · features: ' + (c.features || 'base') + ' · ' + cx.n(c.modelled_hours, 0) + ' modelled hours representing ' + cx.n(c.represented_hours, 0) : '—'; });
 dash.draw('freshness', (el) => {
@@ -681,7 +693,7 @@ dash.draw('kpis', (el) => {
 });
 
 cx.zoneColors = (zones) => { const m = {}; zones.forEach((z, i) => { m[z] = dash.colors[i % dash.colors.length]; }); return m; };
-cx.priceRows = (c) => { const r = dash.data(cx.priceSrc(c)); return { status: r.status, rows: r.status === 'ok' ? r.data.filter((x) => x.case === c.case) : [] }; };
+cx.priceRows = (c) => { const r = dash.data(cx.priceSrc(c)); const iy = cx.inYear(c); return { status: r.status, rows: r.status === 'ok' ? r.data.filter((x) => x.case === c.case && iy(x)) : [] }; };
 
 // Readable scale: the top of the y-axis sits just above the normal price range (the highest price within 4x the weighted
 // 95th percentile), so hours at the price cap do not flatten everything else. Returns null when nothing needs clipping.
@@ -758,6 +770,31 @@ function chartReady(el, c, pr) {
   if (!pr.rows.length) { el.replaceChildren(cx.el('p', 'cx-empty', 'No prices for this case.')); return false; }
   return true;
 }
+cx.arr = (v) => { if (Array.isArray(v)) return v; if (typeof v === 'string' && v) { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return []; };
+cx.yearOf = (c) => { const ys = cx.arr(c && c.years).map(Number); if (!ys.length) return null; return ys.includes(+cx.state.year) ? +cx.state.year : (c.shown_year != null ? +c.shown_year : ys[0]); };
+cx.inYear = (c) => { const y = cx.yearOf(c); return (x) => x.year == null || y == null || +x.year === y; };
+cx.syncYears = () => { const c = cx.caseRow(); const has = cx.arr(c && c.by_year).length > 0; document.querySelectorAll('#res-years').forEach((e) => { e.hidden = !has; }); };
+dash.onData(() => cx.syncYears());
+cx.yearDraws = ['yeartable', 'yearpick', 'zonepick', 'pdc', 'chrono', 'leveltable', 'tophours', 'setters'];
+dash.draw('yearpick', (sel) => {
+  const c = cx.caseRow(); const ys = cx.arr(c && c.years).map(Number);
+  sel.replaceChildren(...(ys.length ? ys.map((y) => new Option(String(y), String(y))) : [new Option('single year', '')]));
+  sel.disabled = ys.length < 2; if (ys.length) sel.value = String(cx.yearOf(c));
+  sel.onchange = () => { cx.state.year = +sel.value; cx.yearDraws.forEach((n) => dash.draw(n)); };
+});
+dash.draw('yeartable', (tb) => {
+  tb.replaceChildren(); const c = cx.caseRow();
+  const by = cx.arr(c && c.by_year);
+  if (!by.length) return;
+  const cur = cx.yearOf(c); const pc = d3.format('.2%');
+  by.forEach((y) => {
+    const tr = document.createElement('tr'); tr.className = 'cx-pick' + (+y.year === cur ? ' cx-sel' : '');
+    [[String(y.year) + (+y.year === +c.shown_year ? ' · tiles' : ''), 0], ['$' + cx.n(y.avg_lmp, 2), 1], ['$' + cx.n(y.peak_lmp, 0), 1], [y.scarcity_share == null ? '—' : pc(y.scarcity_share), 1], [y.zero_price_share == null ? '—' : pc(y.zero_price_share), 1],
+      [cx.n(y.unserved_mwh, 0), 1], [cx.n((+y.load_mwh || 0) / 1000, 0), 1], [cx.n(y.new_mw, 0), 1], [y.capacity_price_usd_mw_yr == null ? '—' : cx.n(y.capacity_price_usd_mw_yr, 0), 1]].forEach(([t, r]) => tr.appendChild(cx.el('td', r ? 'r' : '', t)));
+    tr.onclick = () => { cx.state.year = +y.year; cx.yearDraws.forEach((n) => dash.draw(n)); };
+    tb.appendChild(tr);
+  });
+});
 cx.zoneRows = (pr) => { const z = cx.state.zone; return z && pr.rows.some((x) => x.zone === z) ? pr.rows.filter((x) => x.zone === z) : pr.rows; };
 dash.draw('zonepick', (sel) => {
   const c = cx.caseRow(); const pr = c ? cx.priceRows(c) : null;
@@ -800,11 +837,11 @@ dash.calc('price_levels', {
     const m = new Map(), tot = {};
     prices.forEach((r) => {
       const w = +r.weight || 1, price = Math.round(+r.lmp * 100) / 100;
-      const k = [r.case, price, r.setter_class || '', r.setter_tech || ''].join('|');
-      let o = m.get(k); if (!o) { o = { case: r.case, price, setter_class: r.setter_class || '', setter_tech: r.setter_tech || '', hours: 0, zs: {} }; m.set(k, o); }
-      o.hours += w; o.zs[r.zone] = 1; tot[r.case] = (tot[r.case] || 0) + w;
+      const yr = r.year == null ? '' : r.year, ck = r.case + '|' + yr; const k = [ck, price, r.setter_class || '', r.setter_tech || ''].join('|');
+      let o = m.get(k); if (!o) { o = { case: r.case, year: yr, ck, price, setter_class: r.setter_class || '', setter_tech: r.setter_tech || '', hours: 0, zs: {} }; m.set(k, o); }
+      o.hours += w; o.zs[r.zone] = 1; tot[ck] = (tot[ck] || 0) + w;
     });
-    return [...m.values()].map((o) => ({ case: o.case, price: o.price, setter_class: o.setter_class, setter_tech: o.setter_tech, hours: o.hours, share: o.hours / tot[o.case], zones: Object.keys(o.zs).sort().join(', ') }));
+    return [...m.values()].map((o) => ({ case: o.case, year: o.year, price: o.price, setter_class: o.setter_class, setter_tech: o.setter_tech, hours: o.hours, share: o.hours / tot[o.ck], zones: Object.keys(o.zs).sort().join(', ') }));
   }
 });
 dash.calc('price_levels_large', {
@@ -815,11 +852,11 @@ dash.calc('price_levels_large', {
     const m = new Map(), tot = {};
     prices_large.forEach((r) => {
       const w = +r.weight || 1, price = Math.round(+r.lmp * 100) / 100;
-      const k = [r.case, price, r.setter_class || '', r.setter_tech || ''].join('|');
-      let o = m.get(k); if (!o) { o = { case: r.case, price, setter_class: r.setter_class || '', setter_tech: r.setter_tech || '', hours: 0, zs: {} }; m.set(k, o); }
-      o.hours += w; o.zs[r.zone] = 1; tot[r.case] = (tot[r.case] || 0) + w;
+      const yr = r.year == null ? '' : r.year, ck = r.case + '|' + yr; const k = [ck, price, r.setter_class || '', r.setter_tech || ''].join('|');
+      let o = m.get(k); if (!o) { o = { case: r.case, year: yr, ck, price, setter_class: r.setter_class || '', setter_tech: r.setter_tech || '', hours: 0, zs: {} }; m.set(k, o); }
+      o.hours += w; o.zs[r.zone] = 1; tot[ck] = (tot[ck] || 0) + w;
     });
-    return [...m.values()].map((o) => ({ case: o.case, price: o.price, setter_class: o.setter_class, setter_tech: o.setter_tech, hours: o.hours, share: o.hours / tot[o.case], zones: Object.keys(o.zs).sort().join(', ') }));
+    return [...m.values()].map((o) => ({ case: o.case, year: o.year, price: o.price, setter_class: o.setter_class, setter_tech: o.setter_tech, hours: o.hours, share: o.hours / tot[o.ck], zones: Object.keys(o.zs).sort().join(', ') }));
   }
 });
 function rowsMsg(tb, n, text) { const tr = cx.el('tr', 'cx-grp'); const td = cx.el('td', 'cx-empty', text); td.colSpan = n; tr.appendChild(td); tb.appendChild(tr); }
@@ -829,7 +866,7 @@ dash.draw('leveltable', (tb) => {
   const r = dash.data(cx.isLarge(c) ? 'price_levels_large' : 'price_levels');
   if (r.status === 'error') return rowsMsg(tb, 5, 'Price levels failed to load.');
   if (r.status !== 'ok' || !r.data) return rowsMsg(tb, 5, 'Loading…');
-  const all = r.data.filter((x) => x.case === c.case);
+  const yv = cx.yearOf(c); const all = r.data.filter((x) => x.case === c.case && (x.year === '' || x.year == null || yv == null || +x.year === yv));
   if (!all.length) return rowsMsg(tb, 5, 'No prices for this case.');
   const z = cx.state.zone;
   const rows = (z ? all.filter((x) => String(x.zones).split(', ').includes(z)) : all).slice().sort((a, b) => b.hours - a.hours);
@@ -882,7 +919,7 @@ dash.draw('setters', (el) => {
   const r = dash.data('setters'); el.replaceChildren();
   if (r.status === 'error') { el.appendChild(cx.el('p', 'cx-empty', 'Price-setter data failed to load.')); return; }
   const c = cx.caseRow(); if (r.status !== 'ok' || !c) return;
-  let rows = r.data.filter((x) => x.case === c.case);
+  const iy = cx.inYear(c); let rows = r.data.filter((x) => x.case === c.case && iy(x));
   if (!rows.length) { el.appendChild(cx.el('p', 'cx-empty', 'No price-setter report for this case.')); return; }
   if (new Set(rows.map((x) => x.zone)).size > 8) rows = rows.map((x) => Object.assign({}, x, { zone: 'all' }));
   const keyOf = (x) => x.class === 'MARGINAL_UNIT' ? (x.tech || 'unit') : (x.class + (x.tech ? ' (' + x.tech + ')' : ''));
