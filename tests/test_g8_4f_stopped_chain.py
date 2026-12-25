@@ -246,7 +246,7 @@ def test_stopped_health_rows_are_the_worst_finished_window(stopped):
 def test_finished_chain_health_rows_are_the_worst_window(t8b):
     """Regression guard for the same rule on a finished chain (7.0.15 item 4e): the fix must not change it."""
     r = t8b("myopic")
-    _assert_worst_window_rows(r, ("w01", "w02", "w03"), own_rows={"my.window_feasible", "my.chain", "my.regret_sign", "my.fingerprint"})
+    _assert_worst_window_rows(r, ("w01", "w02", "w03"), own_rows={"my.window_feasible", "my.chain", "my.regret_sign", "my.fingerprint", "my.regret_runs"})
     assert r.failing() == []
 
 

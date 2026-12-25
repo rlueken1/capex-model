@@ -42,7 +42,7 @@ E30 = D * H * 30.0                                     # annual energy cost of 1
 G7_TOYS = ["T7b", "T7c", "T7d", "T7e", "T7g", "T7h", "T7i", "T7q"]
 FORESIGHT_KEYS = ("my.foresight", "my.foresight_window", "my.regret")
 CHAIN_FILES = ("foresight_chain.csv", "regret.csv", "stranded.csv")
-G_CHECKS = ("my.chain", "my.regret_sign", "my.fingerprint", "my.window_feasible")
+G_CHECKS = ("my.chain", "my.regret_sign", "my.fingerprint", "my.window_feasible", "my.regret_runs")
 CHAIN_COLS = ["window", "first_year", "last_year", "years", "t_end", "eoh", "decided_vintages", "fixed_vintages", "n_fixed_cols",
               "n_free_cols", "rows", "cols", "nnz", "z_window_usd", "z_chain_term_usd", "status"]
 REGRET_COLS = ["year", "z_pf_undisc_usd", "z_pf_pv_usd", "z_chain_undisc_usd", "z_chain_pv_usd", "z_eval_undisc_usd",
