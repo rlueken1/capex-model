@@ -1241,3 +1241,13 @@
     (`rts_gmlc_x_my`, `_my_prm` × myopic, rolling 2) have 0 failing health rows (44 / 31 rows PRM off, 47 / 32 PRM on); overall C8-1 verdict
     unchanged (PASS). `pjm_scale_synth` chains ran with `my.regret: off`, so J11 is n/a there. Artifacts predate amendment 2, so the
     `my.regret_runs` row itself is first written by the next solve run. Remaining test gaps → G8-11-fix3.
+
+141. **G8-12 Gate 8 review (PM Fable; markets and consulting reviewers Opus; rigor audit Sonnet; 2026-12-25, owner live;
+    `reports/gate-8-review.md`).** Recommendation: pass with findings; defaults `perfect` / `shared` / `truncate`; 14 yes/no decisions for
+    the owner. Review-time additions (no model change): G8-11-fix4 tests (fail sides of g1(iv)/g2/g3, wrong-fleet mutant, storage stranded
+    rent; §7.0.16 item 4 wording corrected — `valid` is the fingerprint flag); judge check J12 (stranded value with non-unique share: 2025
+    vintage 2.26 % of cost of which 1.03 % non-unique with PRM off; 5.55 % of which 5.55 % with PRM on; run 51713104402); sensitivity case
+    `rts_gmlc_x_my_prm_flatelcc` (ELCC/IRM/pool factor held at 2030 values: myopic regret 9.5 M$ = 0.034 % vs 235.3 M$ = 0.837 %; 2025
+    wind 0 vs 1,844 MW; local run); export fixes (regret basis label on GenX twins, small unserved energy with PRM off = info, `_my` and
+    `_my_prm` on the results tab at 12 periods); evidence drafts F and G; `reports/gate-8-evidence.md` assembled. STATUS:
+    AWAITING_OWNER_REVIEW.

@@ -821,6 +821,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   VRE fleet that changes by year — all pass, no code finding. Open test gaps listed on the PLAN line for the G8-12 review.
 - 2026-12-25 02:23–02:40 UTC (owner live) G8-11-fix4 verifier subagent (Sonnet), tests only: per_year wrong-fleet mutant (caught), fail sides of g1(iv)/g2/g3, storage stranded rent — 20 pass.
   The tests exposed a wrong sentence in §7.0.16 item 4 (`valid` is the fingerprint flag, not a health summary); wording corrected, no code change.
-- 2026-12-25 02:23–03:10 UTC (owner live) G8-12 PM (Fable) + markets and consulting reviewers (Opus) + rigor audit, data lead, builder, 2 verifiers (Sonnet) on `gate-8`:
+- 2026-12-25 02:23–02:59 UTC (owner live) G8-12 PM (Fable) + markets and consulting reviewers (Opus) + rigor audit, data lead, builder, 2 verifiers (Sonnet) on `gate-8`:
   `reports/gate-8-review.md` (pass with findings, 14 decisions), `reports/gate-8-evidence.md` A–G, flat-ELCC sensitivity case, judge J12, export fixes; DECISIONS 141.
   **STATUS: AWAITING_OWNER_REVIEW.** Tests: targeted files pass (56 + 20); full fast tier last run after fix1 (2179 pass). Owner: gate review decision list.
