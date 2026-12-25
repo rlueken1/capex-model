@@ -1179,3 +1179,40 @@
 132. **G8-1v / G8-10v verifier pairs (verifier Fable, 2026-12-24, burst; `8c6c7ce`, `d6534eb`).** G8-1 baselines: 94 tests pass, 8 seeded
     mutations caught, no defect (notes: X0r/X16 health `warn` only; git-history tests skip on depth-1 CI). Q19-by-tech judge: 20 tests pass,
     no defect. G8-1 and G8-10 now each carry their DECISIONS 90 verifier tests.
+
+133. **G8-6 `my.ts = per_year`, `load_hourly_by_year`, F-0.9 perpetuity built (builder Fable, 2026-12-24, burst; `abd289e`).** Per-year
+    §7.1 transform on year data (load, fuel, K0_{r,y}); `periods_by_year.csv`, `year` key on block_map/ts_fit/ts_rescale, `by_year` meta;
+    health `my.ts_year` and `ts` per year. Hourly table replaces `load_by_year` (exactly one). Perpetuity in F-0.9 cases: PVA = DF(v)(1+ρ)/ρ
+    for vintages alive at y_N; F-0.8 unchanged. Works with all foresight modes. All 50 G8-5 tests pass (markers only removed); fast tier
+    2112 / 0 failed; shared/truncate outputs byte-identical on eight toys; T8e LP byte-identical. `rts_gmlc_x_my_shift_1z` local: Z 20.003 bn$
+    per_year vs 19.977 shared; 2040 CT 667 vs 159 MW (net-load peak in January by 2040). Calls F8-6-1..10 accepted; F8-6-9 (scoreboard
+    per-year sample not built) is a review note.
+
+134. **G8-9 GenX multi-stage judge (verifier Fable, 2026-12-24/25, burst; `c1073f3`…`fb494c7`; runs 51669965284, 51688022356).**
+    (1) `genx_3zone_ms_growth`: myopic per stage 84/84, DDP bracket (Z_PF inside, gap 8.8e-5), cross-evaluation 1.3e-7, regret 394.6 vs
+    393.0 M$ — PASS. (2) `genx_3zone_ms`: bracket and cross-evaluation (2.1e-5) pass; myopic objective/capacity/energy exact; two stage-3 ME
+    mean-price rows (8.2 % / 12.2 %) outside 1e-2 — one zone-hour at the system peak whose price is non-unique (our dual interval
+    [28.35, 31,747.70] $/MWh contains GenX's 24,610.75). **Coordinator ruling (owner delegation): accepted as explained** under the
+    "every larger difference explained line by line" rule; the judge CSV keeps FAIL, the evidence carries the explanation. (3) GenX builds
+    costed in our LP equal GenX's own totals to ≤ 3e-15. (4) Conventions row 17: storage duration bounded per vintage (ours) vs on total
+    capacity (GenX); effect 2.4e-5. (5) DDP stage prices not comparable on the plain example (conventions open point 3 corrected).
+
+135. **G8-2a F-0.9 amendment 1 (formulation lead Fable, 2026-12-25, burst; `34a83bd`).** Wording only: §7.0.15 resolves F8-3-1..10,
+    F8-4-1..12, F8-5-1..7 (ragged fixed columns incl. zeros; fixed column audited as X^max = x̂ at cost 0; Z_j excludes sunk annuities;
+    decision-window tables; fingerprint encoding; `my.regret: off` → `skipped`; stopped chain returns with health fail, no chain tables;
+    stranded uses effective rent; M33 judged on `my.ts_year`; hourly outputs keep `period` + trailing `year`; hourly = scalar bit-exact only
+    for power-of-two λ). Builder findings F8-2a-1..3 (stopped-chain health rows, integer columns, `z_total_usd_yr` null) → item G8-4f.
+
+136. **G8-8 part A C8-1 foresight (verifier Fable, 2026-12-25, burst; run 51685381910; `bca7fe1`…`45bcead`).** PASS 8/8: `rts_gmlc_x_my` and
+    `_my_prm` × perfect/myopic/rolling 2 — every §2 check every window, UNEXPLAINED = 0 every window-year, C1–C9, L1, Z_chain = Z_eval, regret
+    ≥ 0, ≤ 2.2 GiB; perfect Z = Gate 7. Regret: myopic 0.003 % (PRM off), 0.84 % = 235 M$ PV (PRM on: 1.8 GW wind 15 years early, CC instead
+    of 2.8 GW CT in 2025); rolling 2 ≤ 29 k$. Stranded value of the 2025 vintage 2.3–5.5 % myopic. `pjm_scale_synth` N_y = 4 (regret off):
+    myopic 571 s, rolling 2 2,898 s. Ledger `my.foresight`: keep as option, default `perfect`. Fixed-column `status` label → G8-4f.
+
+137. **P35 HiPO probe (builder Fable, 2026-12-25, burst; `prep` `0680957`; runs 51684977364, 51688317289).** HiGHS HiPO solves
+    `pjm_scale_synth` N_y = 4 in 175–298 s (IPX 3,275–4,284 s same runner), objective rel 1.5e-12, `capex run` health 43/43, same Z; free wheel
+    `highspy-extras==1.16.0` (Apache-2.0/BSD-3) supplies it, no source build. Caveats: vertex vs IPX not compared, C1–C9 not run on HiPO,
+    `solver=ipm` may alias to HiPO on the extras binary. **Coordinator ruling (owner delegation; free dependency, DECISIONS 26 satisfied):**
+    adopt as a non-feature solver-option item G8-10b (pinned extras, `solver: hipo` on `pjm_scale_synth`, re-judge F7-R-1 at N_y = 4 and 6,
+    verifier compares builds/prices/C1–C9 vs IPX, pin `solver: ipm` cases explicitly). If it passes, F7-R-1 is met within the gate text
+    ("any per-case solver setting that keeps every health check and C1–C9").

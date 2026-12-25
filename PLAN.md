@@ -85,15 +85,17 @@ every feature has a switch, ablation identity test and complexity-ledger row. Cr
 - [x] G8-5 Verifier [Sonnet], branch `gate-8`: `per_year` + `perpetuity` tests (T8e–g, mutations); strict xfail until code exists. Done: `0d005b1` (DECISIONS 131).
 - [x] G8-1v Verifier [Fable]: tests judging the F7-R-4 baseline files (DECISIONS 90 pair of G8-1). Done: `8c6c7ce`, 94 pass (DECISIONS 132).
 - [x] G8-10v Verifier [Fable]: tests for `q19_by_tech` from the F7-R-3 criterion (pair of G8-10). Done: `d6534eb`, 20 pass (DECISIONS 132).
-- [~] G8-6 (claimed 2026-12-24T23:55Z, burst) Builder [Sonnet], branch `gate-8`: `my.ts = per_year`, `load_hourly_by_year`, perpetuity fix in `src/capex/`. Needs G8-4 toys passing.
+- [x] G8-6 Builder [Sonnet], branch `gate-8`: `my.ts = per_year`, `load_hourly_by_year`, perpetuity fix in `src/capex/`. Needs G8-4 toys passing. Done: `abd289e` (DECISIONS 133).
 - [x] G8-7 Data lead [Sonnet], branch `gate-8`: `rts_gmlc_x_my_shift` (+`_shift_1z`), GenX multi-stage converter (confirm example dir at v0.4.5
   or q11 fallback), convention table, `genx-multistage.yml`.
   Done 2026-12-24 burst: shift cases, `genx_3zone_ms*`, conventions.md (DECISIONS 126).
-- [~] G8-8 (claimed 2026-12-24T23:55Z, burst; part A C8-1 foresight now, C8-2 after G8-6) Verifier [Sonnet], branch `gate-8`, Actions: C8-1 foresight runs + C8-2 shared/per_year vs X0^my; `my.eoh` ledger rows; evidence A–D.
-- [~] G8-9 (claimed 2026-12-24T23:55Z, burst) Verifier [Sonnet], branch `gate-8`, Actions: GenX multi-stage judge (myopic per stage, perfect DDP bracket, cross-evaluation); evidence E.
+- [~] G8-8 (part A C8-1 done `bca7fe1`…`45bcead`, DECISIONS 136; part B C8-2 claimed 2026-12-25T00:55Z, burst) Verifier [Sonnet], branch `gate-8`, Actions: C8-1 foresight runs + C8-2 shared/per_year vs X0^my; `my.eoh` ledger rows; evidence A–D.
+- [x] G8-9 Verifier [Sonnet], branch `gate-8`, Actions: GenX multi-stage judge (myopic per stage, perfect DDP bracket, cross-evaluation); evidence E. Done: `c1073f3`…`fb494c7` (DECISIONS 134).
 - [x] G8-10 Builder [Sonnet], branch `gate-8`, Actions: F7-R-1 stress solve study (solver options only), F7-R-2 Q20 re-judge (+ diagnosis), F7-R-3 Q19 by tech; performance ledger.
   Done 2026-12-24 burst: F7-R-1/R-2 not met (root cause + ruling), F7-R-3 pass (DECISIONS 127); verifier tests in G8-10v.
-- [~] G8-2a (claimed 2026-12-24T23:55Z, burst) Formulation lead [Fable]: F-0.9 amendment 1 — wording for F8-3-n, F8-4-n, F8-5-n (DECISIONS 129–131).
+- [x] G8-2a Formulation lead [Fable]: F-0.9 amendment 1 — wording for F8-3-n, F8-4-n, F8-5-n (DECISIONS 129–131). Done: `34a83bd` (DECISIONS 135).
+- [~] G8-4f (claimed 2026-12-25T00:55Z, burst) Builder [Fable] + verifier [Fable] (DECISIONS 90): stopped-chain fixes F8-2a-1..3 + fixed-column `status = fixed` label.
+- [~] G8-10b (claimed 2026-12-25T00:55Z, burst) Builder [Fable] + verifier [Fable] (non-feature, solver option): HiPO via `highspy-extras` on `pjm_scale_synth`; re-run N_y = 4, 6; IPX vs HiPO vertex/C1–C9 compare; `solver: ipm` alias pinned (DECISIONS 137).
 - [ ] G8-11 Formulation lead [Opus], branch `gate-8`: spec trace `reports/gate-8-spec-trace.md` (A1–A10 for the three blocks).
 - [ ] G8-12 PM + markets reviewer [Opus], branch `gate-8`: `reports/gate-8-review.md`, decision list §11 → AWAITING_OWNER_REVIEW.
 
@@ -110,7 +112,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   judge log): record N_y = 6 solve / health / RSS, fitted b over {1,2,4,6} and {2,4,6}, and the C7-2 verdict as a draft addendum
   `reports/drafts/g7-c72-judge.md` (numbers only from the log; no gate-branch edits except this tick). Condition of gate-7 review item (4).
 - [x] P34 dropped 2026-12-24 (owner q15, DECISIONS 122): superseded by `docs/gates/gate-8.md`.
-- [~] P35 (claimed 2026-12-24T23:55Z, burst) Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
+- [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
 
@@ -126,4 +128,4 @@ completed). P34 superseded by gate-8.md (drop pending owner q15).
 **2026-12-24 Gate 7 approved (owner live, DECISIONS 120, "pass with findings", all 12 review items as recommended; merge now):**
 `gate-7` merged into `main`; branch `gate-8` opened from `gate-7`. **Next gate item: G8-0** (Opus, Gate 8 criteria draft →
 AWAITING_OWNER_REVIEW). Gate 7 items and notes: `reports/plan-archive.md`. Prep P33 (C7-2 judge read; now a post-merge check: b outside
-[0.95, 1.10] or N_y = 6 health fail = Gate 8 finding) and P34 still open (run when a gate item is claimed or STATUS is AWAITING_OWNER_REVIEW).
+[0.95, 1.10] or N_y = 6 health fail = Gate 8 finding) and P34 still open (run when a gate item is claimed or STATUS is AWAITING_OWNER_REVIEW). Done: `prep` `0680957` (DECISIONS 137).
