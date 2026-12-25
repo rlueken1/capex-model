@@ -86,14 +86,19 @@ def _worst(got: np.ndarray, want: np.ndarray) -> float:
     return float((np.abs(got - want) / np.maximum(1.0, np.abs(want))).max(initial=0.0))
 
 
+def fuel_factors(case: Case, hubs: tuple[str, ...]) -> np.ndarray:
+    """(K,) factor from each hub's price dollar year to the case's base year."""
+    deflator = read_deflator(case.tables, case.base_dollar_year)
+    years = case.tables["fuel_prices_meta"].set_index("fuel_hub")["dollar_year"] if hubs else {}
+    return np.array([econ.deflator_factor(int(years[h]), deflator) for h in hubs])
+
+
 def data_copy_check(case: Case) -> dict:
     """Every period's D, A, phi equal the source representative block (times s_q on non-forced periods, then clipped)."""
     src, fleet = read_source(case.tables, days_in_year(case.model_year), list(case.zones)), read_fleet(case.tables)
     want = _expected(case, src, fleet)
     gen_rows = [list(case.gen.ids).index(r) for r in src.avail_ids]
-    deflator = read_deflator(case.tables, case.base_dollar_year)
-    years = case.tables["fuel_prices_meta"].set_index("fuel_hub")["dollar_year"] if src.hubs else {}
-    factor = np.array([econ.deflator_factor(int(years[h]), deflator) for h in src.hubs])
+    factor = fuel_factors(case, src.hubs)
     got_phi = np.array([case.phi[h][:, ::DAY_H] for h in src.hubs]).reshape(len(src.hubs), len(case.periods), DAILY)
     worst = {"demand": _worst(case.demand, want["demand"]),
              "availability": _worst(case.gen.avail[gen_rows], want["avail"]),

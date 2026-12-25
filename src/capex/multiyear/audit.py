@@ -95,23 +95,23 @@ def _interyear_rows(sv: Solved) -> int:
     return int(bad.sum())
 
 
-def _whole_checks(sv: Solved, conditioning: cond.Conditioning) -> list[dict]:
+def _whole_checks(sv: Solved, conditioning: cond.Conditioning, fit: ts_audit.FitByYear | None) -> list[dict]:
     d, tol = duality_report(sv), sv.case.tolerances
     return [report._check("strong_duality", "strong_duality", d.rel_gap, tol.strong_duality_rel,
                           f"primal {d.z_primal_usd:.6f} dual {d.z_dual_usd:.6f} $ (excl. Z0)"),
             report._check("comp_slack", "comp_slack", d.comp_slack, tol.comp_slack_scaled),
             report._check("dual_sign", "dual_sign", d.sign_violation, tol.dual_sign_scaled),
             report._check("storage.no_interyear", "storage", _interyear_rows(sv), 0, "rows coupling two model years"),
-            *report._conditioning_checks(conditioning), *_ts_checks(sv)]
+            *report._conditioning_checks(conditioning), *_ts_checks(sv, fit)]
 
 
-def _ts_checks(sv: Solved) -> list[dict]:
+def _ts_checks(sv: Solved, fit: ts_audit.FitByYear | None) -> list[dict]:
     """The `ts` family (7.0.12 item 5): of the shared periods, or under `my.ts = per_year` the worst year of every
     check and `my.ts_year`."""
     if sv.case.ts is None:
         return []
     if not sv.case.my.cfg.per_year:
-        return ts_audit.shared_checks(sv)
+        return ts_audit.shared_checks(sv, fit)
     return [*_worst(ts_audit.year_checks(sv), sv.case.my.cfg.years).to_dict("records"), ts_audit.ts_year_check(sv)]
 
 
@@ -169,7 +169,8 @@ def health_report(sv: Solved) -> report.HealthReport:
     ranges = build_ranges(sv) if build_range_mode(sv.case.switches.get("audit.build_range")) else None
     out = _year_tables(sv, views, audits, rent)
     worst = _per_year_unexplained(_worst([c for _, c in results], years), audits, years)
-    whole = [*_whole_checks(sv, conditioning), *_my_checks(sv, own, rent, out, ratio), *cert.checks,
+    fit = ts_audit.fit_by_year(sv.case)
+    whole = [*_whole_checks(sv, conditioning, fit), *_my_checks(sv, own, rent, out, ratio), *cert.checks,
              *(ranges.checks if ranges else [])]
     if sv.case.prm is not None:
         capacity = multi_prm(sv, views, audits, own, rent, out["builds"])
@@ -179,6 +180,8 @@ def health_report(sv: Solved) -> report.HealthReport:
     checks = report._skip_without_basis(sv, pd.concat([worst, pd.DataFrame(whole)], ignore_index=True))
     if sv.case.ts is not None:
         out |= run.ts.output_tables(sv.case)
+    if fit is not None:
+        out["ts_fit_by_year"] = fit.table
     if ranges:
         out["build_range"] = ranges.table
     out |= {"duals_raw": duals.raw_duals(sv), "reduced_costs": duals.reduced_costs(sv),
@@ -202,7 +205,7 @@ def evaluation_report(sv: Solved) -> report.HealthReport:
     objectives = [a.objective for a in audits]
     out = {"objective": tables.objective(sv.case, objectives, cost), "pv_cost_by_year": tables.pv_cost(my, objectives, cost)}
     own = recompute(sv.case)
-    whole = [*_whole_checks(sv, conditioning), health.weights(sv, own),
+    whole = [*_whole_checks(sv, conditioning, ts_audit.fit_by_year(sv.case)), health.weights(sv, own),
              health.decomposition(sv, out["pv_cost_by_year"], out["objective"])]
     worst = _per_year_unexplained(_worst([c for _, c in results], years), audits, years)
     checks = report._skip_without_basis(sv, pd.concat([worst, pd.DataFrame(whole)], ignore_index=True))
