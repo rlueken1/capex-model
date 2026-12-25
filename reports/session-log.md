@@ -838,3 +838,4 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-25 03:50–04:25 UTC (owner live) on `gate-9`: G9-F10 + G9-F11 (formulation lead Opus spec §7.0.17; 2 builders + verifier Sonnet): unrecovered cost of new builds outputs; per-year fit under shared (`ts.fit_year`, warn only);
   DECISIONS 147. Fast tier 2266 passed / 0 failed / 29 xfailed. G9-F13b: workflow `gate9-c82-shift2.yml` started (run 51720349304; a later session reads the judge). Export: all model years for multi-year cases.
   Owner: Gate 9 criteria still await approval; assumed limit peak_err 0.03 in `ts.fit_year`.
+- 2026-12-25 04:46 UTC (owner live reply "yes") Gate 9 criteria approved (DECISIONS 148, yes to all 15; 3 % peak limit confirmed); gate-9.md frozen; G9-1..G9-17 in PLAN; STATUS IN_PROGRESS. G9-3 and G9-7 claimed.

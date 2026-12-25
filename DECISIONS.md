@@ -1300,3 +1300,11 @@
     −6.3 %, correlation error 0.283. (3) Required study step: full-chronology re-dispatch of the final builds when the load or VRE shape
     changes between years and `shared` is used. Tests: 70 in the new and renamed files; fast tier 2266 passed, 0 failed.
     Same session: G9-F13b workflow `gate9-c82-shift2.yml` started (run 51720349304); export carries every model year of multi-year cases.
+
+148. **Gate 9 criteria approved (owner live, 2026-12-25: "yes").** Yes to all 15 questions of `docs/gates/gate-9.md` §12 as recommended; the
+    file is frozen. In the same answer the owner confirmed the assumed net-load `peak_err` limit of 0.03 for `ts.fit_year` (DECISIONS 147).
+    Scope: upward reserves only (S1 = 10-minute spin per area, then S3 = + regulation-up + flex-up), stepped ORDC with an unbounded deepest
+    step (test curve O2: 300 $/MWh on a 10 % extension, 850 $/MWh on the requirement, assumed; O8 sensitivity), reserves default off,
+    `online_proxy` sub-switch until Gate 11, PV/wind/CSP ineligible, candidate batteries eligible with 1 h of energy per reserve MW,
+    scarcity rent judged as a range (Q20i), DECISIONS 101(3) lifted only by the §7 rule, no PLEXOS reserve comparison, tolerances and
+    performance budget as drafted, work order G9-1 … G9-17.
