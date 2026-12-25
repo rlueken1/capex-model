@@ -1,7 +1,7 @@
 {
- "exported_at": "2026-12-25T03:04:24Z",
- "repo_commit": "f193e67",
- "branch": "gate-8",
+ "exported_at": "2026-12-25T03:43:50Z",
+ "repo_commit": "9f0477e",
+ "branch": "gate-9",
  "code_hash": "615341ac7d3c333a",
  "cases": {
   "T1": {
@@ -363,7 +363,7 @@
   },
   "rts_gmlc_x_my": {
    "state": "fresh",
-   "note": "refreshed this export",
+   "note": "",
    "commit": "f193e67",
    "exported_at": "2026-12-25T03:02:40Z",
    "wall_s": 183.4
@@ -371,9 +371,9 @@
   "rts_gmlc_x_my_prm": {
    "state": "fresh",
    "note": "refreshed this export",
-   "commit": "f193e67",
-   "exported_at": "2026-12-25T03:04:24Z",
-   "wall_s": 103.3
+   "commit": "9f0477e",
+   "exported_at": "2026-12-25T03:43:50Z",
+   "wall_s": 108.1
   },
   "rts_gmlc_x_my_shift": {
    "state": "fresh",
@@ -381,6 +381,13 @@
    "commit": "5aca3b3",
    "exported_at": "2026-12-25T01:56:04Z",
    "wall_s": 273.5
+  },
+  "rts_gmlc_x_my_shift2": {
+   "state": "fresh",
+   "note": "refreshed this export",
+   "commit": "9f0477e",
+   "exported_at": "2026-12-25T03:42:01Z",
+   "wall_s": 165.0
   },
   "rts_gmlc_x_my_shift_1z": {
    "state": "fresh",
