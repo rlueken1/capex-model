@@ -108,11 +108,15 @@ def test_seeded_fault_fails_exactly_its_chain_row(faulty):
         assert float(row["value"]) > 1e-7, row["detail"]
 
 
-def test_seeded_fault_makes_run_json_valid_false(faulty):
-    """7.0.16 item 4: a `fail` row makes the chain's `run.json` `valid` false, "like any other failing row"."""
-    _fault, check, r = faulty
+def test_seeded_fault_makes_run_health_fail_and_cli_nonzero(faulty, tmp_path, monkeypatch):
+    """7.0.16 item 4 (corrected): a failing chain row other than `my.regret_runs` gives run.json `health` = "fail" and a
+    nonzero CLI exit code; `valid` is the 8.10 fingerprint flag, not a health summary."""
+    from capex.cli import main
+    fault, check, r = faulty
     assert r.status(check) == "fail", "harness control"
-    assert r.run_json()["valid"] is False, f"{check} fails but run.json valid is true"
+    assert r.run_json()["health"] == "fail"
+    assert _seed(monkeypatch, fault) == check
+    assert main(["run", str(r.cd), "--out", str(tmp_path / "cli")]) != 0
 
 
 # ================================================================ stranded value of a storage chain (7.0.15.9, 7.0.16.5)
