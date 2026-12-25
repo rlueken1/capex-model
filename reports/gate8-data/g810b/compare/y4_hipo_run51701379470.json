@@ -1,0 +1,3024 @@
+{
+ "case": "pjm_scale_synth_y4",
+ "n_years": 4,
+ "solver": "hipo",
+ "run_id": "51701379470/y4_hipo",
+ "finished": true,
+ "z": 389723477830.0044,
+ "solve_s": 217.79566618899997,
+ "health": [
+  {
+   "check_id": "solver.optimal",
+   "family": "solver",
+   "status": "pass"
+  },
+  {
+   "check_id": "balance",
+   "family": "balance",
+   "status": "pass"
+  },
+  {
+   "check_id": "revenue_identity",
+   "family": "revenue_identity",
+   "status": "pass"
+  },
+  {
+   "check_id": "storage.closure",
+   "family": "storage",
+   "status": "pass"
+  },
+  {
+   "check_id": "storage.soc_recompute",
+   "family": "storage",
+   "status": "pass"
+  },
+  {
+   "check_id": "storage.simul_chdis",
+   "family": "storage",
+   "status": "pass"
+  },
+  {
+   "check_id": "basis_valid",
+   "family": "price_setter",
+   "status": "pass"
+  },
+  {
+   "check_id": "price_setter.unexplained",
+   "family": "price_setter",
+   "status": "pass"
+  },
+  {
+   "check_id": "price_setter.link_inconsistent",
+   "family": "price_setter",
+   "status": "pass"
+  },
+  {
+   "check_id": "price_setter.shares_sum_to_one",
+   "family": "price_setter",
+   "status": "pass"
+  },
+  {
+   "check_id": "prm.recompute",
+   "family": "prm",
+   "status": "pass"
+  },
+  {
+   "check_id": "strong_duality",
+   "family": "strong_duality",
+   "status": "pass"
+  },
+  {
+   "check_id": "comp_slack",
+   "family": "comp_slack",
+   "status": "pass"
+  },
+  {
+   "check_id": "dual_sign",
+   "family": "dual_sign",
+   "status": "pass"
+  },
+  {
+   "check_id": "storage.no_interyear",
+   "family": "storage",
+   "status": "pass"
+  },
+  {
+   "check_id": "conditioning.matrix_ratio",
+   "family": "conditioning",
+   "status": "pass"
+  },
+  {
+   "check_id": "conditioning.objective_ratio",
+   "family": "conditioning",
+   "status": "pass"
+  },
+  {
+   "check_id": "conditioning.rhs_ratio",
+   "family": "conditioning",
+   "status": "pass"
+  },
+  {
+   "check_id": "conditioning.bound_max",
+   "family": "conditioning",
+   "status": "pass"
+  },
+  {
+   "check_id": "conditioning.primal_infeasibility",
+   "family": "conditioning",
+   "status": "pass"
+  },
+  {
+   "check_id": "conditioning.dual_infeasibility",
+   "family": "conditioning",
+   "status": "pass"
+  },
+  {
+   "check_id": "conditioning.bal_residual_mw",
+   "family": "conditioning",
+   "status": "pass"
+  },
+  {
+   "check_id": "ts.weights",
+   "family": "ts",
+   "status": "pass"
+  },
+  {
+   "check_id": "ts.assignment",
+   "family": "ts",
+   "status": "pass"
+  },
+  {
+   "check_id": "ts.data_copy",
+   "family": "ts",
+   "status": "pass"
+  },
+  {
+   "check_id": "my.weights",
+   "family": "my",
+   "status": "pass"
+  },
+  {
+   "check_id": "my.omega",
+   "family": "my",
+   "status": "pass"
+  },
+  {
+   "check_id": "my.capacity",
+   "family": "my",
+   "status": "pass"
+  },
+  {
+   "check_id": "my.zero_profit",
+   "family": "my",
+   "status": "pass"
+  },
+  {
+   "check_id": "my.decomposition",
+   "family": "my",
+   "status": "pass"
+  },
+  {
+   "check_id": "my.omega_ratio",
+   "family": "my",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.dual_objective",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.zero_profit_data",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.bound_rent",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.cost_recompute",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.revenue_identity_data",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.reduced_cost",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.money_closure",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.solver_infeas",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "build.linear",
+   "family": "build",
+   "status": "pass"
+  },
+  {
+   "check_id": "prm.zero_profit",
+   "family": "prm",
+   "status": "pass"
+  },
+  {
+   "check_id": "capacity_price.unexplained",
+   "family": "prm",
+   "status": "pass"
+  }
+ ],
+ "builds": [
+  {
+   "resource_id": "z01_gas_cc_new",
+   "zone": "z01",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 160.9782608695641
+  },
+  {
+   "resource_id": "z01_gas_cc_new",
+   "zone": "z01",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 1028.0720208695664
+  },
+  {
+   "resource_id": "z01_gas_cc_new",
+   "zone": "z01",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 1603.7431348355287
+  },
+  {
+   "resource_id": "z01_gas_cc_new",
+   "zone": "z01",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_wind_new",
+   "zone": "z01",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_wind_new",
+   "zone": "z01",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_wind_new",
+   "zone": "z01",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_wind_new",
+   "zone": "z01",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_solar_pv_new",
+   "zone": "z01",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_solar_pv_new",
+   "zone": "z01",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_solar_pv_new",
+   "zone": "z01",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_solar_pv_new",
+   "zone": "z01",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_gas_ct_new",
+   "zone": "z02",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 7105.163043478259
+  },
+  {
+   "resource_id": "z02_gas_ct_new",
+   "zone": "z02",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 1616.588069999998
+  },
+  {
+   "resource_id": "z02_gas_ct_new",
+   "zone": "z02",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 1744.9342330434802
+  },
+  {
+   "resource_id": "z02_gas_ct_new",
+   "zone": "z02",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 1625.2986058588697
+  },
+  {
+   "resource_id": "z02_wind_new",
+   "zone": "z02",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_wind_new",
+   "zone": "z02",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_wind_new",
+   "zone": "z02",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_wind_new",
+   "zone": "z02",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 5803.769382156813
+  },
+  {
+   "resource_id": "z02_solar_pv_new",
+   "zone": "z02",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_solar_pv_new",
+   "zone": "z02",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_solar_pv_new",
+   "zone": "z02",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_solar_pv_new",
+   "zone": "z02",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_gas_cc_new",
+   "zone": "z03",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 317.489130434783
+  },
+  {
+   "resource_id": "z03_gas_cc_new",
+   "zone": "z03",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 1434.1109208695605
+  },
+  {
+   "resource_id": "z03_gas_cc_new",
+   "zone": "z03",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 3398.644966521746
+  },
+  {
+   "resource_id": "z03_gas_cc_new",
+   "zone": "z03",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 1121.7172102060945
+  },
+  {
+   "resource_id": "z03_wind_new",
+   "zone": "z03",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_wind_new",
+   "zone": "z03",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_wind_new",
+   "zone": "z03",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_wind_new",
+   "zone": "z03",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_solar_pv_new",
+   "zone": "z03",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_solar_pv_new",
+   "zone": "z03",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_solar_pv_new",
+   "zone": "z03",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_solar_pv_new",
+   "zone": "z03",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_gas_ct_new",
+   "zone": "z04",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_gas_ct_new",
+   "zone": "z04",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_gas_ct_new",
+   "zone": "z04",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_gas_ct_new",
+   "zone": "z04",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_wind_new",
+   "zone": "z04",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_wind_new",
+   "zone": "z04",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_wind_new",
+   "zone": "z04",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_wind_new",
+   "zone": "z04",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_solar_pv_new",
+   "zone": "z04",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_solar_pv_new",
+   "zone": "z04",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_solar_pv_new",
+   "zone": "z04",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_solar_pv_new",
+   "zone": "z04",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_gas_cc_new",
+   "zone": "z05",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_gas_cc_new",
+   "zone": "z05",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_gas_cc_new",
+   "zone": "z05",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_gas_cc_new",
+   "zone": "z05",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_wind_new",
+   "zone": "z05",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_wind_new",
+   "zone": "z05",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_wind_new",
+   "zone": "z05",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_wind_new",
+   "zone": "z05",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_solar_pv_new",
+   "zone": "z05",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_solar_pv_new",
+   "zone": "z05",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_solar_pv_new",
+   "zone": "z05",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_solar_pv_new",
+   "zone": "z05",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_gas_ct_new",
+   "zone": "z06",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_gas_ct_new",
+   "zone": "z06",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_gas_ct_new",
+   "zone": "z06",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_gas_ct_new",
+   "zone": "z06",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_wind_new",
+   "zone": "z06",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_wind_new",
+   "zone": "z06",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_wind_new",
+   "zone": "z06",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_wind_new",
+   "zone": "z06",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_solar_pv_new",
+   "zone": "z06",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_solar_pv_new",
+   "zone": "z06",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_solar_pv_new",
+   "zone": "z06",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_solar_pv_new",
+   "zone": "z06",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_gas_cc_new",
+   "zone": "z07",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_gas_cc_new",
+   "zone": "z07",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_gas_cc_new",
+   "zone": "z07",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_gas_cc_new",
+   "zone": "z07",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_wind_new",
+   "zone": "z07",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_wind_new",
+   "zone": "z07",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_wind_new",
+   "zone": "z07",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_wind_new",
+   "zone": "z07",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_solar_pv_new",
+   "zone": "z07",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_solar_pv_new",
+   "zone": "z07",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_solar_pv_new",
+   "zone": "z07",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_solar_pv_new",
+   "zone": "z07",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_gas_ct_new",
+   "zone": "z08",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_gas_ct_new",
+   "zone": "z08",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_gas_ct_new",
+   "zone": "z08",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_gas_ct_new",
+   "zone": "z08",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_wind_new",
+   "zone": "z08",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_wind_new",
+   "zone": "z08",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_wind_new",
+   "zone": "z08",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_wind_new",
+   "zone": "z08",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_solar_pv_new",
+   "zone": "z08",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_solar_pv_new",
+   "zone": "z08",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_solar_pv_new",
+   "zone": "z08",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_solar_pv_new",
+   "zone": "z08",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_gas_cc_new",
+   "zone": "z09",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 4281.239130434781
+  },
+  {
+   "resource_id": "z09_gas_cc_new",
+   "zone": "z09",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 2580.430664347818
+  },
+  {
+   "resource_id": "z09_gas_cc_new",
+   "zone": "z09",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 3893.2864886956577
+  },
+  {
+   "resource_id": "z09_gas_cc_new",
+   "zone": "z09",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_wind_new",
+   "zone": "z09",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_wind_new",
+   "zone": "z09",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_wind_new",
+   "zone": "z09",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_wind_new",
+   "zone": "z09",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_solar_pv_new",
+   "zone": "z09",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_solar_pv_new",
+   "zone": "z09",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_solar_pv_new",
+   "zone": "z09",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_solar_pv_new",
+   "zone": "z09",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_gas_ct_new",
+   "zone": "z10",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_gas_ct_new",
+   "zone": "z10",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_gas_ct_new",
+   "zone": "z10",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_gas_ct_new",
+   "zone": "z10",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_wind_new",
+   "zone": "z10",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_wind_new",
+   "zone": "z10",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_wind_new",
+   "zone": "z10",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_wind_new",
+   "zone": "z10",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_solar_pv_new",
+   "zone": "z10",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_solar_pv_new",
+   "zone": "z10",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_solar_pv_new",
+   "zone": "z10",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_solar_pv_new",
+   "zone": "z10",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_gas_cc_new",
+   "zone": "z11",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 10894.728260869566
+  },
+  {
+   "resource_id": "z11_gas_cc_new",
+   "zone": "z11",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 1421.8885097937584
+  },
+  {
+   "resource_id": "z11_gas_cc_new",
+   "zone": "z11",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 2590.450306836676
+  },
+  {
+   "resource_id": "z11_gas_cc_new",
+   "zone": "z11",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 1410.627283369566
+  },
+  {
+   "resource_id": "z11_wind_new",
+   "zone": "z11",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_wind_new",
+   "zone": "z11",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_wind_new",
+   "zone": "z11",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_wind_new",
+   "zone": "z11",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_solar_pv_new",
+   "zone": "z11",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_solar_pv_new",
+   "zone": "z11",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_solar_pv_new",
+   "zone": "z11",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_solar_pv_new",
+   "zone": "z11",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_gas_ct_new",
+   "zone": "z12",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_gas_ct_new",
+   "zone": "z12",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_gas_ct_new",
+   "zone": "z12",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_gas_ct_new",
+   "zone": "z12",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_wind_new",
+   "zone": "z12",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_wind_new",
+   "zone": "z12",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_wind_new",
+   "zone": "z12",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_wind_new",
+   "zone": "z12",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_solar_pv_new",
+   "zone": "z12",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_solar_pv_new",
+   "zone": "z12",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_solar_pv_new",
+   "zone": "z12",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_solar_pv_new",
+   "zone": "z12",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_gas_cc_new",
+   "zone": "z13",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_gas_cc_new",
+   "zone": "z13",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_gas_cc_new",
+   "zone": "z13",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_gas_cc_new",
+   "zone": "z13",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_wind_new",
+   "zone": "z13",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_wind_new",
+   "zone": "z13",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_wind_new",
+   "zone": "z13",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_wind_new",
+   "zone": "z13",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_solar_pv_new",
+   "zone": "z13",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_solar_pv_new",
+   "zone": "z13",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_solar_pv_new",
+   "zone": "z13",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_solar_pv_new",
+   "zone": "z13",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_gas_ct_new",
+   "zone": "z14",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_gas_ct_new",
+   "zone": "z14",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_gas_ct_new",
+   "zone": "z14",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_gas_ct_new",
+   "zone": "z14",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_wind_new",
+   "zone": "z14",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_wind_new",
+   "zone": "z14",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_wind_new",
+   "zone": "z14",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_wind_new",
+   "zone": "z14",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 2809.170435863291
+  },
+  {
+   "resource_id": "z14_solar_pv_new",
+   "zone": "z14",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_solar_pv_new",
+   "zone": "z14",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_solar_pv_new",
+   "zone": "z14",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_solar_pv_new",
+   "zone": "z14",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_gas_cc_new",
+   "zone": "z15",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 2386.8757563008385
+  },
+  {
+   "resource_id": "z15_gas_cc_new",
+   "zone": "z15",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 1303.805029786124
+  },
+  {
+   "resource_id": "z15_gas_cc_new",
+   "zone": "z15",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 1633.969646521734
+  },
+  {
+   "resource_id": "z15_gas_cc_new",
+   "zone": "z15",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 219.8534499470792
+  },
+  {
+   "resource_id": "z15_wind_new",
+   "zone": "z15",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_wind_new",
+   "zone": "z15",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_wind_new",
+   "zone": "z15",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_wind_new",
+   "zone": "z15",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_solar_pv_new",
+   "zone": "z15",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_solar_pv_new",
+   "zone": "z15",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_solar_pv_new",
+   "zone": "z15",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_solar_pv_new",
+   "zone": "z15",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_gas_ct_new",
+   "zone": "z16",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_gas_ct_new",
+   "zone": "z16",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_gas_ct_new",
+   "zone": "z16",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_gas_ct_new",
+   "zone": "z16",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_wind_new",
+   "zone": "z16",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_wind_new",
+   "zone": "z16",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_wind_new",
+   "zone": "z16",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_wind_new",
+   "zone": "z16",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_solar_pv_new",
+   "zone": "z16",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_solar_pv_new",
+   "zone": "z16",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_solar_pv_new",
+   "zone": "z16",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_solar_pv_new",
+   "zone": "z16",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_gas_cc_new",
+   "zone": "z17",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_gas_cc_new",
+   "zone": "z17",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_gas_cc_new",
+   "zone": "z17",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_gas_cc_new",
+   "zone": "z17",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_wind_new",
+   "zone": "z17",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_wind_new",
+   "zone": "z17",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_wind_new",
+   "zone": "z17",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_wind_new",
+   "zone": "z17",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_solar_pv_new",
+   "zone": "z17",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_solar_pv_new",
+   "zone": "z17",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_solar_pv_new",
+   "zone": "z17",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_solar_pv_new",
+   "zone": "z17",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_gas_ct_new",
+   "zone": "z18",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_gas_ct_new",
+   "zone": "z18",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_gas_ct_new",
+   "zone": "z18",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_gas_ct_new",
+   "zone": "z18",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_wind_new",
+   "zone": "z18",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_wind_new",
+   "zone": "z18",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_wind_new",
+   "zone": "z18",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_wind_new",
+   "zone": "z18",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 6000.0
+  },
+  {
+   "resource_id": "z18_solar_pv_new",
+   "zone": "z18",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_solar_pv_new",
+   "zone": "z18",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_solar_pv_new",
+   "zone": "z18",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_solar_pv_new",
+   "zone": "z18",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_gas_cc_new",
+   "zone": "z19",
+   "tech": "gas_cc",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_gas_cc_new",
+   "zone": "z19",
+   "tech": "gas_cc",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_gas_cc_new",
+   "zone": "z19",
+   "tech": "gas_cc",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_gas_cc_new",
+   "zone": "z19",
+   "tech": "gas_cc",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_wind_new",
+   "zone": "z19",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_wind_new",
+   "zone": "z19",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_wind_new",
+   "zone": "z19",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_wind_new",
+   "zone": "z19",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 6000.0
+  },
+  {
+   "resource_id": "z19_solar_pv_new",
+   "zone": "z19",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_solar_pv_new",
+   "zone": "z19",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_solar_pv_new",
+   "zone": "z19",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_solar_pv_new",
+   "zone": "z19",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_gas_ct_new",
+   "zone": "z20",
+   "tech": "gas_ct",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_gas_ct_new",
+   "zone": "z20",
+   "tech": "gas_ct",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_gas_ct_new",
+   "zone": "z20",
+   "tech": "gas_ct",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_gas_ct_new",
+   "zone": "z20",
+   "tech": "gas_ct",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_wind_new",
+   "zone": "z20",
+   "tech": "wind",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_wind_new",
+   "zone": "z20",
+   "tech": "wind",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_wind_new",
+   "zone": "z20",
+   "tech": "wind",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_wind_new",
+   "zone": "z20",
+   "tech": "wind",
+   "vintage": 2040,
+   "mw": 6000.0
+  },
+  {
+   "resource_id": "z20_solar_pv_new",
+   "zone": "z20",
+   "tech": "solar_pv",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_solar_pv_new",
+   "zone": "z20",
+   "tech": "solar_pv",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_solar_pv_new",
+   "zone": "z20",
+   "tech": "solar_pv",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_solar_pv_new",
+   "zone": "z20",
+   "tech": "solar_pv",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_battery_4h_new:xP",
+   "zone": "z01",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_battery_4h_new:xP",
+   "zone": "z01",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_battery_4h_new:xP",
+   "zone": "z01",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_battery_4h_new:xP",
+   "zone": "z01",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_battery_4h_new:xP",
+   "zone": "z02",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_battery_4h_new:xP",
+   "zone": "z02",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_battery_4h_new:xP",
+   "zone": "z02",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_battery_4h_new:xP",
+   "zone": "z02",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_battery_4h_new:xP",
+   "zone": "z03",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_battery_4h_new:xP",
+   "zone": "z03",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_battery_4h_new:xP",
+   "zone": "z03",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_battery_4h_new:xP",
+   "zone": "z03",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_battery_4h_new:xP",
+   "zone": "z04",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_battery_4h_new:xP",
+   "zone": "z04",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_battery_4h_new:xP",
+   "zone": "z04",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_battery_4h_new:xP",
+   "zone": "z04",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_battery_4h_new:xP",
+   "zone": "z05",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_battery_4h_new:xP",
+   "zone": "z05",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_battery_4h_new:xP",
+   "zone": "z05",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_battery_4h_new:xP",
+   "zone": "z05",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_battery_4h_new:xP",
+   "zone": "z06",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_battery_4h_new:xP",
+   "zone": "z06",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_battery_4h_new:xP",
+   "zone": "z06",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_battery_4h_new:xP",
+   "zone": "z06",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_battery_4h_new:xP",
+   "zone": "z07",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_battery_4h_new:xP",
+   "zone": "z07",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_battery_4h_new:xP",
+   "zone": "z07",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_battery_4h_new:xP",
+   "zone": "z07",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_battery_4h_new:xP",
+   "zone": "z08",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_battery_4h_new:xP",
+   "zone": "z08",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_battery_4h_new:xP",
+   "zone": "z08",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_battery_4h_new:xP",
+   "zone": "z08",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_battery_4h_new:xP",
+   "zone": "z09",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_battery_4h_new:xP",
+   "zone": "z09",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_battery_4h_new:xP",
+   "zone": "z09",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_battery_4h_new:xP",
+   "zone": "z09",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_battery_4h_new:xP",
+   "zone": "z10",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_battery_4h_new:xP",
+   "zone": "z10",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_battery_4h_new:xP",
+   "zone": "z10",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_battery_4h_new:xP",
+   "zone": "z10",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_battery_4h_new:xP",
+   "zone": "z11",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_battery_4h_new:xP",
+   "zone": "z11",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_battery_4h_new:xP",
+   "zone": "z11",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_battery_4h_new:xP",
+   "zone": "z11",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_battery_4h_new:xP",
+   "zone": "z12",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_battery_4h_new:xP",
+   "zone": "z12",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_battery_4h_new:xP",
+   "zone": "z12",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_battery_4h_new:xP",
+   "zone": "z12",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_battery_4h_new:xP",
+   "zone": "z13",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_battery_4h_new:xP",
+   "zone": "z13",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_battery_4h_new:xP",
+   "zone": "z13",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_battery_4h_new:xP",
+   "zone": "z13",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_battery_4h_new:xP",
+   "zone": "z14",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_battery_4h_new:xP",
+   "zone": "z14",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_battery_4h_new:xP",
+   "zone": "z14",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_battery_4h_new:xP",
+   "zone": "z14",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_battery_4h_new:xP",
+   "zone": "z15",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_battery_4h_new:xP",
+   "zone": "z15",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_battery_4h_new:xP",
+   "zone": "z15",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_battery_4h_new:xP",
+   "zone": "z15",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_battery_4h_new:xP",
+   "zone": "z16",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_battery_4h_new:xP",
+   "zone": "z16",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_battery_4h_new:xP",
+   "zone": "z16",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_battery_4h_new:xP",
+   "zone": "z16",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_battery_4h_new:xP",
+   "zone": "z17",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_battery_4h_new:xP",
+   "zone": "z17",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_battery_4h_new:xP",
+   "zone": "z17",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_battery_4h_new:xP",
+   "zone": "z17",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_battery_4h_new:xP",
+   "zone": "z18",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_battery_4h_new:xP",
+   "zone": "z18",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_battery_4h_new:xP",
+   "zone": "z18",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_battery_4h_new:xP",
+   "zone": "z18",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_battery_4h_new:xP",
+   "zone": "z19",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_battery_4h_new:xP",
+   "zone": "z19",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_battery_4h_new:xP",
+   "zone": "z19",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_battery_4h_new:xP",
+   "zone": "z19",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_battery_4h_new:xP",
+   "zone": "z20",
+   "tech": "battery_4h:xP",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_battery_4h_new:xP",
+   "zone": "z20",
+   "tech": "battery_4h:xP",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_battery_4h_new:xP",
+   "zone": "z20",
+   "tech": "battery_4h:xP",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_battery_4h_new:xP",
+   "zone": "z20",
+   "tech": "battery_4h:xP",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_battery_4h_new:xE",
+   "zone": "z01",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_battery_4h_new:xE",
+   "zone": "z01",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_battery_4h_new:xE",
+   "zone": "z01",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z01_battery_4h_new:xE",
+   "zone": "z01",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_battery_4h_new:xE",
+   "zone": "z02",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_battery_4h_new:xE",
+   "zone": "z02",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_battery_4h_new:xE",
+   "zone": "z02",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z02_battery_4h_new:xE",
+   "zone": "z02",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_battery_4h_new:xE",
+   "zone": "z03",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_battery_4h_new:xE",
+   "zone": "z03",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_battery_4h_new:xE",
+   "zone": "z03",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z03_battery_4h_new:xE",
+   "zone": "z03",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_battery_4h_new:xE",
+   "zone": "z04",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_battery_4h_new:xE",
+   "zone": "z04",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_battery_4h_new:xE",
+   "zone": "z04",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z04_battery_4h_new:xE",
+   "zone": "z04",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_battery_4h_new:xE",
+   "zone": "z05",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_battery_4h_new:xE",
+   "zone": "z05",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_battery_4h_new:xE",
+   "zone": "z05",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z05_battery_4h_new:xE",
+   "zone": "z05",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_battery_4h_new:xE",
+   "zone": "z06",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_battery_4h_new:xE",
+   "zone": "z06",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_battery_4h_new:xE",
+   "zone": "z06",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z06_battery_4h_new:xE",
+   "zone": "z06",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_battery_4h_new:xE",
+   "zone": "z07",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_battery_4h_new:xE",
+   "zone": "z07",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_battery_4h_new:xE",
+   "zone": "z07",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z07_battery_4h_new:xE",
+   "zone": "z07",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_battery_4h_new:xE",
+   "zone": "z08",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_battery_4h_new:xE",
+   "zone": "z08",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_battery_4h_new:xE",
+   "zone": "z08",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z08_battery_4h_new:xE",
+   "zone": "z08",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_battery_4h_new:xE",
+   "zone": "z09",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_battery_4h_new:xE",
+   "zone": "z09",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_battery_4h_new:xE",
+   "zone": "z09",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z09_battery_4h_new:xE",
+   "zone": "z09",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_battery_4h_new:xE",
+   "zone": "z10",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_battery_4h_new:xE",
+   "zone": "z10",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_battery_4h_new:xE",
+   "zone": "z10",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z10_battery_4h_new:xE",
+   "zone": "z10",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_battery_4h_new:xE",
+   "zone": "z11",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_battery_4h_new:xE",
+   "zone": "z11",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_battery_4h_new:xE",
+   "zone": "z11",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z11_battery_4h_new:xE",
+   "zone": "z11",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_battery_4h_new:xE",
+   "zone": "z12",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_battery_4h_new:xE",
+   "zone": "z12",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_battery_4h_new:xE",
+   "zone": "z12",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z12_battery_4h_new:xE",
+   "zone": "z12",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_battery_4h_new:xE",
+   "zone": "z13",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_battery_4h_new:xE",
+   "zone": "z13",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_battery_4h_new:xE",
+   "zone": "z13",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z13_battery_4h_new:xE",
+   "zone": "z13",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_battery_4h_new:xE",
+   "zone": "z14",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_battery_4h_new:xE",
+   "zone": "z14",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_battery_4h_new:xE",
+   "zone": "z14",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z14_battery_4h_new:xE",
+   "zone": "z14",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_battery_4h_new:xE",
+   "zone": "z15",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_battery_4h_new:xE",
+   "zone": "z15",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_battery_4h_new:xE",
+   "zone": "z15",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z15_battery_4h_new:xE",
+   "zone": "z15",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_battery_4h_new:xE",
+   "zone": "z16",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_battery_4h_new:xE",
+   "zone": "z16",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_battery_4h_new:xE",
+   "zone": "z16",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z16_battery_4h_new:xE",
+   "zone": "z16",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_battery_4h_new:xE",
+   "zone": "z17",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_battery_4h_new:xE",
+   "zone": "z17",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_battery_4h_new:xE",
+   "zone": "z17",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z17_battery_4h_new:xE",
+   "zone": "z17",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_battery_4h_new:xE",
+   "zone": "z18",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_battery_4h_new:xE",
+   "zone": "z18",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_battery_4h_new:xE",
+   "zone": "z18",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z18_battery_4h_new:xE",
+   "zone": "z18",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_battery_4h_new:xE",
+   "zone": "z19",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_battery_4h_new:xE",
+   "zone": "z19",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_battery_4h_new:xE",
+   "zone": "z19",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z19_battery_4h_new:xE",
+   "zone": "z19",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_battery_4h_new:xE",
+   "zone": "z20",
+   "tech": "battery_4h:xE",
+   "vintage": 2025,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_battery_4h_new:xE",
+   "zone": "z20",
+   "tech": "battery_4h:xE",
+   "vintage": 2030,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_battery_4h_new:xE",
+   "zone": "z20",
+   "tech": "battery_4h:xE",
+   "vintage": 2035,
+   "mw": 0.0
+  },
+  {
+   "resource_id": "z20_battery_4h_new:xE",
+   "zone": "z20",
+   "tech": "battery_4h:xE",
+   "vintage": 2040,
+   "mw": 0.0
+  }
+ ],
+ "price_hash": "bb30be4c5174862d22fb2a033179cdc84862e9b98a90fcb97d971b108e002bf4"
+}
