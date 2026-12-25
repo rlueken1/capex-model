@@ -1,0 +1,32 @@
+# Gate 9 reserve runs (G9-8)
+
+Workflow `.github/workflows/gate9-reserves.yml`, runner `scripts/g9/res_run.py`. A push to `gate-9` that changes `trigger.txt`
+starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, or `judge <run_id>[,<run_id>...]`.
+
+| Part | Runs | Expected duration |
+|---|---|---|
+| `smoke` | 4 jobs: `rts_gmlc_x_lcstor_1z` at X(16, 4), off and S1/O2; `rts_gmlc` full year, off and S1/O2 | unknown, the first smoke run measures it (`rts_gmlc_res` took 65 s once on the work box, DECISIONS; job limit 120 min) |
+| `all` | 37 jobs: C9-1, C9-2, C9-3 and F7-R-2 runs, C9-4 (list: `python scripts/g9/res_run.py matrix all`) | unknown, the first smoke run measures it; X0 jobs may use their 350 min |
+| `judge` | placeholder, always fails until G9-9 writes the judge | - |
+
+**The evidence runs (`all`) must wait for item G9-2-fix1**: Q20i reads the price intervals of the price-setter.
+
+**Open before `all`:** X0 and FY use `storage.inter_period = all`; on `rts_gmlc_x`, `_lcstor`, `_lcstor_1z` this links the
+candidate batteries, and a linked battery eligible for reserves is a `DataError` (F9-0-5). Those S1 / S3 jobs fail at load
+(their X(16, 4) part still runs and is uploaded). Checked: with `storage.inter_period = flagged` the three cases load; that
+changes the reference definition, so it is not applied here.
+
+Not in `all` (no case or code yet): S3 + `online_proxy`; the VRE-eligible sensitivity; the `_x` alternate-year `_res` variant and its
+`ts.shoulder` grid (k 6, 8; hours 150, 200; N 16, 20); the Q20i +-1 MW re-solves.
+
+## Reading results
+
+    gh api "repos/{owner}/{repo}/actions/workflows/gate9-reserves.yml/runs?per_page=5"
+    gh api repos/{owner}/{repo}/actions/runs/<run_id>/jobs --jq '.jobs[] | [.id, .name, .conclusion] | @tsv'
+    gh api repos/{owner}/{repo}/actions/jobs/<job_id>/logs          # job log: the one-line result and the collect table
+    gh api repos/{owner}/{repo}/actions/runs/<run_id>/artifacts
+
+The `collect` job prints the table (also artifact `g9-res-collect`). Each run artifact `g9-res-<job name>` holds, per run
+(`<mode>/`, and `fy/` for FY): `summary.json` (also written on a crash or time-out), `run.log`, `case.staged.yaml` and `run/` with
+`run.json`, `health_report.md`, `setter_shares.md` and every output CSV gzipped except `duals_raw`, `reduced_costs`, `binding`,
+`binding_bounds` (`summary.json` `files` lists what was kept and dropped). Performance-ledger rows are not written by this workflow.

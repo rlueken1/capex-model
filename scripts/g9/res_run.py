@@ -1,0 +1,440 @@
+"""G9-8 runner for the Gate 9 reserve cases (docs/gates/gate-9.md sections 6, 7). Nothing under src/capex/ is changed.
+
+  run CASE SET CURVE --mode M --out DIR [--fixed-fleet RUN_OUT] [--switch K=V ...] [--option K=V ...] [--time-limit S]
+      [--penalty-scale F]
+        CASE is a `*_res` case (or a toy). SET: S1 | S3 | off (the reserves-off twin, CASE without `_res`) | case (switches as
+        written). CURVE: O2 | O8 | na (as written). A staged copy gets the overrides, `python -m capex run` solves it in a child
+        process. Writes DIR/summary.json (always, also on a crash or time-out), DIR/run.log and DIR/run/ (kept tables, gzipped).
+        Prints one line; exit 0 only when the run finished with no failing health check.
+  matrix PART      the workflow job list (PART = smoke | all) as one JSON line.
+  table DIR [--part PART]   one table over every summary.json under DIR; with --part, jobs without a summary are listed.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+REPO = SCRIPTS.parent
+sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "g8")]
+import gate5_fullyear  # noqa: E402
+import gate5b_run  # noqa: E402
+import setter_shares  # noqa: E402
+
+PRODUCTS = {"S1": ["spin_up"], "S3": ["spin_up", "reg_up", "flex_up"]}
+MODES: dict[str, dict] = {
+    "case": {},                                                     # the case's own time structure
+    "rep16": {"ts.mode": "clustered", "ts.n_periods": 16, "ts.shoulder.k": 4, "ts.shoulder.hours": 100},   # X(16, 4)
+    "rep12": {"ts.mode": "clustered", "ts.n_periods": 12},          # C(n*) of rts_gmlc (Gate 5, n* = 12)
+    "full": {"ts.mode": "full_blocks", "storage.inter_period": "all"},                                      # X0, R0, FY
+    "myopic": {"my.foresight": "myopic"}}
+DROPPED = ("duals_raw", "reduced_costs", "binding", "binding_bounds")
+MAX_GZ_MB = 100
+STAGE_MARK = "RES_RUN stage"
+PRICE_TOL = 1e-6                                                    # $/MW per h: above this an hour is "priced"
+RUN_KEYS = ("status", "valid", "z_total_usd_yr", "solve_time_s", "stage_s", "stage_rss_mb", "rows", "cols", "nnz",
+            "iterations", "price_range", "git_commit", "fingerprint", "solver_options")
+
+# ------------------------------------------------------------------------------------------------------------- matrix
+# OPEN (needs owner): X0 and FY use storage.inter_period = all (as Gate 5-8), which links the candidate batteries; a
+# linked battery that is eligible for reserves is a DataError (F9-0-5), so the S1 / S3 `full` runs of the three X-family
+# cases stop at load until the reference definition is ruled. They are listed as the gate text asks, and fail loudly.
+# Gate text that has no job here because the case, table or code does not exist yet:
+#   * C9-1 "S3 + proxy" and every `reserves.online_proxy` run (G9-13, G9-14).
+#   * C9-1 sensitivity with VRE eligible (needs a second reserve_eligibility table).
+#   * C9-3 / F7-R-2 `_x` alternate year: {off, S1 O2, S1 O8} (no `_res` variant yet), and on it `ts.shoulder`
+#     k in {6, 8}, hours in {150, 200} at N = 16 and 20.
+#   * Q20i +-1 MW re-solves on FY(16) and the same test on battery power and energy (G9-9 / G9-11 code).
+X = "rts_gmlc_x"
+EXPANSION = {X: ("off", "S1", "S3"), f"{X}_lcstor": ("off", "S1", "S1o8"), f"{X}_lcstor_1z": ("off", "S1", "S3", "S1o8")}
+SMOKE_MINUTES, LONG_MINUTES, X0_MINUTES = 120, 240, 350
+
+
+def job(case: str, pset: str, mode: str = "case", *, curve: str = "O2", tag: str = "", fy: bool = False,
+        minutes: int = LONG_MINUTES, limit_s: int = 6000, args: str = "") -> dict:
+    """One matrix entry. `limit_s` is per solve; a job with FY has two, both inside `minutes`."""
+    curve = "na" if pset == "off" else curve
+    name = f"{case}_res-{pset}-{curve}" + (f"-{tag}" if tag else "")
+    return {"name": name, "case": f"{case}_res", "set": pset, "curve": curve, "mode": mode, "fy": fy,
+            "minutes": minutes, "limit_s": limit_s, "args": args}
+
+
+def smoke_jobs() -> list[dict]:
+    """G9-8 smoke: the 1-zone expansion case at X(16, 4) and the fixed fleet over the full year, each with its off twin."""
+    return [job(case, pset, mode, minutes=SMOKE_MINUTES, limit_s=6600)
+            for case, mode in ((f"{X}_lcstor_1z", "rep16"), ("rts_gmlc", "case")) for pset in ("off", "S1")]
+
+
+def expansion_jobs() -> list[dict]:
+    """C9-3 and the F7-R-2 runs: X(16, 4) + FY(16) per set, X0 apart (not for O8), penalties x0.5 / x2 on `_lcstor_1z`."""
+    out = []
+    for case, sets in EXPANSION.items():
+        for entry in sets:
+            pset, curve = entry.removesuffix("o8"), "O8" if entry.endswith("o8") else "O2"
+            out.append(job(case, pset, "rep16", curve=curve, tag="rep16", fy=True))
+            if curve == "O2":
+                out.append(job(case, pset, "full", tag="x0", minutes=X0_MINUTES, limit_s=20100))
+    out += [job(f"{X}_lcstor_1z", "S1", "rep16", tag=f"rep16-pen{f}", args=f"--penalty-scale {f}") for f in (0.5, 2)]
+    return out
+
+
+def all_jobs() -> list[dict]:
+    fixed = [job(case, pset) for case in ("rts_gmlc_px", "rts_gmlc_px_cp") for pset in ("off", "S1", "S3")]      # C9-1
+    year = [job("rts_gmlc", pset, mode, tag=tag) for pset in ("off", "S1", "S3")                                 # C9-2
+            for mode, tag in (("full", "r0"), ("rep12", "c12"))]
+    multi = [job(case, pset) for case in (f"{X}_my", f"{X}_my_prm") for pset in ("off", "S1")]                   # C9-4
+    multi.append(job(f"{X}_my_prm", "S1", "myopic", tag="myopic"))
+    return fixed + year + expansion_jobs() + multi
+
+
+PARTS = {"smoke": smoke_jobs, "all": all_jobs}
+
+
+# ------------------------------------------------------------------------------------------------------------ staging
+def switches_for(pset: str, curve: str, mode: str) -> dict:
+    """Overrides of one run; an off twin gets the time structure only."""
+    out = dict(MODES[mode])
+    if pset in PRODUCTS:
+        out["reserves.products"] = PRODUCTS[pset]
+    if pset != "off" and curve != "na":
+        out["reserves.curve"] = curve
+    return out
+
+
+def repin_table(case_dir: Path, name: str, edit) -> None:
+    """Replace one table of a staged case by `edit(table)`, written inside the staged folder and re-pinned."""
+    path = case_dir / "case.yaml"
+    cfg = yaml.safe_load(path.read_text())
+    out = case_dir / f"staged_{name}.csv"
+    edit(pd.read_csv(case_dir / cfg["tables"][name]["file"])).to_csv(out, index=False)
+    cfg["tables"][name] = {"file": out.name, "sha256": gate5_fullyear._pin(out)}
+    path.write_text(yaml.safe_dump(cfg, sort_keys=False))
+
+
+def stage(args: argparse.Namespace, dest: Path) -> Path:
+    case = args.case.removesuffix("_res") if args.set == "off" else args.case
+    fixed = None
+    if args.fixed_fleet:
+        fixed = pd.read_csv(next((args.fixed_fleet / "run").glob("capacity.csv*")))
+    switches = switches_for(args.set, args.curve, args.mode) | gate5b_run.parse_pairs(args.switch)
+    case_dir = gate5b_run.stage_case(case, "case", switches, gate5b_run.parse_pairs(args.option), dest, fixed)
+    cfg = yaml.safe_load((case_dir / "case.yaml").read_text())
+    if fixed is not None and args.set != "off":                    # unbuilt candidates are gone from `resources`
+        kept = set(pd.read_csv(case_dir / cfg["tables"]["resources"]["file"])["resource_id"])
+        repin_table(case_dir, "reserve_eligibility", lambda t: t[t["resource_id"].isin(kept)])
+    if args.penalty_scale != 1.0:
+        repin_table(case_dir, "ordc_curve",
+                    lambda t: t.assign(penalty_usd_mwh=t["penalty_usd_mwh"] * args.penalty_scale))
+    return case_dir
+
+
+# -------------------------------------------------------------------------------------------------------------- solve
+def child(case_dir: str, run_dir: str) -> int:
+    """`python -m capex run`, with a flushed log line at the start of every stage so a killed run shows how far it got."""
+    from contextlib import contextmanager
+    from capex import cli, perf
+    original = perf.Stages.stage
+
+    @contextmanager
+    def marked(self, name):
+        print(f"{STAGE_MARK} {name}", flush=True)
+        with original(self, name):
+            yield
+
+    perf.Stages.stage = marked
+    return cli.main(["run", case_dir, "--out", run_dir])
+
+
+def solve(case_dir: Path, run_dir: Path, log: Path, limit_s: float) -> dict:
+    """The child run under a wall-clock limit: wall seconds, peak RSS of the child, return code, time-out flag."""
+    start, expired = time.monotonic(), threading.Event()
+    with log.open("w") as sink:
+        proc = subprocess.Popen([sys.executable, __file__, "child", str(case_dir), str(run_dir)], stdout=sink, stderr=sink)
+
+        def kill() -> None:
+            expired.set()
+            proc.kill()
+
+        timer = threading.Timer(limit_s, kill)
+        timer.start()
+        _, status, usage = os.wait4(proc.pid, 0)
+        timer.cancel()
+    return {"wall_s": time.monotonic() - start, "peak_rss_mb": usage.ru_maxrss / 1024.0,
+            "returncode": os.waitstatus_to_exitcode(status), "timed_out": expired.is_set()}
+
+
+def stage_reached(log: Path) -> str | None:
+    marks = [line.split()[-1] for line in log.read_text(errors="replace").splitlines() if line.startswith(STAGE_MARK)]
+    return marks[-1] if marks else None
+
+
+def last_line(log: Path) -> str:
+    return next((line for line in reversed(log.read_text(errors="replace").splitlines()) if line.strip()), "")
+
+
+def outcome(solved: dict, run_written: bool) -> str:
+    if solved["timed_out"]:
+        return "time_limit"
+    if solved["returncode"] == 0:
+        return "ok"
+    return "health_fail" if run_written else "error"
+
+
+# ------------------------------------------------------------------------------------------------------------ summary
+def table(run_dir: Path, name: str) -> pd.DataFrame | None:
+    path = run_dir / f"{name}.csv"
+    if not path.exists() or not path.read_text(errors="replace").strip():
+        return None
+    return pd.read_csv(path)
+
+
+def records(frame: pd.DataFrame) -> list[dict]:
+    return json.loads(frame.to_json(orient="records"))
+
+
+def years(frame: pd.DataFrame) -> list[str]:
+    return ["year"] if "year" in frame.columns else []
+
+
+def health_summary(run_dir: Path) -> dict:
+    checks = table(run_dir, "health")
+    if checks is None:
+        return {}
+    bad = checks[checks["status"].isin(["warn", "fail"])]
+    out = {"health_counts": checks["status"].value_counts().to_dict(),
+           "health_not_pass": records(bad[["check_id", "status", "value", "detail"]])}
+    info = checks[checks["check_id"] == "reserves.nonvacuous"]
+    return out | ({"reserves_nonvacuous": records(info[["value", "detail"]])} if len(info) else {})
+
+
+def price_summary(run_dir: Path) -> dict:
+    """UNEXPLAINED weighted hours of both price-setter reports and the load-weighted mean energy price."""
+    out: dict = {}
+    energy = table(run_dir, "price_setter_summary")
+    if energy is not None:
+        out["unexplained_energy_hours"] = float(energy.loc[energy["class"] == "UNEXPLAINED", "weighted_hours"].sum())
+    reserve = table(run_dir, "reserve_price_setter")
+    if reserve is not None:
+        out["unexplained_reserve_hours"] = float(reserve.loc[reserve["class"] == "UNEXPLAINED", "weight_hours"].sum())
+    zonal = table(run_dir, "zone_hourly")
+    if zonal is not None:
+        load = zonal["demand_mw"] * zonal["weight_hours"]
+        cost, mwh = ((s.groupby(zonal["year"]) if years(zonal) else s.groupby(lambda _: "all")).sum()
+                     for s in (load * zonal["lmp_usd_mwh"], load))
+        out["energy_price_load_weighted_usd_mwh"] = {str(k): float(v) for k, v in (cost / mwh).items()}
+    return out
+
+
+def reserve_summary(run_dir: Path) -> dict:
+    """Priced hours, mean price per product and area, payment and value (formulation 7.3.7), shortage by ORDC step."""
+    prices = table(run_dir, "reserve_prices")
+    if prices is None:
+        return {}
+    prices = prices.assign(
+        payment_usd_yr=prices["price_usd_mwh"] * prices["award_mw"] * prices["weight_hours"],
+        value_usd_yr=prices["price_usd_mwh"] * prices["curve_top_mw"] * prices["weight_hours"],
+        price_weight=prices["price_usd_mwh"] * prices["weight_hours"])
+    hour = [*years(prices), "period", "t"]
+    priced = prices[prices["price_usd_mwh"] > PRICE_TOL].drop_duplicates(hour)
+    group = [*years(prices), "product", "reserve_area"]
+    sums = prices.groupby(group, sort=False)[["price_weight", "weight_hours", "payment_usd_yr", "value_usd_yr"]].sum()
+    sums["mean_price_usd_mwh"] = sums.pop("price_weight") / sums.pop("weight_hours")
+    totals = prices.groupby(years(prices) or (lambda _: "all"))[["payment_usd_yr", "value_usd_yr"]].sum()
+    n_years = prices["year"].nunique() if years(prices) else 1
+    short = table(run_dir, "reserve_shortage")
+    return {"priced_hours_per_year": float(priced["weight_hours"].sum()) / n_years,
+            "reserve_by_product_area": records(sums.reset_index()),
+            "reserve_totals": {str(k): v for k, v in totals.to_dict("index").items()},
+            "shortage_by_step": [] if short is None else records(short)}
+
+
+def resource_summary(run_dir: Path, case_dir: Path) -> dict:
+    """Builds by technology, total reserve revenue of `rents`, technology shares of generation."""
+    cfg = yaml.safe_load((case_dir / "case.yaml").read_text())
+    res = pd.read_csv(case_dir / cfg["tables"]["resources"]["file"])
+    tech = res["tech"] if "tech" in res.columns else res["type"]
+    techs = dict(zip(res["resource_id"].astype(str), tech.astype(str)))
+    out: dict = {}
+    capacity, rents, dispatch, zonal = (table(run_dir, n) for n in ("capacity", "rents", "dispatch", "zone_hourly"))
+    if capacity is not None:
+        keys = [*years(capacity), "tech"]
+        built = capacity.assign(tech=capacity["resource_id"].astype(str).map(techs))
+        out["builds_by_tech"] = records(built.groupby(keys)[["new_mw", "new_mwh"]].sum().reset_index())
+    if rents is not None and "reserve_rev" in rents.columns:
+        out["rents_reserve_rev_usd_yr"] = float(rents["reserve_rev"].sum())
+    if dispatch is not None and zonal is not None:
+        hour = [*years(dispatch), "period", "t"]
+        merged = dispatch.merge(zonal[[*hour, "weight_hours"]].drop_duplicates(hour), on=hour, how="left")
+        merged["tech"] = merged["resource"].astype(str).map(techs)
+        merged["mwh"] = (merged["g_mw"].fillna(0.0) + merged["discharge_mw"].fillna(0.0)) * merged["weight_hours"]
+        energy = merged.groupby([*years(dispatch), "tech"])["mwh"].sum()
+        total = energy.groupby(level=0).transform("sum") if years(dispatch) else energy.sum()
+        out["generation_share_by_tech"] = records((energy / total).rename("share").reset_index())
+    return out
+
+
+def summarise(run_dir: Path, case_dir: Path) -> dict:
+    run_file = run_dir / "run.json"
+    if not run_file.exists():
+        return {}
+    run = json.loads(run_file.read_text())
+    out = {("run_status" if k == "status" else k): run.get(k) for k in RUN_KEYS}
+    out["cpu_model"] = (run.get("machine") or {}).get("cpu_model")
+    return out | health_summary(run_dir) | price_summary(run_dir) | reserve_summary(run_dir) | resource_summary(run_dir, case_dir)
+
+
+def keep_tables(run_dir: Path) -> dict:
+    """Drop the bulk dual tables, gzip every other CSV (dropped too above MAX_GZ_MB); what was kept and dropped."""
+    kept, dropped = [], []
+    for path in sorted(run_dir.glob("*.csv")):
+        if path.stem in DROPPED:
+            dropped.append(path.name)
+            path.unlink()
+            continue
+        packed = path.with_name(path.name + ".gz")
+        with path.open("rb") as source, gzip.open(packed, "wb") as sink:
+            shutil.copyfileobj(source, sink)
+        path.unlink()
+        if packed.stat().st_size > MAX_GZ_MB * 2**20:
+            dropped.append(path.name)
+            packed.unlink()
+        else:
+            kept.append(packed.name)
+    return {"kept": kept, "dropped": dropped}
+
+
+def write_shares(run_dir: Path) -> None:
+    source = run_dir / setter_shares.NAME
+    if source.exists():
+        text, problems = setter_shares.report(source, run_dir.name)
+        (run_dir / "setter_shares.md").write_text("\n".join([text, *problems]))
+
+
+def one_line(s: dict) -> str:
+    return (f"{s['case']} {s['set']} {s['curve']} {s['mode']}: {s['status']} (stage {s.get('stage_reached')}), "
+            f"solve {cell(s.get('solve_time_s'))} s, total {cell(s.get('wall_s'))} s, rows {cell(s.get('rows'))}, "
+            f"peak RSS {cell(s.get('peak_rss_mb'))} MB, health {s.get('health_counts')}, "
+            f"priced reserve h {cell(s.get('priced_hours_per_year'))}")
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out / "run", ignore_errors=True)
+    summary = {"case": args.case, "set": args.set, "curve": args.curve, "mode": "fy" if args.fixed_fleet else args.mode,
+               "penalty_scale": args.penalty_scale, "switches": args.switch, "options": args.option,
+               "time_limit_s": args.time_limit, "status": "stage_error"}
+    path = out / "summary.json"
+    path.write_text(json.dumps(summary, indent=2))
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            case_dir = stage(args, Path(tmp))
+            shutil.copyfile(case_dir / "case.yaml", out / "case.staged.yaml")
+            summary["status"] = "error"
+            solved = solve(case_dir, out / "run", out / "run.log", args.time_limit)
+            summary |= solved | {"status": outcome(solved, (out / "run" / "run.json").exists()),
+                                 "stage_reached": stage_reached(out / "run.log")}
+            if summary["status"] == "error":
+                summary["message"] = last_line(out / "run.log")
+            summary |= summarise(out / "run", case_dir)
+        if (out / "run").exists():
+            write_shares(out / "run")
+            summary["files"] = keep_tables(out / "run")
+    except Exception as exc:                                       # summary.json must record any failure
+        summary |= {"status": "stage_error" if summary["status"] == "stage_error" else "summary_error",
+                    "message": f"{type(exc).__name__}: {exc}"}
+    path.write_text(json.dumps(summary, indent=2, default=str))
+    print(one_line(summary), summary.get("message", ""))
+    return 0 if summary["status"] == "ok" else 1
+
+
+# ------------------------------------------------------------------------------------------------------------ collect
+def cell(value: object) -> str:
+    if value is None:
+        return ""
+    return f"{value:,.0f}" if isinstance(value, (int, float)) and abs(value) >= 100 else (
+        f"{value:.3g}" if isinstance(value, float) else str(value))
+
+
+def payment(summary: dict) -> float | None:
+    totals = summary.get("reserve_totals")
+    return sum(t["payment_usd_yr"] for t in totals.values()) if totals else None
+
+
+def collect_rows(root: Path, jobs: list[dict]) -> list[str]:
+    """Markdown rows, one per summary.json (artifact folder = its parent's parent), then one per job without any."""
+    found = [(p.parent.parent.name.removeprefix("g9-res-"), json.loads(p.read_text())) for p in sorted(root.rglob("summary.json"))]
+    off = {(s["case"], name.partition("-na")[2], s["mode"]): s for name, s in found if s["set"] == "off"}
+    rows = []
+    for name, s in found:
+        tag = name.partition(f"-{s['curve']}")[2]
+        twin = off.get((s["case"], tag, s["mode"]))
+        ratios = [s[k] / twin[k] if twin and s.get(k) and twin.get(k) else None for k in ("solve_time_s", "wall_s")]
+        counts = s.get("health_counts") or {}
+        values = [name, s["set"], s["curve"], s["mode"], s["status"], cell(s.get("solve_time_s")), cell(s.get("wall_s")),
+                  *(f"{r:.2f}" if r else "" for r in ratios), cell(s.get("rows")), cell(s.get("peak_rss_mb")),
+                  " ".join(f"{k} {v}" for k, v in sorted(counts.items())), cell(s.get("priced_hours_per_year")),
+                  cell(payment(s))]
+        rows.append("| " + " | ".join(values) + " |")
+    seen = {name for name, _ in found}
+    rows += [f"| {j['name']} | {j['set']} | {j['curve']} | {j['mode']} | no artifact |" + " |" * 9
+             for j in jobs if j["name"] not in seen]
+    return rows
+
+
+def cmd_table(args: argparse.Namespace) -> int:
+    head = ["job", "set", "curve", "mode", "status", "solve s", "total s", "solve / off", "total / off", "rows",
+            "peak RSS MB", "health", "priced reserve h", "payment $/yr"]
+    print("| " + " | ".join(head) + " |\n|" + "---|" * len(head))
+    print("\n".join(collect_rows(args.dir, PARTS[args.part]() if args.part else [])))
+    return 0
+
+
+def parser() -> argparse.ArgumentParser:
+    top = argparse.ArgumentParser(description=__doc__)
+    sub = top.add_subparsers(dest="command", required=True)
+    run = sub.add_parser("run")
+    run.add_argument("case")
+    run.add_argument("set", choices=["S1", "S3", "off", "case"])
+    run.add_argument("curve", choices=["O2", "O8", "na"])
+    run.add_argument("--mode", choices=list(MODES), default="case")
+    run.add_argument("--out", type=Path, required=True)
+    run.add_argument("--fixed-fleet", type=Path, help="--out folder of an earlier run: FY(n) on its builds, full chronology")
+    run.add_argument("--switch", action="append", default=[])
+    run.add_argument("--option", action="append", default=[])
+    run.add_argument("--time-limit", type=float, default=6000.0)
+    run.add_argument("--penalty-scale", type=float, default=1.0)
+    matrix = sub.add_parser("matrix")
+    matrix.add_argument("part", choices=list(PARTS))
+    collect = sub.add_parser("table")
+    collect.add_argument("dir", type=Path)
+    collect.add_argument("--part", choices=list(PARTS))
+    return top
+
+
+def main(argv: list[str]) -> int:
+    if argv and argv[0] == "child":
+        return child(argv[1], argv[2])
+    args = parser().parse_args(argv)
+    if args.command == "matrix":
+        print(json.dumps(PARTS[args.part]()))
+        return 0
+    if args.command == "run" and args.fixed_fleet:
+        args.mode = "full"
+    return cmd_run(args) if args.command == "run" else cmd_table(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

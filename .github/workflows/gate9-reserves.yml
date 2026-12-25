@@ -1,0 +1,154 @@
+# G9-8: Gate 9 reserve runs (docs/gates/gate-9.md sections 6, 7). Runner and job list: scripts/g9/res_run.py (`matrix`).
+#   smoke : rts_gmlc_x_lcstor_1z_res at X(16, 4) S1/O2 and its off twin; rts_gmlc_res full year S1/O2 and rts_gmlc off.
+#   all   : C9-1 (px, px_cp: off, S1, S3), C9-2 (rts_gmlc: off, S1, S3 as R0 and C12), C9-3 / F7-R-2 (x, x_lcstor,
+#           x_lcstor_1z: X(16, 4) + FY(16), X0 apart; O8 on the lcstor cases; penalties x0.5 / x2), C9-4 (x_my, x_my_prm).
+#           Not here, no case or code yet: S3 + online_proxy; VRE-eligible sensitivity; `_x` alternate year (with its
+#           ts.shoulder k / hours / N = 20 grid); the Q20i +-1 MW re-solves. Evidence runs of `all` wait for G9-2-fix1.
+#           OPEN: X-family S1 / S3 X0 and FY (storage.inter_period = all) stop at load with DataError F9-0-5 (linked
+#           batteries eligible for reserves); needs a ruling before the `all` run is evidence.
+#   judge : placeholder until G9-9 writes the judge script (always fails).
+# Trigger: a push to gate-9 that touches reports/gate9-data/reserves/trigger.txt (workflow_dispatch works once this file is on
+# `main`). trigger.txt line 1: `smoke` | `all` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
+name: gate9-reserves
+
+on:
+  workflow_dispatch:
+    inputs:
+      part: { description: "smoke | all | judge", default: "smoke" }
+      judge_runs: { description: "judge: comma-separated run ids with g9-res-* artifacts", default: "" }
+  push:
+    branches: [gate-9]
+    paths: ["reports/gate9-data/reserves/trigger.txt"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      part: ${{ steps.p.outputs.part }}
+      runs: ${{ steps.p.outputs.runs }}
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - id: p
+        env:
+          IN_PART: ${{ inputs.part }}
+          IN_RUNS: ${{ inputs.judge_runs }}
+        run: |
+          read -r part runs < reports/gate9-data/reserves/trigger.txt || true
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then part="$IN_PART"; runs="$IN_RUNS"; fi
+          matrix='[]'
+          case "$part" in
+            smoke|all) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
+            judge) ;;
+            *) echo "bad part '$part'"; exit 1 ;;
+          esac
+          case "$runs" in ''|*[!0-9,]*) echo "bad run ids '$runs'"; exit 1;; esac
+          echo "part=$part" >> "$GITHUB_OUTPUT"; echo "runs=$runs" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"; echo "$part $runs"
+
+  run:
+    name: ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.part != 'judge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      CASE: ${{ matrix.case }}
+      SET: ${{ matrix.set }}
+      CURVE: ${{ matrix.curve }}
+      MODE: ${{ matrix.mode }}
+      LIMIT: ${{ matrix.limit_s }}
+      ARGS: ${{ matrix.args }}
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: Solve
+        shell: bash        # -o pipefail: a failed run fails the job, not hidden by tee
+        run: |
+          free -g; nproc
+          o="$RUNNER_TEMP/out/$MODE"
+          python scripts/g9/res_run.py run "$CASE" "$SET" "$CURVE" --mode "$MODE" --out "$o" --time-limit "$LIMIT" $ARGS \
+            | tee -a "$GITHUB_STEP_SUMMARY" || { tail -n 80 "$o/run.log"; exit 1; }
+      - name: FY (builds of the run above fixed, full chronology)
+        if: matrix.fy
+        shell: bash
+        run: |
+          o="$RUNNER_TEMP/out"
+          python scripts/g9/res_run.py run "$CASE" "$SET" "$CURVE" --fixed-fleet "$o/$MODE" --out "$o/fy" --time-limit "$LIMIT" $ARGS \
+            | tee -a "$GITHUB_STEP_SUMMARY" || { tail -n 80 "$o/fy/run.log"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g9-res-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: error
+          retention-days: 30
+
+  collect:
+    needs: [plan, run]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.part != 'judge' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: One table over the run artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ needs.plan.outputs.part }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/a" "$RUNNER_TEMP/collect"
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/a" -p "g9-res-*"
+          python scripts/g9/res_run.py table "$RUNNER_TEMP/a" --part "$PART" | tee "$RUNNER_TEMP/collect/table.md"
+          cat "$RUNNER_TEMP/collect/table.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: g9-res-collect
+          path: ${{ runner.temp }}/collect
+          retention-days: 90
+
+  # PLACEHOLDER (G9-9): replace the last step by the judge script, which reads $RUNNER_TEMP/a/<run id>/g9-res-*.
+  judge:
+    needs: plan
+    if: needs.plan.outputs.part == 'judge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: gate-9            # the judge is read-only; a judge-only run picks up a fixed script
+      - name: Download the runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_RUNS: ${{ needs.plan.outputs.runs }}
+        run: |
+          for r in ${SRC_RUNS//,/ }; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/a/$r" -p "g9-res-*"
+          done
+      - name: Judge not written yet
+        run: |
+          echo "no judge script yet (G9-9)"; exit 1
