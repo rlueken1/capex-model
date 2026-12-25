@@ -120,6 +120,7 @@ def scipy_status(res: spo.OptimizeResult) -> SolveStatus:
 _PRESOLVE_PASS = re.compile(r"^\d+ rows, \d+ cols, \d+ nonzeros (\d+)s$", re.M)
 _IPM_ITERATION = re.compile(r"^\s+\d+\*?(?:\s+\S+){5}\s+([\d.]+)$", re.M)
 _IPX_RUNTIME = re.compile(r"^\s+Runtime:\s+([\d.]+)s$", re.M)
+_HIPO_BANNER = "Running HiPO"
 
 
 def presolve_seconds(log: str) -> float | None:
@@ -130,8 +131,12 @@ def presolve_seconds(log: str) -> float | None:
 
 
 def crossover_seconds(log: str) -> float | None:
-    """IPX runtime minus the time of its last interior-point iteration; None when the log shows no crossover."""
+    """IPX runtime minus the time of its last interior-point iteration; None when the log shows no crossover, and None
+    under HiPO (`solver: hipo`): there IPX runs the crossover only, its interior-point iterations are HiPO's and are timed
+    on HiPO's own clock, so the log holds no IPX iteration time to subtract."""
     ipm, found, rest = log.partition("Running crossover")
+    if _HIPO_BANNER in ipm:
+        return None
     runtime, iterations = _IPX_RUNTIME.search(rest), _IPM_ITERATION.findall(ipm)
     return round(float(runtime[1]) - float(iterations[-1]), 3) if found and runtime and iterations else None
 
