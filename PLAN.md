@@ -1,7 +1,7 @@
 # PLAN
 
-STATUS: IN_PROGRESS
-CURRENT GATE: 9 (reserves + shortage pricing) — criteria draft G9-0 next; branch `gate-9` (from `gate-8`)
+STATUS: AWAITING_OWNER_REVIEW
+CURRENT GATE: 9 (reserves + shortage pricing) — criteria draft `docs/gates/gate-9.md` awaiting owner approval (15 questions); branch `gate-9` (from `gate-8`)
 GATE 8: approved by owner 2026-12-25 as "pass with findings" (DECISIONS 145, yes to all 14); merged into `main` 2026-12-25 on owner instruction (live session)
 GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
@@ -104,6 +104,24 @@ every feature has a switch, ablation identity test and complexity-ledger row. Cr
 - [x] G8-11-fix4 Verifier [Sonnet], tests only: `test_g8_11_fix4_gaps.py` — `per_year` first-year-fleet mutant caught by `my.ts_year`; fail sides of g1(iv)/g2/g3 (health `fail`, nonzero exit); storage-chain stranded rent closed form. 20 pass. §7.0.16 item 4 wording corrected (`valid` is the fingerprint flag). Done 2026-12-25 owner-live.
 - [x] G8-12 PM [Fable] + markets and consulting reviewers [Opus] + rigor audit [Sonnet], branch `gate-8`: `reports/gate-8-review.md` (pass with findings; 14 yes/no decisions), `reports/gate-8-evidence.md` assembled A–G → **AWAITING_OWNER_REVIEW**. Done 2026-12-25 owner-live (DECISIONS 141). Conditions for the merge: CI green on head; burst session ticks G8-8, G8-4f, G8-10b.
 
+## Gate 9 work items — branch `gate-9` (from `gate-8`, 2026-12-25, DECISIONS 145)
+Scope: PLAN gate table row 9 (reserves + ORDC-style shortage pricing on RTS-GMLC; ledger) plus the Gate 8 carries (F7-R-2 / Q20, DECISIONS
+101(3) restrictions, M8-7 price ranges) and the approved follow-ups DECISIONS 145 (10)–(14). Items G9-1… are listed in gate-9.md and enter
+this list when the owner approves the criteria.
+- [x] G9-0 Formulation lead [Opus], branch `gate-9`: `docs/gates/gate-9.md` drafted (products: 10-min spin per area, then + regulation-up
+  + flex-up; two-step ORDC as bounded slack, deepest step unbounded; toys T9*; 15 owner questions, all recommended yes) →
+  STATUS: AWAITING_OWNER_REVIEW (criteria approval). Done 2026-12-25 owner-live (DECISIONS 146).
+- [x] G9-F13 Data lead [Sonnet]: `rts_gmlc_x_my_shift2` (+`_shift2_1z`): net-load peak moves to winter from 2030 (inside the reported years);
+  PRM cases labelled "mixed-vintage ELCC/IRM" (DECISIONS 145 (12), (13)). Done 2026-12-25; fast tier 2232 passed.
+- [x] G9-F14 Verifier [Sonnet]: `scripts/g8/setter_shares.py` + test + `gate8-setters.yml` (dispatch-only; price-setter share by technology
+  for multi-year runs, DECISIONS 145 (14)). Done 2026-12-25. **Not yet run**: a dispatch-only workflow must be on `main` first (next merge), then
+  dispatch with `judge_run=51685381910` (artifacts expire 2027-01-23).
+- [ ] G9-F10 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (non-feature output change, DECISIONS 145 (10)): rename stranded
+  value to "unrecovered cost of new builds" in outputs, always with its non-unique share and net position; spec wording first.
+- [ ] G9-F11 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (DECISIONS 145 (11)): under `shared` with `load_hourly_by_year`,
+  write `ts_fit` per year (warn only); full-chronology adequacy check of final builds as a documented study step.
+- [ ] G9-F13b Verifier [Sonnet], Actions: C8-2-style runs on `rts_gmlc_x_my_shift2` (shared vs per_year vs X0^my by decomposition); report.
+
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
 no changes to `src/capex/`, no gate branch edits except ticking these boxes and the session log.
@@ -120,6 +138,9 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-25 G9-0 done (owner-live): `docs/gates/gate-9.md` drafted → STATUS: AWAITING_OWNER_REVIEW.** Owner answers its 15 questions (all
+recommended yes). While waiting: G9-F10, G9-F11, G9-F13b (approved follow-ups) may run; they add no Gate 9 feature.
 
 **2026-12-25 Gate 8 approved (owner live, DECISIONS 145, "pass" = yes to all 14 of gate-8-review.md §5):** `gate-8` merged into `main`;
 branch `gate-9` opened from `gate-8`. **Next gate item: G9-0** (Gate 9 criteria draft → AWAITING_OWNER_REVIEW). Approved follow-ups

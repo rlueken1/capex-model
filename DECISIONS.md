@@ -1280,3 +1280,12 @@
     with its non-unique share; (11) per-year `ts_fit` under `shared` (warn only) and a full-chronology adequacy check in client studies
     with a changing shape; (12) label PRM cases "mixed-vintage ELCC/IRM", one delivery year per row by Gate 16; (13) a shift case whose
     net-load peak moves inside the reported years; (14) price-setter share-by-technology table for multi-year runs in the gate workflow.
+
+146. **G9-0 Gate 9 criteria draft (formulation lead Opus, 2026-12-25, owner live; `docs/gates/gate-9.md`).** Proposed: reserves as linear
+    co-optimized products — S1 = 10-minute spin per area, then S3 = S1 + regulation-up + flex-up, no down products; shortage pricing as a
+    two-step ORDC of bounded slack (assumed test values $300 on a 10 % extension, $850 on the requirement; deepest step unbounded so the
+    reserve price is defined when load is shed; 8-step curve as a sensitivity); default off; a one-row `online_proxy` sub-switch until
+    Gate 11; PV/wind/CSP ineligible, candidate batteries eligible with 1 h of stored energy per reserve MW; Q20 judged as a range; a rule
+    for lifting DECISIONS 101(3). Open: the vendored PLEXOS reference has no reserve results; PJM ORDC values are recalled, not sourced;
+    F7-R-2 may still fail (steps narrow price kinks, they do not remove them). 15 owner questions → STATUS: AWAITING_OWNER_REVIEW.
+    Same session: follow-ups 12, 13 (`rts_gmlc_x_my_shift2`; PRM labels) and 14 (price-setter share script and dispatch-only workflow).

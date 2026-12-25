@@ -827,3 +827,5 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-25 03:16 UTC (owner live reply "pass") Gate 8 approved as pass with findings (DECISIONS 145, yes to all 14). Stale burst claims G8-8 part B, G8-4f, G8-10b closed
   from their committed work (DECISIONS 142–144). Fast tier 2220 passed / 0 failed on `0fa2ab5`. Merge to main follows once CI is green on the head.
 - 2026-12-25 03:31 UTC (owner live) CI green on `2fcd2c5`; `gate-8` merged into `main` on the owner's "pass" (DECISIONS 145(9)); `gate-9` opened from `gate-8`.
+- 2026-12-25 03:17–03:35 UTC (owner live) on `gate-9`: G9-0 formulation lead subagent (Opus) drafted `docs/gates/gate-9.md` (15 owner questions; DECISIONS 146) → **STATUS: AWAITING_OWNER_REVIEW**;
+  data lead (Sonnet) `rts_gmlc_x_my_shift2` + PRM labels (fast tier 2232 passed); verifier (Sonnet) price-setter share script + dispatch-only workflow (not yet run: needs `main`). Owner: approve Gate 9 criteria.
