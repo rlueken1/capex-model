@@ -1225,3 +1225,13 @@
     G8-11-fix1 with F-0.9 amendment 2 (wording A-8, B-3, B-7, B-8, C-2, C-3) and the verifier's tests for gaps A-9, B-1, B-2, C-6.
     (2) Review notes for G8-12: B-5 (`shared` `ts.fit` judges `load.csv` only; 2040 net-load peak missed by 5.1 % on `_shift_1z` while the
     check reports 0), A-10 (quote stranded value with its non-unique share), C-4 (superseded F-0.8 `perpetuity` rows in Gate 7 reports).
+
+139. **G8-11-fix1 F-0.9 amendment 2 (builder: Fable main session + two Sonnet builders; verifier Sonnet, tests from the spec; 2026-12-25, owner live).**
+    §7.0.16, outputs/audit/wording only — no LP, schema-string or version change; `perfect` runs unchanged. (1) A window with a UCAP deficit
+    above 1e-6 MW stops the chain (was 1e-3 MW; deficits in between raised `SolverError`). (2) Top-level `periods_meta.json` and `stage_s` of
+    a chain cover all years / sum the windows. (3) New chain health row `my.regret_runs` (failing audits of the PF and evaluation LPs now make
+    the chain invalid); two verifier tests that pin the chain row set were updated by the verifier. (4) Storage stranded value netted over
+    power and energy. (5) Worst-row ranking fail > warn > skipped > pass. (6) Undiscounted regret blank under `perpetuity`. (7) `load.csv`
+    validated before the solve under `per_year` + hourly table; `ts.shoulder_short` names the shortest year. Tests: `test_g8_11_fix1.py` 18
+    pass (14 failed pre-fix); fast tier 2179 passed, 0 failed. Left for G8-11-fix2: C8-1 judge reads `windows/pf`/`windows/eval` health and
+    re-judges the artifacts; regression tests for the trace's test gaps. No evidence number moves.

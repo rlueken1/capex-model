@@ -810,3 +810,8 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   `reports/gate-8-spec-trace.md` — 152 clauses, 126 MATCH, 8 MISMATCH, 14 GAP; LP matches F-0.9; no evidence number moves (DECISIONS 138).
   Tests: g8_3 + g8_4f 156 pass, g8_5 + g8_7 60 pass (no code change). New item G8-11-fix1 before G8-12. Prep CI red: `prep` lacks the gate-branch
   golden-compare fix (DECISIONS 88), float last-digit noise in `test_g4_pjm5_golden`; not changed (sync `prep` from the gate branch is a coordinator/owner call).
+- 2026-12-25 01:27–01:50 UTC (owner live) G8-11-fix1 builder (Fable main + 2 Sonnet builder subagents) + verifier subagent (Sonnet, from the spec) on `gate-8`:
+  F-0.9 amendment 2 §7.0.16 (stop threshold, chain top-level files, `my.regret_runs`, storage stranded netting, ranking, perpetuity undiscounted
+  blank, `load.csv` validation, `ts.shoulder_short`); DECISIONS 139. Verifier tests 18 pass (14 failed pre-fix); fast tier 2179 passed / 0 failed /
+  29 xfailed. New item G8-11-fix2 (judge reads pf/eval health; gap regression tests). Owner: nothing blocking.
+  (Correction: the G8-11 line above ran 01:13–01:26 UTC.)
