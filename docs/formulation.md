@@ -1,9 +1,13 @@
 # Formulation spec — capex-model
 
-Version: **F-0.9** (Gate 8, G8-2, 2026-12-24, DECISIONS 121–122; F-0.8 was G7-2, 2026-12-24, DECISIONS 104; F-0.7 was G6-1, 2026-12-12, DECISIONS 95; F-0.6 was G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
+Version: **F-0.10** (Gate 9, G9-3, 2026-12-25, DECISIONS 146, 148, 149; the code constant stays `F-0.9` until the build item G9-5; F-0.9 was Gate 8, G8-2, 2026-12-24, DECISIONS 121–122; F-0.8 was G7-2, 2026-12-24, DECISIONS 104; F-0.7 was G6-1, 2026-12-12, DECISIONS 95; F-0.6 was G5b-1, 2026-12-01, DECISIONS 81; F-0.5 was G5-1, DECISIONS 64; F-0.4 was G4-1, DECISIONS
 56–57; F-0.3 was G3-1, DECISIONS 48; F-0.2 was the Gate 0 patch W3, 2026-11-22; F-0.1 was W1).
 Status: F-0.5 + amendment 1 accepted at the Gate 5 sign-off (DECISIONS 80); the F-0.6 additions are judged at the Gate 5b
 review (criteria `docs/gates/gate-5b.md`, approved DECISIONS 79).
+F-0.10 changes (gate-9.md §2–§4, approved DECISIONS 148; findings F9-0-1..7 and F9-3-1..10): one new block, default off, no integer variable.
+**§7.3 `reserves.*`**: upward reserve products sharing headroom with energy, cumulative ramp and storage-energy rows, a stepped demand curve (ORDC) with an
+unbounded deepest step, sub-switch `reserves.online_proxy`; §4 class `RESERVE_ORDC` and a reserve price-setter report; mutations M36–M42; toys T9a–j. Also §4.1 price ranges (M8-7).
+An F-0.10 case with `reserves.enabled` off or absent has the LP and every canonical output of the same case declared F-0.9; an F-0.9 case stays F-0.9 (A10).
 F-0.9 changes (gate-8.md §2–§4, approved DECISIONS 122; spec findings F8-0-1..F8-0-5 resolved here): **three blocks inside `my.*`,
 all default off; no integer or binary variable in any window (DECISIONS 77).** (1) §7.0.11 **foresight** `my.foresight` ∈
 {`perfect`, `myopic`, `rolling`} with `my.foresight_window` and `my.regret`: a loop of Gate 7 LPs over year windows, truncated at the
@@ -140,13 +144,13 @@ Contents
 1. Conventions
 2. Gate 1 toy model (full spec)
 3. Dual interpretations and verifier checks (§3.1 build certificates, build ranges, linearity — F-0.6)
-4. Price-setter algorithm
+4. Price-setter algorithm (§4.1 price ranges — F-0.10)
 5. Dollar-year, real terms, single annualization function
 6. Scaling plan and numerical conditioning check
-7. Gate 5–16 extensions (§7.0–§7.2, §7.4a, §7.9 full spec; §7.0.11–§7.0.12 foresight and per-year periods — F-0.9; §7.0.15 F-0.9 amendment 1)
+7. Gate 5–16 extensions (§7.0–§7.3, §7.4a, §7.9 full spec; §7.3 reserves — F-0.10; §7.0.11–§7.0.12 foresight and per-year periods — F-0.9; §7.0.15 F-0.9 amendment 1)
 8. Audit hooks
 9. Known accuracy risks / open questions
-10. Known-answer toy cases (T1–T4; T5b expansion toys and rule S — F-0.6; T7 — F-0.8; T8 — F-0.9)
+10. Known-answer toy cases (T1–T4; T5b expansion toys and rule S — F-0.6; T7 — F-0.8; T8 — F-0.9; T9 — F-0.10)
 
 ---
 
@@ -242,6 +246,20 @@ Gate 3/4 code is refactored into this shape only if A10 stays green; it is not r
 | A8 | no hourly class; §4 per window-year, `UNEXPLAINED` = 0 in every year of every window | no hourly class; classes unchanged | no hourly class |
 | A9 | hook 18; `foresight_chain.csv`, `regret.csv`, `unrecovered.csv`, `windows/`; M30–M32 | hook 18; `periods_by_year.csv`, `year` key on the hook-13 files; M33, M34 | M35 |
 | A10 | `perfect` = F-0.8 LP and outputs (T7a carry); `rolling` with $k\ge N$ = one window, LP byte-identical (T8c) | `shared` without the table = F-0.8; `per_year` on identical year data = `shared` LP byte-identical (T8e) | `truncate` = F-0.8; an F-0.8 case under `perpetuity` keeps the F-0.8 coefficients |
+
+**Gate 9 block against the contract** (F-0.10; the G9-16 spec trace checks code against this list):
+| Item | `reserves.enabled` (§7.3) | `reserves.online_proxy` (§7.3.13) |
+|---|---|---|
+| A1 | default `off`; F-0.10 input; selectors `reserves.products`, `reserves.curve` (data choice) | default `off`; valid only with `reserves.enabled: on` |
+| A2 | `reserve_products`, `reserve_areas`, `reserve_requirements` (+`_meta`), `reserve_eligibility`, `ordc_curve` | `reserve_eligibility.min_load_frac` |
+| A3 | `res_q`, `res_short` | none |
+| A4 | `res_req`, `res_ramp`, `res_st_head`, `res_st_soc` ($W=\omega_yw_p$); **declared replacement:** `res_head` for `gen_max` of eligible thermal/VRE | `res_online` |
+| A5 | $Z^{res}$, component `reserve_shortage` | none |
+| A6 | §7.3.7 ($\lambda$, $\lambda^{eff}$, $\mu$, $\rho^{rr}$, $\mu^h$, $\psi$) | $\nu$ |
+| A7 | `reserves.*` checks (§7.3.10) | `reserves.online` |
+| A8 | hourly class `RESERVE_ORDC`; report `reserve_price_setter` | reserve class `ONLINE` |
+| A9 | hook 19; four tables; M36–M42 | in the same tables; T9f |
+| A10 | T9j (a) identity, (b) inert | off = `reserves.enabled` alone |
 
 ---
 
@@ -439,6 +457,7 @@ Stationarity relations used by tests and by §4 (from $s_j = c_j - \sum_i a_{ij}
 - Linked storage (F-0.5, §7.2): `st_soc` is non-cyclic, `st_emax` is replaced by `st_link_hi`; the rows `st_imax/imin`,
   `st_link`, `st_link_hi/lo` and their stationarity are in the §7.2 dual table. Checks 5–6 then take $R^E_r=\sum_j\rho^E_{r,j}$.
 
+- Reserves (F-0.10, §7.3): `res_head` replaces `gen_max` for eligible resources; new rows, stationarity and the rent definitions $R$, $R^P$ are in §7.3.7.
 **Verifier checks (Gate 1 health checks; tolerances in `docs/gates/gate-1.md`):**
 1. `bal` residual $|\text{LHS}-D|$, measured in **unscaled MW**, every $(z,p,t)$: threshold set by the case's audit
    profile (below): `exact` $\le 10^{-6}$ MW (Gate 1 toy and random cases, every test system); `standard` the §6.2
@@ -497,7 +516,7 @@ certificates recompute **both sides from case data** (the principle of check 8):
 `resources.csv`/`finance.csv` (or `cfix_override`) with the audit's **own** annuity code — the §5.2 formulas re-coded in
 `capex.audit.build_cert`, which never imports `capex.econ` — and the rent side from unscaled duals times availability
 $A_{r,p,t}$ read from the case's period tables (after `ts` aggregation and rescale, §7.1.6), never from matrix
-coefficients. Emitted for every case declaring `formulation_version: F-0.6`; absent for earlier versions (A10).
+coefficients. With `reserves.enabled: on` the rents, C5 and C6 take the §7.3.7 forms (reserve revenue, ramp rent, ORDC step rent). Emitted for every case declaring `formulation_version: F-0.6`; absent for earlier versions (A10).
 
 **Columns judged.** Every candidate column: $x_r$ ($r\in\mathcal R^{TH}\cup\mathcal R^{VRE}$, unit \$/MW-yr), and for
 candidate storage $x^P_r$ (\$/MW-yr) and $x^E_r$ (\$/MWh-yr) separately, or — when $\underline\delta_r=\overline\delta_r=\delta$
@@ -717,10 +736,21 @@ order, total blackout written `VOLL:BLACKOUT`. `flags`: `UNEXPLAINED`, then `DEG
 `IMPORT`, `CONGESTED`, `LINK_INCONSISTENT`. `island_id` (integer): `transport` — 0-based label of the hour's price island
 (connected-component label, per hour); `dcpf` — $k$ of electrical island `i`$k$ (§7.4a.2).
 
-Later classes (inserted before `CAPACITY_RENT`, by gate): `RESERVE_ORDC` (G9: price includes
-reserve shadow price via headroom coupling), `LOSS_HURDLE` (G10: island test becomes
+**Reserves on (F-0.10):** §7.3.9 adds the class `RESERVE_ORDC` between `TIE_AT_BOUND` and `CAPACITY_RENT`, reads "at cap" and "with room" with priced
+awards, and widens the `CAPACITY_RENT` interval by the reserve value of a freed MW. Off: this section unchanged.
+
+Later classes (inserted before `CAPACITY_RENT`, by gate): `LOSS_HURDLE` (G10: island test becomes
 $\pi_e = \pi_o(1+\lambda_l)+h_l$), `UC_COMMIT` / `RAMP` (G11: unit with interior commitment, or
 binding ramp row whose dual explains $\pi - MC$), `POLICY` (G12: $MC$ includes REC/CO$_2$ terms).
+
+### 4.1 Price ranges in non-unique hours (F-0.10; carry M8-7, gate-9.md §7; reporting only)
+Hours whose price is not unique carry an interval in `price_setter` (`price_lo` < `price_hi`), and the solver returns one point of it. Every run therefore
+reports, next to each mean price, the annual mean at three points, per zone (and model year):
+$$\bar\pi^{x}_z=\frac{\sum_pw_p\sum_t\pi^x_{z,p,t}}{\sum_pw_p\,\lvert\mathcal T\rvert},\quad x\in\{lo,\,solver,\,hi\},\qquad \pi^{lo},\pi^{hi}=\text{the interval ends where }\texttt{price\_lo}<\texttt{price\_hi},\ \text{else }\pi .$$
+- Written to `run.json` key `price_range` (non-canonical, so A10 holds): per zone (year) `mean_lo`, `mean_solver`, `mean_hi`, `hours_nonunique` (weighted h/yr); with reserves on the
+  same for each (product, area) from `reserve_price_setter`. An infinite end is written as `null` and counted. The summary prints the three numbers beside every mean price.
+- ⚠ The ends are hour-by-hour bounds taken together. They need not be one dual solution: with an interior build the annual rent fixes the **sum** over its kink hours. Read the range as an outer bound.
+- Test: on the GenX plain example the ME range contains both 31.40 and 34.21 \$/MWh. If its non-unique hour has no interval in `price_setter`, that is a finding, not a reason to widen the rule.
 
 ---
 
@@ -831,7 +861,7 @@ and only warns; rule (c) still forbids it, and the builder must not rely on this
 
 ---
 
-## 7. Gate 5–16 extensions (§7.0–§7.2, §7.4a and §7.9 full spec; the rest sketch)
+## 7. Gate 5–16 extensions (§7.0–§7.3, §7.4a and §7.9 full spec; the rest sketch)
 
 Each sketch item: equations at sketch level, ablation switch (config key), accuracy risk (⚠). Gate numbers are those of
 DECISIONS 43 (renumbered at F-0.5; the sketches were written under the old numbers 7–14).
@@ -915,6 +945,7 @@ $$\min Z=\sum_{r,v}c_{r,v}\,x_{r,v}+\sum_k\omega_k\big(Z^{var}_{y_k}+Z^{use}_{y_
   $a_{r,v}=\text{ANN}(I_{r,v})$ by the single annualization function (§5.2) with the vintage's overnight cost; $FOM_{r,v}$ is the vintage's
   FOM, constant over its life (F7-2-4). With a `cfix_override` for $(r,v)$: $a_{r,v}$ = the override, paid for $n_r$ years, and the
   FOM term is 0 (as in §5.2, the override is the whole annual fixed cost). Deflator factors apply as §5.1.
+- With `reserves.enabled: on` (F-0.10) $Z^{res}_{y_k}$ joins the operating terms $Z^{var}_{y_k}+Z^{use}_{y_k}$ here and in every §7.0.11 total (§7.3.6).
 - Hourly coefficients: $(\omega_k w_p)\cdot MC_{r,y_k,p,t}$, $(\omega_k w_p)\cdot VOM_r$, $(\omega_k w_p)\cdot\text{VOLL}$ (the product $\omega_kw_p$ is
   formed first). $Z^0_{y}=\sum_rFOM_rK^0_{r,y}+\sum_{ST}(FOM^P_rP^0_{r,y}+FOM^E_rE^0_{r,y})$ (existing units' resources.csv FOM).
 - `truncate` (default): annuities after $T^{end}$ are not counted (implicit salvage; design O5).
@@ -1775,15 +1806,288 @@ new `storage_link.csv` (`resource_id, block_j, soc_start_mwh` $B$, `link_value_u
 `link_residual_mwh`) and the chronological SOC `soc_chron.csv` (`resource_id, block_j, t, soc_mwh` $e^{chr}$); both only
 when $\mathcal R^{LD}\neq\emptyset$.
 
-### 7.3 Reserves and ORDC shortage pricing (Gate 9) — switches `reserves.enabled`, `reserves.ordc`
-Products $k$ (e.g. synchronized, primary/10-min, 30-min), nested $\mathcal K_k$ (higher quality counts toward lower).
-Variables $q_{r,k,p,t}\ge0$, shortfall $\delta_{k,s,p,t}\in[0,\Delta_{k,s}]$ on ORDC steps $s$ with penalty $P_{k,s}$.
-- `res_head[r,p,t]`: $g + \sum_k q_{r,k} \le A K$ (storage: $d - c + \sum_k q \le P$, and SOC sufficiency $\sum_k q\,\tau_k/\eta^d \le e$).
-- `res_ramp[r,k,p,t]`: $q_{r,k} \le RR_r\,\tau_k\,K_r$ (ramp rate × deployment time).
-- `res_req[k,a,p,t]` (reserve area $a$): $\sum_{k'\succeq k}\sum_{r\in a} q_{r,k'} + \sum_s \delta_{k,s} \ge \sum_s \Delta_{k,s}$; cost $w_p\sum_s P_{k,s}\delta_{k,s}$.
-Dual of `res_req` / $w_p$ = reserve clearing price; energy price picks up reserve opportunity cost
-through `res_head`. Price-setter class `RESERVE_ORDC`. PJM ORDC parameters by data lead (post-2022 design).
-⚠ Shortage hours are few but dominate scarcity revenue for storage; resolves `CAPACITY_RENT/DEGENERATE` pricing.
+### 7.3 Operating reserves and shortage pricing (Gate 9; full spec F-0.10, gate-9.md §2–§3, DECISIONS 146, 148, 149) — `reserves.*`
+Reserve awards share capacity with energy, and a stepped demand curve (operating reserve demand curve, ORDC) prices their shortage
+(co-optimised scarcity pricing: Hogan 2013). Upward products only; every variable is continuous (DECISIONS 77). Off ⇒ the F-0.9 LP
+exactly (A10). Works with `my.mode` `single` and `multi`, every `my.foresight` and `my.ts` value, every `ts.mode`, and `ra.prm`.
+The index $y$ is written only where it matters; under `single` drop it and set $\omega=1$.
+**Not in this gate:** commitment-dependent capability (§7.5, Gate 11), downward products, reserve offers above zero, deployment energy,
+sharing or deliverability between areas (Gate 10), linked storage as provider (F9-0-5), `tx.model = dcpf` (F9-3-7), PJM parameters.
+
+#### 7.3.1 Switches and loader rules
+| Key | Values (default) | Rule |
+|---|---|---|
+| `reserves.enabled` | `off` \| `on` (`off`) | parent switch; F-0.10 input. YAML booleans are read as `on`/`off` (as `my.regret`, §7.0.15 item 7); committed cases write the quoted string |
+| `reserves.online_proxy` | `off` \| `on` (`off`) | §7.3.13; the key is a `DataError` unless `reserves.enabled: on` (sub-switch rule, A1). Until its build item lands the code rejects the key as not implemented |
+| `reserves.products` | list of `product_id` (absent = every row of `reserve_products`) | selects the product set (S1 = `[spin_up]`, S3 = all three) from one set of tables. Rows of other products are ignored in every table. Empty list or unknown id: `DataError`. Valid only with the parent on |
+| `reserves.curve` | a `curve_id` of `ordc_curve` (absent = the only one in the file) | selects O2 or O8. Required when the file holds more than one `curve_id`. Valid only with the parent on |
+- `reserves.products` and `reserves.curve` select data and add no model behaviour (F9-3-11); they enter the fingerprint as written.
+- Any `reserves.*` key needs case `formulation_version: F-0.10` (`DataError` naming the key otherwise, also for an explicit `off`).
+  Versions are ordered by their integer part after the dot (F-0.10 comes after F-0.9); code tests membership in a list, never a string
+  comparison ("F-0.10" < "F-0.9" as text). F-0.10 is a superset of F-0.9: every earlier key and table is accepted unchanged.
+- **There is no `reserves.ordc` key** (the earlier sketch had one): a hard requirement can make the LP infeasible, and equals one step
+  with a high penalty. The curve is data and always present when reserves are on.
+- A2: on ⇒ `reserve_products`, `reserve_areas`, `reserve_requirements`, `reserve_requirements_meta`, `reserve_eligibility` and `ordc_curve`
+  are required (data-schema §3.9). Off ⇒ none is read, validated or hashed,
+  even when listed in `case.yaml`; `run.json` (non-canonical) names those ignored.
+- `DataError` at load (each names the row): a required table or key row missing (requirements: every source period and hour; eligibility: every
+  resource × selected product, eligible or not); a product with `direction` other than `up`; unknown product, zone or `resource_id`; two areas of one
+  product sharing a zone; `nests_into` cyclic; a nested area that straddles (item "areas" of §7.3.2); steps not numbered $1..S$; penalties
+  not strictly increasing with depth (**F9-0-6**: the LP would fill the cheap step first whatever the order); a negative width; `unbounded` not 1 on step $S$ and 0 elsewhere; the VOLL
+  order rule (**F9-0-7**, below); an eligible resource without `ramp_frac_min` $>0$, or with different values over products; an
+  eligible storage resource that is linked under the case's `storage.inter_period` (**F9-0-5**: the energy row would need the
+  chronological minimum SOC); `tx.model: dcpf`.
+- **VOLL order rule (F9-0-7), load time:** $\max_{k',a}\sum_kN_{k'k}P_{k,S}<\text{VOLL}-\max_{r,y,p,t}MC_{r,y,p,t}$ (base dollars; the max over thermal
+  resources; the sum over the requirement rows an award of $k'$ in $a$ counts toward). Then no thermal unit keeps reserve while load is shed in
+  its zone. It does **not** order storage (F9-3-1, §7.3.8).
+
+#### 7.3.2 Sets and parameters
+| Symbol | Meaning | Unit | Source (data-schema §3.9) |
+|---|---|---|---|
+| $k\in\mathcal K$ | reserve products, in `reserve_products.csv` row order | – | `product_id` |
+| $\tau_k>0$; $\sigma_k\ge0$ | response time; sustain duration. Two different things (**F9-0-2**): $\tau_k$ limits ramping, $\sigma_k$ the energy storage must hold. ($\sigma_k$ is not the self-discharge $\sigma_r$) | min; h | `response_time_min`; `sustain_h` |
+| $N_{k'k}\in\{0,1\}$ | an award of $k'$ counts toward requirement $k$; $N_{kk}=1$; the loader takes the transitive closure of `nests_into` | – | `nests_into` |
+| $a\in\mathcal A_k$; $\mathcal Z_a$ | requirement areas of $k$; zones of $a$. **Areas:** areas of one product are disjoint; if $N_{k'k}=1$, each area of $k'$ lies inside one area of $k$ or meets none. $a_k(a')$ = the area of $k$ containing $a'$ | – | `reserve_areas.csv` ($\mathcal Z_a$); $\mathcal A_k$ = the areas with a requirement row for $k$ |
+| $\mathcal E$ | eligible pairs $(r,k)$: the eligibility table says yes **and** $z(r)$ is in an area of $k$ (written $a_k(r)$) | – | `reserve_eligibility.csv` |
+| $rr_r$ | ramp rate per MW of capacity | 1/min | `ramp_frac_min` |
+| $R_{k,a,y,p,t}$ | requirement, below | MW | `reserve_requirements.csv` |
+| $s=1..S_{k,a}$ | ORDC step, 1 = shallowest (cheapest), $S$ = deepest | – | `ordc_curve.csv` |
+| $\Delta_{k,a,s,y,p,t}=\alpha_{k,a,s}R_{k,a,y,p,t}$, $\alpha\ge0$ | step width | MW | `width_req_frac` |
+| $\bar R_{k,a,y,p,t}=\sum_s\Delta_{k,a,s,y,p,t}$ | top of the demand curve (requirement plus extension) | MW | derived |
+| $P_{k,a,s}>0$ | penalty, strictly increasing in $s$, deflated to base dollars (§5.1) | \$/MWh | `penalty_usd_mwh`, `dollar_year` |
+
+**Requirement.** $\;R_{k,a,y,p,t}=f_{k,a,p,t}\sum_{z\in\mathcal Z_a}D_{z,y,p,t}+m_{k,a,p,t}$ (`load_frac`, `requirement_mw`)
+- $D$ is the demand **on the RHS of `bal`**: after `ts` rescaling ($s_z$), after $\lambda_{z,y}$ or the hourly table, and with the year's
+  own periods under `my.ts = per_year`. The load-fraction part therefore follows load growth and annual rescaling (F9-0-4; M42).
+  Unserved energy does not lower it.
+- $f$ and $m$ are given on the **source** periods (one row per hour) and sampled as availability is: period $p$ takes the
+  hours of its representative block (`block_map`; under `per_year` the year's map). They are **never rescaled** and are the same in every
+  model year. ⚠ An MW series does not grow with load; use the load fraction where growth matters.
+- $R$, $\bar R$ are MW in one modelled hour and are **not** multiplied by $w_p$ or $\omega_y$; the weights are in the objective only (§6.1 rule a).
+- `ts` features, forced periods and clustering do not read reserve data.
+
+#### 7.3.3 The demand curve (gate-9.md §3)
+Piecewise linear and convex because penalties rise with depth, so it needs no integer. Two test curves, both `assumed`:
+| Curve | Steps ($P$ \$/MWh, width) | Use |
+|---|---|---|
+| **O2** (default) | spin: $s=1$: 300 on $0.10R$; $s=2$: 850 on $1.0R$ ($\bar R=1.1R$). `reg_up`: 900 on $1.0R$. `flex_up`: 250 on $1.0R$ | every judged run |
+| **O8** (sensitivity, spin only) | $s=1..8$, width $0.25R$ each ($\bar R=2R$): 304, 521, 846, 1303, 1908, 2660, 3538, 4503. Rule: VOLL $\times\Pr(\text{loss}>\text{remaining reserve})$ at the midpoint of the step, normal error with mean 0 and standard deviation $R$; step $s$ has midpoint $(2-0.25(s-\tfrac12))R$ | F7-R-2 study |
+The curve is not PJM's. PJM steps and requirements enter at the PJM gates with sources.
+
+#### 7.3.4 Variables (appended after all earlier blocks' columns, A3; scale $k_P$)
+| Label | Symbol | Index | Bounds | Unit |
+|---|---|---|---|---|
+| `res_q` | $q_{r,k,y,p,t}$ award | $(r,k)\in\mathcal E$, every hour | $[0,\infty)$ | MW |
+| `res_short` | $\delta_{k,a,s,y,p,t}$ shortfall on step $s$ | $k$, $a\in\mathcal A_k$, $s$, every hour | $[0,\Delta_{k,a,s,y,p,t}]$ for $s<S$; **$[0,\infty)$ for $s=S$** | MW |
+Order: all `res_q` ($r$ in `resources.csv` order with generators before storage, $k$ in product order, then $y,p,t$), then all `res_short` ($k$, $a$ in table
+order, $s$, $y,p,t$). An award never appears in `bal`: reserves carry no energy.
+**Why the deepest step has no upper bound (F9-0-1).** When load is shed (and no store holds reserve), all awards are 0 and $\sum_s\delta_s=\bar R$. If every step is bounded, the
+row holds with every $\delta_s$ at its bound and its dual can be anything from $P_S$ to VOLL − MC (T9b, last block: a bounded step returned
+9,950 instead of 850). Unbounded, $\delta_S$ is interior, so $\lambda=P_S$. The optimum $Z$ is the same because $q\ge0$ already limits $\delta$.
+
+#### 7.3.5 Rows (hourly, $W=\omega_yw_p$, scale $k_P$; written for every $y,p,t$)
+$K_r$, $P_r$ below are the capacity expressions of §2.2 (candidates: $K^0_r+x_r$ inline, or the year column $K_{r,y}$, $P_{r,y}$ of §7.0.3; the
+capacity term moves to the left side, as in `gen_max`). $\mathcal K_r=\{k:(r,k)\in\mathcal E\}$.
+| Row | Algebra | Written for |
+|---|---|---|
+| `res_req[k,a]` | $\displaystyle\sum_{k'}N_{k'k}\sum_{r:(r,k')\in\mathcal E,\,z(r)\in\mathcal Z_a}q_{r,k'}+\sum_s\delta_{k,a,s}\ \ge\ \bar R_{k,a}$ | every $k$, $a\in\mathcal A_k$, also where $\bar R=0$ |
+| `res_head[r]` | $\displaystyle g_r+\sum_{k\in\mathcal K_r}q_{r,k}-A_{r}K_r\le0$ | thermal and VRE with $\mathcal K_r\ne\emptyset$. **Declared replacement** (A4) of `gen_max[r]`: same row position, new label; `gen_max[r]` is not written |
+| `res_ramp[r,k]` | $\displaystyle\sum_{k'\in\mathcal K_r:\ \tau_{k'}\le\tau_k}q_{r,k'}-rr_r\tau_kK_r\le0$ (storage: $P_r$ for $K_r$) | one row per **distinct** $\tau$ among $\mathcal K_r$, labelled by the first product with it; omitted when it cannot bind: $rr_r\tau_k\ge1$ (thermal, VRE), $rr_r\tau_k\ge2$ (storage) |
+| `res_st_head[r]` | $\displaystyle d_r-c_r+\sum_{k\in\mathcal K_r}q_{r,k}-P_r\le0$ | storage with $\mathcal K_r\ne\emptyset$; `st_pwr` and `st_emax` stay |
+| `res_st_soc[r]` | $\displaystyle\sum_{k\in\mathcal K_r}\frac{\sigma_k}{\eta^d_r}q_{r,k}-e_r\le0$ ($e$ = SOC at the end of the hour) | same storage |
+Row order after all earlier rows: `res_req`, `res_ramp`, `res_st_head`, `res_st_soc` (then `res_online`, §7.3.13).
+- **Cumulative ramp (F9-0-3).** One limit per product would let the same MW/min serve regulation and spin at once. The cumulative form is
+  exact for simultaneous deployment (T9g). The limit uses $K_r$, not $A_rK_r$; `res_head` carries the availability.
+- **Storage swing (F9-3-4).** A charging store can offer up to $P+c\le2P$ (stop charging, then discharge), so its ramp row is redundant
+  only from $rr\tau\ge2$. The energy row is written on the full award even when part of it is a charging stop: conservative.
+- **Sustain (F9-0-2).** With $\sigma_k=1$ h (all products, `assumed`) a store holds 1 h of energy per MW sold, divided by $\eta^d$ (M41).
+- **Size per hour:** columns $|\mathcal E|+\sum_{k,a}S_{k,a}$; rows $\sum_k|\mathcal A_k|$ + ramp rows + $2\times$ eligible storage.
+
+#### 7.3.6 Objective
+$$Z\ \mathrel{+}=\ Z^{res}=\sum_y\omega_y\sum_pw_p\sum_t\sum_{k,a,s}P_{k,a,s}\,\delta_{k,a,s,y,p,t}$$
+Coefficient of `res_short`: $(\omega_yw_p)\cdot P_{k,a,s}$, the product $\omega_yw_p$ formed first (§7.0.5), × $k_C/k_P$. Awards cost 0. Decomposition line (§8.4, A5):
+component `reserve_shortage`, `id` = `<product>@<area>`. Under `multi`, `pv_cost_by_year.csv` gets component `res`; in the foresight accounting
+(§7.0.11 item 4) $Z^{res}_y$ joins $Z^{var}_y+Z^{use}_y$ in $Z^{chain}$, $Z_j$ and the evaluation LP.
+
+#### 7.3.7 Duals, stationarity, rents, certificates
+Raw duals follow §1.3; economic value $=S\,\tilde y/(\omega_yw_p)$ with the sign that makes it $\ge0$.
+| Row / bound | Raw sign | Economic quantity | Conversion | Unit |
+|---|---|---|---|---|
+| `res_req[k,a]` | $\ge0$ | $\lambda_{k,a}$, marginal value of requirement $k$ in $a$ | $S\tilde y/(\omega w)$ | \$/MW per h |
+| (derived) | | **clearing price** of an award of $k'$ in $a'$: $\lambda^{eff}_{k',a'}=\sum_kN_{k'k}\lambda_{k,a_k(a')}$ (a product without an area over $a'$ adds 0) | | \$/MW per h |
+| `res_head[r]` | $\le0$ | $\mu_r$, capacity rent from energy **or** reserve; takes the place of $\rho_{r}$ of `gen_max` in every formula of §3 and §7.0.6 | $-S\tilde y/(\omega w)$ | \$/MWh |
+| `res_ramp[r,k]` | $\le0$ | $\rho^{rr}_{r,\tau_k}$, value of faster ramping | same | \$/MW per h |
+| `res_st_head[r]` | $\le0$ | $\mu^h_r$, power rent from reserve | same | \$/MWh |
+| `res_st_soc[r]` | $\le0$ | $\psi_r$, value of energy held for reserve | same | \$/MWh stored |
+| `res_short` upper bound ($s<S$) | $s\le0$ | step rent $\lambda_{k,a}-P_{k,a,s}$ | $-\tilde s$ as `flow_ub` | \$/MW per h |
+
+**Stationarity** ($\Rightarrow$ holds with equality for a positive variable; the inequality for a variable at 0):
+- $g$: $\pi\le MC_r+\mu_r$ (= if $g>0$).
+- $q_{r,k}$, thermal/VRE: $\lambda^{eff}_k\le\mu_r+\sum_{\tau\ge\tau_k}\rho^{rr}_{r,\tau}$ (= if $q>0$).
+- $q_{r,k}$, storage: $\lambda^{eff}_k\le\mu^h_r+(\sigma_k/\eta^d_r)\psi_r+\sum_{\tau\ge\tau_k}\rho^{rr}_{r,\tau}$ (= if $q>0$).
+- $d$: $\pi\le VOM+v/\eta^d+\rho^P+\mu^h$; $c$: $\pi\ge\eta^cv-\rho^P+\mu^h$ (= if positive), $\rho^P$ the `st_pwr` rent of §3.
+- $e$ (water value): $v_t+\rho^E_t-\psi_t\ge(1-\sigma_r)v_{t^+}$ (= if $e_t>0$): energy held in an hour also earns $\psi_t$ there.
+- $\delta_s$: 0 ⇒ $\lambda\le P_s$; interior ⇒ $\lambda=P_s$; at $\Delta_s$ ($s<S$) ⇒ $\lambda\ge P_s$. Hence **$\lambda_{k,a}\le P_{k,a,S}$ always**.
+
+**Annual rents** (replace the §3 definitions for eligible resources; per year $y$, $\omega$ outside as §7.0.6):
+$$R_r=\sum_pw_p\sum_t\Big(A_r\mu_r+\sum_{\tau}rr_r\tau\,\rho^{rr}_{r,\tau}\Big),\quad R^P_r=\sum_pw_p\sum_t\Big(\rho^P_r+\mu^h_r+\sum_\tau rr_r\tau\,\rho^{rr}_{r,\tau}\Big),\quad R^E_r\text{ unchanged}.$$
+($\psi$ reaches $R^E$ through $v$ and `st_emax`.) Every use of $R$, $R^P$, $R^E$ takes these: §3 checks 5–6, §3.1, §7.0.6 (`cap_acc`: $-S\tilde y^{acc}=\omega_yR_{r,y}$),
+§7.0.11 item 7, §7.9.3. "$g=A\,K$" in the pinning rule of §7.0.15 item 9 reads "`res_head` binding"; storage limits also include `res_st_head`.
+- **Zero profit** of an interior build: $C^{fix}=R$ (storage §3 check 5 with the new $R^P$): annualised cost is recovered from energy rent, reserve rent
+  and shortage rent together. A unit is never paid twice for one MW: $\mu$ prices the shared MW once.
+- **Revenue identity** (check 6, C5): thermal/VRE $\sum w\big[(\pi-MC)g+\sum_k\lambda^{eff}_kq_{r,k}\big]=R_rK_r$; storage
+  $\sum w\big[\pi(d-c)-VOM\,d+\sum_k\lambda^{eff}_kq_{r,k}\big]=R^P_rP_r+R^E_rE_r$ (unlinked storage; the $\psi$ terms cancel).
+- **C2, C3, C9** use the new $R$, $R^P$; C4 and L1 are unchanged. ⚠ With `ra.prm`, $\varepsilon\kappa$ is added as in §7.9.6.
+- **C6 money closure:** what load pays for energy plus the value of the reserve curve equals cost plus rents:
+  $$\sum w\pi D+\sum w\lambda\bar R=Z^{LP}+[\text{existing rents}]+[\text{at-max terms}]+CR+BR+SR,\qquad SR=\sum w\sum_{k,a}\sum_{s<S}\max(0,\lambda_{k,a}-P_{k,a,s})\,\delta_{k,a,s}.$$
+  $Z^{LP}$ contains $Z^{res}$. Two new lines in `build_cert_summary.csv`: `c6_reserve_value` ($\sum w\lambda\bar R$), `c6_ordc_step_rent` ($SR$). Under `multi`
+  every sum carries $\omega_y$ (§7.0.14 item 3).
+- **Strong duality** new RHS terms: $\bar R\cdot y^{req}$, $\Delta_s\cdot s^{short}$ ($s<S$), $A K^0y^{head}$, $rr\tau K^0y^{ramp}$, $P^0y^{st\_head}$ (0 on the RHS where the capacity is a column).
+
+**Two payment totals; do not mix them (F9-3-6).** *Reserve payment* $=\sum w\sum_{k,a}\lambda_{k,a}\sum_{k'}N_{k'k}\sum_rq_{r,k'}$ is what providers receive.
+*Reserve value* $=\sum w\lambda\bar R$ is price times the top of the curve; Q21 uses this one (gate-9.md §6 item 7). They differ by $\sum w\lambda\sum_s\delta_s$.
+
+#### 7.3.8 Interactions
+- **Unserved energy.** Under the VOLL order rule thermal reserve is released before load is shed; then $\pi=$ VOLL and $\lambda=P_S$ (T9b).
+- **⚠ Storage may keep reserve while load is shed (F9-3-1, found here).** The rule compares one hour. A store that discharges 1 MWh saves
+  $\eta^d\,$VOLL once, but the same MWh backs $\eta^d/\sigma_k$ MW of reserve in **every** remaining hour of the shortage. The LP therefore holds the
+  energy when the shortage lasts longer than about $\sigma_k\text{VOLL}/P_S$ hours without cheap recharging: 11.8 h at 850 \$/MWh. Checked with a scratch LP
+  (T9b plus a 15 MW / 15 MWh store, $\eta=0.9$): 5 MW is shed for 16 h while the store holds 13.5 MW of reserve. This is the optimum of the approved
+  formulation, not a defect; it is reported in `reserves.voll_order` and goes to the owner.
+- **`ra.prm`.** `prm[y]` does not change (reserve awards do not reduce UCAP). $\kappa=(C^{fix}-R)/\varepsilon$ with the new $R$: reserve rent lowers the
+  capacity price (T9h: 60,000 → 15,000). ⚠ The split between $\kappa$ and scarcity rent depends on the assumed curve; report both together.
+- **Rep periods.** Hours with $\lambda>0$ are few and sit in forced and shoulder periods with $w_p=1$. ⚠ The main sampling risk; judged by Q21.
+- **Multi-year.** All rows and columns are per year; no reserve row links years or periods (`storage.no_interyear` covers them).
+- **Foresight.** Each window LP has the block for its years. Fixed build columns enter through `cap_acc` only, so `res_head`, `res_ramp` and `res_st_head`
+  need no special case; fixed columns keep cost 0 and have no zero-profit condition. $\lambda_y$ comes from the decision window $j(y)$.
+- **Build ranges** (`audit.build_range`) and the evaluation LP keep the block on.
+
+#### 7.3.9 Price-setter (replaces the §4 class conditions when reserves are on)
+Two reports: `price_setter` for $\pi$ and `reserve_price_setter` for $\lambda$. `UNEXPLAINED` = 0 in **both**, every hour, year and window. With reserves off, or for
+resources and islands without a priced award, the rules below reduce to §4.
+
+**Priced awards (F9-3-2).** Where $\lambda^{eff}_k\le tol_\pi$ an award is free and its size is arbitrary: the solver may fill a unit's whole
+headroom with it, and awards may exceed the requirement (`res_req` is $\ge$). Only $\hat q_r=\sum_{k:\lambda^{eff}_k>tol_\pi}q_{r,k}$ counts as using
+capacity. In every §4 class and in the storage rules, "at cap" means $g+\hat q_r\ge A_rK_r-tol_q$ and "with room" the opposite; for storage "at power
+bound" means $c+d\ge P-tol_q$ **or** $d-c+\hat q\ge P-tol_q$, and "`st_pwr` slack" in `STORAGE_DIS`/`STORAGE_CH` means neither.
+$tol_\pi$ applied to $\lambda$ is $\max(0.01,10^{-5}\lvert\lambda\rvert)$.
+
+**Energy class `RESERVE_ORDC`** (after `TIE_AT_BOUND`, before `CAPACITY_RENT`). *Member:* a resource $r$ of the island and a product $k$ with $q_{r,k}>tol_q$,
+$\lambda^{eff}_k>tol_\pi$, headroom binding, every ramp row with $\tau\ge\tau_k$ slack, and
+| State of $r$ | Price check, within $tol_\pi$ |
+|---|---|
+| thermal/VRE, $g>tol_q$ | $\pi=MC_r+\lambda^{eff}_k$ |
+| storage, $d>tol_q$, `st_pwr` slack | $\pi=VOM_r+v_r/\eta^d_r+\lambda^{eff}_k-(\sigma_k/\eta^d_r)\psi_r$ |
+| storage, $c>tol_q$, `st_pwr` slack | $\pi=\eta^c_rv_r+\lambda^{eff}_k-(\sigma_k/\eta^d_r)\psi_r$ |
+Meaning: one more MW of load makes $r$ generate 1 MW more and hold 1 MW less reserve. The $\psi$ term is part of the check: without it the check fails in
+every hour in which the energy row binds. Setter cost = the right side. The class **also needs every $\lambda$ in $\lambda^{eff}_k$ to be explained** by the procedure
+below. Flag `SHORTAGE` if one of them is `ORDC_STEP`, else `OPP_COST`; column `reserve_steps` lists `<product>@<area>:<s>`.
+
+**Reserve classes**, per $(k,a,y,p,t)$, first match wins:
+| Class | Condition | Check / setter cost |
+|---|---|---|
+| `ZERO` | $\lambda_{k,a}\le tol_\pi$ | 0; no setter |
+| `ORDC_STEP` | some $\delta_s>tol_q$ with $s=S$ or $\delta_s<\Delta_s-tol_q$ | $\lambda=P_s$; `step_s` = $s$ |
+| `OPP_COST`, basis `energy` | provider $r$, $(r,k')\in\mathcal E$, $N_{k'k}=1$, in $a$, $q_{r,k'}>tol_q$, headroom binding, ramp rows $\tau\ge\tau_{k'}$ slack, and $g>tol_q$ (storage: $d$ or $c>tol_q$, `st_pwr` slack, $\psi\le tol_\pi$); $\pi_{z(r)}$ explained | $\lambda^{eff}_{k'}=\pi-MC_r$ (storage: $\pi-VOM-v/\eta^d$, or $\pi-\eta^cv$) |
+| `OPP_COST`, basis `product` | provider $r$ holds $q_{r,k'}>tol_q$ and $q_{r,j}>tol_q$, $j\ne k'$, $N_{k'k}=1$; every ramp row with $\min(\tau_{k'},\tau_j)\le\tau<\max(\tau_{k'},\tau_j)$ slack; storage: $\sigma_{k'}=\sigma_j$ or $\psi\le tol_\pi$; $\lambda^{eff}_j$ explained | $\lambda^{eff}_{k'}=\lambda^{eff}_j$ (1 MW moves between products; T9g) |
+| `STORAGE_ENERGY` | storage $r$, $q_{r,k'}>tol_q$, $\psi_r>tol_\pi$, ramp slack; headroom slack, or $d$/$c>tol_q$ with $\pi$ explained | $\lambda^{eff}_{k'}=(\sigma_{k'}/\eta^d)\psi$ [$+$ the `energy` value]; $\psi$ is taken as solved, as $v$ is in §4 |
+| `ONLINE` | §7.3.13 only | |
+| `KINK` | none of the above | $\lambda\in[\lambda^{lo}-tol_\pi,\lambda^{hi}+tol_\pi]$: $\lambda^{lo}$ = largest $P_s$ among full steps ($s<S$, $\Delta_s>tol_q$, $\delta_s\ge\Delta_s-tol_q$), else 0; $\lambda^{hi}$ = smallest $P_s$ among steps with $\delta_s\le tol_q$ and ($\Delta_s>tol_q$ or $s=S$) |
+| `UNEXPLAINED` | the check fails | |
+A check on $\lambda^{eff}_{k'}$ explains $\lambda_{k,a}$ only when every other $\lambda$ in $\lambda^{eff}_{k'}$ is explained; setter cost = the right side minus those.
+
+**Procedure (per hour).** (0) Explained at the start: islands with a class from `VOLL` to `TIE_AT_BOUND`; $\lambda$'s that are `ZERO` or `ORDC_STEP`. (1) Repeat until nothing changes: an
+unexplained island with a member whose $\lambda$'s are all explained becomes `RESERVE_ORDC`; an unexplained $\lambda$ whose condition holds with explained inputs
+becomes `OPP_COST` or `STORAGE_ENERGY`. Each round uses only what earlier rounds explained; at most (islands + requirement rows) rounds.
+(2) What is left is tested as `KINK` ($\lambda$) and `CAPACITY_RENT` (energy), else `UNEXPLAINED`. `all_classes` lists only classes matched by this order.
+- **Circular pairs (F9-3-3).** "Energy explained by reserve and that reserve by the same unit's energy" is never accepted as `RESERVE_ORDC` or
+  `OPP_COST`, because step (1) needs an explained input. It remains for step (2), where it must pass an interval test. This is the normal result of an
+  expansion that sizes the fleet to a step edge ($g+q=K$, no shortfall; fixture T9e_k), so reading gate-9.md §2.6 as "every circular pair is `UNEXPLAINED`"
+  would make `UNEXPLAINED` = 0 unreachable. The report marks these hours as non-unique.
+- **`CAPACITY_RENT` interval.** With $\lambda^{lo}=\lambda^{hi}=\lambda$ for explained $\lambda$'s and the `KINK` ends otherwise (applied term by term in $\lambda^{eff}$):
+  $\text{lo}=\max$ over units with $g>tol_q$ at cap of $MC_r+\max(0,\max_k\lambda^{eff,lo}_k)$, $k$ over eligible products with slack ramp rows $\tau\ge\tau_k$
+  (a freed MW goes to reserve); storage at power bound with $d>tol_q$ ($c>tol_q$): $k^{dis}$ ($k^{ch}$) of §4.
+  $\text{hi}=\min\big(\text{VOLL},\ MC_r$ of units with room, $MC_r+\min_{k:q_{r,k}>tol_q}\lambda^{eff,hi}_k$ of units at cap with a priced award$\big)$.
+  Condition: at least one resource at cap with $\mu_r>tol_\pi$ (storage: $\rho^P+\mu^h>tol_\pi$), and $\pi\in[\text{lo}-tol_\pi,\text{hi}+tol_\pi]$. Rent set, `INVESTMENT_MARGIN`, `DEGENERATE` as §4.
+- **Attribution.** A `RESERVE_ORDC` hour is split equally among its member resources in the technology shares; the setter ids carry no product.
+- **Checked before writing (2026-12-25, scratch code, not committed):** the procedure gives the T9 classes of §10 and 0 `UNEXPLAINED` in both reports on 400 random one-zone LPs (1–3 products with and
+  without nesting, ramp limits, storage, one candidate); C6 and zero profit with the §7.3.7 rents close within $10^{-14}$ rel. Not covered: several zones or areas, VRE, several years, the proxy.
+- **What a reader may conclude:** `ORDC_STEP` prices are as good as the assumed curve; `OPP_COST` prices come from the fuel stack; `KINK` prices are one point of an interval.
+
+#### 7.3.10 Health checks (family `reserves`; only when on; one row per `check_id`, worst year/window, §7.0.13 item 5)
+Recomputed from **case tables** and the unscaled primal, never from matrix coefficients (A7), except the legs marked *as built*. MW and MWh tolerances
+follow `audit_profile` (§3): `exact` $\le10^{-6}$; `standard` warn $>10^{-3}$, fail $>10^{-1}$.
+| check_id | Rule | Fail |
+|---|---|---|
+| `reserves.balance` | (i) $\max(0,\bar R^{data}-\sum N q-\sum_s\delta_s)$; (ii) *as built:* $\lvert\bar R^{LP}-\bar R^{data}\rvert$ of the `res_req` RHS; (iii) $\delta_s\le\Delta_s^{data}$, $s<S$; (iv) where $\lambda>tol_\pi$ also the surplus $\sum Nq+\sum\delta-\bar R$. $\bar R^{data}$ from $f$, $m$, $\alpha$ and the demand after `ts`/year scaling | profile, MW |
+| `reserves.headroom` | $\max(0,g+\sum_kq-A K)$; storage $\max(0,d-c+\sum_kq-P)$; $K$, $P$ from `capacity` (`capacity_by_year`) | profile, MW |
+| `reserves.ramp` | $\max\big(0,\sum_{\tau_{k'}\le\tau}q_{r,k'}-rr\,\tau K\big)$ for **every** $\tau$, also where the row was omitted (storage omitted rows included) | profile, MW |
+| `reserves.storage_soc` | $\max(0,\sum_k\sigma_kq_k/\eta^d-e)$ | profile, MWh |
+| `reserves.eligibility` | the set of `res_q` columns equals $\mathcal E$ resolved again from the tables; none for linked storage | any difference |
+| `reserves.ordc_order` | (i) $\delta_s>tol_q$ ⇒ every shallower step full within $tol_q$; (ii) $\delta_s$ interior ⇒ $\lvert\lambda-P_s\rvert\le tol_\pi$; (iii) $\lambda\le P_S+tol_\pi$ in every hour; (iv) *as built:* the upper bound of every $\delta_S$ column is $+\infty$ | count of violations > 0 |
+| `reserves.duals` | the §7.3.7 relations for $q$ and, on providers, $g$, $d$, $c$: residual of the equality where the variable $>tol_q$, violation of the inequality elsewhere | $>tol_\pi$ |
+| `reserves.money` | per $(k',a')$ and year: $\sum w\lambda^{eff}\sum_rq_{r,k'}$ from `reserve_awards` × `reserve_prices`; their total equals $\sum_{k,a}\sum w\lambda\sum Nq$ and $\sum_r$ `reserve_rev` of `rents` | rel $>10^{-9}$ of $\max(1,\text{total})$ |
+| `reserves.voll_order` | hours with a thermal or VRE award $>tol_q$ priced above $tol_\pi$ in a zone with $u>tol_q$. Detail: weighted hours in which **storage** holds a priced award while its zone sheds load (F9-3-1; information) | $>0$ |
+| `reserves.price_setter` | `UNEXPLAINED` rows in `reserve_price_setter` | $>0$ |
+| `reserves.nonvacuous` | info row, never warns or fails: weighted hours per year with some $\lambda_{k,a}>tol_\pi$; detail: hours and MWh by step. `status` `pass`; detail starts `vacuous` when the value is 0 | – |
+Existing checks extend without new ids: `strong_duality`, `comp_slack`, `dual_sign`, `zero_profit`, `revenue_identity`, `decomposition`, `build.*`, `my.*`,
+`prm.zero_profit`, `price_setter` (energy). The `audit_profile` list of §3 grows by `reserves.balance`, `.headroom`, `.ramp`, `.storage_soc`.
+
+#### 7.3.11 Outputs and mutation hooks (A9)
+Tables (data-schema §5; written only when on; year key as §7.0.15 item 13): `reserve_prices`, `reserve_awards`, `reserve_shortage.csv`, `reserve_price_setter`; `rents` gains
+`reserve_rev`, `rent_ramp_usd_mw_yr`; `price_setter` gains `reserve_steps`; `objective` the component `reserve_shortage`. The approved name `energy_rev` is the
+existing column `energy_revenue`; it is not written twice (F9-3-8). `assumptions.md` lists products, areas, eligibility counts by technology, curves with provenance and the VOLL-order margin.
+Mutations (LP only, case data untouched; verifier writes the tests, each with a vacuity guard as §7.0.15 item 10):
+| Id | Defect | Must fail | Seen on |
+|---|---|---|---|
+| **M36** | award missing from `res_head` | `reserves.headroom` | T9a: $g+q=110>100$ |
+| **M37** | deepest step bounded at $\Delta_S$ | `reserves.ordc_order` (iv) always; (iii) when the vertex shows it. $Z$ does not change | T9b: $\lambda=9{,}950$ in the last block |
+| **M38** | shortage cost without $w_p$ | `decomposition`, `reserves.ordc_order` (ii) | T9b: $Z=162{,}106{,}500$, $\lambda=2.47$ |
+| **M39** | $N$ transposed | `reserves.balance` (i). $Z$ and prices do **not** change on T9c, so no toy value sees it | T9c, load 95 |
+| **M40** | ramp per product instead of cumulative | `reserves.ramp`; T9g value | T9g: 12 MW > 10 MW, $Z=8{,}760{,}000$ |
+| **M41** | $\eta^d$ missing in `res_st_soc` | `reserves.storage_soc`; T9d value | T9d: $q=15$, needs 16.67 MWh, $Z=17{,}082{,}000$ |
+| **M42** | load-fraction requirement on the unscaled load | `reserves.balance` (ii) | T9a_lf (year factor); any clustered case with $s_z\ne1$ |
+
+#### 7.3.12 Identity and versioning (A10)
+- `reserves.enabled` off or absent: LP, fingerprint inputs other than the version string, and every canonical output equal those of the same case declared F-0.9
+  (T9j a). An F-0.9 case stays F-0.9: nothing in it changes when the code moves to F-0.10, apart from the code version in the fingerprint (once, DECISIONS 64(8)).
+- **Inert test** (T9j b): on, with $\bar R=0$ everywhere: $Z$ equal within $10^{-9}$ rel, weighted block-average $\pi$ within $tol_\pi$; every reserve payment 0. $\lambda$ itself may be
+  positive in an hour where every eligible MW is used (`KINK`), and is not tested.
+- The code constant moves to `F-0.10` with the build item G9-5, not with this text.
+
+#### 7.3.13 Sub-switch `reserves.online_proxy` (specified now, built in G9-12/G9-13; default `off`)
+Without commitment an idle unit can offer "spinning" reserve. The proxy adds one row per eligible **thermal** resource with minimum-load share $m_r\in(0,1]$ (`reserve_eligibility.min_load_frac`):
+$$\texttt{res\_online[r,p,t]}:\quad\sum_{k\in\mathcal K_r}q_{r,k}-h_r\,g_r\le0,\qquad h_r=\tfrac1{m_r}-1,\quad W=\omega_yw_p.$$
+- **Derivation.** With online capacity $n\in[0,K]$, $m\,n\le g$ and $g+\sum q\le n$, some $n$ exists iff $g+\sum q\le\min(K,g/m)$: the row is the exact projection of continuous
+  commitment without start or no-load cost, so it needs no commitment variable (relaxation idea: Palmintier & Webster 2014).
+- **Data:** `min_load_frac` is required for every eligible thermal resource when on (0 = no row, recorded); a missing value is a `DataError`. Off ⇒ the column is not read into the LP.
+- **Dual:** $\nu_r=-S\tilde y/(\omega w)\ge0$, the cost of being online to hold reserve. Stationarity: $\pi=MC+\mu-h\nu$ ($g>0$); $\lambda^{eff}_k=\mu+\nu+\sum\rho^{rr}$ ($q>0$). With both, and ramp slack,
+  $\pi=MC+\lambda^{eff}_k-\nu/m$. The row has RHS 0: no term in rents, strong duality or C6; the revenue identity is unchanged.
+- **Price-setter.** `MARGINAL_UNIT` needs $\nu\le tol_\pi$. `RESERVE_ORDC` also accepts a unit with $g,q_k>tol_q$, headroom slack and `res_online` binding: $\pi=MC-h\lambda^{eff}_k$. If headroom **and** `res_online`
+  bind with $\mu,\nu>tol_\pi$, the unit pins neither price alone and is not a member. Reserve class **`ONLINE`** (after `STORAGE_ENERGY`): provider with $g,q>tol_q$, `res_online` binding, headroom and ramp slack, $\pi$ explained:
+  $\lambda^{eff}_k=(MC-\pi)\,m/(1-m)$ ($m<1$; T9f: 20). `OPP_COST`/`energy` needs $\nu\le tol_\pi$. In the `CAPACITY_RENT` interval a unit with `res_online` binding contributes $MC-h\lambda^{eff,hi}$ to lo.
+- **Check** `reserves.online` (profile, MW): $\max(0,\sum q-h g)$ from case data. $Z$ with the proxy $\ge$ $Z$ without.
+- `uc.enabled: on` with the proxy on will be a `DataError` (Gate 11 replaces it). ⚠ Fractional units remain, so reserve prices stay below a real unit commitment.
+
+#### 7.3.14 Findings settled in this spec (beyond F9-0-1..7)
+| Id | Finding | Ruling |
+|---|---|---|
+| **F9-3-1** | gate-9.md §2.5 says "reserves run out first, then load is shed". True for thermal, false for storage in long shortages (§7.3.8) | LP unchanged; `reserves.voll_order` fails for thermal only and reports storage hours. **Owner informed** |
+| **F9-3-2** | awards at $\lambda=0$ are arbitrary and can fill headroom, which would hide marginal units | classes count priced awards only; tests never assert an award where $\lambda=0$ |
+| **F9-3-3** | "circular pair is `UNEXPLAINED`" taken literally makes the approved `UNEXPLAINED` = 0 unreachable at step edges | explained-input procedure, then interval test (`KINK` + `CAPACITY_RENT`). Criterion unchanged. **Owner informed** |
+| **F9-3-4** | the ramp row of a store is not redundant at $rr\tau\ge1$, because it can swing $2P$ | omit from 2 |
+| **F9-3-5** | T9i has $\rho=0$, $\omega=1$: it cannot see a missing $\omega_y$; T9c cannot see M39 by value | fixtures T9i_r and T9a_lf added; M39 judged by `reserves.balance` |
+| **F9-3-6** | gate-9.md calls both $\sum w\lambda\bar R$ (Q21) and $\sum w\lambda\sum Nq$ (`reserves.money`) "reserve payment" | two names, both reported; Q21 keeps its approved formula |
+| **F9-3-7** | no Gate 9 toy or run uses `dcpf` with reserves, and the `CONGESTION_LOOP` interval LP would need new rows | `DataError` until a gate needs it |
+| **F9-3-8** | approved column `energy_rev` duplicates `rents.energy_revenue` | keep the existing name |
+| **F9-3-9** | areas differ by product (spin per zone, regulation system-wide), so the sketched `zones.reserve_area` cannot hold them | table `reserve_areas.csv` (area × zone); `zones.reserve_area` is not read. Table layout follows the G9-7 data set (`cases/raw/rts_gmlc_reserves`) |
+| **F9-3-10** | "every run reports price ranges" (M8-7) would change canonical outputs with reserves off | written to `run.json`, which is not canonical (§4.1) |
+| **F9-3-11** | gate-9.md §2.1 names two switches, but every run needs S1 or S3 and O2 or O8 from the same files | selector sub-keys `reserves.products`, `reserves.curve`: data choice only, no new model feature |
+
+#### 7.3.15 Accuracy flags (stated before any result)
+⚠ Idle units hold spin unless the proxy is on: reserve prices too low, storage's arbitrage share too high. ⚠ The curves are assumed, not PJM's. ⚠ Perfect foresight inside a period lets storage keep energy exactly
+for the shortage hours: scarcity and reserve revenue overstated. ⚠ No deliverability inside an area. ⚠ No downward products. ⚠ Steps narrow the price kink of a sized fleet and do not remove it. ⚠ One
+settlement (day-ahead); real-time shortage pricing is not represented.
 
 ### 7.4 Zonal transmission + expansion (Gate 10) — switches `tx.losses`, `tx.hurdle`, `tx.expansion`, `tx.interfaces`
 Split $f = f^+ - f^-$, $f^\pm \ge 0$. Losses: receiving end gets $(1-\lambda_l)f^\pm$. Hurdle cost $w_p h_l (f^++f^-)$.
@@ -2394,6 +2698,12 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
    `block_map.csv`, `ts_fit.csv`, `ts_rescale.csv`, `periods_meta.json` `by_year`; health `my.ts_year` and the `ts` family per year;
    mutation hooks M33, M34. `perpetuity` (F-0.9 case): checks (b) and (d) use the §7.0.5 F-0.9 closed form; mutation hook **M35**
    (a vintage alive at $y_N$ charged $n_r$ annuities, the F-0.8 rule, in an F-0.9 case) must fail `my.omega` (b) and T8g.
+19. **Reserves (F-0.10, §7.3; `reserves.enabled = on` only).** `reserve_prices`, `reserve_awards`, `reserve_shortage.csv`, `reserve_price_setter`; `rents`
+   `reserve_rev`, `rent_ramp_usd_mw_yr`; `objective` component `reserve_shortage`; `build_cert_summary.csv` lines `c6_reserve_value`, `c6_ordc_step_rent`; health family
+   `reserves` (§7.3.10): `reserves.balance`, `.headroom`, `.ramp`, `.storage_soc`, `.eligibility`, `.ordc_order`, `.duals`, `.money`, `.voll_order`, `.price_setter`,
+   `.nonvacuous` (info), and `.online` under the proxy; mutation hooks **M36–M42** (§7.3.11). Hook 7 gains the reserve report; every run writes
+   `run.json` `price_range` (§4.1). Per window and per year under §7.0.11.
+
 ---
 
 ## 9. Known accuracy risks / open questions (owner)
@@ -2433,6 +2743,9 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
   model years. Y5 `perpetuity` charges one annuity per service year (exact replacement value only when $L_r=n_r$); the last model
   year still absorbs the end effect under `truncate` (results reported to $y_{N-1}$). Y6 a hard `prm` with finite $X^{max}$ can stop
   a myopic chain (`my.window_feasible`).
+- **Gate 9 risks (F-0.10, §7.3.15):** V1 idle units hold spin without the proxy. V2 assumed curves drive scarcity rent and storage value. V3 storage can hold reserve while
+  load is shed in shortages longer than about VOLL$/P_S$ hours (F9-3-1). V4 shortage hours come from a few weight-1 periods. V5 fleets sized to a step edge still
+  have non-unique prices (`KINK`), so scarcity rent is judged as a range (benchmarks Q20i).
 
 ---
 
@@ -2570,6 +2883,30 @@ identities exact. Case directories: `cases/T7f`, `cases/T8b`, `cases/T8f`; T8c, 
 | T8g perpetuity steady state (fixture) | any single-year golden (`T1`, `T5b_screen`, `T7p_off`) as `my.mode: multi`, `my.years: [model_year]`, `my.eoh: perpetuity`, $\rho=5\%$, year tables restating the case | builds = the single-year builds (rel $10^{-9}$); $Z=\frac{1+\rho}{\rho}Z_{single}=21\,Z_{single}$: `T1` 857,304,000; `T7p_off` 578,025,000. M35 → fails |
 | `T7c` under `perpetuity` (fixture, F-0.9) | `T7c` with `my.eoh: perpetuity` ($\rho=5\%$, $n=L=5$) | $x_v=100$ every vintage; vintages 2025, 2030 dead before $y_N$: $\text{PVA}=\omega_1,\omega_2=4.5459505, 3.5618712$; vintage 2035: $c=\text{DF}(2035)\frac{1+\rho}{\rho}a=12.8921783\cdot60{,}000=773{,}530.6995$ (rel $10^{-12}$; the F-0.8 rule gave 167,449.1559); $Z=21\cdot100\cdot(60{,}000+262{,}800)=677{,}880{,}000$ |
 
+### T9 — reserve and shortage-pricing toys (F-0.10, §7.3; gate-9.md §4, DECISIONS 148)
+Conventions: one zone `A`, one period of 72 h, $D_y=365$, $w=365/3$, so $n$ identical hours stand for $n\cdot365/3$ h/yr; $A=1$, $\sigma_r=0$, VOM 0, FOM 0, $Z^0=0$, VOLL 10,000, no
+links, `audit_profile: exact`, `formulation_version: F-0.10`, MC by `mc_override`. Units **A**: MC 20, 100 MW; **B**: MC 50, 100 MW (thermal, existing). One product `spin` ($\tau=10$ min, $\sigma=1$ h), one
+area = zone A, `ramp_frac_min` 1 (no ramp row) unless stated; penalties in \$/MWh of 2024. Provenance `assumed / low`. "h/yr" values are annual.
+**All values below were reproduced on 2026-12-25 by a scratch LP** (highspy, dual simplex, scaled as §6.1, 72 explicit hours; not committed), T9i and T9j included; the verifier derives them again with its own
+closed form. Tolerances: $Z$ rel $10^{-9}$, $K$ rel $10^{-9}$, prices abs $10^{-6}$ (T9e, T9h, T9e_k: block averages abs $10^{-4}$), $\kappa$ rel $10^{-9}$. Awards are asserted only where $\lambda>0$ (F9-3-2).
+
+| Case | Data | Answer |
+|---|---|---|
+| `T9a` opportunity cost | load 90 flat; requirement 20 MW, one step 1000 (`width_req_frac` 1); only A eligible | $g_A=80$, $q_A=20$, $g_B=10$; $\pi=50$ (`MARGINAL_UNIT` B), $\lambda=50-20=30$ (`OPP_COST`/`energy`, A); $Z=(80\cdot20+10\cdot50)\,8760=18{,}396{,}000$. Reserves off: $15{,}768{,}000$, $\pi=20$ |
+| `T9b` ORDC steps | A, B eligible; requirement 20 MW; steps 300 on $0.5R$, 850 on $1.0R$ ($\bar R=30$: 10 MW + 20 MW); loads 150 / 175 / 190 / 205, 18 h each (2,190 h/yr) | free capacity 50 / 25 / 10 / 0: shortfall 0 / 5 / 20 / 30; unserved 5 MW in the last block; $\pi=50/350/900/10{,}000$; $\lambda=0/300/850/850$; hourly cost 4,500 / 7,250 / 18,000 / 77,000; $Z=106{,}750\cdot2190=233{,}782{,}500$. Energy classes `MARGINAL_UNIT`, `RESERVE_ORDC` + `SHORTAGE` (setter B) twice, `VOLL`; reserve `ZERO`, `ORDC_STEP` 1, 2, 2. $SR=(850-300)\cdot10\cdot4380=24{,}090{,}000$ |
+| `T9c` nesting | B only; `sync` 10 MW, one step 850; `primary` 15 MW, one step 850; `sync` nests into `primary`; loads 80 / 88 / 95, 24 h each (2,920 h/yr) | shortfall sync 0/0/5, primary 0/3/10; $\pi=50/900/1750$; $\lambda_{primary}=0/850/850$; $\lambda_{sync}=0/0/850$, so the sync **clearing price** $\lambda^{eff}=0/850/1700$; $Z=(4{,}000+6{,}950+17{,}500)\,2920=83{,}074{,}000$ |
+| `T9d` storage | T9a with requirement 30, plus existing storage $P^0=15$, $E^0=15$, $\eta^c=\eta^d=0.9$, eligible | $e=15$, $q_{st}=0.9\cdot15=13.5$, $q_A=16.5$, $g_B=6.5$, $c=d=0$; $\pi=50$, $\lambda=30$, $\psi=30\cdot0.9=27$; $Z=(83.5\cdot20+6.5\cdot50)\,8760=17{,}476{,}200$; without storage $21{,}024{,}000$; $R^P=0$, $R^E=27\cdot8760=236{,}520$ \$/MWh-yr (= the $Z$ change for 1 MWh less) |
+| `T9e` expansion | candidate Peaker, $a=60{,}000$, MC 50, $X^{max}=\infty$, eligible; no existing unit; requirement 20, one step 1000. Two periods: `p1` $w=1$ with 5 h @110, 40 h @100, 27 h @80 MW; `p2` $w=(8760-72)/72=120.\overline6$, 80 MW flat | **on:** $K=110$, unserved 0; $\pi_{100}=1050$ (unique), $\pi_{110}=50+(60{,}000-40\cdot1000)/5=4050$ (block mean; `CAPACITY_RENT`/`INVESTMENT_MARGIN`, interval [1050, 10,000]); $\lambda=1000$ in both; $Z=6{,}600{,}000+35{,}087{,}500+500{,}000=42{,}187{,}500$. **off:** $K=100$, unserved 10 MW × 5 h = 50 MWh, $\pi_{100}=306.25$ (block mean), $Z=41{,}585{,}000$ |
+| `T9e_k` step edge (fixture; F9-3-3) | T9e on, $a=44{,}000$ | $K=120$; load 100: $g+q=K$, shortfall 0, $\lambda$ non-unique in [0, 1000] with block mean $(44{,}000-5\cdot1000)/40=975$, $\pi$ mean 1025: hours with $\lambda>0$ are `KINK` and `CAPACITY_RENT`/`INVESTMENT_MARGIN`; load 110: $\pi=1050$, $\lambda=1000$; $Z=40{,}417{,}500$; `UNEXPLAINED` = 0 in both reports |
+| `T9f` online proxy (tests with G9-12) | A 100 MW **not** eligible; B 50 MW, `min_load_frac` 0.4, eligible; load 80; requirement 15, one step 1000 | **off:** $g_A=80$, $\lambda=0$, 1,600 \$/h, $Z=14{,}016{,}000$. **on:** $g_B=10$, $q_B=15$, $g_A=70$, $\pi=20$, $\nu=\lambda=(50-20)\cdot0.4/0.6=20$ (`ONLINE`), 1,900 \$/h, $Z=16{,}644{,}000$ |
+| `T9g` cumulative ramp | one unit 100 MW, MC 20, `ramp_frac_min` 0.01; load 50; `reg` 4 MW ($\tau=5$), `spin` 8 MW ($\tau=10$), one step 500 each, no nesting | 10-minute capability 10 MW against 12: total shortfall 2 MW (its split is not unique); both $\lambda=500$; $\pi=20$; $Z=(1{,}000+1{,}000)\,8760=17{,}520{,}000$. Per-product ramp (M40): 0 short, $8{,}760{,}000$ |
+| `T9h` with `ra.prm` | T9e with `ra.prm: on`, Req 115 MW UCAP (`peak_mw` 115, `irm_frac` 0), ELCC 1 | $K=115$; $\kappa=60{,}000$ with reserves off ($Z=41{,}987{,}500$); on: shortfall 15 (110) and 5 (100), $\lambda=1000$ in 45 h, $\kappa=60{,}000-45\cdot1000=15{,}000$, $Z=6{,}900{,}000+35{,}087{,}500+275{,}000=42{,}262{,}500$ |
+| `T9i` multi-year | T9b with `my.mode: multi`, years 2025, 2026, tail 1, $\rho=0$, all factors 1.0 | years separate (no builds): $Z=2\cdot233{,}782{,}500=467{,}565{,}000$; $\pi$, $\lambda$ of T9b in each year |
+| T9i_r (fixture; F9-3-5) | T9i with $\rho=7\%$ | $\omega=(1,1/1.07)$; $Z=233{,}782{,}500\,(1+1/1.07)=452{,}270{,}817.757$; prices of T9b in **both** years (undiscounted). Sees a missing $\omega_y$ |
+| T9a_lf (fixture; M42) | T9a with `load_frac` 0.2, `requirement_mw` 0; years 2025, 2026, tail 1, $\rho=0$, load factors 1.0, 1.1 | $R=18$, $19.8$; $g_B=8$, $18.8$; $\pi=50$, $\lambda=30$; $Z=17{,}870{,}400+22{,}285{,}440=40{,}155{,}840$ (M42: $39{,}682{,}800$) |
+| T9j inert, identity (fixtures) | (a) the Gate 8 golden set declared F-0.10, `reserves.enabled` absent and `off`. (b) T9b with `load_frac` and `requirement_mw` 0, so $\bar R=0$ | (a) LP and canonical outputs byte-identical to F-0.9 (version and fingerprint masked); no LP value to derive. (b) $Z=73{,}750\cdot2190=161{,}512{,}500$ = off, $\pi=50/50/50/10{,}000$; reserve payments 0; $\lambda$ not tested |
+Committed switch state: directories `T9a`–`T9e`, `T9g`–`T9i` with reserves on (`T9f` with the proxy item); every "off" value is a staged copy with the switch changed.
+
 ### Rule S — screening curve on the weighted load-duration curve (`rts_gmlc_x_green_cp`; verifier's own code)
 For a single node with no existing units and only thermal candidates (no storage, no VRE), the LP separates by hour, so
 the optimum follows the screening curve (Stoft 2002, ch. 3). Sort the run's own modelled hours by load and give each hour
@@ -2608,6 +2945,7 @@ so $\tau_{CC/CT}=1\,889.74$ h; F5b-1a-4.)
 - Brown, T., Hörsch, J., Schlachtberger, D. (2018). PyPSA: Python for Power System Analysis. *J. Open Research Software* 6(1) (`Link` vs `Line`).
 - Stoft, S. (2002). *Power System Economics.* IEEE Press / Wiley (ch. 3, screening curves).
 - Bertsimas, D., Tsitsiklis, J.N. (1997). *Introduction to Linear Optimization.* Athena Scientific (§5.4, dependence on the cost vector).
+- Hogan, W.W. (2013). Electricity scarcity pricing through operating reserves. *Economics of Energy & Environmental Policy* 2(2) (verify).
 - Barrows, C. et al. (2020). The IEEE Reliability Test System: a proposed 2019 update. *IEEE Trans. Power Syst.* 35(1) (RTS-GMLC fuel curves; verify).
 - Poncelet, K., Delarue, E., Six, D., D'haeseleer, W. (2016). Myopic optimization models for simulation of investment decisions in the electric power sector. *13th Int. Conf. on the European Energy Market (EEM)* (verify).
 - Heuberger, C.F., Staffell, I., Shah, N., Mac Dowell, N. (2018). Impact of myopic decision-making and disruptive events in power systems planning. *Nature Energy* 3 (verify).
