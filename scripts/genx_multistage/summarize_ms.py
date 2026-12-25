@@ -29,7 +29,8 @@ import pandas as pd
 STAGE_FILES = ["status.csv", "costs.csv", "capacity.csv", "prices.csv", "nse.csv", "power.csv", "charge.csv", "curtailment.csv",
                "flow.csv", "storage.csv", "time_weights.csv"]
 OURS = ["objective.csv", "capacity.csv", "capacity_by_year.csv", "builds.csv", "pv_cost_by_year.csv", "periods.csv", "health.csv",
-        "unserved.csv", "run.json", "periods_meta.json", "foresight_chain.csv", "regret.csv", "stranded.csv"]
+        "unserved.csv", "run.json", "periods_meta.json", "foresight_chain.csv", "regret.csv", "unrecovered.csv",
+        "unrecovered_summary.csv", "stranded.csv"]
 OBJ_SCALE = 1.0e6      # ParameterScale 1: GenX's objective is in million $ (ModelScalingFactor 1e3 squared); outputs are rescaled to $
 
 

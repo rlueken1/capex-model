@@ -1,5 +1,6 @@
 """Reported results of a foresight chain (formulation 7.0.11 items 3, 4, 7, 9): every year from its decision window,
-builds x^, the chain accounting, `foresight_chain.csv`, `regret.csv` and `stranded.csv`."""
+builds x^, the chain accounting, `foresight_chain.csv`, `regret.csv`, `unrecovered.csv` and
+`unrecovered_summary.csv`."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,8 +21,12 @@ CHAIN_COLUMNS = ["window", "first_year", "last_year", "years", "t_end", "eoh", "
 CHAIN_INTEGERS = ("window", "first_year", "last_year", "t_end", "n_fixed_cols", "n_free_cols", "rows", "cols", "nnz")
 REGRET_COLUMNS = ["year", "z_pf_undisc_usd", "z_pf_pv_usd", "z_chain_undisc_usd", "z_chain_pv_usd", "z_eval_undisc_usd",
                   "z_eval_pv_usd", "regret_undisc_usd", "regret_pv_usd", "regret_rel"]
-STRANDED_COLUMNS = ["resource_id", "vintage", "column", "zone", "tech", "x", "decision_window", "c_case_pv_usd",
-                    "c_window_pv_usd", "pv_rent_chain_usd", "net_usd_per_unit", "stranded_usd", "rent_note"]
+UNRECOVERED_COLUMNS = ["resource_id", "vintage", "column", "zone", "tech", "x", "decision_window", "c_case_pv_usd",
+                       "c_window_pv_usd", "pv_rent_chain_usd", "net_usd_per_unit", "unrecovered_usd", "rent_note",
+                       "net_usd", "cost_usd", "non_unique"]
+SUMMARY_COLUMNS = ["vintage", "tech", "unrecovered_usd", "unrecovered_non_unique_usd", "non_unique_pct", "net_usd",
+                   "cost_usd", "unrecovered_pct"]
+SUMMARY_SUMS = ["unrecovered_usd", "unrecovered_non_unique_usd", "net_usd", "cost_usd"]
 
 
 @dataclass(frozen=True)
@@ -258,7 +263,7 @@ def non_unique(chain: Chain) -> dict[str, np.ndarray]:
     return out
 
 
-def _stranded_row(chain: Chain, name: str, i: int, j: int, rent: float, loose: bool) -> dict:
+def _unrecovered_row(chain: Chain, name: str, i: int, j: int, rent: float, loose: bool) -> dict:
     """One decided build column (resource i, case vintage j) of family `name`."""
     case, my = chain.case, chain.case.my
     b, unit, vintage = my.builds[name], case.gen if name == "x" else case.storage, my.vintages[j]
@@ -268,25 +273,52 @@ def _stranded_row(chain: Chain, name: str, i: int, j: int, rent: float, loose: b
     return {"resource_id": b.ids[i], "vintage": vintage, "column": name, "zone": case.zones[unit.zone[i]],
             "tech": unit.tech[i], "x": x, "decision_window": run.window.index, "c_case_pv_usd": b.cost[i, j],
             "c_window_pv_usd": wmy.builds[name].cost[i, wmy.vintages.index(vintage)], "pv_rent_chain_usd": rent,
-            "net_usd_per_unit": net, "stranded_usd": max(0.0, -net) * x, "rent_note": "non-unique" if loose else ""}
+            "net_usd_per_unit": net, "unrecovered_usd": max(0.0, -net) * x, "rent_note": "non-unique" if loose else "",
+            "net_usd": net * x, "cost_usd": b.cost[i, j] * x, "non_unique": "true" if loose else "false"}
 
 
 def _net_storage(table: pd.DataFrame) -> pd.DataFrame:
-    """Power and energy of one storage vintage are one asset: their net loss on the `xP` row, the `xE` row blank
-    (7.0.16 item 5)."""
+    """Power and energy of one storage vintage are one asset: net, cost, the non-unique flag and the unrecovered cost
+    on the `xP` row, blank on the `xE` row (7.0.16 item 5, 7.0.17 item 2)."""
     storage = table[table["column"] != "x"]
-    value = storage["net_usd_per_unit"] * storage["x"]
-    loss = -value.groupby([storage["resource_id"], storage["vintage"]]).transform("sum")
-    table.loc[storage.index, "stranded_usd"] = (loss.clip(lower=0.0) + 0.0).where(storage["column"] == "xP")
+    asset = [storage["resource_id"], storage["vintage"]]
+    power = storage["column"] == "xP"
+    net = storage["net_usd"].groupby(asset).transform("sum")
+    cost = storage["cost_usd"].groupby(asset).transform("sum")
+    loose = (storage["non_unique"] == "true").groupby(asset).transform("any")
+    table.loc[storage.index, "unrecovered_usd"] = ((-net).clip(lower=0.0) + 0.0).where(power)
+    table.loc[storage.index, "net_usd"] = net.where(power)
+    table.loc[storage.index, "cost_usd"] = cost.where(power)
+    table.loc[storage.index, "non_unique"] = loose.map({True: "true", False: "false"}).where(power)
     return table
 
 
-def stranded(chain: Chain, effective: dict[str, np.ndarray]) -> pd.DataFrame:
-    """stranded.csv: one row per decided build column with x^ > 0 (item 7); a report, not a check."""
+def unrecovered(chain: Chain, effective: dict[str, np.ndarray]) -> pd.DataFrame:
+    """unrecovered.csv: one row per decided build column with x^ > 0 (item 7); a report, not a check."""
     my, loose = chain.case.my, non_unique(chain)
-    rows = [_stranded_row(chain, name, i, j, effective[name][i, j], loose[name][i, j]) for name in BUILD_BLOCKS
+    rows = [_unrecovered_row(chain, name, i, j, effective[name][i, j], loose[name][i, j]) for name in BUILD_BLOCKS
             for i, j in zip(*np.nonzero(my.builds[name].candidate[:, None] & (chain.xhat[name] > 0)))]
-    return _net_storage(pd.DataFrame(rows, columns=STRANDED_COLUMNS))
+    return _net_storage(pd.DataFrame(rows, columns=UNRECOVERED_COLUMNS))
+
+
+def _percent(part: pd.Series, whole: pd.Series) -> pd.Series:
+    """100 x part / whole; blank where whole is 0."""
+    return 100.0 * part / whole.where(whole != 0)
+
+
+def unrecovered_summary(table: pd.DataFrame) -> pd.DataFrame:
+    """unrecovered_summary.csv: sums over the assets by (vintage, tech), vintage, tech and in total (7.0.17 item 3); the
+    clip of `unrecovered_usd` is per asset, before summing."""
+    assets = table[table["unrecovered_usd"].notna()]
+    assets = assets.assign(vintage=assets["vintage"].astype(str), unrecovered_non_unique_usd=assets["unrecovered_usd"].where(
+        assets["non_unique"] == "true", 0.0)).astype(dict.fromkeys(SUMMARY_SUMS, float))
+    groups = [assets.groupby(keys, as_index=False)[SUMMARY_SUMS].sum()
+              for keys in (["vintage", "tech"], ["vintage"], ["tech"])]
+    out = pd.concat([*groups, assets[SUMMARY_SUMS].sum().to_frame().T], ignore_index=True)
+    out = out.fillna({"vintage": "total", "tech": "total"})
+    out["non_unique_pct"] = _percent(out["unrecovered_non_unique_usd"], out["unrecovered_usd"])
+    out["unrecovered_pct"] = _percent(out["unrecovered_usd"], out["cost_usd"])
+    return out[SUMMARY_COLUMNS]
 
 
 def _reported(chain: Chain, pv_rent: dict[str, np.ndarray]) -> dict[str, pd.DataFrame]:
@@ -301,11 +333,13 @@ def _reported(chain: Chain, pv_rent: dict[str, np.ndarray]) -> dict[str, pd.Data
 
 
 def chain_tables(chain: Chain, total: Totals) -> dict[str, pd.DataFrame]:
-    """Top-level output tables (item 9) without `health`: the chain, `foresight_chain`, `regret` and `stranded`."""
+    """Top-level output tables (item 9) without `health`: the chain, `foresight_chain`, `regret`, `unrecovered` and
+    `unrecovered_summary`."""
     pv_rent, effective = chain_rents(chain)
     out = _reported(chain, pv_rent)
+    assets = unrecovered(chain, effective)
     return out | {"foresight_chain": foresight_chain(chain, total), "regret": regret(chain, total, out["pv_cost_by_year"]),
-                  "stranded": stranded(chain, effective)}
+                  "unrecovered": assets, "unrecovered_summary": unrecovered_summary(assets)}
 
 
 def partial_tables(chain: Chain) -> dict[str, pd.DataFrame]:

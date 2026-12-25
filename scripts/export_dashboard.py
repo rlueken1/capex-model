@@ -202,7 +202,18 @@ def capacity_price_finding(rows: list[dict]) -> tuple[str, str]:
     return "Capacity price κ " + head, detail
 
 
-def regret_finding(rows: list[dict], foresight: str) -> tuple[str, str, str] | None:
+def unrecovered_sentence(rows: list[dict]) -> str:
+    """The chain total of unrecovered_summary.csv with its non-unique share (formulation 7.0.17 item 4); empty
+    without the table."""
+    total = next((r for r in rows if r["vintage"] == "total" and r["tech"] == "total"), None)
+    if total is None:
+        return ""
+    share = f"{num(total['non_unique_pct']):.0f}%" if total["non_unique_pct"] not in ("", None) else "n/a"
+    return (f" Unrecovered cost of new builds: {num(total['unrecovered_usd']) / 1e6:,.1f} M$ PV (non-unique share {share});"
+            " by build in unrecovered.csv.")
+
+
+def regret_finding(rows: list[dict], foresight: str, unrecovered: list[dict]) -> tuple[str, str, str] | None:
     """(severity, headline, detail) of the regret of a myopic or rolling chain (regret.csv `total` row, formulation
     7.0.11 item 4); None for a single window, which is the perfect-foresight run."""
     total = next((r for r in rows if r["year"] == "total"), None)
@@ -219,7 +230,7 @@ def regret_finding(rows: list[dict], foresight: str) -> tuple[str, str, str] | N
     by_year = "; ".join(f"{r['year']} {num(r['regret_pv_usd']) / 1e6:+,.1f}" for r in rows if r["year"] != "total")
     return ("warn" if share > 0.01 else "info", f"{name} regret {regret / 1e6:,.1f} M$ ({share:.1%} of {pf / 1e6:,.1f} M$)",
             f"Present-value cost of the {name.lower()} builds re-dispatched with full knowledge, minus the perfect-foresight "
-            f"cost. By model year, M$ PV: {by_year}. Stranded cost by build is in stranded.csv.")
+            f"cost. By model year, M$ PV: {by_year}.{unrecovered_sentence(unrecovered)}")
 
 
 # ---------------------------------------------------------------- hourly prices of one model year
@@ -500,6 +511,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
                  "by_year": capacity_line(run) if year is not None else "",
                  "capacity_price": rd(run / "capacity_price.csv") if (run / "capacity_price.csv").exists() else [],
                  "regret": rd(run / "regret.csv") if (run / "regret.csv").exists() else [],
+                 "unrecovered": rd(run / "unrecovered_summary.csv"),
                  "foresight": rj.get("foresight")}
     return {"tables": T, "summary": summary}
 
@@ -578,7 +590,7 @@ def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None =
         add("builds", "info", ctx["by_year"], "From capacity_by_year.csv (candidates, retirements by technical life).")
     if ctx.get("capacity_price"):
         add("prices", "info", *capacity_price_finding(ctx["capacity_price"]))
-    regret = regret_finding(ctx.get("regret") or [], ctx.get("foresight"))
+    regret = regret_finding(ctx.get("regret") or [], ctx.get("foresight"), ctx.get("unrecovered") or [])
     if regret:
         sev, headline, detail = regret
         if regret_basis:  # the run's cost table is not the one the case is judged on

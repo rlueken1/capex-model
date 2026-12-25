@@ -150,14 +150,22 @@ def judge_regret_runs(v: Verdict, d: Path) -> None:
     v.add("J11 PF and evaluation LP health", ok, "; ".join(parts) + (f"; fail rows {bad}" if bad else ""))
 
 
+def stored_unrecovered(d: Path) -> pd.DataFrame | None:
+    """A run's unrecovered-cost table under either name (formulation 7.0.17 item 1; Gate 8 artifacts have
+    stranded.csv / stranded_usd), with the value column as `stranded_usd`; None if the run has neither."""
+    for name in ("unrecovered.csv", "stranded.csv"):
+        if (d / name).exists():
+            return rd(d / name).rename(columns={"unrecovered_usd": "stranded_usd"})
+    return None
+
+
 def stranded_report(d: Path) -> str:
     """J12 text (formulation 7.0.15 item 9): total stranded_usd with its non-unique share, by vintage and tech, and the unclipped net."""
-    f = d / "stranded.csv"
-    if not f.exists():
-        return "stranded.csv absent"
-    s = rd(f)
+    s = stored_unrecovered(d)
+    if s is None:
+        return "unrecovered.csv absent"
     if s.empty:
-        return "stranded.csv has no rows"
+        return "unrecovered.csv has no rows"
     usd = s["stranded_usd"].fillna(0.0)
     # one asset per (resource, vintage): a storage flag on the xE row covers the value written on the xP row (7.0.16 item 5)
     flag = s["rent_note"].fillna("").astype(str).str.strip() != ""
@@ -435,10 +443,9 @@ def main() -> int:
             print("\n### Capacity price kappa per year\n\n" + table(kp, ",.0f"))
         # stranded
         for m in modes:
-            f = dirs[m] / "stranded.csv"
-            if not f.exists():
+            s = stored_unrecovered(dirs[m])
+            if s is None:
                 continue
-            s = rd(f)
             s["rent_note"] = s["rent_note"].fillna("")
             own = (-(s["pv_rent_chain_usd"] - s["c_case_pv_usd"])).clip(lower=0.0) * s["x"]
             diff = float((own - s["stranded_usd"]).abs().max()) if len(s) else 0.0
