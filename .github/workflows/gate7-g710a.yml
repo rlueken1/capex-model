@@ -17,7 +17,7 @@ env:
   X16: "--switch ts.mode=clustered --switch ts.n_periods=16"
   SH: "--switch ts.shoulder.k=4 --switch ts.shoulder.hours=100"
   FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all"
-  IPM: "--option solver=ipm --option run_crossover=on"
+  IPM: "--option solver=ipx --option run_crossover=on"
 
 jobs:
   x0-full:

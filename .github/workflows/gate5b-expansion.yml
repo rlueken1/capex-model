@@ -334,8 +334,8 @@ jobs:
           status=0
           run S2 --option presolve=off || status=1
           run S1 --option presolve=on || status=1
-          run S3 --option solver=ipm --option run_crossover=on || status=1
-          run S4 --option solver=ipm --option run_crossover=off || status=1
+          run S3 --option solver=ipx --option run_crossover=on || status=1
+          run S4 --option solver=ipx --option run_crossover=off || status=1
           run S1p --option presolve=on --option parallel=on --option threads="$(nproc)" || status=1
           timeout 3600 python scripts/gate5b_run.py run "$CASE" --label "solver.$NAME.S5" --out "$RUNNER_TEMP/out" $ARGS \
             --repeats 1 --slim --option solver=pdlp --option run_crossover=off || echo "S5 (PDLP, report only) exit $?"

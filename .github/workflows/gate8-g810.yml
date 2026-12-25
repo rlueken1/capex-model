@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  IPM: "--option solver=ipm --option run_crossover=on --option presolve=on"
+  IPM: "--option solver=ipx --option run_crossover=on --option presolve=on"
   SX: "--option solver=simplex --option presolve=on"
   PAR: "--option parallel=on --option threads=4"
   FEAS7: "--option primal_feasibility_tolerance=1e-7 --option dual_feasibility_tolerance=1e-7"
@@ -39,7 +39,7 @@ jobs:
           - { name: ipm_feas7, opts: "$IPM $FEAS7" }
           - { name: ipm_tol4_feas7, opts: "$IPM $FEAS7 --option ipm_optimality_tolerance=1e-4" }
           - { name: ipm_par4, opts: "$IPM $PAR" }
-          - { name: ipm_nocross, opts: "--option solver=ipm --option run_crossover=off --option presolve=on" }
+          - { name: ipm_nocross, opts: "--option solver=ipx --option run_crossover=off --option presolve=on" }
           - { name: sx_dual, opts: "$SX" }
           - { name: sx_sip4, opts: "$SX --option simplex_strategy=2 $PAR" }
           - { name: sx_pami4, opts: "$SX --option simplex_strategy=3 $PAR" }
@@ -121,7 +121,7 @@ jobs:
           python scripts/gen_pjm_scale_synth.py --years ${{ matrix.years }} --out "cases/$CASE"
           python scripts/gate5b_run.py machine --out "$o/machine.json"
           timeout -k 60 170m python scripts/g8/g810_profile.py solve "cases/$CASE" "$o" \
-            --option solver=ipm --option run_crossover=on ${{ matrix.opts }} || echo "profile exit $?"
+            --option solver=ipx --option run_crossover=on ${{ matrix.opts }} || echo "profile exit $?"
           cat "$o/highs.log" || true
       - uses: actions/upload-artifact@v7
         if: always()
