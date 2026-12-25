@@ -841,3 +841,9 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-25 04:46 UTC (owner live reply "yes") Gate 9 criteria approved (DECISIONS 148, yes to all 15; 3 % peak limit confirmed); gate-9.md frozen; G9-1..G9-17 in PLAN; STATUS IN_PROGRESS. G9-3 and G9-7 claimed.
 - 2026-12-25 04:47–05:06 UTC (owner live; owner repeated "yes to all 15") on `gate-9`: G9-3 formulation lead subagent (Opus) F-0.10 §7.3 reserves spec (DECISIONS 149; F9-3-1 and F9-3-3 rulings to confirm at review);
   G9-7 data lead (Sonnet) RTS reserve tables + generator (57 tests). No src change. Claimed G9-2, G9-4, G9-5.
+- 2026-12-25 05:06–06:12 UTC (owner live; "yes to all 15") on `gate-9`: G9-4 verifier (Sonnet) toys T9a–i + `tests/test_g9_4_reserves.py` from the F-0.10 spec; G9-5 builder (Sonnet) `reserves.enabled` core
+  (`src/capex/reserves/`, code version F-0.10, eight `*_res` cases); G9-6 builder (Sonnet) reserves audit; G9-2 builder + verifier (Sonnet) `price_range` in `run.json` and the per_year audit re-derivation. DECISIONS 150, 151.
+  Two verifier expectations disputed by the builder were upheld by the verifier's own reference LP and corrected by the verifier. Fast tier: 2479 passed / 1 failed / 29 xfailed — the failure is finding F9-2-1
+  (`TIE_AT_BOUND` hours get no price interval), left failing; next item G9-2-fix1. `rts_gmlc_x_lcstor_1z_res` did not finish in ~12 min locally (G9-8 to time it); `rts_gmlc_res`: no hour with a reserve price.
+- 2026-12-25 06:05 UTC (owner live) G9-F13b / G9-15 read: Actions run 51720349304 (shift2). `shared` fails in 2030 and 2035 (Q16 7.5 % / 9.5 %, 26–33 GWh unserved on the full chronology); `per_year` passes Q2, Q16, Q17r
+  every reported year, fails Q3 in 2030 only. DECISIONS 152. Owner (gate review): `my.ts` default; F9-3-1 and F9-3-3 (DECISIONS 149).

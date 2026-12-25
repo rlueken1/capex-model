@@ -1319,3 +1319,41 @@
     energy/reserve price pair is judged by an interval test instead of being counted `UNEXPLAINED` (read literally, `UNEXPLAINED` = 0 is
     unreachable). Same session: G9-7 reserve data (`cases/raw/rts_gmlc_reserves/`; spin = 3 % of load derived, regulation and flex
     series observed, ORDC values assumed; the 38-of-336-hour committed-headroom gap reproduced).
+
+150. **G9-4 / G9-5 / G9-6 `reserves.enabled` built (verifier Sonnet: toys and tests from the F-0.10 spec; builders Sonnet: core, then audit;
+    2026-12-25, owner live).** New `src/capex/reserves/` and `src/capex/audit/{reserves,reserve_setter}.py`; code version F-0.10 (every run
+    fingerprint changes; the version pins in `test_g3_fix3.py` and `test_health_fingerprint.py` were updated by the builder, as at earlier
+    version changes). Toys T9a–e, g–i and the §10 fixtures match the closed forms (Z, energy and reserve prices); `tests/test_g9_4_reserves.py`
+    172 pass. Reserves off: LP and output hashes unchanged on T1, T5b_arb, T7h, T7p_a, T8b, pjm5bus. Two verifier expectations were wrong
+    and were corrected by the verifier after its own reference LP: B9-6-1 (with a 25 $/MWh curve on T9a the 10 MW of free headroom is
+    awarded: Z = 2050 × 8760, energy price 45) and B9-6-2 (with `ra.prm`, profit includes `cap_rev`, §7.9). Standing until the spec
+    trace: verifier readings V9-4-1..8 (row order, CSV outputs, all 11 `reserves.*` health rows always emitted, ghost product = `DataError`,
+    award split between nested or ramp-limited products not unique) and builder choices B9-5-1 (`online_proxy` rejected until G9-13),
+    B9-5-2 (`*_res` cases default to S1 and O2; no alternate-year variant yet). Smoke `rts_gmlc_res` (fixed fleet, 65 s): 46 health rows
+    pass, UNEXPLAINED 0, **no hour with a reserve price, payment 0** — spin does not bind on the fixed fleet without `online_proxy`
+    (expected, gate-9.md q6; it matters for the non-vacuity criterion). **`rts_gmlc_x_lcstor_1z_res` did not finish in about 12 min on the
+    2-core box (stage unknown): a risk against the S1 ≤ 2 × time budget; G9-8 measures build against solve time first.** Fast tier:
+    2479 passed, 1 failed, 105 skipped, 29 xfailed (the one failure is the F9-2-1 test of DECISIONS 151).
+
+151. **G9-2 price ranges and per_year audit re-derivation (builder and verifier Sonnet, 2026-12-25, owner live).** `run.json` gains
+    `price_range` on every run (non-canonical: per zone and model year `mean_lo`, `mean_solver`, `mean_hi`, `hours_nonunique`; reserve
+    (product, area) records since G9-6). Gate test met: on `genx_3zone` the ME range is 31.399 / 35.02 / 42.81 with 2 non-unique hours and
+    contains 31.40 and 34.21. Trace B-2 closed: under `per_year`, `ts.data_copy` re-derives s_q and `my.ts_year` re-derives the whole
+    period selection with the audit's own code (`audit/ts_select.py`); mutants b, c, d are caught; the selection matched production on 88
+    single-year variants and five RTS `per_year` configurations. **Finding F9-2-1 (open; verifier test left failing):** an hour whose load
+    exactly equals a capacity step is classed `TIE_AT_BOUND` and carries no `price_lo`/`price_hi`, so its non-unique price ([20, 80] in
+    the verifier's toy; 121.67 h) is not counted and `mean_hi` is low by 0.83 $/MWh there. M8-7 is therefore only partly met → item
+    G9-2-fix1 (rule in the spec first). Wording still open: where "the summary" prints the three means; the `null` rule for an infinite
+    end is implemented but untested (it needs a failed dcpf loop).
+
+152. **G9-F13b / G9-15 `shared` against `per_year` on the fair shift case (verifier Sonnet workflow `gate9-c82-shift2.yml`; Actions run
+    51720349304; `reports/gate9-data/c82s2/judge_run51720349304.md`).** `rts_gmlc_x_my_shift2` moves the net-load peak to winter from
+    2030, inside the reported years. Against the decomposition reference (gap 9.6e-7): **`shared` fails every measure in 2030 and 2035**
+    — Q2 5.75 % / 6.50 %, Q16 7.53 % / 9.46 % (limit 1 %), full-chronology unserved energy 26124 / 32975 MWh against 1797 / 2050 in the
+    reference (its own LP reported 917 / 1697), 2030 gas CT 171 MW against 897 MW. **`per_year` passes Q2, Q16 and Q17r in every reported
+    year** (Q16 0.14 % / 0.19 %; unserved 4004 / 4676 MWh) and fails only Q3 in 2030 (gas CT 742 against 897 MW, limit 91 MW). Q16tot:
+    `shared` 5.40 % (1139 M$ PV), `per_year` 0.11 % (23.6 M$ PV); on reported years 4.87 % against 0.094 %; the `per_year` builds are
+    1115 M$ PV (5.0 %) cheaper on the full chronology. One-zone case (monolithic HiPO reference): same picture (`shared` Q16 5.14 % /
+    3.84 %; `per_year` 0.14 % / 0.19 %, Q3 fails in 2030). Keep rule met on reported years too (cut 97.9 % and 95.9 %). **This reverses
+    the Gate 8 reading that `per_year` shows no benefit in reported years (DECISIONS 145 (4b)); the `my.ts` default is question (7) of the
+    Gate 9 review.** No model change in this entry.

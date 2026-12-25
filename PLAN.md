@@ -118,23 +118,24 @@ this list when the owner approves the criteria.
   dispatch with `judge_run=51685381910` (artifacts expire 2027-01-23).
 - [x] G9-F10 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (DECISIONS 145 (10)): `unrecovered.csv` (was `stranded.csv`) with `net_usd`, `cost_usd`, `non_unique`; `unrecovered_summary.csv`; F-0.9 amendment 3 §7.0.17 items 1–4. Done 2026-12-25 owner-live (DECISIONS 147).
 - [x] G9-F11 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (DECISIONS 145 (11)): `ts_fit_by_year.csv` and warn-only health row `ts.fit_year` under `shared` + `load_hourly_by_year`; §7.0.17 items 5–8. Done 2026-12-25 owner-live (DECISIONS 147). `_shift_1z`: warn, 2040 net-load peak −5.13 %.
-- [~] G9-F13b (run started 2026-12-25T03:55Z by push; Actions run 51720349304, 1–2 h) Verifier [Sonnet], Actions: `gate9-c82-shift2.yml` — shared vs per_year vs X0^my on `rts_gmlc_x_my_shift2` (+`_1z`). **Left: read the judge job, write `reports/gate9-data/c82s2/` verdict and a DECISIONS entry.**
+- [x] G9-F13b (= G9-15) Verifier [Sonnet], Actions run 51720349304: shared vs per_year vs X0^my on `rts_gmlc_x_my_shift2` (+`_1z`). Done 2026-12-25 (DECISIONS 152; `reports/gate9-data/c82s2/judge_run51720349304.md`): **`shared` fails in 2030 and 2035 (Q16 7.5 % / 9.5 %; 26–33 GWh unserved on the full chronology against 1.8–2.0); `per_year` passes Q2, Q16, Q17r every reported year and fails only Q3 in 2030.** `my.ts` default = question (7) of the Gate 9 review.
 Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data may run beside the spec and tests):
 - [x] G9-1 reporting carries (decisions 10, 11, 12, 14): done as G9-F10, G9-F11, G9-F13, G9-F14 above (DECISIONS 146, 147). Left under G9-8: dispatch `gate8-setters.yml` once it is on `main`.
-- [~] G9-2 (claimed 2026-12-25T05:06Z, owner-live session) Builder [Sonnet] + verifier subagent [Sonnet] (audit, no feature; after G9-3 so the wording is in the spec): M8-7 price ranges at kinked peak hours; trace B-2 check.
+- [x] G9-2 Builder [Sonnet] + verifier [Sonnet] (audit, no feature): `run.json` `price_range` (mean price at the low, solver and high ends of non-unique hours; energy, and reserve records from G9-6) and the per_year audit re-derivation (trace B-2: mutants b, c, d caught). Done 2026-12-25 owner-live (DECISIONS 151). **Finding F9-2-1, verifier test left failing in CI:** an hour whose load exactly equals a capacity step is classed `TIE_AT_BOUND` with no `price_lo`/`price_hi`, so its non-unique price is not counted → G9-2-fix1.
+- [ ] G9-2-fix1 Formulation lead [Opus] (rule) + builder [Sonnet] (DECISIONS 90; the judging test exists and fails until fixed: `tests/test_g9_2_price_range_b2.py::test_kinked_hour_gives_the_hand_interval[between_units]`): give `TIE_AT_BOUND` hours (and any other class whose price is non-unique) their `price_lo`/`price_hi` in `price_setter` — spec rule in §4/§4.1 first; also say in §4.1 where "the summary" prints the three means. **Next gate item.**
 - [x] G9-3 Formulation lead [Opus]: F-0.10 — §7.3 `reserves.*` in full (rows `res_req`, `res_head`, `res_ramp`, `res_st_head`, `res_st_soc`, `res_online`; keys `reserves.enabled`, `.online_proxy`, `.products`, `.curve`), class `RESERVE_ORDC`, toys T9a–j (checked by scratch LP except the T9j(a) byte identity), schema, benchmarks Q20i/Q21. Done 2026-12-25 owner-live (DECISIONS 149; findings F9-3-1..11).
-- [~] G9-4 (claimed 2026-12-25T05:06Z, owner-live session) Verifier [Sonnet]: tests for the core block (T9a–e, g–j, checks, M36–M42); strict xfail until code exists.
-- [~] G9-5 (claimed 2026-12-25T05:06Z, owner-live session) Builder [Sonnet]: `reserves.enabled` in `src/capex/`: loader, LP rows, objective, duals. Done = T9 Z and price tests pass.
-- [ ] G9-6 Builder [Sonnet]: `reserves.enabled` audit: health checks, both price-setter reports, rents and certificates, outputs. Done = all G9-4 tests pass, fast tier green.
+- [x] G9-4 Verifier [Sonnet]: toys `cases/T9a`–`T9e`, `T9g`–`T9i` (+ fixtures in `tests/g9_toys.py`) and `tests/test_g9_4_reserves.py` from the F-0.10 spec, with the verifier's own reference LP. Done 2026-12-25 owner-live: 172 tests pass on the built code; two expectations corrected by the verifier after its own LP (B9-6-1, B9-6-2; DECISIONS 150). Not covered: T9f (`online_proxy`, G9-12), the T9j(a) golden set, multi-zone behaviour.
+- [x] G9-5 Builder [Sonnet]: `reserves.enabled` core — `src/capex/reserves/` (loader, variables, rows `res_req`, `res_head`, `res_ramp`, `res_st_head`, `res_st_soc`, objective, reserve prices); code version F-0.10; eight `cases/*_res` (generator `scripts/make_rts_gmlc_res_cases.py`, default S1 + O2). Done 2026-12-25 owner-live (DECISIONS 150); reserves-off LP and outputs unchanged on six cases.
+- [x] G9-6 Builder [Sonnet]: `reserves.enabled` audit — `src/capex/audit/{reserves,reserve_setter}.py`, class `RESERVE_ORDC`, rents and certificates with reserve revenue, outputs, reserve price ranges. Done 2026-12-25 owner-live (DECISIONS 150): all G9-4 tests pass; smoke `rts_gmlc_res` 65 s, health clean, **no hour with a reserve price** (spin never binds on the fixed fleet without `online_proxy`).
 - [x] G9-7 Data lead [Sonnet]: `cases/raw/rts_gmlc_reserves/` (requirements, eligibility and capability, ORDC O2/O8, provenance), generator `scripts/make_rts_gmlc_reserves.py`, 57 tests. Done 2026-12-25 owner-live. The loader rejects unknown tables, so the `*_res` case folders are created with the builder item (G9-5/G9-8).
-- [ ] G9-8 Builder [Sonnet], Actions: `gate9-reserves.yml` (cases × sets × curves, stored summaries, price-setter tables); smoke on `_1z`.
+- [ ] G9-8 Builder [Sonnet], Actions: `gate9-reserves.yml` (cases × sets × curves, stored summaries, price-setter tables); smoke on `_1z`. **First measure build vs solve time: `rts_gmlc_x_lcstor_1z_res` did not finish in about 12 min on the 2-core box (DECISIONS 150).** Also: alternate-year `_res` variant (resample regulation/flex like load); decide which `_res` cases the results tab shows (7 of 8 are skipped in `scripts/dashboard_cases.yaml` until timed); dispatch `gate8-setters.yml` once on `main`.
 - [ ] G9-9 Verifier [Sonnet], Actions: judge script and C9-1, C9-2; Q20i code.
 - [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.
 - [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict.
 - [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity).
 - [ ] G9-13 Builder [Sonnet]: `online_proxy`.
 - [ ] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows.
-- G9-15 = G9-F13b above (decision 13 case; run 51720349304 in progress).
+- G9-15 = G9-F13b above (done, DECISIONS 152).
 - [ ] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10).
 - [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → AWAITING_OWNER_REVIEW.
 
@@ -154,6 +155,10 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-25 (owner-live) G9-2 … G9-7 done; reserves core and audit are built (F-0.10).** **Next gate item: G9-2-fix1** (price interval for
+`TIE_AT_BOUND` hours; its judging test fails in CI until fixed), then G9-8 (Actions workflow; time the `_res` cases first). Owner to
+confirm at the gate review: F9-3-1, F9-3-3 (DECISIONS 149) and the `my.ts` default in the light of DECISIONS 152.
 
 **2026-12-25 Gate 9 criteria approved (owner live, DECISIONS 148, "yes" = yes to all 15 of gate-9.md §12; the assumed 3 % net-load peak limit of
 `ts.fit_year` confirmed).** `gate-9.md` frozen. **Next gate item: G9-3** (F-0.10 spec, Opus); G9-7 (RTS reserve data) may run beside it.

@@ -21,6 +21,11 @@ skip: [raw,                   # raw source data, not a case
        rts_gmlc_x_lcstor_1z,
        # DECISIONS 145(13): one-zone size fallback of rts_gmlc_x_my_shift2; not a model result of its own:
        rts_gmlc_x_my_shift2_1z,
+       # Gate 9 reserve run cases (G9-5; S1 + O2): solved on Actions by gate9-reserves.yml (G9-8). Solve time with reserves on is not
+       # measured yet (rts_gmlc_x_lcstor_1z_res did not finish in about 12 min on the 2-core box, DECISIONS 150); G9-8 decides
+       # which of them the tab shows and with which lighter variant. rts_gmlc_res (fixed fleet, 65 s) is shown.
+       rts_gmlc_px_res, rts_gmlc_px_cp_res, rts_gmlc_x_res, rts_gmlc_x_lcstor_res, rts_gmlc_x_lcstor_1z_res,
+       rts_gmlc_x_my_res, rts_gmlc_x_my_prm_res,
        # T7p_c errors by design (prm.precheck DataError):
        T7p_c]
 
