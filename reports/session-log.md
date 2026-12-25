@@ -824,3 +824,5 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-25 02:23–02:59 UTC (owner live) G8-12 PM (Fable) + markets and consulting reviewers (Opus) + rigor audit, data lead, builder, 2 verifiers (Sonnet) on `gate-8`:
   `reports/gate-8-review.md` (pass with findings, 14 decisions), `reports/gate-8-evidence.md` A–G, flat-ELCC sensitivity case, judge J12, export fixes; DECISIONS 141.
   **STATUS: AWAITING_OWNER_REVIEW.** Tests: targeted files pass (56 + 20); full fast tier last run after fix1 (2179 pass). Owner: gate review decision list.
+- 2026-12-25 03:16 UTC (owner live reply "pass") Gate 8 approved as pass with findings (DECISIONS 145, yes to all 14). Stale burst claims G8-8 part B, G8-4f, G8-10b closed
+  from their committed work (DECISIONS 142–144). Fast tier 2220 passed / 0 failed on `0fa2ab5`. Merge to main follows once CI is green on the head.

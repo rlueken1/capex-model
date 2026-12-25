@@ -1251,3 +1251,32 @@
     wind 0 vs 1,844 MW; local run); export fixes (regret basis label on GenX twins, small unserved energy with PRM off = info, `_my` and
     `_my_prm` on the results tab at 12 periods); evidence drafts F and G; `reports/gate-8-evidence.md` assembled. STATUS:
     AWAITING_OWNER_REVIEW.
+
+142. **G8-8 part B C8-2 (verifier, burst session 2026-12-25; runs 51698463071, 51698784877, 51701642397, judge 51711114785; recorded by the
+    owner-live session from `reports/drafts/gate-8-evidence-B-C.md`, the burst claim being stale).** `shared` passes Q2/Q3/Q16/Q17r on
+    `rts_gmlc_x_my` and `rts_gmlc_x_my_shift` against the verifier's decomposition reference for X0^my (gap ≤ 6.8e-7); `per_year` fails Q3
+    on `_shift` (2030 CT 54 vs 208 MW; 2035 CC 264 vs 358 MW); on the fallback `_shift_1z` (monolithic IPX and HiPO, same vertex) both
+    modes fail Q3 (2030 CT 101 / 116 vs 229 MW). Keep rule met as written (Q16tot 0.9824 % → 0.1013 %, cut 89.7 %) but the gain is in the
+    tail year 2040. `my.eoh` perpetuity vs truncate on `rts_gmlc_x_my`: 4855.5 MW in reported years under both, 90.2 MW CC/CT re-split.
+    Monolithic X0^my memory 9.5–10.3 GiB. Calls left to the gate review: DECISIONS 141 / 145.
+
+143. **G8-4f stopped-chain fixes (builder + verifier, burst session 2026-12-25; `4ac2472`, `e787e37`, `1b05143`; recorded by the owner-live
+    session).** F8-2a-1..3: a stopped chain writes worst-window health rows per `check_id`, integer chain columns and null
+    `z_total_usd_yr`; fixed-column labels per §7.0.15. `tests/test_g8_4f_stopped_chain.py` 22 pass. No LP change.
+
+144. **G8-10b HiPO solver option (builder + verifier, burst session 2026-12-25; runs 51698756876, 51701379470;
+    `reports/gate8-data/g810b/verdict.md`; recorded by the owner-live session).** `solver: hipo` (pinned `highspy-extras==1.16.0`) on
+    `pjm_scale_synth` only: N_y = 4 solve 212 s and 250 s on two runners, 42/42 health, 9/9 certificate checks; N_y = 6 737 s, 3.61 GiB.
+    HiPO = IPX (Z rel 0, same vertex, same price hash) at N_y = 1 and 2 and on the 5.4 M-row `_shift_1z` X0^my LP; the N_y = 4 pair on
+    the stress case was not run. Stored workflows pinned to `solver=ipx`. F7-R-1 met within the gate text.
+
+145. **Gate 8 approved (owner live, 2026-12-25: "pass").** Read as yes to all 14 decisions of `reports/gate-8-review.md` §5, as recommended:
+    pass with findings. (4) the decomposition reference is accepted as X0^my for the three-zone cases, so C8-2 passes with `shared`; the
+    `_shift_1z` Q3 failure of both modes is a documented finding; `my.ts` default `shared`, `per_year` an option; the 9.5–10.3 GiB
+    monolithic reference runs are an exception to the memory budget. (5) the two GenX plain-example price rows are accepted as explained.
+    (6) F7-R-1 closed on HiPO (re-time at Gate 20), F7-R-3, F7-R-4, C7-P closed; F7-R-2 carried to Gate 9, both DECISIONS 101(3)
+    restrictions stay. (7) defaults `perfect` / `shared` / `truncate`. (8) F-0.9 with amendments 1–2 accepted. (9) merge `gate-8` into
+    `main` once CI is green on the head. Follow-up items approved: (10) rename stranded value to "unrecovered cost of new builds", always
+    with its non-unique share; (11) per-year `ts_fit` under `shared` (warn only) and a full-chronology adequacy check in client studies
+    with a changing shape; (12) label PRM cases "mixed-vintage ELCC/IRM", one delivery year per row by Gate 16; (13) a shift case whose
+    net-load peak moves inside the reported years; (14) price-setter share-by-technology table for multi-year runs in the gate workflow.
