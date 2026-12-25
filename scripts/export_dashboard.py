@@ -47,6 +47,7 @@ CONFIG = REPO / "scripts" / "dashboard_cases.yaml"
 AGG_THRESHOLD = 60      # more resources than this -> aggregate by zone x tech, prices go to prices_large
 LONG_HOURS = 2000      # more modelled hours than this -> prices go to prices_large
 ZONE_PRICE_MAX = 8      # more zones than this -> hourly prices kept as system demand-weighted mean, min and max
+SMALL_UNSERVED_SHARE = 1e-4  # of annual load: below this, shedding without ra.prm is normal energy-only scarcity
 EQUALITY_FAMILIES = {"bal", "kvl", "ref_angle", "st_soc"}  # always "binding"; not informative
 TABLES = ("cases", "highlights", "builds", "prices", "prices_large", "resources", "setters", "links", "binding", "health")
 
@@ -438,7 +439,21 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
 
 
 # ---------------------------------------------------------------- key findings
-def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
+def unserved_finding(c: dict, price_rows: list[dict]) -> tuple[str, str, str]:
+    """(severity, headline, detail) of unserved energy. Without a reserve margin a small amount is the energy-only
+    scarcity that pays for peakers (info); with ra.prm, or above SMALL_UNSERVED_SHARE of load, it is bad."""
+    mwh, load = c["unserved_mwh"], c.get("load_mwh")
+    head = f"Unserved energy {mwh:,.0f} MWh"
+    prm = any(f"ra.prm={v}" in (c.get("features") or "") for v in ("on", "True"))
+    if prm or not load or mwh / load > SMALL_UNSERVED_SHARE:
+        return "bad", head, "Load not met at VOLL; capacity short somewhere."
+    hours = sum({r["i"]: r["weight"] for r in price_rows if (r.get("unserved_mw") or 0) > 0}.values())
+    kind = "energy-only equilibrium" if c.get("candidates") else "fixed fleet"
+    return "info", head, (f"{hours:,.0f} scarcity hour(s) at VOLL; {kind} (no reserve margin). "
+                          f"Unserved energy is {100 * mwh / load:.2g}% of load.")
+
+
+def highlights(case: str, T: dict, prev: dict | None, regret_basis: str | None = None) -> list[dict]:
     """Ranked plain-language findings for one case: what was built and why, what binds, where prices come from,
     and anything wrong. sev: bad > warn > info > good; the tab shows them in rank order."""
     H = []
@@ -486,7 +501,10 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
         add("prices", "info", *capacity_price_finding(ctx["capacity_price"]))
     regret = regret_finding(ctx.get("regret") or [], ctx.get("foresight"))
     if regret:
-        add("foresight", *regret)
+        sev, headline, detail = regret
+        if regret_basis:  # the run's cost table is not the one the case is judged on
+            headline, detail = f"{headline} [annual-cost basis, not the judged basis]", f"{detail} {regret_basis}"
+        add("foresight", sev, headline, detail)
     # prices
     if c["avg_lmp"] is not None:
         bits = [f"peak ${c['peak_lmp']:,.0f}"]
@@ -496,7 +514,7 @@ def highlights(case: str, T: dict, prev: dict | None) -> list[dict]:
             bits.append(f"{c['scarcity_share']:.1%} at scarcity (≥ ½ VOLL)")
         add("prices", "warn" if c["scarcity_share"] else "info", f"Load-weighted price ${c['avg_lmp']:,.2f}/MWh", ", ".join(bits))
     if c["unserved_mwh"] and c["unserved_mwh"] > 0.5:
-        add("prices", "bad", f"Unserved energy {c['unserved_mwh']:,.0f} MWh", "Load not met at VOLL; capacity short somewhere.")
+        add("prices", *unserved_finding(c, T["prices"] + T["prices_large"]))
     # price setters (system, weighted by hours)
     st = defaultdict(float)
     for s in T["setters"]:
@@ -655,7 +673,8 @@ def main() -> None:
             acc["highlights"].append({"case": case, "kind": "health", "sev": "bad", "rank": 1,
                                       "headline": "No result yet", "detail": note})
             continue
-        frag["tables"]["highlights"] = highlights(case, frag["tables"], frag.get("prev_summary"))
+        frag["tables"]["highlights"] = highlights(case, frag["tables"], frag.get("prev_summary"),
+                                                  (cfg.get("regret_basis") or {}).get(case))
         for k in TABLES:
             rows = frag["tables"].get(k, [])
             if k == "cases":
