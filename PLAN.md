@@ -96,7 +96,7 @@ every feature has a switch, ablation identity test and complexity-ledger row. Cr
 - [x] G8-2a Formulation lead [Fable]: F-0.9 amendment 1 — wording for F8-3-n, F8-4-n, F8-5-n (DECISIONS 129–131). Done: `34a83bd` (DECISIONS 135).
 - [~] G8-4f (claimed 2026-12-25T00:55Z, burst) Builder [Fable] + verifier [Fable] (DECISIONS 90): stopped-chain fixes F8-2a-1..3 + fixed-column `status = fixed` label.
 - [~] G8-10b (claimed 2026-12-25T00:55Z, burst) Builder [Fable] + verifier [Fable] (non-feature, solver option): HiPO via `highspy-extras` on `pjm_scale_synth`; re-run N_y = 4, 6; IPX vs HiPO vertex/C1–C9 compare; `solver: ipm` alias pinned (DECISIONS 137).
-- [ ] G8-11 Formulation lead [Opus], branch `gate-8`: spec trace `reports/gate-8-spec-trace.md` (A1–A10 for the three blocks).
+- [~] G8-11 (claimed 2026-12-25T01:13Z, owner-live session; foresight block re-checked after G8-4f) Formulation lead [Fable], branch `gate-8`: spec trace `reports/gate-8-spec-trace.md` (A1–A10 for the three blocks).
 - [ ] G8-12 PM + markets reviewer [Opus], branch `gate-8`: `reports/gate-8-review.md`, decision list §11 → AWAITING_OWNER_REVIEW.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
