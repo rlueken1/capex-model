@@ -1401,3 +1401,13 @@
     period selection with the same battery rule, not the error of the cyclic-battery approximation; Gate 5–8 baselines are unchanged. (2) Runtime:
     the link rows are small (about 3 rows per block per battery); the slow part is the reserve headroom rows (DECISIONS 153), so the gain is
     expected to be modest; G9-10 records it. A reserves-off X0 `all` vs `flagged` control on one case would size effect (1) (optional, review).
+157. **Reserve runtime measures (owner live, 2026-12-25, after the DECISIONS 153 timing study).** Owner: "Always pool identical units within a
+    location. Add a tiny reserve cost. Only model a single spin reserve product. Do ramp limits as bounds." Read as: (1) **pooling**, default on
+    for every case: resources in the same zone with identical tech, status, K0, heat rate, VOM, availability profile, ramp and reserve
+    eligibility are merged into one resource before the LP (exact for this LP: no commitment); outputs report the pool with its member ids.
+    Counted on the data: spin-eligible units 72 → 39 (`rts_gmlc_res`), 57 → 32 (`_lcstor_1z_res`); all resources 155 → 97 and 146 → 90.
+    (2) **tie-break cost** ε on reserve awards, graded slightly by unit (a uniform ε only stops over-procurement; it does not break ties between
+    units); value and grading set in the spec; prices of non-scarce hours become ≈ ε, so the "priced hour" threshold must sit above ε.
+    (3) **spin only** in every judged Gate 9 run: S3 runs (C9-1, C9-3 on `_x`/`_lcstor_1z`, C9-5 S3 budget) are dropped from the criteria; the
+    built multi-product code and toys T9c/T9g stay as tested options. (4) **`res_ramp` as column bounds** where it has one variable (existing
+    units); rows with a build column stay rows. Spec first (formulation lead), then builder and verifier; items G9-8a…c in PLAN, before G9-10.
