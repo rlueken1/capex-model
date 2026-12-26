@@ -1411,3 +1411,9 @@
     (3) **spin only** in every judged Gate 9 run: S3 runs (C9-1, C9-3 on `_x`/`_lcstor_1z`, C9-5 S3 budget) are dropped from the criteria; the
     built multi-product code and toys T9c/T9g stay as tested options. (4) **`res_ramp` as column bounds** where it has one variable (existing
     units); rows with a build column stay rows. Spec first (formulation lead), then builder and verifier; items G9-8a…c in PLAN, before G9-10.
+158. **Exact runtime items approved (owner live, 2026-12-25: "Yes").** After G9-8b, three items that change how the answer is reached, not the
+    answer: (1) fixed-fleet full-year runs (FY, Q20i re-solves) solved block by block in parallel when no linked (`long_duration`) storage has
+    capacity — exact under DECISIONS 156; a run with linked storage keeps the monolithic solve; (2) warm starts (HiGHS basis): reserves-on from
+    the reserves-off solution, ±1 MW re-solves from their base run; (3) non-solver time: reserve audit data computed once per run, vectorised
+    price-setter components, compact writing of large tables. Each keeps Z and canonical outputs identical (tests from the spec). Deferred until
+    G9-8b is timed: reserve rows by constraint generation, fingerprint cache of identical runs, HiPO retry, wider pooling.

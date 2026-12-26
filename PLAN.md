@@ -135,6 +135,13 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   (gate-9.md §6 amendment); toys for pooling identity and ε.
 - [ ] G9-8b Builder [Sonnet] + verifier subagent [Sonnet] (tests from the spec): implement G9-8a; Z identical with pooling on vs off on the Gate 8
   golden set; re-time `rts_gmlc_res` and `_lcstor_1z_res` on Actions (smoke) against DECISIONS 153.
+- [ ] G9-8c Builder [Sonnet] + verifier subagent [Sonnet] (owner, DECISIONS 158; runner only, no `src/capex/` feature): `scripts/g9/res_run.py` solves a
+  fixed-fleet full-year run block by block in parallel when no linked storage has capacity (else monolithic); Z and outputs equal to the monolithic
+  run on `rts_gmlc_x_lcstor_1z` FY within 1e-9; timing recorded.
+- [ ] G9-8d Formulation lead [Opus] (rule) + builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158): warm start from a stored basis (on from off;
+  ±1 MW from base) as a solver option, results identical; timing recorded.
+- [ ] G9-8e Builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158; no LP change): reserve audit data once per run, vectorised price-setter
+  components, compact writing of large tables; canonical outputs hash-identical; stage times before/after.
 - [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.
 - [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict.
 - [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity).

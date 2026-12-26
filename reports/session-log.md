@@ -857,3 +857,4 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   Fast tier 2507 passed / 0 failed / 29 xfailed. Owner: linked batteries in the reference runs (Needs owner) still blocks G9-10's X0 runs.
 - 2026-12-25 19:50 UTC (owner live reply) F9-0-5 ruling: batteries cyclic per period and co-optimised with reserves → X-family X0/FY use `storage.inter_period = flagged` (DECISIONS 156; `res_run.py` mode `x0`). Three X-family `_res` cases now load. G9-10 unblocked.
 - 2026-12-25 20:10 UTC (owner live) runtime measures: pool identical units per zone, graded tiny reserve cost, spin only, `res_ramp` as bounds (DECISIONS 157); items G9-8a, G9-8b added before G9-10.
+- 2026-12-25 20:25 UTC (owner live "Yes") exact runtime items G9-8c (block-by-block FY), G9-8d (warm starts), G9-8e (non-solver time) added after G9-8b (DECISIONS 158).
