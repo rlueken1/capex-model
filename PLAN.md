@@ -130,9 +130,11 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
 - [x] G9-7 Data lead [Sonnet]: `cases/raw/rts_gmlc_reserves/` (requirements, eligibility and capability, ORDC O2/O8, provenance), generator `scripts/make_rts_gmlc_reserves.py`, 57 tests. Done 2026-12-25 owner-live. The loader rejects unknown tables, so the `*_res` case folders are created with the builder item (G9-5/G9-8).
 - [x] G9-8 Builder [2 Sonnet subagents]: `gate9-reserves.yml` + `scripts/g9/res_run.py` (parts `smoke`, `all` = 37 jobs, `judge` placeholder); timing study `reports/gate9-data/reserves/timing_study.md`. Done 2026-12-25 owner-live (DECISIONS 153); smoke run started by push (4 jobs: `rts_gmlc_x_lcstor_1z` and `rts_gmlc`, each off and S1/O2). **Findings:** the solve is the slow stage (`res_head` rows cannot be presolved into bounds; 1-zone presolved rows 208k → 733k): `rts_gmlc_res` solve 3.2–4.1 × the base locally (budget 2 ×), `_lcstor_1z_res` not solved locally under simplex, IPX or HiPO. **Left for G9-9/G9-10:** read the smoke run; start part `all` only after G9-2-fix1; alternate-year `_res` variant, S3 + proxy and VRE-eligible sensitivity entries are not in the matrix yet; which `_res` cases the results tab shows.
 - [x] G9-9 Verifier [Sonnet], Actions: judge script and C9-1, C9-2; Q20i code. Done 2026-12-25 scheduled run (DECISIONS 155): `scripts/g9/res_judge.py`, `scripts/g9/q20i.py`, `res_run.py --delta-mw/--pk-from`, part `c912`; evidence run 51833868721, judge 51835213115 (`reports/gate9-data/reserves/judge_run51833868721.md`). **C9-1 and C9-2 pass but are vacuous: no hour with λ>0 under S1 or S3; Z_off = Z_S1 = Z_S3.** C9-5 budgets missed on these cases (S3 RSS 5.07–5.54 GiB > 5.0; S3 solve 6–9 × off > 4 ×; S1 solve 2.8–3.6 × > 2 ×). Not run: S3 + proxy (G9-13/14), VRE-eligible sensitivity (no VRE capability data).
-- [~] G9-8a Formulation lead [Opus] (owner, DECISIONS 157): spec F-0.10 amendment 2 — exact pooling of identical units per zone (default on, all (claimed 2026-12-26T17:41Z)
+- [x] G9-8a Formulation lead [Opus] (owner, DECISIONS 157): spec F-0.10 amendment 2 — exact pooling of identical units per zone (default on, all
   cases; identity rules, output naming), graded reserve tie-break cost ε, `res_ramp` as bounds where single-column, spin-only gate criteria
   (gate-9.md §6 amendment); toys for pooling identity and ε.
+  Done 2026-12-26 scheduled run (DECISIONS 160): formulation §7.3.16 — `pool.identical` (F-0.10 cases; 155 → 105 and 146 → 104 resources), `reserves.tiebreak_eps` 0.01 graded
+  (judged cost Z^net; priced hour λ > 0.025), `reserves.ramp_form: bound`; gate-9.md §6 amendment 2 (spin only); toys T9k–T9n checked by scratch LP. Five rulings for the gate review.
 - [ ] G9-8b Builder [Sonnet] + verifier subagent [Sonnet] (tests from the spec): implement G9-8a; Z identical with pooling on vs off on the Gate 8
   golden set; re-time `rts_gmlc_res` and `_lcstor_1z_res` on Actions (smoke) against DECISIONS 153.
 - [ ] G9-8c Builder [Sonnet] + verifier subagent [Sonnet] (owner, DECISIONS 158; runner only, no `src/capex/` feature): `scripts/g9/res_run.py` solves a
@@ -167,6 +169,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-26 (scheduled) G9-8a done (DECISIONS 160): F-0.10 amendment 2 specified (pooling, graded tie-break cost, ramp bounds, spin-only criteria).** Next gate item: G9-8b (build + verifier tests; the committed T9a–T9i case files need `reserves.tiebreak_eps: 0`; `res_judge.py` must use Z^net and the 0.025 priced-hour threshold; time each switch alone on Actions). For the gate review (not blocking): pooling gated to F-0.10 cases, ε on by default, Q21 over priced hours, C9-5 ratio against the pooled off run, proxy run = S1 + proxy.
 
 **2026-12-25 (scheduled) G9-9 done (DECISIONS 155): C9-1/C9-2 judge; pass, vacuous (reserves never bind on the RTS fixed fleet).** Next gate item: G9-10 (C9-3, C9-4, Q21) — its X0 runs still need the owner's ruling on linked batteries (Needs owner above). Note: sessions cannot download Actions artifacts (storage host blocked); judges must print their verdict to the job log.
 

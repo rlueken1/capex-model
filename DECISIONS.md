@@ -1423,3 +1423,36 @@
     cap read as 2 per item (was 2 per session; assumption, owner may change). Replaces DECISIONS 87's one-deliverable rule and the Sonnet default.
     Applied to the three work-session scheduled tasks (prompt and model), `CLAUDE.md` and `.claude/agents/*.md`. The PM scrum main session also moved to Fable (owner, same day)
     . `main` still carries the old `CLAUDE.md` until the next gate merge; the scheduled prompt states the new rules.
+160. **G9-8a F-0.10 amendment 2: pooling, tie-break cost, ramp bounds, spin-only criteria (formulation lead, 2026-12-26; spec only, no code; applies DECISIONS 157).**
+    `docs/formulation.md` §7.3.16 (plus pointers in §0, §6.1, §7.3.1–§7.3.12, §8 hooks 19–20, §10 toys T9k–T9n), `docs/data-schema.md` (§1.1, §3.3, §5, rule 16),
+    `docs/benchmarks.md` (§6.1), `docs/gates/gate-9.md` (amendment 2 block in §6; superseded words struck through). Three switches, one per measure, so each can be timed:
+    (A) **`pool.identical`** (`on` by default in an F-0.10 case): resources equal in every value the active blocks read (all `resources.csv` columns except id, provenance and `x_`
+    columns; availability series; by-year and by-vintage rows; reserve eligibility and ramp) become one LP resource; exact equality, no tolerance; capacities and build limits sum,
+    per-MW data carry over; exact because every per-resource row is linear and homogeneous in the resource's variables and capacity (same $Z$, pro-rata member solution optimal,
+    same optimal prices). Pool id `<first member>__x<n>`; outputs at pool level plus `pool_members.csv`; health `pool.identity`. (B) **`reserves.tiebreak_eps`** $\varepsilon_0$ = 0.01 \$/MW per h
+    by default (0 = F-0.10 as built): $\varepsilon_{r,k}=\varepsilon_0(1+\tfrac12(n+\kappa/|\mathcal K|)/N)\in[0.010,0.015)$, $n$ = position of the provider among the $N$ providers of its product and
+    area in table order; own objective component `reserve_tiebreak`; **judged cost $Z^{net}=Z-Z^{tb}$**, with $Z^*_0\le Z^{net}\le Z^*_0+B^{tb}$ reported per run; stationarity, revenue
+    identity and price-setter checks use the net price $\lambda-\varepsilon$; reserve class `TIEBREAK`; **priced hour: $\lambda>\theta_\lambda=tol_\pi+1.5\varepsilon_0=0.025$**. (C) **`reserves.ramp_form: bound`** (default): a ramp
+    limit with one award column on a resource without build column is the column's upper bound; its dual is the reduced cost, reported under the label `res_ramp`; same $Z$, prices, rents.
+    Mutations M43–M46. Toys checked with scratch LPs (highspy 1.16.0, presolve on and off): T9k $Z$ = 63,951,504 pooled and unpooled, $\pi$ = 20 / 20.01 / 50; T9l $Z$ = 34,164,000
+    ($\varepsilon_0=0$), 34,166,628 with $Z^{tb}$ = 2,628 (default), $\lambda$ = 30 / 30.01; T9m $Z$ = 76,971,200 ($\varepsilon_0=0$, awards non-unique), 76,973,779.33 with unique awards, $\lambda$ = 0.011667 /
+    0.013333 / 850, $\pi$ = 22 / 24 / 873.986667; T9n $Z$ = 113,880,000, $\lambda=\rho^{rr}$ = 1000 in bound and row form. 300 random one-zone LPs: pooled = unpooled $Z$ and prices, bound = row,
+    the $Z^{net}$ bounds and the revenue identity with the net price all hold.
+    **Findings.** F9-8a-1 member outputs by pro-rata split cannot equal an unpooled golden byte for byte (a vertex against a non-vertex), so "default on, every case" cannot hold for
+    earlier-version cases without refreshing goldens mid-gate. F9-8a-2 with the availability profile in the key the counts are 155 → 105 and 146 → 104 resources (157 said 97 and 90, counted on
+    static columns); spin-eligible 72 → 39 and 57 → 32 confirmed. F9-8a-3 no pool outside the RTS cases, none among candidates or storage today. F9-8a-4 equal $K^0$ is not needed for
+    exactness and dropping it pools nothing more on RTS. F9-8a-5 the tie-break cost is visible: $Z^{tb}$ is 3–5 × 10⁻⁵ of $Z$ on `rts_gmlc_res`, above the test tolerances. F9-8a-6 the grade
+    spread is capped at $tol_\pi/2$, so the step between neighbours is $0.005/N$; above about 50 providers per area at $w=1$ it is below solver tolerance. F9-8a-7 Q21 and non-vacuity would
+    count tie-break prices. F9-8a-8 the cost is a perturbation, which §6.1 (e) forbade; allowed on awards only. F9-8a-9 with a pool in a tied hour the price-setter technology split
+    differs from an unpooled run. F9-8a-10 a basis cannot be reused between LPs with different partitions (G9-8d): the transform takes a finer partition as an internal argument.
+    **Rulings taken on the formulation lead's recommendation, for the owner to confirm at the gate review (none blocks G9-8b):** (1) pooling is version-gated to F-0.10 cases, as
+    amendment 1 was (DECISIONS 154); cases below F-0.10 are not pooled and keep their goldens; a pooled reserves-off reference is the `_res` case with reserves off. (2) The tie-break cost
+    is **on by default** whenever reserves are on; toys T9a–T9j are defined at 0. (3) Priced hour at 0.025 \$/MW per h, and Q21 summed over priced hours only. (4) C9-5 ratios are taken
+    against the same case with reserves off and pooled (the stricter ratio); the ratio against the unpooled Gate 8 run is printed beside it. (5) Spin only also means: the proxy run is
+    S1 + proxy, and C9-2 is judged with S1 alone (its S3 result stays on record).
+    **For G9-8b (builder, verifier).** The code version string stays `F-0.10`: no golden is refreshed, fingerprints change only with the commit, earlier-version cases must stay
+    byte-identical. `pool.identity` and `pool_members.csv` are written only when a pool exists, so the T9j (a) identity tests stay green (none of their cases has a pool). The committed
+    T9a–T9i case files need `reserves.tiebreak_eps: 0`, or their closed forms move by $\varepsilon$. Pooling runs after `ts` on the unpooled data, with the partition taken from the source
+    tables. `scripts/g9/res_judge.py` must use $Z^{net}$ and $\theta_\lambda$; tools that pass resource ids between runs read `pool_members.csv`. Time each switch on its own
+    (`rts_gmlc_res`, `_lcstor_1z_res`): the gain of each measure is not known. Not verified here: any runtime; the `TIEBREAK` class inside the full price-setter procedure; pooling of
+    storage, candidates, multi-year and `dcpf` cases (by argument only; the random test had thermal units in one zone).

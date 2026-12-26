@@ -14,6 +14,9 @@ judged on `my.ts_year` and the 2026 rows of `periods_by_year.csv`, not on $Z$; i
 non-unique share.
 G9-3 (2026-12-25, formulation F-0.10, DECISIONS 148, 149): §6 row G9 (reserves: C9-1..C9-5, **Q20i**, **Q21**, non-vacuity, tech shares, performance), copied from the
 approved gate-9.md §6–§7 before any Gate 9 result (DECISIONS 21); definitions in §6.1.
+G9-8a (2026-12-26, formulation F-0.10 amendment 2 §7.3.16, DECISIONS 157, 160; gate-9.md amendment 2): judged reserve runs are **spin only (S1)** — the S3 entries of row G9 (b), (c), (d), (f) and
+of "Tech shares" are superseded; costs are compared as $Z^{net}$ (without the tie-break term); "priced hour" = $\lambda>\theta_\lambda=0.025$ \$/MW per h in the non-vacuity count and in Q21. No
+tolerance level changed. Written before any Gate 9 C9-3 result; C9-1/C9-2 results on record (DECISIONS 155) had no priced hour under either definition.
 Rule (DECISIONS 21): every target below is fixed **before** any backcast result exists. Changing a target later needs a DECISIONS entry with a reason that is not "the result missed it".
 Targets marked **[P]** = *proposed, owner to confirm* (no literature threshold found). Citations marked **(verify)** were written from memory and must be checked before they are quoted to a client.
 
@@ -107,10 +110,15 @@ non-unique before Gate 9 (§5) — not a missed target.
   $R^-=Z^{op}(-1)-Z^{op}(0)$, $R^+=Z^{op}(0)-Z^{op}(+1)$, \$/MW-yr; $R^-\ge R^+$ by convexity (a violation beyond solver tolerance is a bug).
   (a) *Distance:* $\max(0,\,R^+-C^{fix}_{pk},\,C^{fix}_{pk}-R^-)\le0.15\,C^{fix}_{pk}$. (b) *Width:* $(R^--R^+)/C^{fix}_{pk}\le0.30$. **Pass = (a) and (b).** Gate 8 `_lcstor`: 102,041 to 141,638 against 129,762, distance 0, width 0.305: passes (a), fails (b).
 - **Q20i runs:** `_lcstor`, `_lcstor_1z`, `_x` alternate year × {off, S1 with O2, S1 with O8}; on `_x` alternate year also `ts.shoulder.k` ∈ {6, 8} and `hours` ∈ {150, 200} at N = 16 and 20.
-- **Q21, reserve metric:** $V=\sum_{k,a}\sum_pw_p\sum_t\lambda_{k,a,p,t}\bar R_{k,a,p,t}$ (\$/yr; column `price_usd_mwh` × `curve_top_mw` × `weight_hours` of `reserve_prices`).
+- **Q21, reserve metric:** $V=\sum_{k,a}\sum_pw_p\sum_t\lambda_{k,a,p,t}\bar R_{k,a,p,t}$ (\$/yr; column `price_usd_mwh` × `curve_top_mw` × `weight_hours` of `reserve_prices`), **summed over priced hours only
+  ($\lambda_{k,a}>\theta_\lambda$; G9-8a)**: with the tie-break cost every other hour carries $\lambda\approx\varepsilon$, about $0.012\,\bar R$ per hour, which is model bookkeeping and would make a vacuous case pass.
   Pass: $\lvert V^{FY(16)}-V^{X0}\rvert\le\max(0.15\,V^{X0},\ 0.001\,Z_{X0})$. Shortfall MWh by step (`reserve_shortage.csv`) and the payment to providers $\sum w\lambda\sum Nq$ (a different number, formulation §7.3.7) are reported beside it.
-- **Non-vacuity:** in X0 on `_x` and `_lcstor`, at least one ORDC step is used ($\delta_s>tol_q$) and the weighted hours with some $\lambda_{k,a}>tol_\pi$ are ≥ 10 h/yr (health value `reserves.nonvacuous`). If not, the case cannot support the F7-R-2 decision.
-- **Tech shares:** each G1 gap (generation share by technology vs PLEXOS, row G4) with S1, S3, S3 + proxy ≤ the stored Gate 4 gap + 0.5 percentage points.
+- **Non-vacuity:** in X0 on `_x` and `_lcstor`, at least one ORDC step is used ($\delta_s>tol_q$) and the weighted hours with some $\lambda_{k,a}>\theta_\lambda$ are ≥ 10 h/yr (health value `reserves.nonvacuous`). If not, the case cannot support the F7-R-2 decision.
+  **Priced hour (G9-8a, formulation §7.3.16 B.5):** $\theta_\lambda=tol_\pi+1.5\,\varepsilon_0$ = 0.025 \$/MW per h with the default tie-break cost (was $tol_\pi=0.01$; equal to it when `reserves.tiebreak_eps: 0`). Hours whose reserve class is `TIEBREAK` never count.
+- **Tech shares:** each G1 gap (generation share by technology vs PLEXOS, row G4) with S1, ~~S3, S3 + proxy~~ S1 + proxy (G9-8a: spin only) ≤ the stored Gate 4 gap + 0.5 percentage points.
+- **Costs with the tie-break term (G9-8a):** wherever a Gate 9 criterion compares or reports a cost of a reserve run ($Z_{off}\le Z_{on}$, C1, Q2, Q16, Q16tot), the cost is $Z^{net}$ = `objective` total minus
+  component `reserve_tiebreak` (formulation §7.3.16 B.3). Q20i's $Z^{op}$ never contains the term. **Performance (f), remaining budgets:** S1 ≤ 1.6 × size, ≤ 2 × time, memory ≤ 5.0 GiB, against the same case
+  with reserves off (both pooled); the S3 budget is dropped (gate-9.md amendment 2 (e)).
 - **Restriction rule (DECISIONS 101(3)).** Scarcity revenue: lifted if Q20i (a) and (b) pass with O2 on all three cases, non-vacuity holds and Q21 passes; (a) without (b) = "as a range only". Storage value per MW: in addition Q19 by tech passes with
   reserves on, and the same ±1 MW test on battery power and ±1 MWh on battery energy meets (a) and (b). ⚠ Report with either number the hours in which storage held reserve while load was shed (formulation F9-3-1).
 - **Keep rule (ledger) [P]:** `reserves.enabled` stays as an option on client need even without a score gain; `online_proxy` is kept only if it changes reserve payments by ≥ 10 % or a build by more than the Q3 tolerance.

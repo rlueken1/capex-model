@@ -859,3 +859,7 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-25 20:10 UTC (owner live) runtime measures: pool identical units per zone, graded tiny reserve cost, spin only, `res_ramp` as bounds (DECISIONS 157); items G9-8a, G9-8b added before G9-10.
 - 2026-12-25 20:25 UTC (owner live "Yes") exact runtime items G9-8c (block-by-block FY), G9-8d (warm starts), G9-8e (non-solver time) added after G9-8b (DECISIONS 158).
 - 2026-12-25 20:40 UTC (owner live) schedule: up to 3 items per work session; main session Fable, subagents Opus by default (DECISIONS 159); scheduled tasks, CLAUDE.md and agent definitions updated.
+- 2026-12-26 17:42–18:08 UTC (scheduled) G9-8a on `gate-9`: formulation lead subagent (Fable) wrote F-0.10 amendment 2 (formulation §7.3.16, data-schema, benchmarks §6.1, gate-9.md §6 amendment 2; DECISIONS 160):
+  `pool.identical` (exact, F-0.10 cases only; 155 → 105 / 146 → 104 resources with the availability profile in the key), graded `reserves.tiebreak_eps` 0.01 (judged cost Z^net, priced hour λ > 0.025),
+  `reserves.ramp_form: bound`, spin-only criteria. Toys T9k–T9n and 300 random LPs checked with scratch highspy LPs. Docs only; fast tier not run (no code or test change).
+  Owner (gate review, not blocking): five rulings in DECISIONS 160 (version gate of pooling, ε default on, Q21 over priced hours, C9-5 baseline, S1 + proxy).

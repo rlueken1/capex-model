@@ -8,6 +8,9 @@ data-schema §4 (sketch tables; their "gate 7" labels are old numbers); `cases/r
 (toy values also reproduced with a scratch LP, not committed); **[A]** assumed; **[R]** recalled from public PJM/ERCOT rules, not
 sourced: verify before any PJM gate. RTS-GMLC values quoted here were read from the named files. Everything stays an LP: no integer
 or binary variable (DECISIONS 77).
+**Amendments after approval (the approved text is kept; superseded words are struck through and marked):** amendment 1 — storage rule of the reference runs (owner, DECISIONS 156; §6);
+**amendment 2 — spin only in every judged run, pooling, tie-break cost, ramp bounds, priced-hour threshold (owner, 2026-12-25, DECISIONS 157; text written in G9-8a, 2026-12-26,
+DECISIONS 160; formulation F-0.10 amendment 2, §7.3.16): block "Amendment 2" at the end of §6.**
 
 Why this gate exists: with energy only, a scarcity hour is priced either at a unit's MC or at VOLL (10,000 \$/MWh), and at a capacity
 kink anywhere between. The peaker then lives on about 13 VOLL hours a year (g8-q20-diagnosis §3), and scarcity revenue and storage
@@ -33,13 +36,13 @@ Out, on purpose:
 | Set | Products (source `SourceData/reserves.csv`, hourly DAY_AHEAD files) | Why |
 |---|---|---|
 | **S1** (first, judged) | `spin_up`: 600 s, one requirement per area (R1, R2, R3) | PJM counterpart: synchronized reserve. Smallest case that exercises area requirements, headroom, ORDC |
-| **S3** (second, judged) | S1 + `reg_up` (300 s, system-wide) + `flex_up` (1200 s, system-wide) | regulation is where batteries earn first; `flex_up` tests a slower, lower-value product as a stand-in for PJM's 30-minute reserve (**not** the same product) |
+| **S3** (second, ~~judged~~ **not judged: tested option only, amendment 2**) | S1 + `reg_up` (300 s, system-wide) + `flex_up` (1200 s, system-wide) | regulation is where batteries earn first; `flex_up` tests a slower, lower-value product as a stand-in for PJM's 30-minute reserve (**not** the same product) |
 
 PJM later needs *nested* products (synchronized counts toward primary, primary toward 30-minute [R]). RTS-GMLC products are not
 documented as nested, so RTS uses no nesting and nesting is proven by toy T9c only.
 
-**Order (simplest first, DECISIONS 26):** carries that touch reporting → F-0.10 → tests → core build → toys → RTS data → S1 runs → S3
-runs → `online_proxy` → trace → review. No S3 run starts before S1 health passes; no `online_proxy` code before the core toys pass.
+**Order (simplest first, DECISIONS 26):** carries that touch reporting → F-0.10 → tests → core build → toys → RTS data → S1 runs → ~~S3
+runs~~ [dropped, amendment 2] → `online_proxy` → trace → review. ~~No S3 run starts before S1 health passes;~~ no `online_proxy` code before the core toys pass.
 
 ## 2. (A) Feature block `reserves.*` (F-0.10 §7.3; contract A1–A10)
 ### 2.1 Switches
@@ -189,17 +192,17 @@ reserve result is judged against PLEXOS**; correctness rests on toys, health che
 ## 6. RTS-GMLC runs and criteria
 Default settings: O2, `online_proxy` off, X-family at (N, k) = (16, 4), presolve on. Every run: §2.7 checks, C1–C9 (expansion), L1, UNEXPLAINED = 0 (energy and reserve).
 
-**C9-1 fixed fleet, 336-h window** (`rts_gmlc_px`, `_px_cp`): off, S1, S3, S3 + proxy.
-1. $Z_{off}\le Z_{S1}\le Z_{S3}\le Z_{S3+proxy}$ within rel $10^{-7}$ (each step only adds rows or cost); a violation is a bug.
+**C9-1 fixed fleet, 336-h window** (`rts_gmlc_px`, `_px_cp`): off, S1, ~~S3, S3 + proxy~~ **S1 + proxy [amendment 2]**.
+1. ~~$Z_{off}\le Z_{S1}\le Z_{S3}\le Z_{S3+proxy}$~~ **$Z_{off}\le Z^{net}_{S1}\le Z^{net}_{S1+proxy}$ [amendment 2; $Z^{net}$ = cost without the tie-break term]** within rel $10^{-7}$ (each step only adds rows or cost); a violation is a bug.
 2. Gate 4 cost gap C1 no larger than its stored value (7.10 % on R4-Z); tech-share gaps G1 no worse than stored + 0.5 pp [P].
 3. Unserved energy 0. Reported: PLEXOS price comparison (label `expected gap: UC`), hours with $\lambda>0$, awards by tech, sensitivity with VRE eligible.
 
 **C9-2 fixed fleet, full year** (`rts_gmlc`: rep-period C(n\*) vs full chronology R0, both with reserves).
-4. The Gate 5 Q-metrics (benchmarks §6 G5) keep their thresholds with S1 and S3.
+4. The Gate 5 Q-metrics (benchmarks §6 G5) keep their thresholds with S1 ~~and S3~~ [amendment 2: S1 only; the S3 result of DECISIONS 155 stays on record].
 5. Reported: weighted price duration curve on vs off, against the Gate 5/6 reference PDC: W1 distance, mean, top 1 % and top 5 %, hours by price-setter class.
    If reserves never bind ($\lambda>0$ in < 0.1 % of hours) the run is recorded as **vacuous**: a plumbing check, not evidence of value.
 
-**C9-3 expansion** (`rts_gmlc_x`, `_lcstor`, `_lcstor_1z`, `_x` alternate year; X(16), X0, FY(16); S1 judged on all four, S3 on `_x` and `_lcstor_1z`).
+**C9-3 expansion** (`rts_gmlc_x`, `_lcstor`, `_lcstor_1z`, `_x` alternate year; X(16), X0, FY(16); S1 judged on all four, ~~S3 on `_x` and `_lcstor_1z`~~ [dropped, amendment 2]).
 6. Q2 ≤ 2 %, Q3, Q16 ≤ 1 %, Q17r, Q18 and (`_lcstor`) Q19 by tech, with Gate 6–8 thresholds and an X0 that also has reserves on.
 7. **Q21 (new)** reserve metric: annual reserve payment $\sum w\lambda\bar R$ in FY(16) vs X0 within 15 % [P], or within 0.1 % of $Z_{X0}$ if larger [P]; shortfall MWh by step reported.
 8. **Non-vacuity:** at least one ORDC step is used and $\lambda>0$ in ≥ 10 h/yr in X0 [P] on `_x` and `_lcstor`. If not, the case cannot support the §7 F7-R-2 decision.
@@ -211,10 +214,31 @@ Default settings: O2, `online_proxy` off, X-family at (N, k) = (16, 4), presolve
 11. All Gate 7/8 per-year checks and PV zero profit including reserve rent; reported: κ on vs off per year, builds by vintage. κ rising with reserves on is explained or is a finding.
     `my.foresight = myopic` on `_my_prm` once: chain and regret checks g1–g3 pass.
 
-**C9-5 performance.** Per case: rows, cols, nnz, time, memory for off / S1 / S3 / proxy. Size estimate for `rts_gmlc_x` at (16, 4) (198,102 rows, 198,764 cols off; 72 existing eligible units ×
-1,152 h) [D]: S1 about +83,000 cols, S3 about +249,000 cols (2.25 ×). Budget [P]: S1 ≤ 1.6 × size and ≤ 2 × time; S3 ≤ 2.5 × size and ≤ 4 × time (> 2 × needs the ledger reason, README); memory ≤ 5.0 GiB.
+**C9-5 performance.** Per case: rows, cols, nnz, time, memory for off / S1 / ~~S3~~ / proxy [amendment 2]. Size estimate for `rts_gmlc_x` at (16, 4) (198,102 rows, 198,764 cols off; 72 existing eligible units ×
+1,152 h) [D]: S1 about +83,000 cols, S3 about +249,000 cols (2.25 ×). Budget [P]: S1 ≤ 1.6 × size and ≤ 2 × time; ~~S3 ≤ 2.5 × size and ≤ 4 × time~~ [dropped, amendment 2] (> 2 × needs the ledger reason, README); memory ≤ 5.0 GiB.
 Reference X0 runs on Actions, one 340-min job; on time-out the 1-zone case is judged.
 **Amendment (owner, 2026-12-25, DECISIONS 156):** X-family X0 and FY use `storage.inter_period = flagged` (batteries cyclic per block, co-optimised for energy and reserves; only long-duration storage linked), reserves on and off.
+
+**Amendment 2 (owner, 2026-12-25, DECISIONS 157: "Always pool identical units within a location. Add a tiny reserve cost. Only model a single spin reserve product. Do ramp limits as
+bounds."; written by the formulation lead in G9-8a, 2026-12-26, DECISIONS 160; formulation F-0.10 amendment 2, §7.3.16).** It replaces the struck words above and changes no
+tolerance. Reason: the reserve solve missed the time and memory budgets and one case did not finish (DECISIONS 153, 155).
+- **(a) Spin only.** Every judged Gate 9 run uses **S1** (`reserves.products: [spin_up]`). No S3 run is required by any criterion: C9-1 runs off, S1 and S1 + proxy; C9-2 item 4 is judged
+  with S1; C9-3 judges S1 on the four cases; C9-5 has no S3 budget; the tech-share check (C9-1 item 2) covers S1 and S1 + proxy. The multi-product code, nesting and the toys T9c and
+  T9g stay as tested options (fast tier); the `reg_up` and `flex_up` data stay in the reserve tables. The S3 results already recorded (DECISIONS 155) are kept as plumbing evidence.
+- **(b) Settings of every judged reserve run.** `pool.identical: on` (default of an F-0.10 case), `reserves.tiebreak_eps` at its default 0.01 \$/MW per h (graded),
+  `reserves.ramp_form: bound`. Pooling and the ramp form do not change the optimum; the tie-break cost changes it by the stated $\varepsilon$ only (formulation §7.3.16 B.3).
+  A reserves-off reference may be the base case (declared below F-0.10, not pooled) or the `_res` case with `reserves.enabled: 'off'` (pooled): both have the same $Z$.
+- **(c) Costs.** Every cost that a criterion compares or reports ($Z_{off}\le Z_{on}$ in items 1 and 9, C1, Q2, Q16, Q16tot, Q20i) is $Z^{net}$ = objective total minus the component
+  `reserve_tiebreak`. With it $Z_{off}\le Z^{net}_{on}$ holds exactly; the run reports the bound $B^{tb}$ on how far the tie-break cost can have moved $Z^{net}$.
+- **(d) Priced hour.** With the tie-break cost a non-scarce hour has $\lambda\approx\varepsilon$ (0.010–0.015), not 0. Wherever §6 and §7 say "$\lambda>0$" (item 3 "hours with $\lambda>0$", item 5
+  "vacuous", item 8 "non-vacuity ≥ 10 h/yr", the lifting rule of §7), read **$\lambda>\theta_\lambda=tol_\pi+1.5\,\varepsilon_0=0.025$ \$/MW per h**. Hours of reserve class `TIEBREAK` are never
+  evidence of reserve value. **Q21** sums $\lambda\bar R$ over priced hours only (benchmarks §6.1). Levels unchanged: ≥ 10 h/yr, < 0.1 % of hours, 15 %.
+- **(e) C9-5 budgets that remain.** S1 against off, per case: **size ≤ 1.6 ×** (rows, cols, nnz), **time ≤ 2 ×**, **peak memory ≤ 5.0 GiB**; S1 + proxy is reported with the same three
+  numbers and no separate budget. Reference X0 runs on Actions in one 340-min job; on time-out the 1-zone case is judged. **Baseline (formulation lead's reading, owner to confirm at the
+  review):** "off" is the same case file with `reserves.enabled: 'off'`, so both runs are pooled (like with like; this is the stricter ratio); the ratio against the stored unpooled
+  Gate 8 run is printed beside it. The performance and complexity ledgers get one row per measure — `pool.identical` on/off, `reserves.tiebreak_eps` 0.01/0, `reserves.ramp_form`
+  bound/row — on `rts_gmlc_res` and `rts_gmlc_x_lcstor_1z_res` (Δ rows, cols, nnz, time, memory; $Z$ or $Z^{net}$ equal).
+- **(f) Not changed:** O2/O8, the proxy plan, C9-4, Q20i, the storage rule of amendment 1, every tolerance and every "[P]" level.
 
 ## 7. (E) Carries from Gate 8
 | Item | Source | Gate 9 criterion |
@@ -241,7 +265,7 @@ Runs: `_lcstor`, `_lcstor_1z`, `_x` alternate year × {off, S1 with O2, S1 with 
 
 ## 8. Scoreboard, ledgers
 Scoreboard: all stored Gate 5–8 baselines unchanged with the switch off (hard). Default stays **off** this gate (q3). benchmarks §5 ("scoring before shortage pricing") is revisited at the review: hourly upper-tail metrics become
-enforceable only if F7-R-2 passes. **Complexity ledger:** rows `reserves.enabled` (S1, S3; Δ Q-metrics, size, time, builds, VOLL hours, storage value; client questions Q1, Q5), `reserves.online_proxy` (Δ hours with $\lambda>0$, Δ C1/G1, Δ builds), and the
+enforceable only if F7-R-2 passes. **Complexity ledger:** rows `reserves.enabled` (S1, ~~S3~~ [amendment 2]; Δ Q-metrics, size, time, builds, VOLL hours, storage value; client questions Q1, Q5), `reserves.online_proxy` (Δ hours with $\lambda>0$, Δ C1/G1, Δ builds), and the
 O2/O8 comparison. Keep rule [P]: `reserves.enabled` is kept as an option on client need (storage value) even without a score gain; `online_proxy` is kept only if it changes reserve payments by ≥ 10 % or a build by more than the Q3 tolerance,
 otherwise dropped in favour of Gate 11. **Performance ledger:** C9-5 rows.
 
@@ -288,6 +312,8 @@ no deliverability by sub-zone; perfect foresight inside a period lets storage ke
 13. Performance: S1 ≤ 2 × time, S3 ≤ 4 × time and ≤ 2.5 × size, memory ≤ 5 GiB [yes].
 14. Carries first: reporting items (decisions 10–12, 14, price ranges, B-2) as G9-1 and G9-2; the decision 13 case late, as G9-15 [yes].
 15. Work order §10, G9-1 … G9-17 [yes].
+
+Note (amendment 2, DECISIONS 157): the S3 parts of questions 2 and 13 are superseded — S3 is a tested option, not a judged run, and its performance budget is dropped.
 
 References (verify page details before citing outside the repo): Hogan (2013), Electricity scarcity pricing through operating reserves, *Econ. Energy Environ. Policy* 2(2). Palmintier & Webster (2014), Heterogeneous unit clustering
 for efficient operational flexibility modeling, *IEEE Trans. Power Syst.* 29(3). Barrows et al. (2020), The IEEE Reliability Test System: a proposed 2019 update, *IEEE Trans. Power Syst.* 35(1).

@@ -8,7 +8,13 @@ F-0.10 changes (gate-9.md §2–§4, approved DECISIONS 148; findings F9-0-1..7 
 **§7.3 `reserves.*`**: upward reserve products sharing headroom with energy, cumulative ramp and storage-energy rows, a stepped demand curve (ORDC) with an
 unbounded deepest step, sub-switch `reserves.online_proxy`; §4 class `RESERVE_ORDC` and a reserve price-setter report; mutations M36–M42; toys T9a–j. Also §4.1 price ranges (M8-7).
 An F-0.10 case with `reserves.enabled` off or absent has the LP and every canonical output of the same case declared F-0.9, except the `price_lo`/`price_hi` cells of
-`TIE_AT_BOUND` hours in `price_setter` (F-0.10 amendment 1, §4); an F-0.9 case stays F-0.9 (A10).
+`TIE_AT_BOUND` hours in `price_setter` (F-0.10 amendment 1, §4) and, where the case holds identical resources in one zone, the pooled resources of amendment 2 (§7.3.16 A;
+with `pool.identical: off`, or with no two identical resources, nothing else differs); an F-0.9 case stays F-0.9 (A10).
+**F-0.10 amendment 2** (G9-8a, 2026-12-26, DECISIONS 157, 160; runtime measures, version string stays `F-0.10`): **§7.3.16** — (A) `pool.identical` (default **on** in F-0.10
+cases; the key does not exist below F-0.10): identical resources of one zone become one LP resource, exact; (B) `reserves.tiebreak_eps` (default 0.01 \$/MW per h, graded by
+provider; 0 = F-0.10 as built): a tie-break cost on awards, reported apart from every judged cost ($Z^{net}$), reserve class `TIEBREAK`, priced-hour threshold $\theta_\lambda$;
+(C) `reserves.ramp_form` (default `bound`): a `res_ramp` limit with one award column and no build column is a column bound, its dual read from the reduced cost;
+toys T9k–T9n, mutations M43–M46, health `pool.identity`, `reserves.tiebreak`. Judged Gate 9 runs are spin only (gate-9.md amendment 2).
 F-0.10 amendment 1 (G9-2-fix1, 2026-12-25, finding F9-2-1, DECISIONS 154): audit only, LP unchanged — §4 "`TIE_AT_BOUND` interval" (a tie hour reports
 its price interval); §4.1 says where the three means are printed.
 F-0.9 changes (gate-8.md §2–§4, approved DECISIONS 122; spec findings F8-0-1..F8-0-5 resolved here): **three blocks inside `my.*`,
@@ -150,10 +156,10 @@ Contents
 4. Price-setter algorithm (§4.1 price ranges — F-0.10)
 5. Dollar-year, real terms, single annualization function
 6. Scaling plan and numerical conditioning check
-7. Gate 5–16 extensions (§7.0–§7.3, §7.4a, §7.9 full spec; §7.3 reserves — F-0.10; §7.0.11–§7.0.12 foresight and per-year periods — F-0.9; §7.0.15 F-0.9 amendment 1)
+7. Gate 5–16 extensions (§7.0–§7.3, §7.4a, §7.9 full spec; §7.3 reserves — F-0.10, §7.3.16 pooling, tie-break cost and ramp bounds — F-0.10 amendment 2; §7.0.11–§7.0.12 foresight and per-year periods — F-0.9; §7.0.15 F-0.9 amendment 1)
 8. Audit hooks
 9. Known accuracy risks / open questions
-10. Known-answer toy cases (T1–T4; T5b expansion toys and rule S — F-0.6; T7 — F-0.8; T8 — F-0.9; T9 — F-0.10)
+10. Known-answer toy cases (T1–T4; T5b expansion toys and rule S — F-0.6; T7 — F-0.8; T8 — F-0.9; T9 — F-0.10; T9k–T9n — F-0.10 amendment 2)
 
 ---
 
@@ -195,6 +201,12 @@ Gate 3/4 code is refactored into this shape only if A10 stays green; it is not r
   not exist and linking is off.
 - **A4 replacement rows:** §7.2 (`st_soc` non-cyclic, `st_link_hi` replacing `st_emax` for linked storage) and §7.1
   (period data replaced by the representative block's data) are declared replacements, not hooks.
+
+- **A1 default of `pool.identical` = `on`** (§7.3.16 A; owner, DECISIONS 157: "always pool identical units within a location"), not `off`. The transform is exact
+  and is the identity on a case without two identical resources in one zone (every toy, `pjm5bus` and the GenX cases). Under a case `formulation_version` below
+  `F-0.10` the switch does not exist and nothing is pooled, so every earlier golden is untouched (A10).
+- **A1 defaults of `reserves.tiebreak_eps` = 0.01 and `reserves.ramp_form` = `bound`** (§7.3.16 B, C; DECISIONS 157, 160): sub-keys of `reserves.enabled`; the values
+  `0` and `row` give the F-0.10 LP as built.
 
 **Gate 5 blocks against the contract** (the G5-9 spec trace checks code against this list):
 | Item | `ts.*` (§7.1) | `storage.inter_period` (§7.2) |
@@ -263,6 +275,20 @@ Gate 3/4 code is refactored into this shape only if A10 stays green; it is not r
 | A8 | hourly class `RESERVE_ORDC`; report `reserve_price_setter` | reserve class `ONLINE` |
 | A9 | hook 19; four tables; M36–M42 | in the same tables; T9f |
 | A10 | T9j (a) identity, (b) inert | off = `reserves.enabled` alone |
+
+**F-0.10 amendment 2 against the contract** (§7.3.16; the G9-16 spec trace checks code against this list):
+| Item | `pool.identical` (A) | `reserves.tiebreak_eps` (B) | `reserves.ramp_form` (C) |
+|---|---|---|---|
+| A1 | `on` (default) \| `off`; F-0.10 input; deviation above | number ≥ 0 (default 0.01); only with `reserves.enabled: on` | `bound` (default) \| `row`; only with `reserves.enabled: on` |
+| A2 | no new table; reads what the active blocks read | none | none |
+| A3 | none new: fewer resources, so fewer columns of every per-resource family | none new; cost on `res_q` | upper bound on some `res_q` columns |
+| A4 | none new: fewer rows of every per-resource family | none | those `res_ramp` rows are not written |
+| A5 | none ($Z^0$ and every coefficient are sums or copies) | $Z^{tb}$, component `reserve_tiebreak` | none |
+| A6 | unchanged per MW; shared-row duals have the same optimal set | $\varepsilon_{r,k}$ in the $q$ stationarity; $\lambda^{net}$ | $\rho^{rr}$ = reduced cost of the bound |
+| A7 | `pool.identity` (partition and pooled data recomputed from the case tables) | `reserves.tiebreak` | `reserves.ramp` leg (ii) |
+| A8 | no hourly class; a pool is one setter | reserve class `TIEBREAK`; energy classes unchanged | no class; "ramp slack" read on the primal |
+| A9 | hook 20; `pool_members.csv`; M43, M44 | hook 19; `objective`, `rents`, `reserve_price_setter`; M45 | hook 19; `duals_raw` label kept; M46 |
+| A10 | off = unpooled LP; on = off in $Z$ (T9k, T9l; Gate 8 golden set re-declared F-0.10); no pool ⇒ byte identity | 0 = F-0.10 as built (LP byte-identical); T9m | `row` = F-0.10 as built; T9n: same $Z$, prices, rents |
 
 ---
 
@@ -861,7 +887,8 @@ Rules: (a) weights live in the objective only, never in rows; $w_p\ge1$ (§1.2).
 (b) Availability/CF values $< 10^{-3}$ are set to 0 at build and counted in the assumptions
 book. (c) No big-M: unlimited bounds are $+\infty$, never $10^9$. (d) VOLL enters only the
 objective (and later the price-setter check), never a row. (e) Zero-cost VRE is not perturbed
-(perturbations corrupt price-setter attribution).
+(perturbations corrupt price-setter attribution). The one perturbation in the model is the reserve tie-break cost of §7.3.16 B (owner, DECISIONS 157): it sits on awards
+only, never on energy, is reported apart from every cost, and moves an energy price by less than $tol_\pi/2$.
 
 ### 6.2 Conditioning check (`capex.audit.conditioning`, every solve)
 Reports on the scaled LP: rows, cols, nnz; min/max $|a_{ij}|$ over nonzeros and ratio;
@@ -1849,6 +1876,9 @@ sharing or deliverability between areas (Gate 10), linked storage as provider (F
 | `reserves.online_proxy` | `off` \| `on` (`off`) | §7.3.13; the key is a `DataError` unless `reserves.enabled: on` (sub-switch rule, A1). Until its build item lands the code rejects the key as not implemented |
 | `reserves.products` | list of `product_id` (absent = every row of `reserve_products`) | selects the product set (S1 = `[spin_up]`, S3 = all three) from one set of tables. Rows of other products are ignored in every table. Empty list or unknown id: `DataError`. Valid only with the parent on |
 | `reserves.curve` | a `curve_id` of `ordc_curve` (absent = the only one in the file) | selects O2 or O8. Required when the file holds more than one `curve_id`. Valid only with the parent on |
+| `reserves.tiebreak_eps` | number $\varepsilon_0\ge0$, \$/MW per h (`0.01`) | **amendment 2**, §7.3.16 B: graded tie-break cost on awards; `0` = no cost term (F-0.10 as built). Valid only with the parent on |
+| `reserves.ramp_form` | `bound` \| `row` (`bound`) | **amendment 2**, §7.3.16 C: a single-column `res_ramp` limit of a resource without build column is a column bound; `row` = F-0.10 as built. Valid only with the parent on |
+| `pool.identical` | `on` \| `off` (`on`) | **amendment 2**, §7.3.16 A: not a `reserves.*` key (it acts with reserves on or off); F-0.10 input, absent = `on` |
 - `reserves.products` and `reserves.curve` select data and add no model behaviour (F9-3-11); they enter the fingerprint as written.
 - Any `reserves.*` key needs case `formulation_version: F-0.10` (`DataError` naming the key otherwise, also for an explicit `off`).
   Versions are ordered by their integer part after the dot (F-0.10 comes after F-0.9); code tests membership in a list, never a string
@@ -1905,7 +1935,7 @@ The curve is not PJM's. PJM steps and requirements enter at the PJM gates with s
 #### 7.3.4 Variables (appended after all earlier blocks' columns, A3; scale $k_P$)
 | Label | Symbol | Index | Bounds | Unit |
 |---|---|---|---|---|
-| `res_q` | $q_{r,k,y,p,t}$ award | $(r,k)\in\mathcal E$, every hour | $[0,\infty)$ | MW |
+| `res_q` | $q_{r,k,y,p,t}$ award | $(r,k)\in\mathcal E$, every hour | $[0,\infty)$; **amendment 2:** $[0,\,rr_r\tau_kK^0_{r,y}]$ where §7.3.16 C writes the ramp limit as a bound | MW |
 | `res_short` | $\delta_{k,a,s,y,p,t}$ shortfall on step $s$ | $k$, $a\in\mathcal A_k$, $s$, every hour | $[0,\Delta_{k,a,s,y,p,t}]$ for $s<S$; **$[0,\infty)$ for $s=S$** | MW |
 Order: all `res_q` ($r$ in `resources.csv` order with generators before storage, $k$ in product order, then $y,p,t$), then all `res_short` ($k$, $a$ in table
 order, $s$, $y,p,t$). An award never appears in `bal`: reserves carry no energy.
@@ -1920,7 +1950,7 @@ capacity term moves to the left side, as in `gen_max`). $\mathcal K_r=\{k:(r,k)\
 |---|---|---|
 | `res_req[k,a]` | $\displaystyle\sum_{k'}N_{k'k}\sum_{r:(r,k')\in\mathcal E,\,z(r)\in\mathcal Z_a}q_{r,k'}+\sum_s\delta_{k,a,s}\ \ge\ \bar R_{k,a}$ | every $k$, $a\in\mathcal A_k$, also where $\bar R=0$ |
 | `res_head[r]` | $\displaystyle g_r+\sum_{k\in\mathcal K_r}q_{r,k}-A_{r}K_r\le0$ | thermal and VRE with $\mathcal K_r\ne\emptyset$. **Declared replacement** (A4) of `gen_max[r]`: same row position, new label; `gen_max[r]` is not written |
-| `res_ramp[r,k]` | $\displaystyle\sum_{k'\in\mathcal K_r:\ \tau_{k'}\le\tau_k}q_{r,k'}-rr_r\tau_kK_r\le0$ (storage: $P_r$ for $K_r$) | one row per **distinct** $\tau$ among $\mathcal K_r$, labelled by the first product with it; omitted when it cannot bind: $rr_r\tau_k\ge1$ (thermal, VRE), $rr_r\tau_k\ge2$ (storage) |
+| `res_ramp[r,k]` | $\displaystyle\sum_{k'\in\mathcal K_r:\ \tau_{k'}\le\tau_k}q_{r,k'}-rr_r\tau_kK_r\le0$ (storage: $P_r$ for $K_r$) | one row per **distinct** $\tau$ among $\mathcal K_r$, labelled by the first product with it; omitted when it cannot bind: $rr_r\tau_k\ge1$ (thermal, VRE), $rr_r\tau_k\ge2$ (storage). **Amendment 2 (§7.3.16 C):** under `reserves.ramp_form: bound` a limit with one award column on a resource without build column is the upper bound of that column, not a row |
 | `res_st_head[r]` | $\displaystyle d_r-c_r+\sum_{k\in\mathcal K_r}q_{r,k}-P_r\le0$ | storage with $\mathcal K_r\ne\emptyset$; `st_pwr` and `st_emax` stay |
 | `res_st_soc[r]` | $\displaystyle\sum_{k\in\mathcal K_r}\frac{\sigma_k}{\eta^d_r}q_{r,k}-e_r\le0$ ($e$ = SOC at the end of the hour) | same storage |
 Row order after all earlier rows: `res_req`, `res_ramp`, `res_st_head`, `res_st_soc` (then `res_online`, §7.3.13).
@@ -1933,7 +1963,8 @@ Row order after all earlier rows: `res_req`, `res_ramp`, `res_st_head`, `res_st_
 
 #### 7.3.6 Objective
 $$Z\ \mathrel{+}=\ Z^{res}=\sum_y\omega_y\sum_pw_p\sum_t\sum_{k,a,s}P_{k,a,s}\,\delta_{k,a,s,y,p,t}$$
-Coefficient of `res_short`: $(\omega_yw_p)\cdot P_{k,a,s}$, the product $\omega_yw_p$ formed first (§7.0.5), × $k_C/k_P$. Awards cost 0. Decomposition line (§8.4, A5):
+Coefficient of `res_short`: $(\omega_yw_p)\cdot P_{k,a,s}$, the product $\omega_yw_p$ formed first (§7.0.5), × $k_C/k_P$. Awards cost 0 (**amendment 2:** $\varepsilon_{r,k}$ per MW and hour when
+`reserves.tiebreak_eps` > 0, the term $Z^{tb}$ of §7.3.16 B, reported apart). Decomposition line (§8.4, A5):
 component `reserve_shortage`, `id` = `<product>@<area>`. Under `multi`, `pv_cost_by_year.csv` gets component `res`; in the foresight accounting
 (§7.0.11 item 4) $Z^{res}_y$ joins $Z^{var}_y+Z^{use}_y$ in $Z^{chain}$, $Z_j$ and the evaluation LP.
 
@@ -1948,6 +1979,10 @@ Raw duals follow §1.3; economic value $=S\,\tilde y/(\omega_yw_p)$ with the sig
 | `res_st_head[r]` | $\le0$ | $\mu^h_r$, power rent from reserve | same | \$/MWh |
 | `res_st_soc[r]` | $\le0$ | $\psi_r$, value of energy held for reserve | same | \$/MWh stored |
 | `res_short` upper bound ($s<S$) | $s\le0$ | step rent $\lambda_{k,a}-P_{k,a,s}$ | $-\tilde s$ as `flow_ub` | \$/MW per h |
+
+**Amendment 2 (§7.3.16 B, C).** With a tie-break cost every $\lambda^{eff}_k$ in the two $q$ lines below, in the revenue identity and in §7.3.9 / §7.3.13 reads
+$\lambda^{net}_{r,k}=\lambda^{eff}_k-\varepsilon_{r,k}$; rents, zero profit, C2–C6 and strong duality keep their form. A ramp limit written as a bound has
+$\rho^{rr}_{r,\tau_k}=\max(0,-S\tilde s/(\omega w))$, $\tilde s$ the reduced cost of the `res_q` column, reported under the label `res_ramp`.
 
 **Stationarity** ($\Rightarrow$ holds with equality for a positive variable; the inequality for a variable at 0):
 - $g$: $\pi\le MC_r+\mu_r$ (= if $g>0$).
@@ -1999,6 +2034,8 @@ headroom with it, and awards may exceed the requirement (`res_req` is $\ge$). On
 capacity. In every §4 class and in the storage rules, "at cap" means $g+\hat q_r\ge A_rK_r-tol_q$ and "with room" the opposite; for storage "at power
 bound" means $c+d\ge P-tol_q$ **or** $d-c+\hat q\ge P-tol_q$, and "`st_pwr` slack" in `STORAGE_DIS`/`STORAGE_CH` means neither.
 $tol_\pi$ applied to $\lambda$ is $\max(0.01,10^{-5}\lvert\lambda\rvert)$.
+**Amendment 2 (§7.3.16 B.5):** with a tie-break cost an award is priced when its **net** price $\lambda^{net}_{r,k}=\lambda^{eff}_k-\varepsilon_{r,k}>tol_\pi$; the reserve class
+`TIEBREAK` follows `ZERO`; an hour is a **priced hour** of $(k,a)$ when $\lambda_{k,a}>\theta_\lambda=tol_\pi+1.5\,\varepsilon_0$ (0.025 at the default; $tol_\pi$ with $\varepsilon_0=0$).
 
 **Energy class `RESERVE_ORDC`** (after `TIE_AT_BOUND`, before `CAPACITY_RENT`). *Member:* a resource $r$ of the island and a product $k$ with $q_{r,k}>tol_q$,
 $\lambda^{eff}_k>tol_\pi$, headroom binding, every ramp row with $\tau\ge\tau_k$ slack, and
@@ -2057,14 +2094,17 @@ follow `audit_profile` (§3): `exact` $\le10^{-6}$; `standard` warn $>10^{-3}$, 
 | `reserves.money` | per $(k',a')$ and year: $\sum w\lambda^{eff}\sum_rq_{r,k'}$ from `reserve_awards` × `reserve_prices`; their total equals $\sum_{k,a}\sum w\lambda\sum Nq$ and $\sum_r$ `reserve_rev` of `rents` | rel $>10^{-9}$ of $\max(1,\text{total})$ |
 | `reserves.voll_order` | hours with a thermal or VRE award $>tol_q$ priced above $tol_\pi$ in a zone with $u>tol_q$. Detail: weighted hours in which **storage** holds a priced award while its zone sheds load (F9-3-1; information) | $>0$ |
 | `reserves.price_setter` | `UNEXPLAINED` rows in `reserve_price_setter` | $>0$ |
-| `reserves.nonvacuous` | info row, never warns or fails: weighted hours per year with some $\lambda_{k,a}>tol_\pi$; detail: hours and MWh by step. `status` `pass`; detail starts `vacuous` when the value is 0 | – |
+| `reserves.nonvacuous` | info row, never warns or fails: weighted hours per year with some $\lambda_{k,a}>\theta_\lambda$ (**amendment 2**, §7.3.16 B.5; $\theta_\lambda=tol_\pi$ when $\varepsilon_0=0$, as built); detail: hours and MWh by step. `status` `pass`; detail starts `vacuous` when the value is 0 | – |
+| `reserves.tiebreak` | **amendment 2**, only with $\varepsilon_0>0$ (§7.3.16 B.8): grades recomputed from the tables against the `res_q` costs (*as built*), $Z^{tb}$ recomputed, loader limits | rel $>10^{-12}$ / $10^{-9}$ |
+`reserves.ramp` gains leg (ii) (**amendment 2**, §7.3.16 C): $\rho^{rr}_{r,\tau}>tol_\pi$ only where $\sum_{\tau_{k'}\le\tau}q_{r,k'}\ge rr\,\tau K-tol_q$ with $K$ from the case tables (a bound or row written with the wrong capacity fails here).
 Existing checks extend without new ids: `strong_duality`, `comp_slack`, `dual_sign`, `zero_profit`, `revenue_identity`, `decomposition`, `build.*`, `my.*`,
 `prm.zero_profit`, `price_setter` (energy). The `audit_profile` list of §3 grows by `reserves.balance`, `.headroom`, `.ramp`, `.storage_soc`.
 
 #### 7.3.11 Outputs and mutation hooks (A9)
 Tables (data-schema §5; written only when on; year key as §7.0.15 item 13): `reserve_prices`, `reserve_awards`, `reserve_shortage.csv`, `reserve_price_setter`; `rents` gains
 `reserve_rev`, `rent_ramp_usd_mw_yr`; `price_setter` gains `reserve_steps`; `objective` the component `reserve_shortage`. The approved name `energy_rev` is the
-existing column `energy_revenue`; it is not written twice (F9-3-8). `assumptions.md` lists products, areas, eligibility counts by technology, curves with provenance and the VOLL-order margin.
+existing column `energy_revenue`; it is not written twice (F9-3-8). **Amendment 2** (§7.3.16): `rents` gains `reserve_tiebreak_cost`; `objective` the component `reserve_tiebreak`;
+`reserve_price_setter` the class `TIEBREAK`; `duals_raw` keeps the label `res_ramp` for a bound; `pool_members.csv` and pool ids (§7.3.16 A.6); mutations M43–M46 (§7.3.16 E). `assumptions.md` lists products, areas, eligibility counts by technology, curves with provenance and the VOLL-order margin.
 Mutations (LP only, case data untouched; verifier writes the tests, each with a vacuity guard as §7.0.15 item 10):
 | Id | Defect | Must fail | Seen on |
 |---|---|---|---|
@@ -2082,6 +2122,9 @@ Mutations (LP only, case data untouched; verifier writes the tests, each with a 
 - **Inert test** (T9j b): on, with $\bar R=0$ everywhere: $Z$ equal within $10^{-9}$ rel, weighted block-average $\pi$ within $tol_\pi$; every reserve payment 0. $\lambda$ itself may be
   positive in an hour where every eligible MW is used (`KINK`), and is not tested.
 - The code constant moves to `F-0.10` with the build item G9-5, not with this text.
+- **Amendment 2 (§7.3.16).** The code constant stays `F-0.10`. Reserves off: the first item holds as written when `pool.identical` is `off` or the case has no two identical
+  resources in a zone; otherwise the pooled run equals the unpooled one in $Z$ and in every unique price, not in bytes (§7.3.16 A.7). Reserves on:
+  `reserves.tiebreak_eps: 0` with `reserves.ramp_form: row` and `pool.identical: off` is the F-0.10 LP as built, byte for byte. Cases below F-0.10 are untouched.
 
 #### 7.3.13 Sub-switch `reserves.online_proxy` (specified now, built in G9-12/G9-13; default `off`)
 Without commitment an idle unit can offer "spinning" reserve. The proxy adds one row per eligible **thermal** resource with minimum-load share $m_r\in(0,1]$ (`reserve_eligibility.min_load_frac`):
@@ -2116,6 +2159,218 @@ $$\texttt{res\_online[r,p,t]}:\quad\sum_{k\in\mathcal K_r}q_{r,k}-h_r\,g_r\le0,\
 ⚠ Idle units hold spin unless the proxy is on: reserve prices too low, storage's arbitrage share too high. ⚠ The curves are assumed, not PJM's. ⚠ Perfect foresight inside a period lets storage keep energy exactly
 for the shortage hours: scarcity and reserve revenue overstated. ⚠ No deliverability inside an area. ⚠ No downward products. ⚠ Steps narrow the price kink of a sized fleet and do not remove it. ⚠ One
 settlement (day-ahead); real-time shortage pricing is not represented.
+
+#### 7.3.16 F-0.10 amendment 2 — pooling of identical resources, tie-break cost on awards, ramp limits as bounds (G9-8a, 2026-12-26; DECISIONS 157, 160)
+Why: with reserves on the solve is 3–4 × slower and the one-zone expansion case did not finish (DECISIONS 153, 155). Two causes: `res_head` keeps one two-column row per
+eligible unit and hour, and awards cost nothing, so every non-scarce hour has many tied optima. The owner ordered four measures (DECISIONS 157); three are formulation
+(A, B, C below), the fourth (spin only in judged runs) is gate-9.md amendment 2. Nothing here adds an integer (DECISIONS 77). **A and C do not change the optimum; B changes
+it by the stated $\varepsilon$ and by nothing else.** Each measure has its own switch so that G9-8b can time them one at a time (complexity ledger).
+| Key | Values (default) | Off value reproduces | Needs |
+|---|---|---|---|
+| `pool.identical` | `on` \| `off` (`on`) | the unpooled LP | case `formulation_version: F-0.10`; below it the key is a `DataError` and nothing is pooled |
+| `reserves.tiebreak_eps` | $\varepsilon_0\ge0$ (`0.01`) | `0`: F-0.10 as built | `reserves.enabled: on` |
+| `reserves.ramp_form` | `bound` \| `row` (`bound`) | `row`: F-0.10 as built | `reserves.enabled: on` |
+YAML booleans for `pool.identical` are read as `on`/`off` (§7.3.1). The keys enter the fingerprint as written; an absent key is absent there.
+
+**A. Pooling — `pool.identical`**
+
+*A.1 Rule.* Before the LP is built, the resources of the case are partitioned into classes of **identical** resources (A.2). A class with $n\ge2$ members becomes one
+resource, the **pool** (A.3); a class with one member is that resource, unchanged. The LP, the audit and every output see pools as resources. Thermal, VRE and storage
+pool; existing resources and candidates pool. The transform is data only: no variable, row or cost is new.
+
+*A.2 Identity.* Two resources are identical when **every value the active blocks read for them is equal**:
+1. `resources.csv`: every column except `resource_id`, the provenance fields P and the carry-along columns prefixed `x_` (data-schema §6 rule 1). This covers `zone` (the bus
+   under `tx.model = dcpf`, where zones are buses), `type`, `tech`, `fuel`, `status`, `k0_mw`, `e0_mwh`, `xmax_mw`, `xmax_mwh`, heat rate, VOM, `mc_override`, FOM, capex, the
+   $C^{fix}$ overrides, `life_yr`, `tech_life_yr`, `finance_class`, `construction_profile_id`, efficiencies, self-discharge, duration bounds, `long_duration`, `elcc_class`,
+   `dollar_year`, **and any column a later gate adds** (emissions, policy flags, limits): a new column is in the key unless its spec says otherwise.
+2. the resource's whole `availability` series on the source periods (before `ts`);
+3. under `my.mode = multi`: its `existing_by_year` rows (every year) and `candidate_by_vintage` rows (every build year, every value column);
+4. with reserves on: for every selected product its `eligible` flag and `ramp_frac_min`, and `min_load_frac` under `reserves.online_proxy`.
+A table of a block that is off is not read (A2) and is not in the key, so the classes may be coarser with reserves off. Not in the key: ids, P, `provenance_cells`, series
+metadata, `x_` columns, informational columns. The fuel price series needs no entry: it is keyed by `fuel` through `fuel_map`.
+**Equality is exact, never a tolerance:** numbers are compared as parsed 64-bit floats (`100` equals `100.0`; 20 and 20.000001 differ), strings and flags as read,
+blank equals blank, series element by element. A near-identical unit stays its own resource (T9k); that costs speed, never accuracy. The classes are a property of the
+case data and the active blocks; they do not depend on `ts.*`, the model year, the foresight window or the solver.
+The owner's reading names $K^0$ in the list (DECISIONS 157), so it is in the key; exactness does not need it (A.4).
+
+*A.3 The pool.* Sums over members, in `resources.csv` order: $K^0$, $P^0$, $E^0$ (per year under `multi`), $X^{max}$, $X^{P,max}$, $X^{E,max}$ (per vintage; $\infty$ stays $\infty$),
+and the constant $Z^0$ part $FOM\cdot K^0$. Everything else is per MW or dimensionless and is **carried over** from the first member (equal for all by A.2): $MC$, $A$, heat
+rate, $C^{fix}$, $C^P$, $C^E$, FOM per MW, $\eta$, $\sigma_r$, duration bounds, lives, $rr_r$, `min_load_frac`, eligibility, ELCC class, zone, tech, fuel, flags. Quantities the LP forms
+from capacity scale with the sum: headroom $A K$, ramp limit $rr\,\tau K$, UCAP $\varepsilon_cK$. Member share $s_m=K^0_m/K^0_{pool}$ ($X^{max}$ shares for a candidate) $=1/n$.
+
+*A.4 Why it is exact.* Let the members $m$ of a class have hourly variables $v_m$ ($g$, $q_k$, $c$, $d$, $e$, link SOC) and capacity $K_m$ (data, or build columns). Every row
+that contains $v_m$ or $K_m$ is of one of two kinds. *Shared rows* (`bal`, `bal_sys`/`ptdf_flow`/`kvl` through the bus injection, `res_req`, `prm`) carry all members with the same
+coefficient, so they see only $\sum_mv_m$, $\sum_mK_m$. *Own rows* (`gen_max`/`res_head`, `res_ramp`, `res_online`, `st_pwr`, `st_soc`, `st_emax`, `st_dur_*`, `res_st_head`, `res_st_soc`,
+`st_link*`, `st_imax/imin`, `cap_acc`, the build bounds) are linear and homogeneous of degree one in $(v_m,K_m)$ with the same coefficients for every member. Costs are equal per unit.
+(i) A feasible unpooled point sums to a feasible pooled point of the same cost. (ii) A feasible pooled point $(v,K)$ **disaggregates pro rata**, $v_m=s_mv$, $K_m=s_mK$, to a
+feasible unpooled point of the same cost: own rows scale by $s_m$, shared rows are unchanged. Hence **$Z$ is equal**, and the pro-rata image of a pooled optimum is an unpooled optimum.
+(iii) Duals: copying the pooled dual of an own row to that row of every member gives an unpooled dual-feasible point with the same dual objective, hence optimal; conversely
+the $s_m$-weighted mean of member duals is pooled-optimal. So the **sets of optimal duals of shared rows are equal**: prices, reserve prices and capacity prices, and their
+ranges (§4.1), are those of the unpooled LP; rents per MW are equal for all members. None of this uses $K_m$ equal across members.
+What may differ from an unpooled run is only the choice inside an optimal face: the unpooled solver returns a vertex (of three identical units asked for 250 MW, two run at 100 and
+one at 50, and that one is named price-setter); the pool reports 250 MW and itself. Checked on 300 random one-zone LPs (2–4 unit types with 1–3 identical units, ramp limits,
+two-step curve; scratch code, 2026-12-26): $Z$ equal within $10^{-9}$ rel and energy prices equal in every one. Identical units as one cluster is the error-free case of
+unit clustering (Palmintier & Webster 2014).
+
+*A.5 What does not pool; hooks.* (a) Resources that differ in any key value. (b) Nothing is excluded by type today, because every per-resource row of F-0.10 is homogeneous
+(A.4 list). (c) **Rule for later blocks:** a block that adds a row or column per resource states in its spec whether the row is homogeneous of degree one in the
+resource's variables and capacity. If not, its resources are excluded from pooling while the block is on. Gate 11 (`uc.enabled`) must restate pooling: a continuous
+commitment count per cluster is homogeneous, per-unit start-up states are not; its inputs (`x_pmin_mw`, `x_noload_mmbtu_h`, minimum times) are `x_` columns today and enter
+the key when they become real columns. Gate 12 retirement and build-limit rows: same rule. Until such a spec exists, a new per-resource block with pooling on is a `DataError`.
+(d) "Wider pooling" (dropping $K^0$ from the key, tolerances, cross-zone) is not part of this amendment (DECISIONS 158).
+
+*A.6 Names and outputs.* Pool id = `<resource_id of the first member>__x<n>` ($n$ = members; e.g. `113_ct_1__x4`). A pool takes the first member's position in the resource
+order. With pooling on, a case `resource_id` matching `__x[0-9]+$` is a `DataError` (reserved). Pool ids may exceed the 48-character limit of case ids.
+- **Every output keyed by a resource carries the pool id** in its `resource_id` column or list cell: `dispatch`, `capacity`, `capacity_by_year`, `existing_by_year` (echo, summed),
+  `builds`, `build_cert`, `rents`, `storage`, `storage_link`, `soc_chron`, `duals_raw` indices, `binding`, `reserve_awards`, `unrecovered`, `must_run_watch`, and the list cells
+  `setter_ids`, `rent_ids` of `price_setter`, `reserve_price_setter`, `capacity_price`, `price_setter_loop`. Quantities are the pool's (MW, MWh, \$/yr of all members together); per-MW
+  values and prices are as they are.
+- **`pool_members.csv`** (key `pool_id,resource_id`; columns `n_members`, `share`, `zone`, `tech`, `status`, `k0_mw`, `e0_mwh`, `xmax_mw`, `xmax_mwh` of the member): one row per member of
+  every pool with $n\ge2$, in resource order. Written, with the health row `pool.identity`, **only when such a pool exists**; a case without one has no trace of the switch in
+  its canonical outputs. `run.json` (non-canonical) always holds `pool`: switch in effect, resources before and after, eligible providers before and after.
+- **Member values are not written.** A reader that needs one applies the pro-rata rule: extensive columns (MW, MWh, \$/yr) × `share`; intensive ones (\$/MWh, \$/MW-yr, flags,
+  classes, statuses) unchanged. This is an optimal member solution by A.4 (ii), not the vertex an unpooled solve would return.
+- **Price-setter.** A marginal pool is named by its pool id and counts as **one** setter; `setter_tech`, `setter_fuel`, `setter_zone` are the members' common values. An hour split
+  among several setters is split equally among setters as before, so with a pool in a tie the technology shares can differ from an unpooled run (there the split depends on
+  which members the vertex leaves interior). Both are valid readings of a non-unique marginal unit; prices are equal.
+- **Assumptions book and provenance.** Inputs stay per member: `resolved_provenance`, `assumptions_cells` and the input tables of `assumptions.md` are unchanged. `assumptions.md`
+  gains a section "Pools" (pool id, members, summed capacity; counts before and after). The fingerprint inputs are unchanged (case tables and switches as written).
+- Tools that pass resource ids from one run to another (`--fixed-fleet`, `--pk-from`, the Q20i ±1 MW runs) read `pool_members.csv` when the id is a pool.
+
+*A.7 Health and identity.* Health family `pool`, check **`pool.identity`** (A7; emitted only when a pool has $n\ge2$): with the audit's own code, (i) the classes recomputed from the case
+tables equal the transform's; (ii) every summed value of A.3 equals the sum over members, and every carried LP input of the pool (the $MC$ and $A$ arrays of every period and year, costs,
+efficiencies, $rr$, eligibility, classes) equals, bit for bit, the value built from the tables for each member alone; (iii) no reserved id. Value = number of violations; fail $>0$.
+**Ablation identity test (A10; verifier, from this text):**
+- *No pool* (every toy before T9k, `pjm5bus`, the GenX cases): `on` against `off` — LP and canonical outputs byte-identical.
+- *With pools* (T9k, T9l; the RTS cases of the Gate 8 golden set re-declared F-0.10 in the test): `on` against `off`, with `reserves.tiebreak_eps: 0` where reserves are on
+  (grades differ between the two resource lists, B.7): (a) $Z$ equal within $10^{-9}$ rel; (b) energy, reserve and capacity prices equal within $tol_\pi$ in every hour whose price is
+  unique in both runs (no interval in `price_setter` / `reserve_price_setter`); (c) **certificate, no comparison of vertices:** the pooled primal expanded pro rata is feasible in the
+  unpooled LP and the pooled duals copied to the members are dual feasible there (scaled violations $\le10^{-9}$), with primal and dual objectives equal to $Z$ within $10^{-9}$ rel.
+  Not required to match: member dispatch and awards, basis statuses, which of several tied units is named setter, the split of a tied hour by technology.
+- Cases declared below F-0.10 are not pooled; their goldens stay byte-identical (the existing A10 tests).
+**Why the switch is version-gated (finding F9-8a-1).** Member-level outputs cannot reproduce an earlier golden: the stored unpooled solution is a vertex with an uneven
+member split, the pro-rata image is not a vertex. Byte identity of earlier-version cases with pooling on is therefore impossible wherever a case holds identical units
+(all RTS cases), and goldens are refreshed only at a gate boundary (DECISIONS 63(13)). So "default on, every case" is read as **every case declaring F-0.10**, as amendment 1 was
+gated (DECISIONS 154); the canonical-output rule (§8.10) is unchanged. At the Gate 9 boundary the owner may re-declare cases and refresh goldens.
+
+*A.8 Order of transforms.* Load and validate (unpooled) → `ts` on the **unpooled** data (period selection stays bit-identical with pooling on or off; under `my.ts = per_year` for
+every year) → pooling → LP → audit and outputs on the pooled case. One partition per run: the same in every year and every foresight window. The transform also accepts, as
+an internal argument (not a case key), any partition that **refines** the classes; every refinement is exact by A.4. G9-8d needs this: a warm start from another LP (reserves
+off, or a ±1 MW re-solve whose changed unit left its class) can reuse a basis only when both LPs use the same partition.
+
+**B. Tie-break cost on awards — `reserves.tiebreak_eps` ($\varepsilon_0$, \$/MW per h; default 0.01)**
+
+*B.1 Rule and loader.* Each award column gets a small cost $\varepsilon_{r,k}\in[\varepsilon_0,1.5\,\varepsilon_0)$, graded by provider (B.2). A uniform cost would only stop awards above the
+requirement; the grade also orders providers that are otherwise tied. $\varepsilon_0=0$: no term is written and the LP is F-0.10 as built. $\varepsilon$ is a model parameter, not a
+market cost: `method` `assumed`, no dollar-year conversion, listed in the assumptions book. `DataError`: not a finite number $\ge0$; $\varepsilon_0>tol_\pi^{abs}$ (the case's absolute price
+tolerance, 0.01 \$/MWh by default — the grade spread must stay below $tol_\pi/2$, B.5); $1.5\,\varepsilon_0>10^{-3}\min_{k,a}P_{k,a,1}$ (an award must always be cheaper than the shallowest
+shortage step); the key without `reserves.enabled: on`.
+
+*B.2 Grade (deterministic, defined by table order).* For product $k$ and area $a\in\mathcal A_k$, list the eligible pairs $(r,k)$ with $z(r)\in\mathcal Z_a$ in `res_q` column order (LP
+resources, i.e. pools, in resource order, generators before storage). $n_{r,k}$ = 0-based position in that list, $N_{k,a}$ its length, $\kappa_k$ = 0-based index of $k$ among the
+selected products, $\lvert\mathcal K\rvert$ their number:
+$$\varepsilon_{r,k}=\varepsilon_0\Big(1+\frac12\cdot\frac{n_{r,k}+\kappa_k/\lvert\mathcal K\rvert}{N_{k,a}}\Big)\ \in[\varepsilon_0,\ 1.5\,\varepsilon_0),\qquad\bar\varepsilon:=1.5\,\varepsilon_0 .$$
+The same in every hour, period, year and window (so a block-by-block solve, G9-8c, has the same costs as the monolithic LP). Within a requirement row no two providers share a
+grade; the $\kappa$ term separates a unit's own products. Three providers, one product: 0.01, 0.011667, 0.013333.
+
+*B.3 Objective and reported cost.*
+$$Z\ \mathrel{+}=\ Z^{tb}=\sum_y\omega_y\sum_pw_p\sum_t\sum_{(r,k)\in\mathcal E}\varepsilon_{r,k}\,q_{r,k,y,p,t},\qquad Z^{net}:=Z-Z^{tb}.$$
+Coefficient of `res_q`: $(\omega_yw_p)\,\varepsilon_{r,k}\cdot k_C/k_P$. Decomposition component **`reserve_tiebreak`**, `id` = `<product>@<area>`; it is inside the `total` row, so the decomposition,
+strong duality and C6 close on $Z$ as before. `pv_cost_by_year` component `res_tb`; in the foresight accounting $Z^{tb}_y$ travels with $Z^{res}_y$.
+**$Z^{tb}$ is not a system cost. Every cost compared between runs or quoted to a reader is $Z^{net}$** (`total` minus `reserve_tiebreak`): the C9-1 order, $Z_{on}\ge Z_{off}$, Q2, Q16,
+Q16tot, regret, C1; Q20i's $Z^{op}$ (variable + unserved + reserve shortage) never contained it.
+**How far the answer can move.** Let $Z^*_0$ be the optimum with $\varepsilon_0=0$. The $\varepsilon$-optimum is feasible for that LP, and some $\varepsilon_0=0$ optimum holds no more awards than
+the curve tops, so
+$$Z^*_0\ \le\ Z^{net}\ \le\ Z^*_0+B^{tb},\qquad B^{tb}=\bar\varepsilon\sum_y\omega_y\sum_pw_p\sum_t\sum_{k,a}\bar R_{k,a,y,p,t}-Z^{tb}\ \ge0 .$$
+Both sides come from the run itself; `reserves.tiebreak` reports $Z^{tb}$ and $B^{tb}$. $Z_{off}\le Z^{net}_{on}$ therefore holds exactly. $Z^{net}=Z^*_0$ whenever no real cost
+difference is smaller than the grade spread: moving 1 MW of award from provider $r$ to $r'$ saves at most $\bar\varepsilon-\varepsilon_0=0.005$ \$/MW per h, so dispatch can change only
+between units whose costs differ by less than 0.005 \$/MWh (small-perturbation selection among optima: Mangasarian & Meyer 1979; Bertsimas & Tsitsiklis 1997 §5.4).
+On `rts_gmlc_res` ($\sum w\bar R=1.24$ TWh-equivalent MW·h, 3.3 % of load; $Z=400.8$ M\$) $Z^{tb}$ lies between $3.1$ and $4.7\times10^{-5}Z$ and $B^{tb}$ below $1.6\times10^{-5}Z$ (from the case data, not a run).
+On the 300 random LPs of A.4: $Z^*_0\le Z^{net}\le Z^*_0+B^{tb}$ in every one, and $Z^{net}=Z^*_0$ within $10^{-7}$ rel in every one.
+
+*B.4 Duals, rents, certificates.* **Net price** of an award: $\lambda^{net}_{r,k}=\lambda^{eff}_k-\varepsilon_{r,k}$. Stationarity of $q$ (replaces the two lines of §7.3.7):
+thermal/VRE $\lambda^{net}_{r,k}\le\mu_r+\sum_{\tau\ge\tau_k}\rho^{rr}_{r,\tau}$; storage $\lambda^{net}_{r,k}\le\mu^h_r+(\sigma_k/\eta^d_r)\psi_r+\sum_{\tau\ge\tau_k}\rho^{rr}_{r,\tau}$ (= if $q>0$). Under the proxy $\lambda^{net}_{r,k}=\mu+\nu+\sum\rho^{rr}$.
+- **Reserve prices** $\lambda$, $\lambda^{eff}$ and the reserve payment $\sum w\lambda^{eff}q$ are the LP duals, unchanged in definition. A provider's margin is $\lambda^{net}q$.
+- **Rents** $R$, $R^P$, $R^E$: formulas of §7.3.7 unchanged (they are sums of $\mu$, $\rho$). **Revenue identity:** thermal/VRE $\sum w[(\pi-MC)g+\sum_k\lambda^{net}_{r,k}q_{r,k}]=R_rK_r$;
+  storage alike. `rents` gains `reserve_tiebreak_cost` ($\sum w\,\varepsilon q$, \$/yr); `reserve_rev` stays the payment; `profit` subtracts the new column.
+- **Zero profit** $C^{fix}=R$, C2, C3, C9, $\kappa$: unchanged in form. **C6** and **strong duality:** unchanged in form, no new term ($Z^{LP}$ contains $Z^{tb}$).
+  `reserves.money` adds: $\sum_r$ `reserve_tiebreak_cost` $=Z^{tb}$ per year.
+- Checked (scratch, the 300 LPs): the revenue identity with $\lambda^{net}$ closes within $2\times10^{-10}$ rel on every unit, ramp duals read from bounds.
+
+*B.5 Price-setter and the priced hour.*
+- **Blanket rule.** In every check of §7.3.9 and §7.3.13 that uses the clearing price of an award of provider $r$, read $\lambda^{net}_{r,k}$ for $\lambda^{eff}_k$: `RESERVE_ORDC` $\pi=MC_r+\lambda^{net}_{r,k}$
+  (storage rows alike; proxy $\pi=MC-h\lambda^{net}$); `OPP_COST`/`energy` $\lambda^{net}_{r,k'}=\pi-MC_r$; `product` $\lambda^{net}_{r,k'}=\lambda^{net}_{r,j}$; `STORAGE_ENERGY` $\lambda^{net}=(\sigma/\eta^d)\psi$ [+ energy value];
+  `ONLINE` $\lambda^{net}=(MC-\pi)m/(1-m)$; the `CAPACITY_RENT` interval terms. Setter cost of a reserve row: $\varepsilon_{r,k'}$ moves to the right side.
+- **Priced award:** $q_{r,k}>tol_q$ and $\lambda^{net}_{r,k}>tol_\pi$ (was $\lambda^{eff}_k>tol_\pi$). An unpriced award leaves the unit "with room"; then $\mu_r\le\lambda^{net}\le tol_\pi$, so
+  `MARGINAL_UNIT` passes as before. The grade spread is below $tol_\pi/2$ (B.1): where $\lambda$ is the grade of a provider with free headroom, every award is unpriced, energy
+  prices differ from the $\varepsilon_0=0$ ones by less than 0.005 \$/MWh and the energy classes are unchanged.
+- **Reserve class `TIEBREAK`** (after `ZERO`, before `ORDC_STEP`; only with $\varepsilon_0>0$). Condition: $\lambda_{k,a}\le\theta_\lambda$ and some award counting toward the row has
+  $q_{r,k'}>tol_q$ and $\lvert\lambda^{net}_{r,k'}\rvert\le tol_\pi$ with every other $\lambda$ in $\lambda^{eff}_{k'}$ explained. Setter: among those awards the one with the largest $\varepsilon$
+  (the last provider in grade order); setter cost $\varepsilon_{r,k'}$; `price_lo` = `price_hi` = `price` (a kink between two grades is narrower than $\varepsilon_0/2$ and is not reported as a range).
+  Meaning: the requirement is met from idle headroom; the price is the model's tie-break cost, **not** a market value. `ZERO` remains for $\lambda\le tol_\pi$ (no requirement, or $\varepsilon_0=0$).
+  In the procedure a `TIEBREAK` row is explained at step (0) when its award has no other requirement in $\lambda^{eff}$, else in step (1). Where a real opportunity cost of at
+  most $tol_\pi$ sits on top of the grade, another unit's award can be priced and that unit may be a `RESERVE_ORDC` member (flag `OPP_COST`) against a `TIEBREAK` price: its check
+  $\pi=MC_r+\lambda^{net}_{r,k}$ holds, and the hour is still not a priced hour.
+- **Priced hour** of $(k,a)$: $\lambda_{k,a}>\theta_\lambda:=tol_\pi+\bar\varepsilon$ = **0.025 \$/MW per h** at the defaults ($0.01$ with $\varepsilon_0=0$, as built). It sits above the largest grade by
+  $tol_\pi$. Used by `reserves.nonvacuous`, the gate criteria "hours with $\lambda>0$" and Q21 (benchmarks §6.1). The smallest real reserve price of the test curves is 250.
+
+*B.6 Size against the scaling of §6.* Scaled coefficient $\omega w\,\varepsilon\cdot10^{-3}$: $1.0$–$1.5\times10^{-5}$ at $w=\omega=1$ (full chronology), i.e. 100–150 × the solver's dual feasibility
+tolerance $10^{-7}$ (§6.2); up to $6\times10^{-4}$ at $w=40$. It becomes the smallest cost in the LP (the smallest before was $8\times10^{-3}$ in the presolved one-zone LP, `reports/gate9-data/reserves/timing_study.md`), so the objective ratio
+of §6.2 grows by about $10^3$: $2\times10^7$ on a fixed fleet, up to $10^8$ (the warn line) where a scaled $C^{fix}$ reaches $10^3$. A warn there is reported, not a fail.
+Grade step between neighbours $\varepsilon_0/(2N_{k,a})$: $3.8\times10^{-7}$ scaled for $N=13$ (RTS, three areas), $1.6\times10^{-7}$ for $N=32$ (one zone), both at $w=1$.
+⚠ Above about 50 providers in one area at $w=1$ neighbouring grades differ by less than the tolerance and the solver may treat them as tied; the result is still an optimum within
+tolerance, but the tie-break weakens. The spread cannot be widened without leaving $tol_\pi/2$. Against costs: $\bar\varepsilon=0.015$ is $6\times10^{-5}$ of the lowest step (250 \$/MWh).
+The runtime gain is not measured here; G9-8b times each switch.
+
+*B.7 Interactions.* **Pooling:** grades are assigned to the pooled resource list, so `pool.identical` on and off give different $\varepsilon$ and $Z^{tb}$; pooling identity is tested at
+$\varepsilon_0=0$ or on $Z^{net}$ within $B^{tb}$. **F9-3-2** (awards at a zero price are arbitrary) no longer applies with $\varepsilon_0>0$: awards never exceed what the rows need, and the split
+inside a row is unique where headroom is free (T9m); tests may assert it there. **Inert test** T9j (b) and the toys T9a–T9j are defined at $\varepsilon_0=0$ (their case files state it).
+**`reserves.voll_order`, `reserves.balance`, `reserves.ordc_order`:** unchanged. **Price ranges (§4.1):** `TIEBREAK` rows are unique.
+
+*B.8 Health `reserves.tiebreak`* (only with $\varepsilon_0>0$). (i) *as built:* the cost of every `res_q` column equals $\omega w\,\varepsilon^{data}_{r,k}k_C/k_P$ within $10^{-12}$ rel, $\varepsilon^{data}$ from B.2 with the audit's own
+code; (ii) $\sum\omega w\,\varepsilon^{data}q$ equals the `reserve_tiebreak` total within $10^{-9}$ rel; (iii) the B.1 limits. Value = worst relative difference; detail: $Z^{tb}$, $B^{tb}$ and both as
+shares of $Z$. `reserves.duals` uses $\lambda^{net}$.
+
+**C. Ramp limits as column bounds — `reserves.ramp_form` (default `bound`)**
+- **Rule.** A `res_ramp[r,k]` limit is written as the **upper bound of its `res_q` column** when (a) exactly one award column is in it (one product of $r$ has $\tau\le\tau_k$) and (b) $r$ has no
+  build column in it: $X^{max}_r=0$ (storage $X^{P,max}_r=0$), so that $K_r=K^0_{r,y}$ is data. Bound: $q_{r,k,y,p,t}\le rr_r\tau_kK^0_{r,y}$ (storage $P^0$; the pooled capacity for a pool). The row is not
+  written. **Every other ramp limit stays a row:** a candidate (its capacity is a build or `cap_acc` column, also a fixed column of a foresight window), and a cumulative limit over two
+  or more products. The omission rule ($rr\tau\ge1$, storage 2) is unchanged. `row`: every limit is a row, as built.
+- **Same LP.** The feasible set, $Z$ and the optimal duals are those of the row form (T9n; 300 random LPs: $Z$ and $\lambda$ equal). Only the returned vertex may differ.
+- **Dual.** For a bound, $\rho^{rr}_{r,\tau_k}=\max(0,-S\tilde s/(\omega_yw_p))$ with $\tilde s$ the reduced cost of the column (§1.3: $\le0$ at an upper bound). It is the same number the row dual gave
+  ($\rho^{rr}=\lambda^{net}-\mu$ from the $q$ stationarity), so rents, `rent_ramp_usd_mw_yr`, the revenue identity and C2–C6 are unchanged in value. **Strong duality:** the term
+  $rr\,\tau K^0y^{ramp}$ becomes the bound term $u\,\tilde s$ of the column, same value. `duals_raw` lists it under the label **`res_ramp`** with the row's index, `dual` = reduced cost,
+  `slack` = $u-q$ (§2.2: a bound reports under the row's label). A column fixed at 0 by $K^0_{r,y}=0$ has a reduced cost of either sign; the $\max$ gives $\rho^{rr}=0$ when it is positive.
+- **Reading "ramp slack".** Every condition of §7.3.9 that asks for a slack ramp row reads the primal: $\sum q<rr\,\tau K-tol_q$, for a bound and a row alike.
+- **More than one upper limit on a column.** The bound is the **minimum** of the single-column limits that apply. Today the ramp limit is the only one (`res_head`, `res_st_head`, `res_st_soc`
+  and `res_online` have two or more columns and stay rows, each with its own dual). If a later block adds one, the reduced cost belongs to the limit that equals the minimum; on an exact
+  tie to the ramp limit first, then in block order, and the price-setter treats only that limit as binding.
+- `reserves.ramp` checks every limit from case data as before, and leg (ii) of §7.3.10 ties a positive $\rho^{rr}$ to a limit that binds on the data.
+
+**D. Later items stay possible.** G9-8c (block-by-block solves): pools, grades and bounds are data, the same in every block. G9-8d (warm start): the partition argument of A.8.
+G9-8e (audit and writing): fewer resources, and no member-level tables to write.
+
+**E. Mutation hooks** (LP or transform only, case data untouched; verifier writes the tests, each with a vacuity guard):
+| Id | Defect | Must fail | Seen on |
+|---|---|---|---|
+| **M43** | pool key ignores a cost column or uses a tolerance (a near-identical unit is pooled) | `pool.identity` (i); T9k value | T9k: $Z=63{,}948{,}000$, $\pi_2=20$ instead of 20.01 |
+| **M44** | pooled $K^0$ not summed (first member's value) | `pool.identity` (ii); T9k value | T9k: 200 MW of capacity missing, unserved energy, $Z=5{,}035{,}548{,}760$ |
+| **M45** | uniform $\varepsilon_0$, no grade | `reserves.tiebreak` (i), (ii) | T9m: $Z=76{,}973{,}244$, $\lambda=0.01/0.01/850$ |
+| **M46** | ramp bound of a pool written with one member's capacity | `reserves.ramp` (ii); T9n value | T9n: $q=10$, $Z=201{,}480{,}000$ |
+
+**F. Findings settled here**
+| Id | Finding | Ruling |
+|---|---|---|
+| **F9-8a-1** | member outputs by pro-rata split cannot be byte-identical to an unpooled golden (vertex against non-vertex) | pooling is an F-0.10 switch, default on there; earlier versions untouched; outputs at pool level with `pool_members.csv`. **Owner to confirm** |
+| **F9-8a-2** | DECISIONS 157 counted 155 → 97 and 146 → 90 resources on static columns; with the availability profile it names, the counts are 155 → 105 (`rts_gmlc_res`) and 146 → 104 (`_lcstor_1z_res`): PV and rooftop PV units of equal size have different profiles. Spin-eligible 72 → 39 and 57 → 32 are confirmed | counts recorded; no rule change |
+| **F9-8a-3** | no pool exists outside the RTS cases, and none among candidates or storage on present data | pooling is the identity on every toy, `pjm5bus` and GenX case |
+| **F9-8a-4** | equal $K^0$ is not needed for exactness; dropping it would pool nothing more on the RTS data | kept in the key (DECISIONS 157); wider pooling stays deferred |
+| **F9-8a-5** | a tie-break cost cannot be invisible: $Z$ carries $Z^{tb}$ (3–5 $\times10^{-5}Z$ on RTS, above the $10^{-7}$ and $10^{-9}$ test tolerances) and dispatch may move between units closer than 0.005 \$/MWh | $Z^{net}$ is the judged cost; bound $B^{tb}$ reported; toys T9a–j at $\varepsilon_0=0$ |
+| **F9-8a-6** | the grade spread is capped by $tol_\pi/2$, so the step shrinks with the number of providers and falls below solver tolerance above about 50 per area at $w=1$ | stated (B.6); gain to be measured in G9-8b |
+| **F9-8a-7** | Q21 ($\sum w\lambda\bar R$) and the non-vacuity count would include tie-break prices | both count priced hours only ($\lambda>\theta_\lambda$). **Owner to confirm** (metric wording) |
+| **F9-8a-8** | §6.1 (e) forbids cost perturbations because they corrupt price-setter attribution | allowed here by the owner for awards only; class `TIEBREAK` names the hours; energy classes unchanged within $tol_\pi/2$ |
+| **F9-8a-9** | with a pool in a tied hour the technology split of the price-setter share differs from an unpooled run | accepted; prices equal; not part of the identity test |
+| **F9-8a-10** | a basis cannot be reused between LPs with different partitions (reserves off against on) | refinement argument (A.8) for G9-8d |
 
 ### 7.4 Zonal transmission + expansion (Gate 10) — switches `tx.losses`, `tx.hurdle`, `tx.expansion`, `tx.interfaces`
 Split $f = f^+ - f^-$, $f^\pm \ge 0$. Losses: receiving end gets $(1-\lambda_l)f^\pm$. Hurdle cost $w_p h_l (f^++f^-)$.
@@ -2730,7 +2985,11 @@ Columns: `area, year, kappa_mw_yr, kappa_mw_day, class, setter_ids, kappa_lo, ka
    `reserve_rev`, `rent_ramp_usd_mw_yr`; `objective` component `reserve_shortage`; `build_cert_summary.csv` lines `c6_reserve_value`, `c6_ordc_step_rent`; health family
    `reserves` (§7.3.10): `reserves.balance`, `.headroom`, `.ramp`, `.storage_soc`, `.eligibility`, `.ordc_order`, `.duals`, `.money`, `.voll_order`, `.price_setter`,
    `.nonvacuous` (info), and `.online` under the proxy; mutation hooks **M36–M42** (§7.3.11). Hook 7 gains the reserve report; every run writes
-   `run.json` `price_range` (§4.1). Per window and per year under §7.0.11.
+   `run.json` `price_range` (§4.1). Per window and per year under §7.0.11. **Amendment 2:** `reserves.tiebreak` (health), `rents.reserve_tiebreak_cost`, `objective`
+   component `reserve_tiebreak`, class `TIEBREAK`, bound duals under the label `res_ramp`, mutation hooks M45, M46 (§7.3.16 B, C, E).
+20. **Pools (F-0.10 amendment 2, §7.3.16 A; `pool.identical = on` in an F-0.10 case).** `pool_members.csv` (only when a pool has two or more members), `run.json` `pool`
+   (switch in effect, resources before and after, eligible providers before and after), health `pool.identity`, the "Pools" section of `assumptions.md`,
+   mutation hooks M43, M44. Every audit hook 1–19 runs on the pooled case; provenance stays per member.
 
 ---
 
@@ -2935,6 +3194,18 @@ closed form. Tolerances: $Z$ rel $10^{-9}$, $K$ rel $10^{-9}$, prices abs $10^{-
 | T9j inert, identity (fixtures) | (a) the Gate 8 golden set declared F-0.10, `reserves.enabled` absent and `off`. (b) T9b with `load_frac` and `requirement_mw` 0, so $\bar R=0$ | (a) LP and canonical outputs byte-identical to F-0.9 (version and fingerprint masked); no LP value to derive. (b) $Z=73{,}750\cdot2190=161{,}512{,}500$ = off, $\pi=50/50/50/10{,}000$; reserve payments 0; $\lambda$ not tested |
 Committed switch state: directories `T9a`–`T9e`, `T9g`–`T9i` with reserves on (`T9f` with the proxy item); every "off" value is a staged copy with the switch changed.
 
+**F-0.10 amendment 2 toys (§7.3.16; G9-8a, DECISIONS 160).** Conventions of T9; lower-case ids. **Every value below was reproduced on 2026-12-26 by a scratch LP** (highspy 1.16.0, dual
+simplex, presolve on and off, scaled as §6.1, one column set per load block weighted by its hours per year; not committed), pooled and unpooled, bound and row form; the verifier derives them again.
+Tolerances as T9. T9a–T9j above are defined with `reserves.tiebreak_eps: 0` (their case files state the key from G9-8b on); `pool.identical` is the identity on them, and
+`reserves.ramp_form` changes no value (T9g: the 5-minute limit becomes a bound on `reg`, slack at $q=4<5$; the cumulative 10-minute limit stays a row; same $Z$, $\lambda$, shortfall).
+| Case | Data | Answer |
+|---|---|---|
+| `T9k` pooling identity (reserves off) | `a1`, `a2`, `a3`: MC 20, 100 MW, identical in every column; `a4`: 100 MW, MC **20.01** (near-identical, must not pool); `b`: MC 50, 100 MW; loads 250 / 320 / 450, 24 h each (2,920 h/yr) | classes $\{a1,a2,a3\}$, $\{a4\}$, $\{b\}$; pool `a1__x3`, 300 MW. $g_{pool}=250/300/300$, $g_{a4}=0/20/100$, $g_b=0/0/50$; $\pi=20/20.01/50$ (`MARGINAL_UNIT`: `a1__x3`, `a4`, `b`); $Z=2920\,(5{,}000+6{,}400.2+10{,}501)=63{,}951{,}504$, the same with `pool.identical: off`. Pool rent $2920\,(0+0.01+30)=87{,}629.2$ \$/MW-yr, `a4` $87{,}570.8$; pool profit $26{,}288{,}760$ \$/yr $=R\cdot300$. Pro-rata members (share 1/3): $g=83.\overline3/100/100$ each, profit $8{,}762{,}920$ each. `pool_members.csv`: three rows. Unpooled, the block-1 split is a vertex (e.g. 50/100/100): not compared. M43: $Z=63{,}948{,}000$ |
+| `T9l` pooling with reserves | `a1`, `a2`: MC 20, 100 MW, eligible, identical; `b`: MC 50, 100 MW, not eligible; load 180 flat; requirement 30, one step 1000; `ramp_frac_min` 1 | pool `a1__x2`, 200 MW. **$\varepsilon_0=0$:** $g=170$, $q=30$, $g_b=10$; $\pi=50$, $\lambda=30$ (`OPP_COST`/`energy`, setter `a1__x2`); $Z=3{,}900\cdot8760=34{,}164{,}000$, equal with pooling off; pool rent $262{,}800$ \$/MW-yr, `reserve_rev` $7{,}884{,}000$; members pro rata $g=85$, $q=15$ (an unpooled solve returns e.g. $q=(0,30)$: not compared). **Default $\varepsilon_0=0.01$:** one provider, $\varepsilon=0.01$; same dispatch; $\lambda=30.01$, $\lambda^{net}=30$, $\pi=50$; $Z^{tb}=0.01\cdot30\cdot8760=2{,}628$, $Z=34{,}166{,}628$, $Z^{net}=34{,}164{,}000$. (Pooling off with $\varepsilon$: grades 0.01, 0.0125; `a1` carries all 30 MW, so the same $Z$ here) |
+| `T9m` graded tie-break | `c1` MC 20, `c2` MC 22, `c3` MC 24, 100 MW each, all eligible (not identical: no pool); requirement 20; steps 300 on $0.5R$, 850 on $1.0R$ ($\bar R=30$); loads 150 / 250 / 290, 24 h each (2,920 h/yr) | grades 0.01, 0.011667, 0.013333 ($N=3$). **$\varepsilon_0=0$:** $\pi=22/24/874$, $\lambda=0/0/850$, $Z=2920\cdot26{,}360=76{,}971{,}200$; in block 1 **any** $q_{c2}\in[0,50]$, $q_{c3}\in[0,100]$ with $q_{c2}+q_{c3}\ge30$ is optimal (block 2: any $q_{c3}\in[30,50]$). **Default $\varepsilon_0$:** block 1 $q_{c2}=30$ **unique**, $\lambda=\varepsilon_{c2}=0.011667$ (`TIEBREAK`, setter `c2`), $\pi=22$; block 2 $q_{c3}=30$, $\lambda=\varepsilon_{c3}=0.013333$ (`TIEBREAK`), $\pi=24$; block 3 (scarce) $q_{c3}=10$, shortfall 20 (10 on each step), $\lambda=850$ (`ORDC_STEP` 2), $\pi=24+850-\varepsilon_{c3}=873.986667$ (`RESERVE_ORDC`/`SHORTAGE`). $Z^{tb}=2920\,(0.35+0.4+0.1\overline3)=2{,}579.33$; $Z=76{,}973{,}779.33$; $Z^{net}=76{,}971{,}200=Z^*_0$; $B^{tb}=0.015\cdot2920\cdot90-Z^{tb}=1{,}362.67$. Priced hours ($\lambda>0.025$): block 3 only, 2,920 h/yr. A **uniform** cost of 0.01 leaves block 1 non-unique ($q_{c2}\in[0,30]$, $q_{c2}+q_{c3}=30$): the grade is what makes the split unique (ranges of the optimal face computed with a second scratch LP). M45 (uniform 0.01): $Z=76{,}973{,}244$ |
+| `T9n` ramp limit as a bound | T9l with `ramp_frac_min` 0.01 on `a1`, `a2` ($\tau=10$: 10 MW each, 20 MW for the pool), load 150, $\varepsilon_0=0$ | `bound`: upper bound 20 on the pool's `res_q`, no `res_ramp` row; $q=20$, shortfall 10, $g=150$ (headroom slack); $\pi=20$, $\lambda=1000$ (`ORDC_STEP`), $\rho^{rr}=1000$ from the reduced cost; $Z=(3{,}000+10{,}000)\,8760=113{,}880{,}000$; `rent_ramp_usd_mw_yr` $=0.1\cdot1000\cdot8760=876{,}000=R$; revenue identity $1000\cdot20\cdot8760=R\cdot200$. **`row`: the same $Z$, $\pi$, $\lambda$, $\rho^{rr}$, rents.** Pooling off: bounds 10 and 10, $\rho^{rr}=1000$ on both, same $Z$. M46 (bound 10 on the pool): $q=10$, $Z=201{,}480{,}000$ |
+Committed switch state (G9-8b): `T9k` (reserves off), `T9l` and `T9n` with `reserves.tiebreak_eps: 0`, `T9m` with the default; every other value is a staged copy with one switch changed.
+
 ### Rule S — screening curve on the weighted load-duration curve (`rts_gmlc_x_green_cp`; verifier's own code)
 For a single node with no existing units and only thermal candidates (no storage, no VRE), the LP separates by hour, so
 the optimum follows the screening curve (Stoft 2002, ch. 3). Sort the run's own modelled hours by load and give each hour
@@ -2973,6 +3244,7 @@ so $\tau_{CC/CT}=1\,889.74$ h; F5b-1a-4.)
 - Brown, T., Hörsch, J., Schlachtberger, D. (2018). PyPSA: Python for Power System Analysis. *J. Open Research Software* 6(1) (`Link` vs `Line`).
 - Stoft, S. (2002). *Power System Economics.* IEEE Press / Wiley (ch. 3, screening curves).
 - Bertsimas, D., Tsitsiklis, J.N. (1997). *Introduction to Linear Optimization.* Athena Scientific (§5.4, dependence on the cost vector).
+- Mangasarian, O.L., Meyer, R.R. (1979). Nonlinear perturbation of linear programs. *SIAM J. Control Optim.* 17(6) (a small enough cost perturbation selects among the optima of the unperturbed LP; verify).
 - Hogan, W.W. (2013). Electricity scarcity pricing through operating reserves. *Economics of Energy & Environmental Policy* 2(2) (verify).
 - Barrows, C. et al. (2020). The IEEE Reliability Test System: a proposed 2019 update. *IEEE Trans. Power Syst.* 35(1) (RTS-GMLC fuel curves; verify).
 - Poncelet, K., Delarue, E., Six, D., D'haeseleer, W. (2016). Myopic optimization models for simulation of investment decisions in the electric power sector. *13th Int. Conf. on the European Energy Market (EEM)* (verify).
