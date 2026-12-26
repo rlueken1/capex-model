@@ -42,7 +42,10 @@ MODES: dict[str, dict] = {
     "case": {},                                                     # the case's own time structure
     "rep16": {"ts.mode": "clustered", "ts.n_periods": 16, "ts.shoulder.k": 4, "ts.shoulder.hours": 100},   # X(16, 4)
     "rep12": {"ts.mode": "clustered", "ts.n_periods": 12},          # C(n*) of rts_gmlc (Gate 5, n* = 12)
-    "full": {"ts.mode": "full_blocks", "storage.inter_period": "all"},                                      # X0, R0, FY
+    "full": {"ts.mode": "full_blocks", "storage.inter_period": "all"},                                      # R0 (C9-2)
+    # X0 and FY of the X-family (owner 2026-12-25, DECISIONS 156): batteries cyclic per 3-day block (same SOC at start and end),
+    # co-optimised for energy and reserves; only `long_duration` storage stays linked. Off twins use the same setting.
+    "x0": {"ts.mode": "full_blocks", "storage.inter_period": "flagged"},
     "myopic": {"my.foresight": "myopic"}}
 DROPPED = ("duals_raw", "reduced_costs", "binding", "binding_bounds")
 MAX_GZ_MB = 100
@@ -52,9 +55,8 @@ RUN_KEYS = ("status", "valid", "z_total_usd_yr", "solve_time_s", "stage_s", "sta
             "iterations", "price_range", "git_commit", "fingerprint", "solver_options")
 
 # ------------------------------------------------------------------------------------------------------------- matrix
-# OPEN (needs owner): X0 and FY use storage.inter_period = all (as Gate 5-8), which links the candidate batteries; a
-# linked battery that is eligible for reserves is a DataError (F9-0-5), so the S1 / S3 `full` runs of the three X-family
-# cases stop at load until the reference definition is ruled. They are listed as the gate text asks, and fail loudly.
+# RULED (owner 2026-12-25, DECISIONS 156): X0 and FY use storage.inter_period = flagged (mode `x0`): batteries are cyclic per
+# block and co-optimised for energy and reserves; F9-0-5 then applies only to linked long-duration storage.
 # Gate text that has no job here because the case, table or code does not exist yet:
 #   * C9-1 "S3 + proxy" and every `reserves.online_proxy` run (G9-13, G9-14).
 #   * C9-1 sensitivity with VRE eligible (needs a second reserve_eligibility table).
@@ -89,7 +91,7 @@ def expansion_jobs() -> list[dict]:
             pset, curve = entry.removesuffix("o8"), "O8" if entry.endswith("o8") else "O2"
             out.append(job(case, pset, "rep16", curve=curve, tag="rep16", fy=True))
             if curve == "O2":
-                out.append(job(case, pset, "full", tag="x0", minutes=X0_MINUTES, limit_s=20100))
+                out.append(job(case, pset, "x0", tag="x0", minutes=X0_MINUTES, limit_s=20100))
     out += [job(f"{X}_lcstor_1z", "S1", "rep16", tag=f"rep16-pen{f}", args=f"--penalty-scale {f}") for f in (0.5, 2)]
     return out
 
@@ -483,7 +485,7 @@ def main(argv: list[str]) -> int:
     if args.command == "run" and args.delta_mw and not (args.fixed_fleet and args.pk_from):
         raise SystemExit("--delta-mw needs --fixed-fleet and --pk-from")
     if args.command == "run" and args.fixed_fleet:
-        args.mode = "full"
+        args.mode = "x0"                                            # FY: same storage rule as X0 (DECISIONS 156)
     return cmd_run(args) if args.command == "run" else cmd_table(args)
 
 

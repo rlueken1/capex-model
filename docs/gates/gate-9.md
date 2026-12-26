@@ -214,6 +214,7 @@ Default settings: O2, `online_proxy` off, X-family at (N, k) = (16, 4), presolve
 **C9-5 performance.** Per case: rows, cols, nnz, time, memory for off / S1 / S3 / proxy. Size estimate for `rts_gmlc_x` at (16, 4) (198,102 rows, 198,764 cols off; 72 existing eligible units ×
 1,152 h) [D]: S1 about +83,000 cols, S3 about +249,000 cols (2.25 ×). Budget [P]: S1 ≤ 1.6 × size and ≤ 2 × time; S3 ≤ 2.5 × size and ≤ 4 × time (> 2 × needs the ledger reason, README); memory ≤ 5.0 GiB.
 Reference X0 runs on Actions, one 340-min job; on time-out the 1-zone case is judged.
+**Amendment (owner, 2026-12-25, DECISIONS 156):** X-family X0 and FY use `storage.inter_period = flagged` (batteries cyclic per block, co-optimised for energy and reserves; only long-duration storage linked), reserves on and off.
 
 ## 7. (E) Carries from Gate 8
 | Item | Source | Gate 9 criterion |

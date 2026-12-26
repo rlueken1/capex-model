@@ -12,10 +12,9 @@ starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, `c912`, or `judge <run_id
 
 **The evidence runs (`all`) must wait for item G9-2-fix1**: Q20i reads the price intervals of the price-setter.
 
-**Open before `all`:** X0 and FY use `storage.inter_period = all`; on `rts_gmlc_x`, `_lcstor`, `_lcstor_1z` this links the
-candidate batteries, and a linked battery eligible for reserves is a `DataError` (F9-0-5). Those S1 / S3 jobs fail at load
-(their X(16, 4) part still runs and is uploaded). Checked: with `storage.inter_period = flagged` the three cases load; that
-changes the reference definition, so it is not applied here.
+**Storage rule (owner, DECISIONS 156):** X0 and FY of the X-family use mode `x0` = `full_blocks` with `storage.inter_period = flagged`
+(batteries cyclic per block, co-optimised for energy and reserves; only `long_duration` storage linked), reserves on and off. The three
+X-family `_res` cases now load. R0 of C9-2 keeps `all`.
 
 Not in `all` (no case or code yet): S3 + `online_proxy`; the VRE-eligible sensitivity; the `_x` alternate-year `_res` variant and its
 `ts.shoulder` grid (k 6, 8; hours 150, 200; N 16, 20); the Q20i +-1 MW re-solves in the matrix (code ready:

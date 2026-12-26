@@ -92,7 +92,7 @@ def test_pk_delta_split():
 def test_q20i_resolves_on_the_screening_toy_match_the_closed_form(tmp_path, monkeypatch):
     """T5b_screen: at the built total K, removing (adding) 1 MW of the peaker changes the operating cost by
     (VOLL - MC_pk) x the weighted hours with load >= K (> K); C^fix lies between (LP optimality)."""
-    monkeypatch.setitem(res_run.MODES, "full", {})      # the toy is one representative period, not a chronology
+    monkeypatch.setitem(res_run.MODES, "full", {}); monkeypatch.setitem(res_run.MODES, "x0", {})    # the toy is one representative period, not a chronology
     run = lambda *a: res_run.main(["run", "T5b_screen", "case", "na", *a])
     assert run("--out", str(tmp_path / "x")) == 0
     z = {}

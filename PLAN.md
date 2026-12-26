@@ -158,11 +158,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 **2026-12-25 (scheduled) G9-9 done (DECISIONS 155): C9-1/C9-2 judge; pass, vacuous (reserves never bind on the RTS fixed fleet).** Next gate item: G9-10 (C9-3, C9-4, Q21) — its X0 runs still need the owner's ruling on linked batteries (Needs owner above). Note: sessions cannot download Actions artifacts (storage host blocked); judges must print their verdict to the job log.
 
-**Needs owner (2026-12-25, blocks the X0 / full-year reference runs of G9-9…G9-11, not the smoke):** with reserves on, the reference runs
-(`storage.inter_period = all`) stop with `DataError` F9-0-5 on `_x`, `_lcstor`, `_lcstor_1z`, because linked batteries are reserve-eligible
-and F-0.10 rejects reserves with linked storage. Options: (a) reference runs make linked storage ineligible for reserves; (b) references
-use `flagged` (changes the reference definition); (c) specify reserves for linked storage (a feature). Recommendation: (a), stated in the
-evidence. Sent to the owner.
+**Answered 2026-12-25 (owner live, DECISIONS 156):** X-family X0 / FY runs use `storage.inter_period = flagged` — batteries cyclic per 3-day block, co-optimised for energy and reserves; only long-duration storage stays linked. G9-10's reference runs are unblocked (`res_run.py` mode `x0`).
 
 **2026-12-25 (scheduled) G9-2-fix1 done (DECISIONS 154): tie hours report their price interval in F-0.10 cases.** Next gate item: G9-9 (judge prints `mean_lo`/`mean_hi`; §4.1).
 

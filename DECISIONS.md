@@ -1390,3 +1390,14 @@
     Not run: S3 + proxy (G9-13/14); VRE-eligible sensitivity (the eligibility table carries no VRE capability). Matrix wiring of the Q20i re-solves
     and the battery power/energy variants: G9-11. Sessions cannot download Actions artifacts (proxy blocks the storage host); job logs work. Fast
     tier 2507 passed / 0 failed / 29 xfailed. No change under `src/capex/` or `cases/`.
+156. **Storage rule in the Gate 9 reference runs (owner live, 2026-12-25; answers PLAN "Needs owner" F9-0-5 / dashboard d153).** Owner: batteries
+    need not be linked across periods; they should have the same SOC at the start and end of each period, and be co-optimised across energy and
+    reserves. Applied as `storage.inter_period = flagged` (the model default, §7.2) in every X-family X0 and FY run of Gate 9, reserves on **and**
+    off (so Z_on ≥ Z_off and Q2/Q16/Q21 compare like with like): batteries keep the cyclic per-block rows and provide reserves through
+    `res_st_head` / `res_st_soc`; only `long_duration` storage (`ldes_100h`) stays linked, and F9-0-5 (linked + eligible = DataError) now applies
+    to it alone. `scripts/g9/res_run.py` mode `x0` (X0 jobs and every `--fixed-fleet` FY / Q20i re-solve); C9-2's R0 on `rts_gmlc` keeps `all`
+    (already judged, no eligible storage). Checked: `rts_gmlc_x_res`, `_lcstor_res`, `_lcstor_1z_res` S1 now load and build, reaching the solve.
+    Consequences stated: (1) the Gate 9 X0 is no longer the exact chronological dispatch of Gates 5–8 (`all`), so Gate 9 X(16) vs X0 measures
+    period selection with the same battery rule, not the error of the cyclic-battery approximation; Gate 5–8 baselines are unchanged. (2) Runtime:
+    the link rows are small (about 3 rows per block per battery); the slow part is the reserve headroom rows (DECISIONS 153), so the gain is
+    expected to be modest; G9-10 records it. A reserves-off X0 `all` vs `flagged` control on one case would size effect (1) (optional, review).
