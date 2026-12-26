@@ -1421,5 +1421,5 @@
     commit, tick and log line; stop at a gate boundary or a blocking owner question). Main session model: Fable (`claude-fable-5-2`); subagents
     default to Opus, Fable allowed for the more intensive problems; [Sonnet]/[Haiku] labels on existing PLAN items are read as Opus. Subagent
     cap read as 2 per item (was 2 per session; assumption, owner may change). Replaces DECISIONS 87's one-deliverable rule and the Sonnet default.
-    Applied to the three work-session scheduled tasks (prompt and model), `CLAUDE.md` and `.claude/agents/*.md`. The PM scrum is unchanged
-    (Opus main session). `main` still carries the old `CLAUDE.md` until the next gate merge; the scheduled prompt states the new rules.
+    Applied to the three work-session scheduled tasks (prompt and model), `CLAUDE.md` and `.claude/agents/*.md`. The PM scrum main session also moved to Fable (owner, same day)
+    . `main` still carries the old `CLAUDE.md` until the next gate merge; the scheduled prompt states the new rules.
