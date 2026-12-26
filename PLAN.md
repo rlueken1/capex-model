@@ -135,7 +135,7 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   (gate-9.md §6 amendment); toys for pooling identity and ε.
   Done 2026-12-26 scheduled run (DECISIONS 160): formulation §7.3.16 — `pool.identical` (F-0.10 cases; 155 → 105 and 146 → 104 resources), `reserves.tiebreak_eps` 0.01 graded
   (judged cost Z^net; priced hour λ > 0.025), `reserves.ramp_form: bound`; gate-9.md §6 amendment 2 (spin only); toys T9k–T9n checked by scratch LP. Five rulings for the gate review.
-- [ ] G9-8b Builder [Sonnet] + verifier subagent [Sonnet] (tests from the spec): implement G9-8a; Z identical with pooling on vs off on the Gate 8
+- [~] G9-8b Builder [Sonnet] + verifier subagent [Sonnet] (tests from the spec): implement G9-8a; Z identical with pooling on vs off on the Gate 8 (claimed 2026-12-26T18:04Z)
   golden set; re-time `rts_gmlc_res` and `_lcstor_1z_res` on Actions (smoke) against DECISIONS 153.
 - [ ] G9-8c Builder [Sonnet] + verifier subagent [Sonnet] (owner, DECISIONS 158; runner only, no `src/capex/` feature): `scripts/g9/res_run.py` solves a
   fixed-fleet full-year run block by block in parallel when no linked storage has capacity (else monolithic); Z and outputs equal to the monolithic
