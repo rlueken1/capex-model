@@ -2349,6 +2349,12 @@ shares of $Z$. `reserves.duals` uses $\lambda^{net}$.
 
 **D. Later items stay possible.** G9-8c (block-by-block solves): pools, grades and bounds are data, the same in every block. G9-8d (warm start): the partition argument of A.8.
 G9-8e (audit and writing): fewer resources, and no member-level tables to write.
+**D.1 Block-by-block solve of a fixed-fleet run (G9-8c, runner `scripts/g9/blocks.py`, DECISIONS 158, 162; no model switch, LP unchanged).** Separability is read from the LP alone:
+a column with equal bounds is a constant; the run is solved by blocks only when no row joins two (year, period) blocks through non-constant columns. Otherwise it is solved
+monolithically and the log names the coupling rows. "No linked storage has capacity" (PLAN G9-8c) therefore reads "no linked-storage row is in the LP": a `long_duration` storage
+present with zero capacity (multi-year cases only) keeps its `st_link*` rows and falls back. Rows of constants only (a PRM row on a fixed fleet) do not couple; they are checked for
+feasibility and carry dual 0. "Z and outputs equal" means: $Z$ within $10^{-9}$ relative, outputs that are unique at the optimum equal, and the stitched primal and dual solution
+certified optimal in the full LP (the rule of A.7 (c)); tied dispatch, storage state and price-setter names in tied hours may differ.
 
 **E. Mutation hooks** (LP or transform only, case data untouched; verifier writes the tests, each with a vacuity guard):
 | Id | Defect | Must fail | Seen on |

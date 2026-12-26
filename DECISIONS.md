@@ -1471,3 +1471,19 @@
     DECISIONS 157) until the Actions timing run is read; **owner question (not blocking): keep ε on by default, or default 0 with ε as an option?** Recommendation: default 0 if
     Actions confirms the local result. Spec readings B9-8b-1..14 in §7.3.16 G (wording; schema key `tol_pi_abs`). Not done: `rts_gmlc_x_my*_res` solved with the new defaults; pooling
     with `per_year`, linked storage or PRM + reserves is untested beyond the split goldens.
+162. **G9-8c fixed-fleet full-year runs solved block by block; Actions timing of amendment 2 read (builder and verifier Opus; scheduled run 2026-12-26).** Runner only, nothing under
+    `src/capex/`: `scripts/g9/blocks.py` (`partition`, `solve_blocks`, `BlockSolver`, `certificate`), `block_compare.py`, `res_run.py --blocks auto|off --jobs N` (default `auto`;
+    `smoke` jobs pinned to `off`), workflow part `blocks`. Separability is read from the LP (formulation §7.3.16 D.1); **ruling (formulation lead role): a linked storage present with
+    zero capacity falls back to the monolithic solve** (exact, slower; reachable only in multi-year cases), and "outputs equal" means outputs unique at the optimum plus an optimality
+    certificate of the stitched solution. Verifier `tests/test_g9_8c_blocks.py` (117 fast + 9 `ci`, all pass): 8 toys and 12 random fleets certified in its own LP, fallbacks, 1/2/3
+    workers bit-identical, wrong-order and wrong-block guards. **Local (2 cores), monolithic → blocks, 122 blocks:** `rts_gmlc_res` S1 defaults solve 48.7 → 4.3 s, total 70.3 → 24.7 s; off
+    5.9 → 3.1 s; `rts_gmlc_x_lcstor_1z` FY(12) 8.2 → 4.1 s; `_res` FY(12) S1 45.7 → 4.3 s. Z differs by at most 1.6e-15 relative, prices by at most 1.1e-14 $/MWh, health all pass,
+    UNEXPLAINED 0 (`reports/gate9-data/reserves/block_timing.md`). By blocks S1 costs 1.3 × the off run in total time (monolithic 3.5 ×). Falls back: C9-2's R0 on `rts_gmlc`
+    (`storage.inter_period: all`), any fleet that builds `ldes_100h`, any run with free builds. Actions part `blocks` started by this push; not read.
+    **Actions timing of amendment 2 (run 51994578700, `reports/gate9-data/reserves/smoke_run51994578700.md`; solve s / total ÷ off):** `rts_gmlc_res` full year (off 4.7 s): as built
+    17.3 / 1.50; pooling 11.0 / 1.29; pooling + bounds 11.2 / 1.25; ε alone 193 / 10.0; all three 31.9 / 2.19. `rts_gmlc_x_lcstor_1z_res` expansion (off 210 s): **as built 980 s /
+    4.51 — it now finishes**; pooling 530 / 2.49; pooling + bounds 560 / 2.62; ε alone 630 / 2.90; **all three 459 / 2.14**; peak RSS 3.6 → 2.4 GB. Z^net equal in every variant of
+    a case. **The expansion case is not vacuous: 58 priced reserve hours, reserve payment 5.8 M$/yr, Z^net 1,677.47 against 1,669.44 M$/yr off (+0.48 %).** Reading: pooling is the
+    large gain on both; the tie-break cost helps the expansion solve (560 → 459 s) and hurts the monolithic fixed-fleet solve (11 → 32 s), a penalty the block solve removes. **This
+    replaces the recommendation of DECISIONS 161: keep ε = 0.01 as the default** (owner's instruction stands; question closed unless the owner wants otherwise). **C9-5 time budget
+    (≤ 2 ×) is still missed on the expansion case (2.14 ×) and on the monolithic fixed fleet (2.19 ×)**: carried to G9-8d/G9-8e and the gate review.

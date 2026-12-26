@@ -1,7 +1,10 @@
 """G9-8 runner for the Gate 9 reserve cases (docs/gates/gate-9.md sections 6, 7). Nothing under src/capex/ is changed.
 
   run CASE SET CURVE --mode M --out DIR [--fixed-fleet RUN_OUT] [--switch K=V ...] [--option K=V ...] [--time-limit S]
-      [--penalty-scale F] [--delta-mw D --pk-from X0_OUT]
+      [--penalty-scale F] [--delta-mw D --pk-from X0_OUT] [--blocks auto|off] [--jobs N]
+        --blocks auto (G9-8c, default): when no row of the LP couples two representative periods (a fixed fleet without linked
+        storage), solve them block by block in N worker processes (default: cores) and stitch one solution (blocks.py); any other
+        LP, and `off`, takes the monolithic solve. summary.json `blocks` and the TIMING block say which and why.
         --delta-mw (Q20i, benchmarks 6.1; needs --fixed-fleet): change the pk tech capacity of the fixed fleet by D MW, split
         in proportion to the new MW of the run behind --fixed-fleet; pk and C^fix are the Q17r terms of the X0 run --pk-from.
         summary.json `q20i` records them.
@@ -9,7 +12,7 @@
         `reserves.enabled: off`, so both are pooled, gate-9.md amendment 2 (e)) | case (switches as written). CURVE: O2 | O8 | na (as written). A staged copy gets the overrides, `python -m capex run` solves it in a child
         process. Writes DIR/summary.json (always, also on a crash or time-out), DIR/run.log and DIR/run/ (kept tables, gzipped).
         Prints one line and the timing block (sessions read job logs only); exit 0 only when the run finished with no failing health check.
-  matrix PART      the workflow job list (PART = smoke | all | c912 | s3) as one JSON line.
+  matrix PART      the workflow job list (PART = smoke | blocks | all | c912 | s3) as one JSON line.
   table DIR [--part PART]   one table over every summary.json under DIR; with --part, jobs without a summary are listed.
 """
 from __future__ import annotations
@@ -19,6 +22,7 @@ import gzip
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -33,6 +37,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 REPO = SCRIPTS.parent
 sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "g8"), str(SCRIPTS / "g9")]
 import gate5_fullyear  # noqa: E402
+import blocks  # noqa: E402
 import gate5b_run  # noqa: E402
 import pool_tables  # noqa: E402
 import q20i  # noqa: E402
@@ -50,7 +55,7 @@ MODES: dict[str, dict] = {
     "myopic": {"my.foresight": "myopic"}}
 DROPPED = ("duals_raw", "reduced_costs", "binding", "binding_bounds")
 MAX_GZ_MB = 100
-STAGE_MARK = "RES_RUN stage"
+STAGE_MARK, BLOCKS_MARK = "RES_RUN stage", "RES_RUN blocks "
 TOL_PI, TIEBREAK_DEFAULT, TIEBREAK_TOP = 0.01, 0.01, 1.5            # $/MW per h: price tolerance, eps_0, eps_bar / eps_0
 RUN_KEYS = ("status", "valid", "z_total_usd_yr", "z_net_usd_yr", "pool", "solve_time_s", "stage_s", "stage_rss_mb", "rows", "cols", "nnz",
             "iterations", "price_range", "git_commit", "fingerprint", "solver_options")
@@ -68,6 +73,7 @@ X = "rts_gmlc_x"
 EXPANSION = {X: ("off", "S1"), f"{X}_lcstor": ("off", "S1", "S1o8"), f"{X}_lcstor_1z": ("off", "S1", "S1o8")}
 SMOKE_MINUTES, LONG_MINUTES, X0_MINUTES = 80, 240, 350
 SMOKE_LIMIT_S = 4200                                                # the as-built one-zone run may not finish (DECISIONS 153)
+MONOLITHIC = "--blocks off"                                          # timing of the LP itself, comparable with DECISIONS 161
 # F-0.10 amendment 2 (formulation 7.3.16): each measure alone, against S1 as built; no override = all three (the defaults)
 AS_BUILT = {"pool.identical": "off", "reserves.tiebreak_eps": "0", "reserves.ramp_form": "row"}
 MEASURES = {"built": (), "pool": ("pool.identical",), "eps": ("reserves.tiebreak_eps",), "bound": ("reserves.ramp_form",),
@@ -89,12 +95,21 @@ def smoke_jobs() -> list[dict]:
     out = []
     for case in ("rts_gmlc", f"{X}_lcstor_1z"):
         limits = dict(minutes=SMOKE_MINUTES, limit_s=SMOKE_LIMIT_S)
-        out.append(job(case, "off", **limits))
+        out.append(job(case, "off", args=MONOLITHIC, **limits))
         for tag, measures in MEASURES.items():
-            args = " ".join(f"--switch {k}={v}" for k, v in AS_BUILT.items() if k not in measures)
+            args = " ".join([MONOLITHIC, *(f"--switch {k}={v}" for k, v in AS_BUILT.items() if k not in measures)])
             out.append(job(case, "S1", tag=tag, args=args, **limits))
-        out.append(job(case, "S1", tag="all", **limits))
+        out.append(job(case, "S1", tag="all", args=MONOLITHIC, **limits))
     return out
+
+
+def block_jobs() -> list[dict]:
+    """G9-8c: the monolithic solve, then the same run by blocks on the same machine (`compare`, block_compare.py): the fixed
+    fleet over the full year, and FY(12) of the 1-zone expansion case; reserves off and S1 with the defaults."""
+    limits = dict(args=MONOLITHIC, minutes=LONG_MINUTES, limit_s=SMOKE_LIMIT_S)
+    out = [job("rts_gmlc", pset, tag="blocks", **limits) for pset in ("off", "S1")]
+    out += [job(f"{X}_lcstor_1z", pset, "rep12", tag="fy12-blocks", fy=True, **limits) for pset in ("off", "S1")]
+    return [j | {"compare": True} for j in out]
 
 
 def expansion_jobs() -> list[dict]:
@@ -132,7 +147,7 @@ def all_jobs() -> list[dict]:
     return fixed_fleet_jobs(("off", "S1")) + expansion_jobs() + multi
 
 
-PARTS = {"smoke": smoke_jobs, "all": all_jobs, "c912": c912_jobs, "s3": s3_jobs}
+PARTS = {"smoke": smoke_jobs, "blocks": block_jobs, "all": all_jobs, "c912": c912_jobs, "s3": s3_jobs}
 
 
 # ------------------------------------------------------------------------------------------------------------ staging
@@ -219,10 +234,21 @@ def stage(args: argparse.Namespace, dest: Path) -> Path:
 
 
 # -------------------------------------------------------------------------------------------------------------- solve
-def child(case_dir: str, run_dir: str) -> int:
-    """`python -m capex run`, with a flushed log line at the start of every stage so a killed run shows how far it got."""
+class LoggedSolver(blocks.BlockSolver):
+    """The block solver, with its record as one flushed line of the run log."""
+
+    def solve(self, lp):
+        sol = super().solve(lp)
+        print(BLOCKS_MARK + json.dumps(self.record), flush=True)
+        return sol
+
+
+def child(case_dir: str, run_dir: str, mode: str, jobs: str) -> int:
+    """`python -m capex run`, with a flushed log line at the start of every stage so a killed run shows how far it got, and
+    the main solve of the run handed to the block solver (`--blocks mode --jobs jobs`)."""
     from contextlib import contextmanager
-    from capex import cli, perf
+    from capex import cli, perf, run
+    run.make_solver = lambda config: LoggedSolver(config, mode, int(jobs))
     original = perf.Stages.stage
 
     @contextmanager
@@ -235,15 +261,17 @@ def child(case_dir: str, run_dir: str) -> int:
     return cli.main(["run", case_dir, "--out", run_dir])
 
 
-def solve(case_dir: Path, run_dir: Path, log: Path, limit_s: float) -> dict:
-    """The child run under a wall-clock limit: wall seconds, peak RSS of the child, return code, time-out flag."""
+def solve(case_dir: Path, run_dir: Path, log: Path, limit_s: float, mode: str, jobs: int) -> dict:
+    """The child run under a wall-clock limit: wall seconds, peak RSS of the child (its block workers count one by one: the
+    largest process, not the sum), return code, time-out flag. A time-out kills the workers too (their process group)."""
     start, expired = time.monotonic(), threading.Event()
     with log.open("w") as sink:
-        proc = subprocess.Popen([sys.executable, __file__, "child", str(case_dir), str(run_dir)], stdout=sink, stderr=sink)
+        proc = subprocess.Popen([sys.executable, __file__, "child", str(case_dir), str(run_dir), mode, str(jobs)], stdout=sink,
+                                stderr=sink, start_new_session=True)
 
         def kill() -> None:
             expired.set()
-            proc.kill()
+            os.killpg(proc.pid, signal.SIGKILL)
 
         timer = threading.Timer(limit_s, kill)
         timer.start()
@@ -256,6 +284,12 @@ def solve(case_dir: Path, run_dir: Path, log: Path, limit_s: float) -> dict:
 def stage_reached(log: Path) -> str | None:
     marks = [line.split()[-1] for line in log.read_text(errors="replace").splitlines() if line.startswith(STAGE_MARK)]
     return marks[-1] if marks else None
+
+
+def block_record(log: Path) -> dict | None:
+    """How the last solve of the run was done (`blocks.BlockSolver.record`); None when no solve ended."""
+    lines = [line for line in log.read_text(errors="replace").splitlines() if line.startswith(BLOCKS_MARK)]
+    return json.loads(lines[-1].removeprefix(BLOCKS_MARK)) if lines else None
 
 
 def last_line(log: Path) -> str:
@@ -424,6 +458,20 @@ def one_line(s: dict) -> str:
             f"priced reserve h {cell(s.get('priced_hours_per_year'))}")
 
 
+def block_fields(record: dict | None) -> dict[str, str]:
+    """TIMING lines on how the LP was solved: by blocks (count, workers, seconds) or whole, with the reason."""
+    if not record:
+        return {}
+    if record["mode"] != "blocks":
+        return {"blocks": f"monolithic ({record['reason']})"}
+    per, proof = record.get("block_solve_s"), record.get("certificate")
+    out = {"blocks": str(record["blocks"]), "workers": str(record["workers"]), "blocks_wall_s": f"{record['wall_s']:,.2f}"}
+    if per:
+        out |= {"block_s": " ".join(f"{k} {v:,.3f}" for k, v in per.items()), "worker_mb": cell(record["worker_peak_rss_mb"]),
+                "certificate": " ".join(f"{k} {v:.1e}" for k, v in proof.items())}
+    return out
+
+
 def timing_block(s: dict) -> str:
     """What the performance criterion reads, for the job log: size, stage seconds, memory, Z and Z_net."""
     done = "" if s["status"] in ("ok", "health_fail") else f"  NOT FINISHED ({s['status']} after {cell(s.get('wall_s'))} s, stage {s.get('stage_reached')})"
@@ -431,8 +479,8 @@ def timing_block(s: dict) -> str:
     fields = {**{k: cell(s.get(k)) for k in ("rows", "cols", "nnz")},
               **{f"{k}_s": full(stages.get(k)) for k in ("build", "solve", "audit")}, "total_s": full(s.get("wall_s")),
               "peak_rss_mb": cell(s.get("peak_rss_mb")), "z_usd_yr": full(s.get("z_total_usd_yr")),
-              "z_net_usd_yr": full(s.get("z_net_usd_yr")), "switches": " ".join(s["switches"]) or "(defaults)"}
-    return "\n".join([f"TIMING {s['case']} {s['set']}{done}", *(f"  {k:<13}{v}" for k, v in fields.items())])
+              "z_net_usd_yr": full(s.get("z_net_usd_yr")), "switches": " ".join(s["switches"]) or "(defaults)", **block_fields(s.get("blocks"))}
+    return "\n".join([f"TIMING {s['case']} {s['set']}{done}", *(f"  {k:<14}{v}" for k, v in fields.items())])
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -451,9 +499,9 @@ def cmd_run(args: argparse.Namespace) -> int:
             if getattr(args, "q20i", None):
                 summary["q20i"] = args.q20i
             summary["status"] = "error"
-            solved = solve(case_dir, out / "run", out / "run.log", args.time_limit)
+            solved = solve(case_dir, out / "run", out / "run.log", args.time_limit, args.blocks, args.jobs)
             summary |= solved | {"status": outcome(solved, (out / "run" / "run.json").exists()),
-                                 "stage_reached": stage_reached(out / "run.log")}
+                                 "stage_reached": stage_reached(out / "run.log"), "blocks": block_record(out / "run.log")}
             if summary["status"] == "error":
                 summary["message"] = last_line(out / "run.log")
             summary |= summarise(out / "run", case_dir)
@@ -470,7 +518,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------------------------------------------------ collect
-HEAD = ["job", "set", "curve", "mode", "status", "rows", "cols", "nnz", "build s", "solve s", "audit s", "total s", "solve / off",
+HEAD = ["job", "set", "curve", "mode", "status", "blocks", "rows", "cols", "nnz", "build s", "solve s", "audit s", "total s", "solve / off",
         "total / off", "peak RSS MB", "Z $/yr", "Z_net $/yr", "health", "priced reserve h", "payment $/yr"]
 
 
@@ -486,9 +534,15 @@ def payment(summary: dict) -> float | None:
     return sum(t["payment_usd_yr"] for t in totals.values()) if totals else None
 
 
+def read_summary(path: Path) -> dict:
+    """One summary.json; the by-blocks twin of a `blocks` job (folder `blocks`) is marked in `mode`, so ratios pair like with like."""
+    s = json.loads(path.read_text())
+    return s | ({"mode": f"{s['mode']} by blocks"} if path.parent.name == "blocks" else {})
+
+
 def collect_rows(root: Path, jobs: list[dict]) -> list[str]:
     """Markdown rows, one per summary.json (artifact folder = its parent's parent), then one per job without any."""
-    found = [(p.parent.parent.name.removeprefix("g9-res-"), json.loads(p.read_text())) for p in sorted(root.rglob("summary.json"))]
+    found = [(p.parent.parent.name.removeprefix("g9-res-"), read_summary(p)) for p in sorted(root.rglob("summary.json"))]
     off = {(s["case"], name.partition("-na")[2], s["mode"]): s for name, s in found if s["set"] == "off"}
     rows = []
     for name, s in found:
@@ -497,7 +551,7 @@ def collect_rows(root: Path, jobs: list[dict]) -> list[str]:
         ratios = [s[k] / twin[k] if twin and s.get(k) and twin.get(k) else None for k in ("solve_time_s", "wall_s")]
         counts = s.get("health_counts") or {}
         stages = s.get("stage_s") or {}
-        values = [name, s["set"], s["curve"], s["mode"], s["status"], *(cell(s.get(k)) for k in ("rows", "cols", "nnz")),
+        values = [name, s["set"], s["curve"], s["mode"], s["status"], cell((s.get("blocks") or {}).get("blocks")), *(cell(s.get(k)) for k in ("rows", "cols", "nnz")),
                   cell(stages.get("build")), cell(s.get("solve_time_s")), cell(stages.get("audit")), cell(s.get("wall_s")),
                   *(f"{r:.2f}" if r else "" for r in ratios), cell(s.get("peak_rss_mb")), cell(s.get("z_total_usd_yr")),
                   cell(s.get("z_net_usd_yr")),
@@ -532,6 +586,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--penalty-scale", type=float, default=1.0)
     run.add_argument("--delta-mw", type=float, default=0.0, help="Q20i: MW added to the pk tech of the fixed fleet")
     run.add_argument("--pk-from", type=Path, help="--out folder of the X0 run that defines pk and C^fix")
+    run.add_argument("--blocks", choices=blocks.MODES, default="auto", help="solve independent periods in parallel where exact")
+    run.add_argument("--jobs", type=int, default=blocks.cores(), help="worker processes of --blocks auto (default: cores)")
     matrix = sub.add_parser("matrix")
     matrix.add_argument("part", choices=list(PARTS))
     collect = sub.add_parser("table")
@@ -542,7 +598,7 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str]) -> int:
     if argv and argv[0] == "child":
-        return child(argv[1], argv[2])
+        return child(*argv[1:])
     args = parser().parse_args(argv)
     if args.command == "matrix":
         print(json.dumps(PARTS[args.part]()))

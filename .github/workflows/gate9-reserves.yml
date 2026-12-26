@@ -5,6 +5,8 @@
 #           off; S1 as built (no pooling, no tie-break cost, ramp rows); each measure alone; all three (the defaults). Every job
 #           prints a TIMING block to its log (rows, cols, nnz, build / solve / audit / total s, peak RSS, Z, Z_net); `collect`
 #           prints the table. The as-built one-zone run may hit its time limit: it then reports NOT FINISHED and its job is red.
+#   blocks: G9-8c, monolithic against block-parallel solve (--blocks off, then auto, same runner) on rts_gmlc_res over its full year
+#           and on FY(12) of rts_gmlc_x_lcstor_1z_res, reserves off and S1; every job prints Z, prices and times of both to its log.
 #   all   : C9-1 (px, px_cp: off, S1), C9-2 (rts_gmlc: off, S1 as R0 and C12), C9-3 / F7-R-2 (x, x_lcstor, x_lcstor_1z:
 #           X(16, 4) + FY(16), X0 apart; O8 on the lcstor cases; penalties x0.5 / x2), C9-4 (x_my, x_my_prm).
 #           Not here, no case or code yet: S1 + online_proxy; VRE-eligible sensitivity; `_x` alternate year (with its
@@ -14,13 +16,13 @@
 #   pools : scripts/g9/pool_identity.py on the RTS and reserve cases: Z with pooling on against off (prints the table).
 #   judge : scripts/g9/res_judge.py on C9-1 / C9-2 (G9-9); the other criteria of `all` have no judge yet.
 # Trigger: a push to gate-9 that touches reports/gate9-data/reserves/trigger.txt (workflow_dispatch works once this file is on
-# `main`). trigger.txt line 1: `smoke` | `all` | `c912` | `s3` | `pools` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
+# `main`). trigger.txt line 1: `smoke` | `blocks` | `all` | `c912` | `s3` | `pools` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
 name: gate9-reserves
 
 on:
   workflow_dispatch:
     inputs:
-      part: { description: "smoke | all | c912 | s3 | pools | judge", default: "smoke" }
+      part: { description: "smoke | blocks | all | c912 | s3 | pools | judge", default: "smoke" }
       judge_runs: { description: "judge: comma-separated run ids with g9-res-* artifacts", default: "" }
   push:
     branches: [gate-9]
@@ -60,7 +62,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then part="$IN_PART"; runs="$IN_RUNS"; fi
           matrix='[]'
           case "$part" in
-            smoke|all|c912|s3) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
+            smoke|blocks|all|c912|s3) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
             pools) runs="$GITHUB_RUN_ID" ;;
             judge) ;;
             *) echo "bad part '$part'"; exit 1 ;;
@@ -104,6 +106,17 @@ jobs:
           o="$RUNNER_TEMP/out"
           python scripts/g9/res_run.py run "$CASE" "$SET" "$CURVE" --fixed-fleet "$o/$MODE" --out "$o/fy" --time-limit "$LIMIT" $ARGS \
             | tee -a "$GITHUB_STEP_SUMMARY" || { tail -n 80 "$o/fy/run.log"; exit 1; }
+      - name: The same run by blocks, compared (G9-8c)
+        if: matrix.compare
+        shell: bash
+        env:
+          FY: ${{ matrix.fy }}
+        run: |
+          o="$RUNNER_TEMP/out"; whole="$o/$MODE"; fleet=()
+          if [ "$FY" = true ]; then whole="$o/fy"; fleet=(--fixed-fleet "$o/$MODE"); fi
+          python scripts/g9/res_run.py run "$CASE" "$SET" "$CURVE" --mode "$MODE" "${fleet[@]}" --out "$o/blocks" --time-limit "$LIMIT" \
+            $ARGS --blocks auto | tee -a "$GITHUB_STEP_SUMMARY" || { tail -n 80 "$o/blocks/run.log"; exit 1; }
+          python scripts/g9/block_compare.py "$whole" "$o/blocks" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
