@@ -1,21 +1,26 @@
 # G9-8: Gate 9 reserve runs (docs/gates/gate-9.md sections 6, 7). Runner and job list: scripts/g9/res_run.py (`matrix`).
-#   smoke : rts_gmlc_x_lcstor_1z_res at X(16, 4) S1/O2 and its off twin; rts_gmlc_res full year S1/O2 and rts_gmlc off.
-#   all   : C9-1 (px, px_cp: off, S1, S3), C9-2 (rts_gmlc: off, S1, S3 as R0 and C12), C9-3 / F7-R-2 (x, x_lcstor,
-#           x_lcstor_1z: X(16, 4) + FY(16), X0 apart; O8 on the lcstor cases; penalties x0.5 / x2), C9-4 (x_my, x_my_prm).
-#           Not here, no case or code yet: S3 + online_proxy; VRE-eligible sensitivity; `_x` alternate year (with its
-#           ts.shoulder k / hours / N = 20 grid); the Q20i +-1 MW re-solves. Evidence runs of `all` wait for G9-2-fix1.
-#           OPEN: X-family S1 / S3 X0 and FY (storage.inter_period = all) stop at load with DataError F9-0-5 (linked
-#           batteries eligible for reserves); needs a ruling before the `all` run is evidence.
-#   c912  : only the C9-1 and C9-2 jobs of `all` (12 fixed-fleet runs; no X0 needed).
+# Judged runs are spin only (gate-9.md amendment 2, DECISIONS 157): off, S1 (later S1 + online_proxy); no S3 in `all` or `c912`.
+# Every `off` job is the same `_res` case with `reserves.enabled: off`, so it is pooled like its S1 twin (amendment 2 (e)).
+#   smoke : G9-8b timing of F-0.10 amendment 2 on rts_gmlc_res and rts_gmlc_x_lcstor_1z_res, both over their full year: reserves
+#           off; S1 as built (no pooling, no tie-break cost, ramp rows); each measure alone; all three (the defaults). Every job
+#           prints a TIMING block to its log (rows, cols, nnz, build / solve / audit / total s, peak RSS, Z, Z_net); `collect`
+#           prints the table. The as-built one-zone run may hit its time limit: it then reports NOT FINISHED and its job is red.
+#   all   : C9-1 (px, px_cp: off, S1), C9-2 (rts_gmlc: off, S1 as R0 and C12), C9-3 / F7-R-2 (x, x_lcstor, x_lcstor_1z:
+#           X(16, 4) + FY(16), X0 apart; O8 on the lcstor cases; penalties x0.5 / x2), C9-4 (x_my, x_my_prm).
+#           Not here, no case or code yet: S1 + online_proxy; VRE-eligible sensitivity; `_x` alternate year (with its
+#           ts.shoulder k / hours / N = 20 grid); the Q20i +-1 MW re-solves.
+#   c912  : only the C9-1 and C9-2 jobs of `all` (8 fixed-fleet runs; no X0 needed).
+#   s3    : the C9-1 and C9-2 runs of the three-product set S3: a tested option, required by no criterion.
+#   pools : scripts/g9/pool_identity.py on the RTS and reserve cases: Z with pooling on against off (prints the table).
 #   judge : scripts/g9/res_judge.py on C9-1 / C9-2 (G9-9); the other criteria of `all` have no judge yet.
 # Trigger: a push to gate-9 that touches reports/gate9-data/reserves/trigger.txt (workflow_dispatch works once this file is on
-# `main`). trigger.txt line 1: `smoke` | `all` | `c912` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
+# `main`). trigger.txt line 1: `smoke` | `all` | `c912` | `s3` | `pools` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
 name: gate9-reserves
 
 on:
   workflow_dispatch:
     inputs:
-      part: { description: "smoke | all | c912 | judge", default: "smoke" }
+      part: { description: "smoke | all | c912 | s3 | pools | judge", default: "smoke" }
       judge_runs: { description: "judge: comma-separated run ids with g9-res-* artifacts", default: "" }
   push:
     branches: [gate-9]
@@ -55,7 +60,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then part="$IN_PART"; runs="$IN_RUNS"; fi
           matrix='[]'
           case "$part" in
-            smoke|all|c912) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
+            smoke|all|c912|s3) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
+            pools) runs="$GITHUB_RUN_ID" ;;
             judge) ;;
             *) echo "bad part '$part'"; exit 1 ;;
           esac
@@ -66,7 +72,7 @@ jobs:
   run:
     name: ${{ matrix.name }}
     needs: plan
-    if: needs.plan.outputs.part != 'judge'
+    if: needs.plan.outputs.matrix != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ matrix.minutes }}
     strategy:
@@ -108,7 +114,7 @@ jobs:
 
   collect:
     needs: [plan, run]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.part != 'judge' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.matrix != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -130,6 +136,24 @@ jobs:
           name: g9-res-collect
           path: ${{ runner.temp }}/collect
           retention-days: 90
+
+  # G9-8b: pooling identity (formulation 7.3.16 A.7): Z on against off, the cases too large for a session.
+  pools:
+    needs: plan
+    if: needs.plan.outputs.part == 'pools'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [toys, rts, res]
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: Z with pooling on and off
+        shell: bash
+        run: python scripts/g9/pool_identity.py --set "${{ matrix.set }}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # G9-9: judge of C9-1 and C9-2 (scripts/g9/res_judge.py) over the g9-res-* artifacts of the listed runs. The job is red
   # when a criterion fails (exit 1) or a judged one could not be run (exit 2); the verdict is uploaded either way.

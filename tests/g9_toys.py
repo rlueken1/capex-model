@@ -145,6 +145,8 @@ def manifest(case_id: str, s: dict, files: dict[str, str], version: str = "F-0.1
         sw = {"my.mode": "multi", "my.years": s["years"], "my.tail_years": 1, "my.discount_rate": s["rho"], **sw}
     if switch is not None:
         sw["reserves.enabled"] = switch
+        if switch in ("on", True):
+            sw["reserves.tiebreak_eps"] = 0          # the closed forms are defined without a tie-break cost (7.3.16 B.7)
     pin = lambda b: hashlib.sha256(b).hexdigest()
     cfg = {
         "case_id": case_id, "description": f"{case_id} {s['desc']} (formulation 10, T9)", "schema_version": "S-0.1",

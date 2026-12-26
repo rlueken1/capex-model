@@ -1456,3 +1456,18 @@
     tables. `scripts/g9/res_judge.py` must use $Z^{net}$ and $\theta_\lambda$; tools that pass resource ids between runs read `pool_members.csv`. Time each switch on its own
     (`rts_gmlc_res`, `_lcstor_1z_res`): the gain of each measure is not known. Not verified here: any runtime; the `TIEBREAK` class inside the full price-setter procedure; pooling of
     storage, candidates, multi-year and `dcpf` cases (by argument only; the random test had thermal units in one zone).
+161. **G9-8b amendment 2 built (builder Opus; verifier Opus, tests from the spec; scheduled run 2026-12-26).** New `src/capex/pool.py` (transform with the finer-partition argument,
+    `Case.unpooled`), `src/capex/audit/pools.py` (`pool.identity`), tie-break cost and ramp bounds in `src/capex/reserves/`, net price in the audit and the multi-year accounting,
+    `run.json` `z_net_usd_yr`; `scripts/g9/pool_identity.py`, `pool_tables.py`; `res_judge.py` on $Z^{net}$ and $\theta_\lambda$; workflow parts `smoke` (14 timing jobs), `s3`, `pools`; S3 out of
+    `all` and `c912` (8 jobs). Code version stays F-0.10; earlier-version outputs byte-identical on 40 case folders; with all three switches off the LP hashes as before on 7 reserve cases.
+    **Pooling on = off (ε 0):** `rts_gmlc` 155 → 105, Z 400,788,145.47, rel. difference −2e-14; `_px`, `_px_cp`, `_res`, and at 12 periods `_x` (151 → 110), `_x_lcstor` (160 → 119),
+    `_x_lcstor_1z` (146 → 104), `_x_lcstor_1z_res`: all below 1e-13; no pool on T1–T4, pjm5bus, T7b, T7h, T8b, genx_3zone (identical). Verifier: `tests/test_g9_8b_amendment2.py`
+    (303 tests: toys T9k–T9n and M43–M46 at the spec values with its own LP, identity key, version gate, grades, net-price identities, bound = row, 26 golden and later toys with
+    every resource split in two); `test_g9_4_reserves.py` layout and M40 tests now run in both ramp forms, `test_g9_9_judge.py` c912 = 8 named jobs (spec changed by amendment 2).
+    **Timing, local 2 cores, `rts_gmlc_res` full year (solve s / total s; off pooled 5.4 / 19.0):** as built 29.5 / 55.8; pooling 17.1 / 37.3; bounds 28.5 / 54.1; pooling + bounds
+    16.4 / 36.1 (1.9 × off: inside the 2 × budget); **tie-break cost alone 164.4 / 191.4; all three defaults 45.2 / 65.1 (3.4 ×: outside)**. Peak RSS 3.5 → 2.1 GB. `_x_lcstor_1z_res` at
+    12 periods, solve s: built 25.8, pooling 15.5, pooling + bounds 15.4, ε alone 23.4, all 13.7. **Finding F9-8b-1: the graded tie-break cost slows the full-year fixed-fleet solve
+    about 3 × and is neutral on the 12-period expansion case; pooling is the measure that pays (−40 %), bounds alone do little.** The default stays 0.01 (owner's instruction,
+    DECISIONS 157) until the Actions timing run is read; **owner question (not blocking): keep ε on by default, or default 0 with ε as an option?** Recommendation: default 0 if
+    Actions confirms the local result. Spec readings B9-8b-1..14 in §7.3.16 G (wording; schema key `tol_pi_abs`). Not done: `rts_gmlc_x_my*_res` solved with the new defaults; pooling
+    with `per_year`, linked storage or PRM + reserves is untested beyond the split goldens.

@@ -108,7 +108,7 @@ def cost_parts(row: pd.Series, fin: pd.DataFrame, profiles: pd.DataFrame | None,
 
 def candidate_costs(case: Case) -> dict[str, tuple[float, float]]:
     """{resource_id: (C^P or C^fix in $/MW-yr, C^E in $/MWh-yr or NaN)} of every candidate, from the case tables."""
-    res, fin = case.tables["resources"], case.tables["finance"].set_index("finance_class")
+    res, fin = case.lp_tables["resources"], case.tables["finance"].set_index("finance_class")
     defl = case.tables["deflator"].set_index("year")["gdp_deflator_index"]
     profiles = case.tables.get("construction_profiles")
     out = {}
@@ -272,7 +272,7 @@ def revenue_identity(sv: Solved, eco: Economics) -> float:
     lhs = (w * (eco.pi[gen.zone] - gen.mc) * sv.var("g")).sum(axis=(1, 2))
     paid = np.zeros(len(gen.ids) + len(st.ids))
     if case.reserves is not None:
-        paid = reserve_audit.revenue(sv)
+        paid = reserve_audit.revenue(sv) - reserve_audit.tiebreak_cost(sv)     # net price of an award (7.3.16 B.4)
     lhs = lhs + paid[:len(gen.ids)]
     rhs = gen_rent(sv) * (gen.k0 + sv.var("x"))
     gap = (np.abs(lhs - rhs) / np.maximum(1.0, np.abs(rhs)))[cand]

@@ -15,6 +15,7 @@ solver:
 switches:
   ra.prm: 'on'
   reserves.enabled: 'on'
+  reserves.tiebreak_eps: 0
 tables:
   periods:
     file: periods.csv

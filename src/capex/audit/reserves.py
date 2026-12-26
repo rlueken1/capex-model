@@ -1,8 +1,9 @@
 """Audit of the operating-reserve block (formulation 7.3.7, 7.3.10): its own reading of the reserve tables, the primal in
 audit shapes, the rent terms the certificates add and the `reserves.*` health checks.
 
-Data are resolved here from the case tables with this module's own code (A7); no matrix coefficient is read. The two
-`as built` legs (the `res_req` RHS and the bound of the deepest step) are the only reads of the LP's own bounds."""
+Data are resolved here from the case tables with this module's own code (A7); no matrix coefficient is read. The `as
+built` legs (the `res_req` RHS, the bound of the deepest step, the `res_q` costs) are the only reads of the LP's own data;
+the dual of a ramp limit written as a bound is found by the finite bound of its column."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from ..data import Case
+from ..reserves import outputs as reserve_outputs
 from .solved import Solved
 
 if TYPE_CHECKING:
@@ -19,6 +21,9 @@ if TYPE_CHECKING:
 
 RAMP_LIMIT_GEN, RAMP_LIMIT_STORAGE = 1.0, 2.0       # rr x tau from which the ramp row is omitted (formulation 7.3.5)
 MONEY_REL = 1e-9
+TIEBREAK_KEY, TIEBREAK_DEFAULT = "reserves.tiebreak_eps", 0.01                # formulation 7.3.16 B
+GRADE_TOP = 1.5                                      # eps_bar / eps_0
+GRADE_REL, TIEBREAK_REL, PENALTY_SHARE = 1e-12, 1e-9, 1e-3
 
 
 @dataclass(frozen=True)
@@ -38,6 +43,8 @@ class Data:
     eligible: np.ndarray     # (R,K)
     ramp: np.ndarray         # (R,) 1/min
     zone: np.ndarray         # (R,)
+    eps0: float              # $/MW per h
+    eps: np.ndarray          # (R,K) tie-break cost of an award, $/MW per h (0 where not eligible)
 
     @property
     def top(self) -> np.ndarray:
@@ -84,6 +91,17 @@ def _series(case: Case, req: pd.DataFrame, column: str, products: tuple, areas: 
     return out
 
 
+def _grades(eps0: float, eligible: np.ndarray, in_area: np.ndarray, has_req: np.ndarray, zone: np.ndarray) -> np.ndarray:
+    """eps_{r,k} by counting each provider's place in the list of its product and area (formulation 7.3.16 B.2)."""
+    out = np.zeros(eligible.shape)
+    for k in range(eligible.shape[1]):
+        for area in in_area[has_req[k]]:
+            mine = [r for r in range(len(zone)) if eligible[r, k] and area[zone[r]]]
+            for n, r in enumerate(mine):
+                out[r, k] = eps0 + eps0 * (n + k / eligible.shape[1]) / (2 * len(mine))
+    return out
+
+
 def data(case: Case) -> Data:
     tables, gen, st = case.tables, case.gen, case.storage
     catalog = tables["reserve_products"]
@@ -120,22 +138,31 @@ def data(case: Case) -> Data:
 
     ids = [*gen.ids, *st.ids]
     zone = np.r_[gen.zone, st.zone]
-    table = tables["reserve_eligibility"].set_index(["resource_id", "product_id"])
+    table = case.lp_tables["reserve_eligibility"].set_index(["resource_id", "product_id"])
     reachable = (in_area.T[zone].astype(int) @ has_req.T.astype(int)) > 0
     eligible = np.array([[table.loc[(r, k), "eligible"] == 1 for k in products] for r in ids]) & reachable
     ramp = np.array([table.loc[(r, products[int(np.argmax(e))]), "ramp_frac_min"] if e.any() else 0.0
                      for r, e in zip(ids, eligible)], float)
+    eps0 = float(case.switches.get(TIEBREAK_KEY, TIEBREAK_DEFAULT))
     return Data(products, areas, selected["response_time_min"].to_numpy(float), selected["sustain_h"].to_numpy(float),
                 _nests(catalog, products), in_area, has_req, requirement * has_req[:, :, None, None],
-                alpha[:, :, :, None, None] * requirement[:, :, None], penalty, n_steps, eligible, ramp, zone)
+                alpha[:, :, :, None, None] * requirement[:, :, None], penalty, n_steps, eligible, ramp, zone,
+                eps0, _grades(eps0, eligible, in_area, has_req, zone))
 
 
 # ------------------------------------------------------------------------------------------------ rent terms (7.3.7)
+def ramp_dual(sv: Solved) -> np.ndarray:
+    """Raw dual (<= 0) of every ramp limit, (R,K,P,T): of the row `res_ramp`, or the reduced cost of the award column that
+    carries the limit as its upper bound (formulation 7.3.16 C); 0 where the limit is not written."""
+    bounded = np.isfinite(sv.lp.cols["res_q"].view(sv.col_hi)) & _present(sv, "res_q")
+    return sv.row_dual("res_ramp") + np.where(bounded, np.minimum(sv.col_dual("res_q"), 0.0), 0.0)
+
+
 def ramp_rent(sv: Solved) -> np.ndarray:
-    """sum_tau rr tau x (-y of `res_ramp`): the ramp part of a resource's rent per MW of capacity, (R,P,T)."""
+    """sum_tau rr tau x (-y of `res_ramp`, row or bound): the ramp part of a resource's rent per MW of capacity, (R,P,T)."""
     d = data(sv.case)
     weight = (d.ramp[:, None] * d.tau[None, :])[:, :, None, None]
-    return -(sv.row_dual("res_ramp") * weight).sum(axis=1)
+    return -(ramp_dual(sv) * weight).sum(axis=1)
 
 
 def storage_row(sv: Solved, name: str) -> np.ndarray:
@@ -153,6 +180,16 @@ def revenue(sv: Solved) -> np.ndarray:
     d = data(sv.case)
     paid = sv.reserve_prices.clearing[:, d.zone].swapaxes(0, 1)
     return (sv.case.w[None, None, :, None] * paid * sv.var("res_q")).sum(axis=(1, 2, 3))
+
+
+def tiebreak_cost(sv: Solved) -> np.ndarray:
+    """sum w eps q per resource, $/yr (formulation 7.3.16 B.4)."""
+    return (sv.case.w[:, None] * data(sv.case).eps[:, :, None, None] * sv.var("res_q")).sum(axis=(1, 2, 3))
+
+
+def net_price(d: Data, lam: np.ndarray) -> np.ndarray:
+    """lambda_net_{r,k} = lambda_eff_k - eps_{r,k} at the resource's zone, (R,K,P,T)."""
+    return d.effective(lam)[:, d.zone].swapaxes(0, 1) - d.eps[:, :, None, None]
 
 
 def market_terms(sv: Solved) -> dict[str, float]:
@@ -286,10 +323,10 @@ def _duals(sv: Solved, p: Primal, pi: np.ndarray) -> float:
     mu_head = -sv.row_dual("res_head") / w if "res_head" in sv.lp.rows else np.zeros(p.g.shape)
     mu_h, psi = -storage_row(sv, "res_st_head") / w, -storage_row(sv, "res_st_soc") / w
     rho_p, v = -sv.row_dual("st_pwr") / w, -sv.row_dual("st_soc") / w
-    ramp = -sv.row_dual("res_ramp") / w[:, None]
+    ramp = -ramp_dual(sv) / w[:, None]
     above = (d.tau[None, :] >= d.tau[:, None]).astype(float)                    # [k, j]: rows tau_j >= tau_k
     rho_rr = np.einsum("kj,rjpt->rkpt", above, ramp)
-    paid = d.effective(p.lam)[:, d.zone].swapaxes(0, 1)                         # (R,K,P,T)
+    paid = net_price(d, p.lam)
     cost = np.concatenate([np.broadcast_to(mu_head[:, None], paid[:n].shape),
                            mu_h[:, None] + (d.sigma[None, :, None, None] / st.eta_d[:, None, None, None]) * psi[:, None]])
     tol_q = p.tol_q[:, None, None, None]
@@ -305,14 +342,20 @@ def _duals(sv: Solved, p: Primal, pi: np.ndarray) -> float:
     return max(worst, _relation(sv, price[n:], k_ch - rho_p + mu_h - price[n:], p.ch > tq[n:], provider[n:]))
 
 
-def _money(sv: Solved, p: Primal, tables: dict[str, pd.DataFrame], rents: pd.DataFrame) -> float:
-    """Worst relative gap between the payments from the output tables, sum w lambda Nq and sum `reserve_rev`."""
+def _money(sv: Solved, p: Primal, tables: dict[str, pd.DataFrame], audit: Audit) -> float:
+    """Worst relative gap between the payments from the output tables, sum w lambda Nq and sum `reserve_rev`; with a
+    tie-break cost also between sum `reserve_tiebreak_cost` and Z_tb."""
+    rents = audit.rents
     keys = ["product", "reserve_area", "period", "t"]
     pay = tables["reserve_awards"].merge(tables["reserve_prices"][[*keys, "weight_hours"]], on=keys, how="left")
     total = float((pay["clearing_price_usd_mwh"] * pay["award_mw"] * pay["weight_hours"]).sum())
     by_req = float((sv.case.w[None, None, :, None] * p.lam * p.d.counted(p.q)).sum())
     scale = max(1.0, abs(total))
-    return max(abs(total - by_req), abs(total - float(rents["reserve_rev"].sum()))) / scale
+    gap = max(abs(total - by_req), abs(total - float(rents["reserve_rev"].sum()))) / scale
+    if not p.d.eps0:
+        return gap
+    extra = reserve_outputs.tiebreak_total(audit.objective)
+    return max(gap, abs(extra - float(rents["reserve_tiebreak_cost"].sum())) / max(1.0, abs(extra)))
 
 
 def _weighted_hours(sv: Solved, mask: np.ndarray) -> float:
@@ -322,19 +365,59 @@ def _weighted_hours(sv: Solved, mask: np.ndarray) -> float:
 def _voll_order(sv: Solved, p: Primal) -> tuple[int, float]:
     """(hours with a priced thermal or VRE award where load is shed, weighted hours of the same for storage)."""
     n = len(sv.case.gen.ids)
-    priced = p.d.effective(p.lam)
-    priced = priced > price_tol(sv, priced)
-    holds = ((p.q > p.tol_q[:, None, None, None]) & priced[:, p.d.zone].swapaxes(0, 1)).any(axis=1)
+    net = net_price(p.d, p.lam)
+    holds = ((p.q > p.tol_q[:, None, None, None]) & (net > price_tol(sv, net))).any(axis=1)
     holds &= sv.var("use")[p.d.zone] > p.tol_q[:, None, None]
     return int(holds[:n].sum()), _weighted_hours(sv, holds[n:].any(axis=0)) if len(sv.case.storage.ids) else 0.0
 
 
 def _nonvacuous(sv: Solved, p: Primal) -> tuple[float, str]:
-    hours = _weighted_hours(sv, (p.d.has_req[:, :, None, None] & (p.lam > price_tol(sv, p.lam))).any(axis=(0, 1)))
+    theta = price_tol(sv, p.lam) + GRADE_TOP * p.d.eps0                         # priced hour (formulation 7.3.16 B.5)
+    hours = _weighted_hours(sv, (p.d.has_req[:, :, None, None] & (p.lam > theta)).any(axis=(0, 1)))
     short = (sv.case.w[:, None] * p.short).sum(axis=(0, 1, 3, 4))
     active = (sv.case.w[:, None] * (p.short > sv.case.tolerances.tol_q_abs_mw)).sum(axis=(0, 1, 3, 4))
     steps = "; ".join(f"step {s + 1}: {h:.6g} h {m:.6g} MWh" for s, (h, m) in enumerate(zip(active, short)))
     return hours, ("vacuous; " if hours == 0 else "") + steps
+
+
+def _ramp(sv: Solved, p: Primal) -> float:
+    """MW: (i) the excess over every cumulative ramp limit, also where it is not written; (ii) the slack of a limit with
+    a positive dual (a bound or row written with the wrong capacity)."""
+    excess = ramp_excess(p)
+    rho = -ramp_dual(sv) / sv.case.w[:, None]
+    slack = np.where((rho > price_tol(sv, rho)) & (excess < -p.tol_q[:, None, None, None]), -excess, 0.0)
+    return float(max(np.maximum(excess, 0.0)[p.d.eligible.any(axis=1)].max(initial=0.0), slack.max(initial=0.0)))
+
+
+def _tiebreak_limits(case: Case, d: Data) -> bool:
+    """The loader limits of formulation 7.3.16 B.1 hold."""
+    return 0 <= d.eps0 <= case.tolerances.tol_pi_abs and GRADE_TOP * d.eps0 <= PENALTY_SHARE * d.penalty[..., 0][d.has_req].min()
+
+
+def tiebreak_checks(sv: Solved, objective: pd.DataFrame) -> list[dict]:
+    """`reserves.tiebreak` (formulation 7.3.16 B.8) on the whole LP, every model year together: the `res_q` costs as built
+    against the grades recomputed from the tables, Z_tb recomputed against `objective`, the loader limits."""
+    if sv.case.reserves is None or not sv.case.reserves.tiebreak_eps:
+        return []
+    my = sv.case.my
+    weighted = [(1.0, sv.case)] if my is None else list(zip(my.omega, my.cases))
+    built, award = (sv.lp.cols["res_q"].view(v) for v in (sv.lp.c * sv.lp.col_scale / (sv.lp.scaling.k_c * sv.lp.scaling.s_obj), sv.x))
+    legs, recomputed, ceiling = [0.0], 0.0, 0.0
+    for y, (omega, case) in enumerate(weighted):
+        d = data(case)
+        w = (omega * case.w)[:, None]
+        cost, q = (v if my is None else v[:, :, y] for v in (built, award))
+        expected = w * d.eps[:, :, None, None]
+        legs.append(float((np.abs(cost - expected)[d.eligible] / np.broadcast_to(expected, cost.shape)[d.eligible]).max(initial=0.0)))
+        recomputed += float((expected * q).sum())
+        ceiling += float(GRADE_TOP * d.eps0 * (w * d.top).sum())
+    extra, z = reserve_outputs.tiebreak_total(objective), max(abs(sv.z_total), 1.0)
+    gap = abs(recomputed - extra) / max(abs(extra), 1.0)
+    bad = max(legs) > GRADE_REL or gap > TIEBREAK_REL or not _tiebreak_limits(weighted[0][1], data(weighted[0][1]))
+    return [{"check_id": "reserves.tiebreak", "family": "reserves", "status": "fail" if bad else "pass",
+             "value": max(*legs, gap), "tolerance": TIEBREAK_REL,
+             "detail": f"res_q cost vs recomputed grades, rel {max(legs):.3g} (tolerance {GRADE_REL:g}); Z_tb vs objective, rel {gap:.3g}; "
+                       f"Z_tb {extra:.6f} $ ({extra / z:.3g} of Z), bound on Z_net - Z0* B_tb {ceiling - extra:.6f} $ ({(ceiling - extra) / z:.3g} of Z)"}]
 
 
 def checks(sv: Solved, audit: Audit, tables: dict[str, pd.DataFrame]) -> list[dict]:
@@ -346,7 +429,6 @@ def checks(sv: Solved, audit: Audit, tables: dict[str, pd.DataFrame]) -> list[di
     def exact(name: str, value: float, detail: str) -> dict:
         return _profile_check(sv, f"reserves.{name}", "reserves", value, 1e-6, detail)
 
-    ramp = float(np.maximum(ramp_excess(p), 0.0)[p.d.eligible.any(axis=1)].max(initial=0.0))
     thermal, stored = _voll_order(sv, p)
     setter = audit.price_setter
     unexplained = [] if setter is None else [_check(
@@ -355,13 +437,13 @@ def checks(sv: Solved, audit: Audit, tables: dict[str, pd.DataFrame]) -> list[di
     hours, steps = _nonvacuous(sv, p)
     return [exact("balance", _balance(sv, p), "shortfall, RHS, step width and priced surplus of res_req, MW"),
             exact("headroom", _headroom(sv, p), "max(0, g + q - AK); storage max(0, d - c + q - P), MW"),
-            exact("ramp", ramp, "cumulative ramp limit at every tau, MW"),
+            exact("ramp", _ramp(sv, p), "cumulative ramp limit at every tau; slack of a limit with a positive dual, MW"),
             exact("storage_soc", _storage_energy(sv, p), "max(0, sum sigma q / eta_d - e), MWh"),
             _check("reserves.eligibility", "reserves", _eligibility(sv, p), 0, "res_q columns vs eligibility"),
             _check("reserves.ordc_order", "reserves", _ordc_order(sv, p), 0,
                    "step order, lambda = P_s on a partial step, lambda <= P_S, no bound on step S"),
             _check("reserves.duals", "reserves", _duals(sv, p, pi), 1.0, "stationarity of q, g, d, c in units of tol_pi"),
-            _check("reserves.money", "reserves", _money(sv, p, tables, audit.rents), MONEY_REL,
+            _check("reserves.money", "reserves", _money(sv, p, tables, audit), MONEY_REL,
                    "reserve payments: awards x prices vs lambda N q vs rents, relative"),
             _check("reserves.voll_order", "reserves", thermal, 0,
                    f"thermal/VRE priced awards while load is shed; storage (info): {stored:.6g} h"),

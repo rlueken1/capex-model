@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, multiyear, network, prm, reserves
+from . import ACCEPTED_FORMULATIONS, DCPF_FORMULATIONS, F04_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, econ, multiyear, network, pool, prm, reserves
 from . import ts as tsmod
 from .config import NetworkTolerances, Tolerances
 from .errors import DataError
@@ -86,7 +86,7 @@ TX_MODELS = ("transport", "dcpf")
 DCPF_FORMS = ("angle", "ptdf")
 F06_SOLVER_OPTIONS = ("solver", "simplex_strategy", "presolve", "run_crossover", "parallel", "threads",
                       "ipm_optimality_tolerance", "primal_feasibility_tolerance", "dual_feasibility_tolerance")
-SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS + multiyear.SWITCH_KEYS + ("ra.prm",) + reserves.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
+SWITCH_KEYS = ("tx.model", "tx.dcpf_form", "tx.ref_bus", "tx.dc_links", "scaling", "audit.build_range") + tsmod.SWITCH_KEYS + multiyear.SWITCH_KEYS + ("ra.prm",) + reserves.SWITCH_KEYS + pool.SWITCH_KEYS    # implemented switches (7.4a.1, 7.1.11)
 DC_LINK_MODES = ("controllable", "exclude")
 LINK_TYPES = ("ac", "dc")
 AUDIT_PROFILES = ("exact", "standard")
@@ -184,6 +184,17 @@ class Case:
     phi: dict[str, np.ndarray] = field(default_factory=dict)    # phi_{f,p,t} by hub, base-year $/MMBtu (data copy audit)
 
     my: object | None = None                 # multiyear.data.MultiYear under my.mode = multi (formulation 7.0)
+    pool: pool.Pooling | None = None         # pools of identical resources (formulation 7.3.16 A); None when there is none
+
+    @property
+    def unpooled(self) -> "Case":
+        """The case as loaded, one resource per `resources.csv` row (formulation 7.3.16 A.8)."""
+        return self if self.pool is None else self.pool.source
+
+    @property
+    def lp_tables(self) -> dict[str, pd.DataFrame]:
+        """`tables` keyed by the resources of the LP: the resource tables of the pools where there are any."""
+        return self.tables if self.pool is None else {**self.tables, **self.pool.tables}
 
     @property
     def dcpf(self) -> bool:
@@ -223,6 +234,7 @@ def read_manifest(case_dir: Path) -> dict:
     multiyear.read_config(manifest)
     prm.enabled(manifest)
     reserves.enabled(manifest)
+    pool.enabled(manifest)
     return manifest
 
 
@@ -860,4 +872,7 @@ def load_case(case_dir: str | Path) -> Case:
     check_build_range_techs(case)
     if case.dcpf:
         check_network(case)
+    if pool.enabled(manifest):
+        pool.check_ids(case)
+        case = pool.transform(case)
     return case

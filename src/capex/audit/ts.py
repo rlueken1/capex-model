@@ -195,7 +195,7 @@ def shoulder_checks(case: Case) -> list[dict]:
 
 def ts_checks(sv: Solved) -> list[dict]:
     """The F-0.5 `ts` health family for a case carrying an aggregation record (+ `ts.shoulder` with k > 0, F-0.7)."""
-    case = sv.case
+    case = sv.case.unpooled          # the aggregation runs on the unpooled data (formulation 7.3.16 A.8)
     checks = [weights_check(case), assignment_check(case), data_copy_check(case)]
     if case.ts.config.shoulder_k > 0:
         checks += shoulder_checks(case)

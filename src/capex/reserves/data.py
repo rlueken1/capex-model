@@ -8,7 +8,10 @@ import pandas as pd
 
 from .. import econ
 from ..errors import DataError
-from .config import TABLES
+from .config import TABLES, TIEBREAK, ramp_form, tiebreak_eps
+
+TIEBREAK_PENALTY_SHARE = 1e-3     # the largest tie-break cost may be this share of the smallest first-step penalty (7.3.16 B.1)
+TIEBREAK_TOP = 1.5                # largest grade over eps_0 (7.3.16 B.2)
 
 
 @dataclass(frozen=True)
@@ -31,6 +34,8 @@ class Reserves:
     ramp: np.ndarray         # (R,) 1/min (0 where not eligible)
     curve_id: str
     voll_margin: float       # $/MWh: VOLL - max MC - max sum of deepest penalties (formulation F9-0-7)
+    tiebreak_eps: float      # eps_0, $/MW per h (7.3.16 B); 0 = no tie-break cost
+    ramp_form: str           # `bound` | `row` (7.3.16 C)
 
     def requirement(self, demand: np.ndarray) -> np.ndarray:
         """R_{k,a,p,t} = f x area demand of `bal` + m, MW, (K,A,P,72)."""
@@ -208,6 +213,18 @@ def _voll_margin(case, nests: np.ndarray, in_area: np.ndarray, has_req: np.ndarr
     return margin
 
 
+def _tiebreak(case, penalty: np.ndarray, has_req: np.ndarray) -> float:
+    """eps_0 after the limits of 7.3.16 B.1: within the price tolerance, and an award cheaper than any shortage step."""
+    eps, tol = tiebreak_eps(case.switches), case.tolerances.tol_pi_abs
+    first = float(penalty[:, :, 0][has_req].min())
+    if eps > tol:
+        raise DataError(f"switch {TIEBREAK} = {eps:g} exceeds the absolute price tolerance {tol:g} $/MWh")
+    if TIEBREAK_TOP * eps > TIEBREAK_PENALTY_SHARE * first:
+        raise DataError(f"switch {TIEBREAK} = {eps:g}: {TIEBREAK_TOP:g} eps exceeds {TIEBREAK_PENALTY_SHARE:g} x the smallest "
+                        f"first-step penalty {first:g} $/MWh")
+    return eps
+
+
 def _year(case, static: dict):
     """`case` with the record of one model year: the hourly series sampled on the year's representative blocks."""
     source = case.tables["periods"]
@@ -248,7 +265,8 @@ def attach(case, deflator: econ.Deflator):
     record = dict(products=products, areas=areas, tau=selected["response_time_min"].to_numpy(float),
                   sigma=selected["sustain_h"].to_numpy(float), nests=nests, in_area=in_area, has_req=has_req, alpha=alpha,
                   penalty=penalty, n_steps=n_steps, eligible=eligible, ramp=ramp, curve_id=curve_id,
-                  voll_margin=_voll_margin(case, nests, in_area, has_req, penalty, n_steps))
+                  voll_margin=_voll_margin(case, nests, in_area, has_req, penalty, n_steps),
+                  tiebreak_eps=_tiebreak(case, penalty, has_req), ramp_form=ramp_form(switches))
     static = {"req": req, "record": record}
     if case.my is None:
         return _year(case, static)

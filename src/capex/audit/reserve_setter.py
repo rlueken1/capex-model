@@ -8,11 +8,11 @@ import numpy as np
 import pandas as pd
 
 from .duals import Economics
-from .reserves import Data, Primal, data, price_tol, primal, ramp_excess, ramp_rows, storage_row
+from .reserves import GRADE_TOP, Data, Primal, data, net_price, price_tol, primal, ramp_excess, ramp_rows, storage_row
 from .solved import Solved
 
-UNSET, ZERO, ORDC_STEP, OPP_COST, STORAGE_ENERGY, KINK, UNEXPLAINED = range(7)
-NAMES = np.array(["", "ZERO", "ORDC_STEP", "OPP_COST", "STORAGE_ENERGY", "KINK", "UNEXPLAINED"], dtype=object)
+UNSET, ZERO, TIEBREAK, ORDC_STEP, OPP_COST, STORAGE_ENERGY, KINK, UNEXPLAINED = range(8)
+NAMES = np.array(["", "ZERO", "TIEBREAK", "ORDC_STEP", "OPP_COST", "STORAGE_ENERGY", "KINK", "UNEXPLAINED"], dtype=object)
 
 
 def _append(text: np.ndarray, mask: np.ndarray, label: str) -> np.ndarray:
@@ -60,10 +60,11 @@ class ReserveSetter:
         self.psi = -storage_row(sv, "res_st_soc") / w
         self.pi = eco.pi[d.zone]                                                  # (R,P,T)
         self.price = d.effective(p.lam)                                           # (K,Z,P,T)
-        self.priced = self.price > price_tol(sv, self.price)
+        self.net = net_price(d, p.lam)                                            # (R,K,P,T) price of an award less its tie-break cost
+        self.priced = self.net > price_tol(sv, self.net)
         tq = p.tol_q[:, None, None]
         self.awarded = (p.q > tq[:, None]) & d.eligible[:, :, None, None]
-        self.q_hat = (p.q * self.priced[:, d.zone].swapaxes(0, 1)).sum(axis=1)     # (R,P,T)
+        self.q_hat = (p.q * self.priced).sum(axis=1)                              # (R,P,T)
         used = np.concatenate([p.g, p.dis - p.ch]) + self.q_hat
         self.head_binding = used >= p.cap - tq
         self.generating = np.concatenate([p.g, p.dis]) > tq
@@ -99,6 +100,26 @@ class ReserveSetter:
         return _Lambda(cls, np.where(zero, 0.0, np.where(step, cost, np.nan)), np.where(matched, best + 1, 0),
                        np.full(cls.shape, "", dtype=object), np.full(cls.shape, "", dtype=object))
 
+    def _explain_tiebreaks(self) -> bool:
+        """TIEBREAK (7.3.16 B.5): a price of at most theta_lambda that is the tie-break cost of an award counting toward
+        the row, every other price in that award's lambda_eff being explained. The setter is the award with the largest
+        cost. True when something became explained."""
+        d, lam, changed = self.d, self.lam, False
+        if not d.eps0:
+            return changed
+        open_terms, ids = self._unexplained_terms(), [*self.sv.case.gen.ids, *self.sv.case.storage.ids]
+        at_grade = self.awarded & (np.abs(self.net) <= price_tol(self.sv, self.net))
+        for k, a in zip(*np.nonzero(d.has_req)):
+            open_here = (lam.cls[k, a] == UNSET) & (self.p.lam[k, a] <= price_tol(self.sv, self.p.lam[k, a]) + GRADE_TOP * d.eps0)
+            pairs = [(r, k2) for r, k2 in zip(*np.nonzero(d.eligible & d.nests[:, k])) if d.in_area[a, d.zone[r]]]
+            for r, k2 in sorted(pairs, key=lambda p: d.eps[p], reverse=True):
+                use = open_here & at_grade[r, k2] & (open_terms[k2, d.zone[r]] == 1)
+                lam.cls[k, a][use], lam.setters[k, a][use] = TIEBREAK, ids[r]
+                lam.cost[k, a][use] = (d.eps[r, k2] - self.price[k2, d.zone[r]] + self.p.lam[k, a])[use]
+                open_here &= ~use
+                changed |= bool(use.any())
+        return changed
+
     # ---------------------------------------------------------------- energy class
     def _unexplained_terms(self) -> np.ndarray:
         """(K,Z,P,T) number of requirement prices inside lambda_eff that are not yet explained."""
@@ -114,11 +135,11 @@ class ReserveSetter:
         shortage = np.zeros(shape, bool)
         for r, k in zip(*np.nonzero(d.eligible)):
             z = d.zone[r]
-            base = (self.awarded[r, k] & self.priced[k, z] & self.head_binding[r] & (open_terms[k, z] == 0)
+            base = (self.awarded[r, k] & self.priced[r, k] & self.head_binding[r] & (open_terms[k, z] == 0)
                     & ~self.tight[r][d.tau >= d.tau[k]].any(axis=0) & self.pwr_slack[r])
             if not base.any():
                 continue
-            swap = self.price[k, z] - (d.sigma[k] / self.eta_d[r]) * self.psi_all[r]
+            swap = self.net[r, k] - (d.sigma[k] / self.eta_d[r]) * self.psi_all[r]
             for active, own in ((self.generating[r], self.k_out[r]), (self.charging[r], self.k_in[r])):
                 rhs = own + swap
                 ok = base & active & (np.abs(self.pi[r] - rhs) <= price_tol(sv, self.pi[r]))
@@ -153,7 +174,7 @@ class ReserveSetter:
             cond = self.awarded[r, j] & (open_terms[j, z] == 0) & ~self.tight[r][(d.tau >= low) & (d.tau < high)].any(axis=0)
             if r >= self.n_gen and d.sigma[k2] != d.sigma[j]:
                 cond &= self.psi_all[r] <= price_tol(self.sv, self.psi_all[r])
-            out.append((j, cond, self.price[j, z]))
+            out.append((j, cond, self.net[r, j]))
         return out
 
     def _storage_basis(self, r: int, k2: int, pi_known: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -174,7 +195,7 @@ class ReserveSetter:
             if not (common & (self.lam.cls[k, a] == UNSET)).any():
                 continue
             free_ramp = ~self.tight[r][d.tau >= d.tau[k2]].any(axis=0)
-            price = self.price[k2, z]
+            price, eps = self.price[k2, z], d.eps[r, k2]
             others = price - self.p.lam[k, a]
             options = [(OPP_COST, "energy", ids[r], free_ramp & c, rhs)
                        for c, rhs in self._energy_basis(k, r, k2, explained_energy[z])]
@@ -183,7 +204,7 @@ class ReserveSetter:
             if r >= self.n_gen:
                 options += [(STORAGE_ENERGY, "", ids[r], free_ramp & c, rhs)
                             for c, rhs in self._storage_basis(r, k2, explained_energy[z])]
-            found += [(cls, basis, name, common & c & (np.abs(price - rhs) <= price_tol(sv, price)), rhs - others)
+            found += [(cls, basis, name, common & c & (np.abs(price - rhs - eps) <= price_tol(sv, price)), rhs + eps - others)
                       for cls, basis, name, c, rhs in options]
         order = {(OPP_COST, "energy"): 0, (OPP_COST, "product"): 1, (STORAGE_ENERGY, ""): 2}
         return sorted(found, key=lambda f: order[(f[0], f[1])])
@@ -220,11 +241,12 @@ class ReserveSetter:
         classes VOLL to TIE_AT_BOUND. Returns the members and the (K,Z,P,T) ends of lambda_eff."""
         explained = explained.copy()
         while True:
+            graded = self._explain_tiebreaks()
             members = self._members()
             by_zone = np.stack([(members.member & (self.d.zone == z)[:, None, None]).any(axis=0)
                                 for z in range(len(explained))])
             energy = explained | (island & by_zone[None]).any(axis=1)
-            changed = self._round(explained)
+            changed = self._round(explained) or graded
             if not changed and np.array_equal(energy, explained):
                 break
             explained = energy

@@ -50,7 +50,7 @@ def _calendar(case: Case) -> tuple[np.ndarray, float]:
 
 def lives(case: Case) -> pd.DataFrame:
     """Per resource id: economic life n and technical life L (default n), from resources.csv."""
-    res = case.tables["resources"].set_index("resource_id")
+    res = case.lp_tables["resources"].set_index("resource_id")
     n = pd.Series(D._num(res, "life_yr"), index=res.index)
     tech = pd.Series(D._num(res, "tech_life_yr"), index=res.index)
     return pd.DataFrame({"n": n, "life": tech.fillna(n)})
@@ -66,7 +66,7 @@ def alive(case: Case, ids: tuple[str, ...]) -> np.ndarray:
 
 def _vintage_cost(case: Case, name: str, resource: str, vintage: int) -> tuple[float, float]:
     """(a_{r,v}, FOM_{r,v}) from resources.csv and the candidate_by_vintage row, deflated to the base year."""
-    tables = case.tables
+    tables = case.lp_tables
     row = tables["resources"].set_index("resource_id").loc[resource].copy()
     by_vintage = tables["candidate_by_vintage"].set_index(["resource_id", "build_year"]).loc[(resource, vintage)]
     for column in [*D.RESOURCE_COSTS, "dollar_year"]:

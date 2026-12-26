@@ -6,6 +6,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from .lp import grades
+
 AWARD_MIN_MW = 1e-6     # `reserve_awards` keeps awards above this (data-schema 5)
 
 
@@ -33,6 +35,23 @@ def shortage_cost(sv) -> list[tuple[str, str, float]]:
     cost = (sv.case.w[:, None] * res.penalty[:, :, :, None, None] * sv.var("res_short")).sum(axis=(2, 3, 4))
     return [("reserve_shortage", f"{res.products[k]}@{res.areas[a]}", float(cost[k, a]))
             for k, a in zip(*np.nonzero(res.has_req))]
+
+
+def tiebreak_cost(sv) -> list[tuple[str, str, float]]:
+    """("reserve_tiebreak", product@area, sum w eps q) rows of the objective decomposition; none at eps_0 = 0 (7.3.16 B.3)."""
+    res = sv.case.reserves
+    if not res.tiebreak_eps:
+        return []
+    zone = np.r_[sv.case.gen.zone, sv.case.storage.zone]
+    cost = grades(sv.case) * (sv.case.w[:, None] * sv.var("res_q")).sum(axis=(2, 3))
+    return [("reserve_tiebreak", f"{res.products[k]}@{res.areas[a]}", float(cost[res.in_area[a][zone], k].sum()))
+            for k, a in zip(*np.nonzero(res.has_req))]
+
+
+def tiebreak_total(objective: pd.DataFrame) -> float:
+    """Z_tb of an `objective` table: PV over the years where it has them, else $/yr. Z_net = total - Z_tb."""
+    rows = objective[objective["component"] == "reserve_tiebreak"]
+    return float(rows["pv_usd" if "pv_usd" in rows else "value_usd_yr"].sum())
 
 
 def _price_table(sv) -> pd.DataFrame:
@@ -92,6 +111,9 @@ def assumption_tables(case) -> list[tuple[str, pd.DataFrame]]:
     r, k = np.nonzero(res.eligible)
     counts = pd.DataFrame({"tech": techs[r], "product": np.asarray(res.products, dtype=object)[k]}
                           ).value_counts(sort=False).rename("eligible_resources").reset_index()
+    tiebreak = [("Reserve tie-break cost (formulation 7.3.16 B; a model parameter, not a market cost)", pd.DataFrame([
+        {"parameter": "reserves.tiebreak_eps", "value": res.tiebreak_eps, "unit": "$/MW per h", "method": "assumed",
+         "grades": "eps_0 to 1.5 eps_0 by provider"}]))] if res.tiebreak_eps else []
     curve = case.tables["ordc_curve"]
     curve = curve[(curve["curve_id"].astype(str) == res.curve_id) & curve["product_id"].isin(res.products)]
     return [("Reserve products (formulation 7.3.2)",
@@ -99,4 +121,4 @@ def assumption_tables(case) -> list[tuple[str, pd.DataFrame]]:
             ("Reserve areas", case.tables["reserve_areas"]),
             ("Reserve requirement series", case.tables["reserve_requirements_meta"]),
             ("Reserve eligibility counts", counts),
-            (f"ORDC curve {res.curve_id}; VOLL-order margin {res.voll_margin:.6g} $/MWh (formulation F9-0-7)", curve)]
+            (f"ORDC curve {res.curve_id}; VOLL-order margin {res.voll_margin:.6g} $/MWh (formulation F9-0-7)", curve), *tiebreak]

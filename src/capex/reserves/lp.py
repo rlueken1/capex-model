@@ -1,7 +1,9 @@
 """Columns, rows and coefficients of the block (formulation 7.3.4-7.3.6), appended after every earlier block's.
 
 `res_head[r]` replaces `gen_max[r]` of an eligible thermal or VRE resource in the same row positions, so the `gen_max`
-coefficients and right-hand sides are written as before and the awards are added to them."""
+coefficients and right-hand sides are written as before and the awards are added to them.
+
+Mutation points: `grades` (M45, formulation 7.3.16 B) and `ramp_bounds` (M46, 7.3.16 C)."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -35,6 +37,34 @@ def ramp_members(case: Case) -> np.ndarray:
     return out
 
 
+def bounded_ramps(case: Case) -> np.ndarray:
+    """(R,K) bool: the ramp limits written as the upper bound of their one award column (7.3.16 C): a single product of
+    the resource has tau <= tau_k, and the resource has no build column, so its capacity is data."""
+    res = case.reserves
+    within = res.eligible.astype(int) @ (res.tau[:, None] <= res.tau[None, :]).astype(int)      # (R,K) columns of the limit
+    existing = np.r_[case.gen.status, case.storage.status] != "candidate"
+    return ramp_members(case) & (within == 1) & existing[:, None] & (res.ramp_form == "bound")
+
+
+def ramp_bounds(case: Case) -> np.ndarray:
+    """(R,K) MW: rr tau_k K0 of every resource and product (storage: P0), the bound or right-hand side of `res_ramp`."""
+    res = case.reserves
+    return (res.ramp * np.r_[case.gen.k0, case.storage.p0])[:, None] * res.tau[None, :]
+
+
+def grades(case: Case) -> np.ndarray:
+    """(R,K) eps_{r,k} = eps_0 (1 + (n + kappa / |K|) / (2 N)): n is the 0-based position of r among the N eligible
+    providers of product k in its area, kappa the position of k among the selected products (7.3.16 B.2)."""
+    res = case.reserves
+    zone = np.r_[case.gen.zone, case.storage.zone]
+    out = np.zeros(res.eligible.shape)
+    for k, a in zip(*np.nonzero(res.has_req)):
+        listed = np.flatnonzero(res.eligible[:, k] & res.in_area[a][zone])
+        place = np.arange(len(listed)) + k / len(res.products)
+        out[listed, k] = res.tiebreak_eps * (1.0 + 0.5 * place / max(len(listed), 1))
+    return out
+
+
 def storage_providers(case: Case) -> np.ndarray:
     """Positions in `case.storage` of the storage resources with a `res_q` column."""
     return np.flatnonzero(case.reserves.eligible[len(case.gen.ids):].any(axis=1))
@@ -49,7 +79,7 @@ def add_blocks(case: Case, cols, rows, pt: tuple[tuple, tuple]) -> None:
              (res.products, res.areas, tuple(range(1, steps.shape[2] + 1)), *pt), _hours(steps, pt))
     rows.add("res_req", ("product", "reserve_area", "period", "t"), (res.products, res.areas, *pt), _hours(res.has_req, pt))
     rows.add("res_ramp", ("resource", "product", "period", "t"), (resources, res.products, *pt),
-             _hours(ramp_members(case), pt))
+             _hours(ramp_members(case) & ~bounded_ramps(case), pt))
     stores = tuple(np.asarray(case.storage.ids, dtype=object)[storage_providers(case)])
     for name in ("res_st_head", "res_st_soc"):
         rows.add(name, ("resource", "period", "t"), (stores, *pt))
@@ -79,7 +109,7 @@ def _ramp_parts(case: Case, cb: dict[str, Block], rb: dict[str, Block], grid: tu
     """res_ramp[r,k]: sum_{tau_k' <= tau_k} q_{r,k'} - rr tau_k x <= rr tau_k K0 (x of generators, xP of storage)."""
     res, (p, t), n_g = case.reserves, grid, len(case.gen.ids)
     parts = []
-    for r, k in zip(*np.nonzero(ramp_members(case))):
+    for r, k in zip(*np.nonzero(ramp_members(case) & ~bounded_ramps(case))):
         row = rb["res_ramp"].idx(r, k, p, t)
         parts += [(row, cb["res_q"].idx(r, k2, p, t), 1.0)
                   for k2 in np.flatnonzero(res.eligible[r] & (res.tau <= res.tau[k]))]
@@ -110,24 +140,26 @@ def matrix_parts(case: Case, cols, rows) -> list[tuple]:
 
 
 def costs(case: Case, cols, c: np.ndarray) -> None:
-    """Z_res = sum w P_{k,a,s} delta (awards cost 0); `case.w` already holds omega_y under multi."""
+    """Z_res = sum w P_{k,a,s} delta and Z_tb = sum w eps_{r,k} q; `case.w` already holds omega_y under multi."""
+    cols.blocks["res_q"].put(c, case.w[:, None] * grades(case)[:, :, None, None])
     cols.blocks["res_short"].put(c, case.w[:, None] * case.reserves.penalty[:, :, :, None, None])
 
 
 def col_bounds(case: Case, cols, hi: np.ndarray) -> None:
-    """delta_s <= Delta_s below the deepest step; the deepest step has no upper bound (F9-0-1)."""
+    """delta_s <= Delta_s below the deepest step; the deepest step has no upper bound (F9-0-1). An award carries its ramp
+    limit where that is a bound (7.3.16 C)."""
     res = case.reserves
     width = res.widths(case.demand)
     deepest = np.arange(width.shape[2])[None, None, :] == res.n_steps[:, :, None] - 1
     cols.blocks["res_short"].put(hi, np.where(deepest[..., None, None], np.inf, width))
+    cols.blocks["res_q"].put(hi, np.where(bounded_ramps(case), ramp_bounds(case), np.inf)[:, :, None, None])
 
 
 def row_bounds(case: Case, rows, lo: np.ndarray, hi: np.ndarray) -> None:
     res, st, rb = case.reserves, case.storage, rows.blocks
     rb["res_req"].put(lo, res.widths(case.demand).sum(axis=2))
     rb["res_req"].put(hi, np.inf)
-    cap = np.r_[case.gen.k0, st.p0]
-    rb["res_ramp"].put(hi, (res.ramp * cap)[:, None, None, None] * res.tau[None, :, None, None])
+    rb["res_ramp"].put(hi, ramp_bounds(case)[:, :, None, None])
     rb["res_st_head"].put(hi, st.p0[storage_providers(case)][:, None, None])
 
 

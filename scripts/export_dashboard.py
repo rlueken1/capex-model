@@ -348,10 +348,15 @@ def reserve_curve(case: str, override: dict | None) -> str:
     return rd((d / spec["file"]).resolve())[0]["curve_id"]
 
 
-def priced_hours(rows: list[dict]) -> float:
-    """Weighted hours with a clearing reserve price > 1e-6 in any of the rows."""
+def priced_threshold(case: str, override: dict | None) -> float:
+    """$/MW per h above which a reserve hour is priced: tol_pi + 1.5 x the tie-break cost (formulation 7.3.16 B.5)."""
+    return 0.01 + 1.5 * num(case_switches(case, override).get("reserves.tiebreak_eps", 0.01))
+
+
+def priced_hours(rows: list[dict], theta: float) -> float:
+    """Weighted hours with a clearing reserve price above `theta` in any of the rows."""
     return sum({(r["period"], r["t"]): num(r["weight_hours"]) for r in rows
-                if num(r["clearing_price_usd_mwh"]) > 1e-6}.values())
+                if num(r["clearing_price_usd_mwh"]) > theta}.values())
 
 
 def mean_price(rows: list[dict]) -> float | None:
@@ -361,7 +366,7 @@ def mean_price(rows: list[dict]) -> float | None:
     return clean(sum(q * p for q, p in req) / total, 4) if total else None
 
 
-def reserve_kpis(prices: list[dict], shortage: list[dict], rents: list[dict]) -> dict:
+def reserve_kpis(prices: list[dict], shortage: list[dict], rents: list[dict], theta: float) -> dict:
     """The reserve fields of a cases row (and of one by_year entry) from one year's output rows.
     Payment is what providers receive; value is price x top of the curve (formulation 7.3.7)."""
     wl = [(num(r["weight_hours"]) * num(r["price_usd_mwh"]), r) for r in prices]
@@ -371,7 +376,7 @@ def reserve_kpis(prices: list[dict], shortage: list[dict], rents: list[dict]) ->
         raise ValueError(f"reserve payment {payment} differs from sum of rents.reserve_rev {received}")
     products = list(dict.fromkeys(r["product"] for r in prices))
     return {
-        "reserve_priced_hours": clean(priced_hours(prices), 2),
+        "reserve_priced_hours": clean(priced_hours(prices, theta), 2),
         "reserve_mean_price_usd_mwh": {k: mean_price([r for r in prices if r["product"] == k]) for k in products},
         "reserve_payment_usd_yr": clean(payment, 0),
         "reserve_value_usd_yr": clean(sum(v * num(r["curve_top_mw"]) for v, r in wl), 0),
@@ -382,14 +387,14 @@ def reserve_kpis(prices: list[dict], shortage: list[dict], rents: list[dict]) ->
     }
 
 
-def reserve_year(run: Path, year: int | None) -> dict:
-    return reserve_kpis(*(rd_year(run / f, year) for f in ("reserve_prices.csv", "reserve_shortage.csv", "rents.csv")))
+def reserve_year(run: Path, year: int | None, theta: float) -> dict:
+    return reserve_kpis(*(rd_year(run / f, year) for f in ("reserve_prices.csv", "reserve_shortage.csv", "rents.csv")), theta)
 
 
-def reserve_detail(run: Path, year: int | None) -> list[dict]:
+def reserve_detail(run: Path, year: int | None, theta: float) -> list[dict]:
     """Per product, for the reserves finding: priced hours and weighted hours with a shortfall on each ORDC step."""
     prices, shortage = rd_year(run / "reserve_prices.csv", year), rd_year(run / "reserve_shortage.csv", year)
-    return [{"product": k, "priced_hours": priced_hours([r for r in prices if r["product"] == k]),
+    return [{"product": k, "priced_hours": priced_hours([r for r in prices if r["product"] == k], theta),
              "steps": [{"area": r["reserve_area"], "step": int(r["step_s"]), "penalty": num(r["penalty_usd_mwh"]),
                         "hours": num(r["hours"])} for r in shortage if r["product"] == k]}
             for k in dict.fromkeys(r["product"] for r in prices)]
@@ -403,6 +408,10 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
     voll = num(cy.get("voll_usd_mwh"), 10000.0)
     res_file = (cy.get("tables") or {}).get("resources", {}).get("file", "resources.csv")  # a case may read a parent's table
     res_in = {r["resource_id"]: r for r in rd((REPO / "cases" / case / res_file).resolve())}
+    if (run / "pool_members.csv").exists():        # identical resources solved as one: one row per pool (formulation 7.3.16 A)
+        for m in rd(run / "pool_members.csv"):
+            res_in.setdefault(m["pool_id"], {**res_in[m["resource_id"]], "resource_id": m["pool_id"]})
+            del res_in[m["resource_id"]]
     year = report_year(run)
     zh = rd_year(run / "zone_hourly.csv", year)
     ps = {(r["zone"], r["period_id"], r["t"]): r for r in rd_year(run / "price_setter.csv", year)}
@@ -545,7 +554,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
     sw = {**(cy.get("switches") or {}), **((override or {}).get("switches") or {})}
     new_mw = sum(b["new_mw"] or 0 for b in T["builds"])
     summary = {
-        "z_total_usd_yr": num(rj.get("z_total_usd_yr")), "avg_lmp": lmp_dem_w / dem_w if dem_w else None,
+        "z_total_usd_yr": num(rj.get("z_net_usd_yr", rj.get("z_total_usd_yr"))), "avg_lmp": lmp_dem_w / dem_w if dem_w else None,
         "peak_lmp": peak if lmps else None, "new_mw": new_mw, "unserved_mwh": unserved_mwh,
         "solve_s": num(rj.get("solve_time_s")), "health_fail": sum(r["status"] == "fail" for r in health),
         "lp_rows": rj.get("rows"),
@@ -558,11 +567,12 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
         by_year = {"shown_year": year, "years": [e["year"] for e in entries], "by_year": entries}
     reserves = {}
     if has_reserves(case, override):
-        kpis = reserve_year(run, year)
+        theta = priced_threshold(case, override)
+        kpis = reserve_year(run, year, theta)
         reserves = {"reserve_products": list(kpis["reserve_mean_price_usd_mwh"]),
                     "reserve_curve": reserve_curve(case, override), **kpis}
         for e in by_year.get("by_year", []):
-            e.update(reserve_year(run, e["year"]))
+            e.update(reserve_year(run, e["year"], theta))
     if year is not None:
         shows = (f"prices and price-setters cover every model year, headline figures and annual tables show {year}"
                  if multi else f"hourly and annual tables show {year}")
@@ -592,7 +602,7 @@ def export_case(case: str, run: Path, override: dict | None) -> dict:
                  "unrecovered": rd(run / "unrecovered_summary.csv"),
                  "foresight": rj.get("foresight")}
     if reserves:
-        T["_ctx"]["reserves"] = reserve_detail(run, year)
+        T["_ctx"]["reserves"] = reserve_detail(run, year, theta)
     return {"tables": T, "summary": summary}
 
 

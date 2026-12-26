@@ -56,7 +56,7 @@ def omega(sv: Solved, own: Recomputed, builds: pd.DataFrame) -> dict:
 def capacity(sv: Solved, builds: pd.DataFrame, table: pd.DataFrame) -> dict:
     """(c) K0 + sum_v s x from builds.csv and the case lives vs capacity_by_year.csv and the K, P, E columns."""
     my, case = sv.case.my, sv.case
-    existing = case.tables["existing_by_year"].set_index(["resource_id", "year"])
+    existing = case.lp_tables["existing_by_year"].set_index(["resource_id", "year"])
     x = builds.set_index(["column", "resource_id", "vintage"])["x"].sort_index()
     totals = table.set_index(["column", "resource_id", "year"])["total"].sort_index()
     years, worst = list(my.cfg.years), 0.0

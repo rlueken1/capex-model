@@ -89,7 +89,7 @@ column is new. Cases below F-0.10 are untouched; `S-0.1` stays.
 | `finance_default` | str | `finance_class` used when a resource gives none |
 | `solver` | map | name, options (algorithm, tolerances, crossover=true); all in fingerprint. F-0.6: only the option keys listed in formulation §4 "Solver options" (else `DataError`); a run without a valid basis is a timing record (`valid=false`) |
 | `seed` | int | reserved; **not read by `ts`** (Ward + medoid is deterministic; the fingerprint records `seed: none`, formulation §7.1.4). Kept for compatibility (written to `run.json`, non-canonical) |
-| `tolerances` | map | `tol_q_mw`, `tol_pi_usd_mwh`, etc. (§4); under `dcpf` also `kvl_residual_mw`, `lmp_decomposition_usd_mwh`, `line_dual_usd_mwh`, `loop_alpha` (1e-6 each), `congestion_rent_rel` (1e-7) (formulation §7.4a.6). A key that is not a field of the run's tolerance set (Gate 1 keys; plus the §7.4a.6 keys only under `dcpf`) is a load error (`DataError`), never a Python `TypeError` (F-0.3 amendment 2). Under `audit_profile: standard` the keys `bal_residual_mw` and `kvl_residual_mw` are not in the tolerance set (`DataError`; F-0.4) |
+| `tolerances` | map | `tol_q_abs`-style keys as in `capex.config.Tolerances` (price: `tol_pi_abs`, `tol_pi_rel`; §4); under `dcpf` also `kvl_residual_mw`, `lmp_decomposition_usd_mwh`, `line_dual_usd_mwh`, `loop_alpha` (1e-6 each), `congestion_rent_rel` (1e-7) (formulation §7.4a.6). A key that is not a field of the run's tolerance set (Gate 1 keys; plus the §7.4a.6 keys only under `dcpf`) is a load error (`DataError`), never a Python `TypeError` (F-0.3 amendment 2). Under `audit_profile: standard` the keys `bal_residual_mw` and `kvl_residual_mw` are not in the tolerance set (`DataError`; F-0.4) |
 
 ### 1.2 `scenarios.csv` — G4 (single-scenario cases omit it)
 | Column | Type | Meaning |
@@ -418,7 +418,7 @@ Errors abort the run before the LP is built; warnings go to `health.parquet`. ID
     `storage.inter_period`; `tx.model: dcpf` with reserves on; under the proxy a blank `min_load_frac` of an eligible thermal resource, or one outside [0, 1] — all `DataError`.
 16. **Pooling, tie-break cost, ramp form (G9, F-0.10 amendment 2; formulation §7.3.16):** `pool.identical` with `formulation_version` below `F-0.10`, or not in {`on`, `off`}; with pooling on, a
     `resource_id` ending in `__x<digits>`; `reserves.tiebreak_eps` or `reserves.ramp_form` without `reserves.enabled: on`; `reserves.tiebreak_eps` not a finite number ≥ 0, above the case's absolute
-    price tolerance (`tol_pi_usd_mwh`, 0.01 by default), or with $1.5\,\varepsilon_0>10^{-3}\times$ the smallest first-step penalty; `reserves.ramp_form` not in {`bound`, `row`} — all `DataError`.
+    price tolerance (`tol_pi_abs`, 0.01 by default), or with $1.5\,\varepsilon_0>10^{-3}\times$ the smallest first-step penalty; `reserves.ramp_form` not in {`bound`, `row`} — all `DataError`.
 
 ## 7. Spec issues this schema depends on (for formulation F-0.2; not edited here)
 - **Fuel price index.** F-0.1 indexes $\phi_{f,p}$ by period only, but a 3-day block holds 3 daily gas prices. Schema uses

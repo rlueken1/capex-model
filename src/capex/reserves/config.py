@@ -2,14 +2,35 @@
 it is not in the allowlist, so the loader rejects the key whatever its value."""
 from __future__ import annotations
 
+import math
+
 from ..errors import DataError
 
 PARENT = "reserves.enabled"
-SELECTORS = ("reserves.products", "reserves.curve")
-SWITCH_KEYS = (PARENT,) + SELECTORS
+TIEBREAK, RAMP_FORM = "reserves.tiebreak_eps", "reserves.ramp_form"
+SUB_KEYS = ("reserves.products", "reserves.curve", TIEBREAK, RAMP_FORM)
+SWITCH_KEYS = (PARENT,) + SUB_KEYS
+TIEBREAK_DEFAULT = 0.01                    # $/MW per h (formulation 7.3.16 B)
+RAMP_FORMS = ("bound", "row")              # the default first (formulation 7.3.16 C)
 VERSIONS = ("F-0.10",)
 TABLES = ("reserve_products", "reserve_areas", "reserve_requirements", "reserve_requirements_meta",
           "reserve_eligibility", "ordc_curve")            # read, validated and hashed only when the switch is on
+
+
+def tiebreak_eps(switches: dict) -> float:
+    """eps_0 of the graded tie-break cost on awards, $/MW per h; 0 = no cost term."""
+    value = switches.get(TIEBREAK, TIEBREAK_DEFAULT)
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value < 0:
+        raise DataError(f"switch {TIEBREAK} must be a finite number >= 0, got {value!r}")
+    return float(value)
+
+
+def ramp_form(switches: dict) -> str:
+    """`bound`: a single-column ramp limit of a resource without build column is a column bound; `row`: always a row."""
+    value = switches.get(RAMP_FORM, RAMP_FORMS[0])
+    if value not in RAMP_FORMS:
+        raise DataError(f"switch {RAMP_FORM} must be one of {RAMP_FORMS}, got {value!r}")
+    return value
 
 
 def enabled(manifest: dict) -> bool:
@@ -22,9 +43,11 @@ def enabled(manifest: dict) -> bool:
     if value not in ("on", "off") and not isinstance(value, bool):
         raise DataError(f"switch {PARENT} must be on or off, got {value!r}")
     on = value in ("on", True)
-    selectors = [k for k in given if k in SELECTORS]
-    if selectors and not on:
-        raise DataError(f"switch {selectors[0]} is valid only with {PARENT} = on")
+    sub_keys = [k for k in given if k in SUB_KEYS]
+    if sub_keys and not on:
+        raise DataError(f"switch {', '.join(sub_keys)} is valid only with {PARENT} = on")
+    tiebreak_eps(switches)
+    ramp_form(switches)
     if on and switches.get("tx.model", "transport") == "dcpf":
         raise DataError(f"switch {PARENT} = on is not implemented with tx.model = dcpf (formulation F9-3-7)")
     return on

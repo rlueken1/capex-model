@@ -6,6 +6,11 @@ taken from the largest id. Every check line says PASS, FAIL, REPORTED or NOT RUN
 never a pass. Exit code: 1 if any line is FAIL, else 2 if a judged criterion is NOT RUN, else 0. Lines that have no code or
 case yet (S3 + proxy, the VRE-eligible sensitivity) are NOT RUN and listed as such; they do not set the exit code.
 
+Amendment 2 of gate-9.md: judged sets are off and S1; an S3 artifact is checked where one is present and never required.
+Costs are Z_net (objective total less the tie-break component), a priced hour is lambda > theta_lambda = tol_pi + 1.5 eps_0
+(formulation 7.3.16 B; 0.01 for a run without a tie-break cost), and the Q21 value sums priced hours only. Tables of a pooled
+run are split to the members (`pool_members.csv`) before they meet the case's resource ids.
+
 C9-1 compares the 336-hour PLEXOS window (blocks p063..p067) cut from the full-year fixed-fleet runs: the px cases have no
 storage and reserve ramps do not link hours, so hours are independent and the cut equals the window run. The Gate 4 metrics
 are computed by the Gate 4 harness tests/rts_compare.py, the Q-metrics by the Gate 5 harness tests/test_gate5_comparison.py.
@@ -28,6 +33,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 REPO = SCRIPTS.parent
 sys.path[:0] = [str(SCRIPTS / "g9"), str(REPO / "tests")]
 import g5pdc as g                          # noqa: E402
+import pool_tables                         # noqa: E402
 import res_run                             # noqa: E402
 import rts_compare as rc                   # noqa: E402
 import test_gate5_comparison as t5         # noqa: E402
@@ -35,11 +41,11 @@ import test_gate5_comparison as t5         # noqa: E402
 PASS, FAIL, REPORTED, NOT_RUN = "PASS", "FAIL", "REPORTED", "NOT RUN"
 Z_REL = 1e-7                               # C9-1 criterion 1
 UNSERVED_TOL = 1e-6                        # MWh, solver zero
-PRICE_TOL = res_run.PRICE_TOL              # lambda > 0
-VACUOUS_SHARE = 0.001                      # lambda > 0 in fewer than 0.1 % of hours
+VACUOUS_SHARE = 0.001                      # priced hours are fewer than 0.1 % of hours
 G1_SLACK_PP = 0.5
 NSTAR = 12
-SETS = ("off", "S1", "S3")
+SETS = ("off", "S1")                       # judged (gate-9.md amendment 2 (a))
+OPTIONAL_SET = "S3"                        # checked where an artifact exists
 WINDOW_CASES = {"rts_gmlc_px": "alltx", "rts_gmlc_px_cp": "notx"}
 # Stored Gate 4 values (reports/gate-4-evidence.md sections 2 and 4: runs R4-Z and R4-C), two decimals as stored.
 STORED_C1_PCT = {"rts_gmlc_px": 7.10, "rts_gmlc_px_cp": 7.14}
@@ -63,16 +69,16 @@ def monotone(z: list[tuple[str, float | None]], rel: float = Z_REL) -> list[tupl
     return out
 
 
-def priced_share(prices: pd.DataFrame) -> tuple[float, float]:
-    """(weighted hours with some lambda > 0, their share of all weighted hours) from a `reserve_prices` table."""
+def priced_share(prices: pd.DataFrame, theta: float = res_run.TOL_PI) -> tuple[float, float]:
+    """(weighted hours with some lambda > theta, their share of all weighted hours) from a `reserve_prices` table."""
     hour = [c for c in ("year", "period", "t") if c in prices.columns]
     hours = prices.drop_duplicates(hour)["weight_hours"].sum()
-    priced = prices[prices["price_usd_mwh"] > PRICE_TOL].drop_duplicates(hour)["weight_hours"].sum()
+    priced = prices[prices["price_usd_mwh"] > theta].drop_duplicates(hour)["weight_hours"].sum()
     return float(priced), float(priced / hours)
 
 
 def vacuous(shares: list[float]) -> bool:
-    """A reserve set is vacuous when lambda > 0 in < 0.1 % of hours in every run it is judged on."""
+    """A reserve set is vacuous when hours are priced in < 0.1 % of hours in every run it is judged on."""
     return bool(shares) and all(s < VACUOUS_SHARE for s in shares)
 
 
@@ -98,7 +104,13 @@ class Artifact:
 
     @property
     def z(self) -> float:
-        return float(self.run["z_total_usd_yr"])
+        """Z_net: the objective total less the tie-break cost (a run without one reports the total only)."""
+        return float(self.run.get("z_net_usd_yr", self.run["z_total_usd_yr"]))
+
+    @property
+    def theta(self) -> float:
+        """Priced-hour threshold; an artifact from before the tie-break cost has none stored."""
+        return float(self.summary.get("priced_threshold_usd_mwh", res_run.TOL_PI))
 
 
 def find(root: Path) -> dict[str, tuple[str, Path]]:
@@ -133,6 +145,11 @@ def load(name: str, found: dict, work: Path) -> Artifact | str:
             with (gzip.open if packed.suffix == ".gz" else open)(packed, "rb") as src, \
                     (dest / packed.name.removesuffix(".gz")).open("wb") as sink:
                 shutil.copyfileobj(src, sink)
+        members = pool_tables.read_members(dest)
+        for table in (() if members is None else pool_tables.EXTENSIVE):
+            path = dest / f"{table}.csv"
+            if path.exists():
+                pool_tables.by_member(table, pd.read_csv(path), members).to_csv(path, index=False)
         need = ["objective", "zone_hourly", "dispatch", "periods", "price_setter", "price_setter_summary", "block_map"]
         if summary.get("set") != "off":
             need += ["reserve_prices", "reserve_awards"]
@@ -146,6 +163,11 @@ def load(name: str, found: dict, work: Path) -> Artifact | str:
 
 def job_name(case: str, pset: str, tag: str = "") -> str:
     return res_run.job(f"{case}", pset, tag=tag)["name"]
+
+
+def sets_of(runs: dict, case: str, tag: str = "") -> list[str]:
+    """The judged sets, and the optional one where it has an artifact."""
+    return [*SETS, *([OPTIONAL_SET] if job_name(case, OPTIONAL_SET, tag) in runs else [])]
 
 
 def health_line(a: Artifact | str) -> tuple[str, str]:
@@ -217,18 +239,18 @@ class Report:
 
 def judge_c91(rep: Report, runs: dict) -> None:
     rep.say("\n## C9-1 fixed fleet, 336-h window (rts_gmlc_px, rts_gmlc_px_cp; full-year runs cut to the window)")
-    rep.say("\n### Criterion 1: Z_off <= Z_S1 <= Z_S3 (rel 1e-7; full-year objective of each run)")
+    rep.say("\n### Criterion 1: Z_off <= Z_S1 (<= Z_S3) (rel 1e-7; full-year Z_net of each run)")
     for case in WINDOW_CASES:
-        arts = {s: runs[job_name(case, s)] for s in SETS}
+        arts = {s: runs[job_name(case, s)] for s in sets_of(runs, case)}
         for label, verdict, text in monotone([(s, None if isinstance(a, str) else a.z) for s, a in arts.items()]):
             rep.check("C9-1.1", verdict, f"{case}: {label}: {text}")
-    rep.not_built("Z_S3 <= Z_S3+proxy: not run (G9-13/G9-14, no online_proxy code yet)")
+    rep.not_built("Z_S1 <= Z_S1+proxy: not run (G9-13/G9-14, no online_proxy code yet)")
 
     rep.say("\n### Criterion 2: Gate 4 cost gap C1 <= stored, tech-share gaps G1 <= stored + 0.5 pp")
     for case, variant in WINDOW_CASES.items():
         base = case
         px = rc.tech_shares(rc.ref_wide(variant, "generation"), base)
-        for s in SETS:
+        for s in sets_of(runs, case):
             a = runs[job_name(case, s)]
             judged = s != "off"
             if isinstance(a, str):
@@ -253,7 +275,7 @@ def judge_c91(rep: Report, runs: dict) -> None:
 
     rep.say("\n### Criterion 3: unserved energy 0 (window)")
     for case in WINDOW_CASES:
-        for s in SETS:
+        for s in sets_of(runs, case):
             a = runs[job_name(case, s)]
             if isinstance(a, str):
                 rep.check("C9-1.3", NOT_RUN if s != "off" else REPORTED, f"{case} {s}: {a}")
@@ -267,7 +289,7 @@ def judge_c91(rep: Report, runs: dict) -> None:
     rep.say(f"\n### Reported: PLEXOS price comparison (window, $/MWh), label `{UC_LABEL}`")
     for case, variant in WINDOW_CASES.items():
         ref = rc.lmp_report(rc.px_price(variant, "area"))
-        for s in SETS:
+        for s in sets_of(runs, case):
             a = runs[job_name(case, s)]
             if isinstance(a, str):
                 rep.check("C9-1.r", NOT_RUN, f"{case} {s}: {a}")
@@ -278,22 +300,22 @@ def judge_c91(rep: Report, runs: dict) -> None:
                                           f"simple area mean {price_text(system_prices(a, True, False))} vs PLEXOS {ref['mean']:.4f}; ours {q(ours)}; "
                                           f"PLEXOS {q(ref)}")
 
-    rep.say("\n### Reported: hours with lambda > 0 and reserve awards by tech (full year of the run)")
+    rep.say("\n### Reported: priced hours (lambda > theta) and reserve awards by tech (full year of the run)")
     for case in WINDOW_CASES:
         tech = pd.read_csv(REPO / "cases" / case / "resources.csv").set_index("resource_id")["tech"]
-        for s in SETS[1:]:
+        for s in sets_of(runs, case)[1:]:
             a = runs[job_name(case, s)]
             if isinstance(a, str):
                 rep.check("C9-1.r", NOT_RUN, f"{case} {s}: {a}")
                 continue
             prices = a.table("reserve_prices")
-            hours, share = priced_share(prices)
+            hours, share = priced_share(prices, a.theta)
             awards = a.table("reserve_awards").merge(prices[["period", "t", "weight_hours"]].drop_duplicates(), on=["period", "t"])
             awards = awards.assign(tech=awards["resource_id"].map(tech), mwh=awards["award_mw"] * awards["weight_hours"])
             by = awards.groupby(["product", "tech"])["mwh"].sum() / float(prices.drop_duplicates(["period", "t"])["weight_hours"].sum())
             text = "; ".join(f"{p}: " + ", ".join(f"{t} {v:.1f}" for t, v in by.loc[p].items() if v > 0.05)
                              for p in by.index.get_level_values(0).unique())
-            rep.check("C9-1.r", REPORTED, f"{case} {s}: lambda > 0 in {hours:g} weighted h ({100 * share:.3f} %)"
+            rep.check("C9-1.r", REPORTED, f"{case} {s}: lambda > {a.theta:g} in {hours:g} weighted h ({100 * share:.3f} %)"
                                           f"{' (below 0.1 %)' if share < VACUOUS_SHARE else ''}; mean award MW by tech {text}")
     rep.not_built("sensitivity with VRE eligible: not run (the eligibility table marks VRE ineligible with capability 0; "
                   "no VRE capability data or case yet)")
@@ -360,27 +382,30 @@ def class_hours(a: Artifact) -> pd.Series:
 
 def judge_c92(rep: Report, runs: dict) -> None:
     rep.say(f"\n## C9-2 fixed fleet, full year (rts_gmlc: C({NSTAR}) vs full chronology R0)")
-    arts = {(s, m): runs[job_name("rts_gmlc", s, m)] for s in SETS for m in ("r0", f"c{NSTAR}")}
-    rep.say("\n### Reserve binding (vacuity: lambda > 0 in < 0.1 % of hours)")
+    sets = sets_of(runs, "rts_gmlc", "r0")
+    arts = {(s, m): runs.get(job_name("rts_gmlc", s, m), "no artifact") for s in sets for m in ("r0", f"c{NSTAR}")}
+    rep.say("\n### Reserve binding (vacuity: priced hours, lambda > theta, in < 0.1 % of hours) and Q21 value over priced hours")
     vac: dict[str, bool | None] = {}
-    for s in SETS[1:]:
+    for s in sets[1:]:
         shares = []
         for m in ("r0", f"c{NSTAR}"):
             a = arts[s, m]
             if isinstance(a, str):
                 rep.check("C9-2.v", NOT_RUN, f"{s} {m}: {a}")
                 continue
-            hours, share = priced_share(a.table("reserve_prices"))
+            hours, share = priced_share(a.table("reserve_prices"), a.theta)
+            value = a.summary.get("q21_value_usd_yr")
             shares.append(share)
-            rep.check("C9-2.v", REPORTED, f"{s} {m}: lambda > 0 in {hours:g} weighted h ({100 * share:.3f} %)")
+            rep.check("C9-2.v", REPORTED, f"{s} {m}: lambda > {a.theta:g} in {hours:g} weighted h ({100 * share:.3f} %); "
+                                          f"Q21 value {'not stored' if value is None else f'{value:,.0f} $/yr'}")
         vac[s] = vacuous(shares) if len(shares) == 2 else None
         if vac[s]:
             rep.vacuous.append(s)
         word = {None: "not decidable", True: "VACUOUS: a plumbing check, not evidence of value", False: "not vacuous"}[vac[s]]
         rep.say(f"  - {s} is {word}")
 
-    rep.say("\n### Criterion 4: Gate 5 Q-metrics at their thresholds, S1 and S3 (off shown, not judged)")
-    for s in SETS:
+    rep.say("\n### Criterion 4: Gate 5 Q-metrics at their thresholds, S1 (S3 where run; off shown, not judged)")
+    for s in sets:
         c, r0 = arts[s, f"c{NSTAR}"], arts[s, "r0"]
         judged = s != "off"
         bad = next((x for x in (c, r0) if isinstance(x, str)), None)
@@ -409,7 +434,7 @@ def judge_c92(rep: Report, runs: dict) -> None:
                 "the highest-priced weighted hours.\n")
         rep.say("| run | W1 | W1 / ref mean | mean | mean_lo | mean_hi | top 1 % | top 5 % |\n|" + "---|" * 8)
         done = []
-        for s in SETS:
+        for s in sets:
             for m in ("r0", f"c{NSTAR}"):
                 a = arts[s, m]
                 rep.say(f"| {s} {m} | {a} |" + " |" * 6 if isinstance(a, str) else pdc_row(f"{s} {m}", a, gate5_run(ref)))
@@ -429,7 +454,8 @@ def judge(root: Path) -> tuple[str, int]:
     rep = Report()
     found = find(root)
     with tempfile.TemporaryDirectory() as tmp:
-        runs = {j["name"]: load(j["name"], found, Path(tmp)) for j in res_run.c912_jobs()}
+        optional = [j for j in res_run.s3_jobs() if j["name"] in found]
+        runs = {j["name"]: load(j["name"], found, Path(tmp)) for j in [*res_run.c912_jobs(), *optional]}
         rep.say("# G9-9 judge: C9-1 and C9-2 (gate-9.md section 6)")
         rep.say(f"\nRun ids used: {sorted({a.run_id for a in runs.values() if not isinstance(a, str)})}; "
                 f"jobs usable {sum(not isinstance(a, str) for a in runs.values())} of {len(runs)}.")

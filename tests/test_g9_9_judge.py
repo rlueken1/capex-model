@@ -162,11 +162,15 @@ def test_health_line():
 
 
 def test_c912_is_the_c91_and_c92_part_of_all():
+    """gate-9.md section 6 with amendment 2 (a) (DECISIONS 157: spin only, no S3 run in any criterion). C9-1: the two window
+    cases, off and S1. C9-2: `rts_gmlc` full chronology (r0) and C(n* = 12), off (item 5, on vs off) and S1. S1 + proxy joins
+    C9-1 when `reserves.online_proxy` is built (G9-12/G9-13). Names written out, so the code's own set list is judged too."""
     jobs = res_run.c912_jobs()
-    assert len(jobs) == 12 and all(x in res_run.all_jobs() for x in jobs) and not any(x["fy"] for x in jobs)
-    names = {x["name"] for x in jobs}
-    assert names == {j.job_name(c, s) for c in j.WINDOW_CASES for s in j.SETS} | {
-        j.job_name("rts_gmlc", s, m) for s in j.SETS for m in ("r0", "c12")}
+    want = {"rts_gmlc_px_res-off-na", "rts_gmlc_px_res-S1-O2", "rts_gmlc_px_cp_res-off-na", "rts_gmlc_px_cp_res-S1-O2",
+            "rts_gmlc_res-off-na-r0", "rts_gmlc_res-S1-O2-r0", "rts_gmlc_res-off-na-c12", "rts_gmlc_res-S1-O2-c12"}
+    assert len(jobs) == 8 and {x["name"] for x in jobs} == want
+    assert all(x in res_run.all_jobs() for x in jobs) and not any(x["fy"] for x in jobs)
+    assert {x["set"] for x in res_run.all_jobs()} == {"off", "S1"}                      # no judged S3 run anywhere
 
 
 def test_stored_gate4_values_are_the_evidence_values():

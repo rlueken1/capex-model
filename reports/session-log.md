@@ -863,3 +863,7 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   `pool.identical` (exact, F-0.10 cases only; 155 → 105 / 146 → 104 resources with the availability profile in the key), graded `reserves.tiebreak_eps` 0.01 (judged cost Z^net, priced hour λ > 0.025),
   `reserves.ramp_form: bound`, spin-only criteria. Toys T9k–T9n and 300 random LPs checked with scratch highspy LPs. Docs only; fast tier not run (no code or test change).
   Owner (gate review, not blocking): five rulings in DECISIONS 160 (version gate of pooling, ε default on, Q21 over priced hours, C9-5 baseline, S1 + proxy).
+- 2026-12-26 18:09–19:10 UTC (scheduled) G9-8b on `gate-9`: builder subagent (Opus) built F-0.10 amendment 2 (`src/capex/pool.py`, `audit/pools.py`, tie-break cost and ramp bounds in `reserves/`, judge and runner on Z^net / 0.025);
+  verifier subagent (Opus) wrote toys T9k–T9n and `tests/test_g9_8b_amendment2.py` (303 tests, own reference LP) and re-stated three older tests that pinned the old layout (both ramp forms; c912 = 8 jobs). DECISIONS 161; spec readings §7.3.16 G.
+  Fast tier 2790 passed / 0 failed / 29 xfailed. Pooling on = off below 1e-13 on eight RTS cases. Local timing `rts_gmlc_res`: pooling + bounds 1.9 × off; all three defaults 3.4 × — the tie-break cost slows the solve (F9-8b-1).
+  Actions smoke (14 timing jobs) started by push; not read yet. Owner (not blocking): default of `reserves.tiebreak_eps`. Container restarted once mid-item; no work lost.

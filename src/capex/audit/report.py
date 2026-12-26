@@ -18,6 +18,7 @@ from .duality import DualityReport, duality_report
 from .link import TOL_DUAL_REL, LinkReport, link_report
 from .loopsetter import alpha_residual, dcpf_price_setter
 from .network import NetworkReport, network_report
+from .pools import pool_checks
 from .pricesetter import PriceSetter, price_setter
 from .prm import NOTE, TOL_ZERO_PROFIT, PrmReport, prm_report
 from .solved import Solved
@@ -230,6 +231,11 @@ def health_checks(sv: Solved, audit: Audit) -> pd.DataFrame:
     return _skip_without_basis(sv, pd.DataFrame(checks))
 
 
+def run_checks(sv: Solved, objective: pd.DataFrame) -> list[dict]:
+    """Checks of the whole run, once over every model year (formulation 7.3.16): the tie-break cost and the pools."""
+    return [*reserve_audit.tiebreak_checks(sv, objective), *pool_checks(sv)]
+
+
 @dataclass(frozen=True)
 class HealthReport:
     checks: pd.DataFrame
@@ -254,4 +260,6 @@ def health_report(sv: Solved) -> HealthReport:
         from ..multiyear import audit as multiyear_audit     # imports this module
         return multiyear_audit.health_report(sv)
     audit = run_audit(sv)
-    return HealthReport(checks=health_checks(sv, audit), audit=audit)
+    checks = health_checks(sv, audit)
+    whole = run_checks(sv, audit.objective)
+    return HealthReport(checks=pd.concat([checks, pd.DataFrame(whole)], ignore_index=True) if whole else checks, audit=audit)

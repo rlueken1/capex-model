@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import F06_FORMULATIONS, SCHEMA_VERSION, perf, reserves, ts
+from . import F010_FORMULATIONS, F06_FORMULATIONS, SCHEMA_VERSION, perf, pool, reserves, ts
 from .audit import assumptions, duals, network
 from .audit.fingerprint import Fingerprint, run_fingerprint
 from .audit.price_range import price_range
@@ -92,6 +92,7 @@ def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Sta
     c, sol = sv.case, sv.sol
     stages = stages or perf.Stages()
     comps = fp.components
+    pooled = {"pool": pool.counts(c)} if c.formulation_version in F010_FORMULATIONS else {}
     return {
         "run_id": uuid.uuid4().hex, "fingerprint": str(fp), "fingerprint_sha256": fp.sha256, "valid": fp.valid,
         "case_id": c.case_id, "formulation_version": c.formulation_version, "schema_version": SCHEMA_VERSION,
@@ -99,7 +100,7 @@ def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Sta
         "solver_version": sol.solver_version, "solver_options": sol.options, "python": comps["python"],
         "packages": comps["packages"], "seed": c.seed, "timestamp": datetime.now(timezone.utc).isoformat(),
         "solve_time_s": sol.solve_time_s, "rows": sv.lp.n_rows, "cols": sv.lp.n_cols, "nnz": int(sv.lp.a.nnz),
-        **_ignored_tables(c),
+        **_ignored_tables(c), **pooled,
         "status": sol.status, "excluded_links": list(c.excluded_links), "crossover_ran": sol.crossover_ran,
         "machine": perf.machine(sol.options.get("threads")), "stage_s": _stage_s(sols or [sol], stages),
         "iterations": {"simplex": sol.simplex_iterations, "ipm": sol.ipm_iterations, "crossover": sol.crossover_iterations},
@@ -137,6 +138,8 @@ def output_tables(sv: Solved, health: HealthReport) -> dict[str, pd.DataFrame]:
         tables["build_range"] = a.build_range.table
     if a.prm is not None:
         tables |= {"capacity_price": a.prm.price, "capacity_mix": a.prm.mix}
+    if sv.case.pool is not None:
+        tables["pool_members"] = pool.members_table(sv.case.pool)
     if sv.case.reserves is not None:
         tables |= reserve_outputs.output_tables(sv)
         if a.price_setter is not None:
@@ -164,6 +167,8 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.
             table.to_csv(out_dir / f"{name}.csv", index=False)
     fp = fingerprint or fingerprint_of(sv, health)
     run = run_json(sv, health, fp, stages, sols) | (extra or {})
+    if sv.case.reserves is not None and sv.case.reserves.tiebreak_eps and "objective" in tables:
+        run["z_net_usd_yr"] = run["z_total_usd_yr"] - reserve_outputs.tiebreak_total(tables["objective"])
     run["price_range"] = price_range(tables.get("price_setter"), tables.get("reserve_price_setter"))
     (out_dir / "run.json").write_text(json.dumps(run, indent=2, default=str))
     if sv.case.ts is not None:

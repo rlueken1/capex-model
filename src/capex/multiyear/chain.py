@@ -10,11 +10,13 @@ import pandas as pd
 
 from .. import ts
 from ..audit.solved import Solved
+from ..reserves.outputs import tiebreak_total
 from . import tables
 from .data import BUILD_BLOCKS
 from .foresight import Chain, WindowRun
 
-CASE_TABLES = ("annualization", "existing_by_year")      # the same in every window: case data, echoed
+CASE_TABLES = ("annualization", "existing_by_year", "pool_members")      # the same in every window: case data, echoed
+OPERATING = ("Z_var", "Z_use", "reserve_shortage", "reserve_tiebreak")      # components of a year's dispatch cost (7.0.11 item 4)
 OWN_TABLES = ("builds", "objective", "pv_cost_by_year", "health")
 CHAIN_COLUMNS = ["window", "first_year", "last_year", "years", "t_end", "eoh", "decided_vintages", "fixed_vintages",
                  "n_fixed_cols", "n_free_cols", "rows", "cols", "nnz", "z_window_usd", "z_chain_term_usd", "status"]
@@ -36,10 +38,17 @@ class Totals:
     z_eval: float | None       # None under my.regret = off
     z_pf: float | None
     terms: tuple[float, ...]   # chain term of every window; sums to z_chain
+    tiebreak: tuple[float, float, float] = (0.0, 0.0, 0.0)     # Z_tb inside z_chain, z_eval, z_pf (7.3.16 B.3)
 
     @property
     def regret(self) -> float | None:
+        """Of the LP objectives, for which the sign rule holds."""
         return None if self.z_pf is None else self.z_eval - self.z_pf
+
+    @property
+    def net(self) -> tuple[float, float | None, float | None]:
+        """(Z_chain, Z_eval, Z_PF) without the tie-break cost: the costs that are reported (7.3.16 B.3)."""
+        return tuple(None if z is None else z - tb for z, tb in zip((self.z_chain, self.z_eval, self.z_pf), self.tiebreak))
 
 
 def decision_window(chain: Chain, year: int) -> WindowRun:
@@ -48,11 +57,11 @@ def decision_window(chain: Chain, year: int) -> WindowRun:
 
 
 def _operating(run: WindowRun, year: int) -> float:
-    """omega_y (Z^var + Z^use) of one year of a window, from its single-year objective table."""
+    """omega_y (Z^var + Z^use + Z^res + Z^tb) of one year of a window, from its single-year objective table."""
     my = run.solved.case.my
     k = my.cfg.years.index(year)
     table = run.health.audit.objectives[k]
-    return float(my.omega[k] * table.loc[table["component"].isin(["Z_var", "Z_use", "reserve_shortage"]), "value_usd_yr"].sum())
+    return float(my.omega[k] * table.loc[table["component"].isin(OPERATING), "value_usd_yr"].sum())
 
 
 def _investment(chain: Chain, years: tuple[int, ...]) -> float:
@@ -66,11 +75,13 @@ def totals(chain: Chain) -> Totals:
     """Z^chain (item 4 i) by window, Z^eval and Z^PF; a single window is the perfect-foresight LP (item 11)."""
     if chain.single:
         z = chain.windows[0].solved.z_lp
-        return Totals(z, z, z, (z,))
+        return Totals(z, z, z, (z,), (tiebreak_total(chain.windows[0].health.audit.tables["objective"]),) * 3)
     terms = tuple(_investment(chain, w.decided) + sum(_operating(w, y) for y in w.decided) for w in chain.windows)
+    own = float(sum(o * tiebreak_total(t) for o, t in zip(chain.case.my.omega, _year_objectives(chain))))
     if chain.pf is None:
-        return Totals(float(sum(terms)), None, None, terms)
-    return Totals(float(sum(terms)), chain.evaluation[0].z_lp, chain.pf[0].z_lp, terms)
+        return Totals(float(sum(terms)), None, None, terms, (own, 0.0, 0.0))
+    other = (tiebreak_total(run[1].audit.tables["objective"]) for run in (chain.evaluation, chain.pf))
+    return Totals(float(sum(terms)), chain.evaluation[0].z_lp, chain.pf[0].z_lp, terms, (own, *other))
 
 
 def _decided_rows(table: pd.DataFrame, decided: tuple[int, ...]) -> pd.DataFrame:
@@ -184,8 +195,8 @@ def foresight_chain(chain: Chain, total: Totals) -> pd.DataFrame:
 
 
 def _by_year(pv_cost: pd.DataFrame, years: tuple[int, ...]) -> pd.DataFrame:
-    """(undiscounted, PV) cost by model year without the constant Z0."""
-    rows = pv_cost[~pv_cost["component"].isin(["total", "z0"])]
+    """(undiscounted, PV) cost by model year without the constant Z0 and the tie-break cost."""
+    rows = pv_cost[~pv_cost["component"].isin(["total", "z0", "res_tb"])]
     sums = rows.groupby(rows["year"].astype(int))[["undiscounted_usd", "pv_usd"]].sum()
     return sums.reindex(list(years))
 
@@ -209,10 +220,11 @@ def regret(chain: Chain, total: Totals, chain_cost: pd.DataFrame) -> pd.DataFram
     table["regret_undisc_usd"] = table["z_eval_undisc_usd"] - table["z_pf_undisc_usd"]
     table["regret_pv_usd"] = table["z_eval_pv_usd"] - table["z_pf_pv_usd"]
     last = {c: table[c].sum(min_count=1) for c in table.columns if c != "year"}
-    last |= {"year": "total", "z_chain_pv_usd": total.z_chain}
-    if total.z_pf is not None:
-        last |= {"z_pf_pv_usd": total.z_pf, "z_eval_pv_usd": total.z_eval, "regret_pv_usd": total.regret,
-                 "regret_rel": total.regret / total.z_pf if total.z_pf else 0.0}
+    z_chain, z_eval, z_pf = total.net
+    last |= {"year": "total", "z_chain_pv_usd": z_chain}
+    if z_pf is not None:
+        last |= {"z_pf_pv_usd": z_pf, "z_eval_pv_usd": z_eval, "regret_pv_usd": z_eval - z_pf,
+                 "regret_rel": (z_eval - z_pf) / z_pf if z_pf else 0.0}
     out = pd.concat([table.assign(regret_rel=np.nan), pd.DataFrame([last])], ignore_index=True)[REGRET_COLUMNS]
     if chain.case.my.cfg.eoh == "perpetuity":
         out.loc[out["year"].isin([years[-1], "total"]), "regret_undisc_usd"] = np.nan

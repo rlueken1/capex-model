@@ -2372,6 +2372,24 @@ G9-8e (audit and writing): fewer resources, and no member-level tables to write.
 | **F9-8a-9** | with a pool in a tied hour the technology split of the price-setter share differs from an unpooled run | accepted; prices equal; not part of the identity test |
 | **F9-8a-10** | a basis cannot be reused between LPs with different partitions (reserves off against on) | refinement argument (A.8) for G9-8d |
 
+**G. Build readings (G9-8b, 2026-12-26, DECISIONS 161; wording only — the LP of A–C is unchanged).** Points the builder and the verifier met; each is the rule from now on.
+| Id | Clause | Reading |
+|---|---|---|
+| **B9-8b-1** | B.5 | the lowest grade equals $tol_\pi$ (0.01), so an hour at $\lambda=0.01$ sits on the `ZERO`/`TIEBREAK` edge; either class is accepted there and neither is a priced hour ($\theta_\lambda=0.025$) |
+| **B9-8b-2** | B.5 | with nested products the `TIEBREAK` setter cost is $\varepsilon$ plus the general rule's other-product terms (the other $\lambda$ subtracted); with one product it is $\varepsilon$ |
+| **B9-8b-3** | C | `duals_raw` writes $\min(0,\text{reduced cost})$ under `res_ramp`, as for every bound family; $\rho^{rr}$ is its negative. A positive reduced cost belongs to the lower bound |
+| **B9-8b-4** | B.3 | quoted regret (`regret.csv`, `run.json` `regret_usd`) is on $Z^{net}$; the sign and chain checks `my.regret_sign`, `my.chain` use $Z$, the objective the LPs minimise |
+| **B9-8b-5** | B.8 | `reserves.tiebreak` judges component costs at $10^{-12}$ and the total at $10^{-9}$ (relative); the row shows $10^{-9}$, the detail both. The detail text is free except that it states $Z^{tb}$ and $B^{tb}$ |
+| **B9-8b-6** | B.8, M45 | leg (ii) fails when the grade function is mutated; a mutation of the LP costs alone is caught by leg (i) and `decomposition` |
+| **B9-8b-7** | A.7, A.8 | with a finer partition passed in (A.8), check (i) asks that every part lies inside one identity class, not that the parts equal the classes |
+| **B9-8b-8** | A.2 | a resource without an availability series and one with an explicit all-1 series are different (no pool); likewise a blank cell and an explicit 0 in a key column: equality is on the parsed cell, blank ≠ 0 |
+| **B9-8b-9** | A.6 | `annualization.csv` carries pool ids; the assumptions book keeps one row per member. With reserves off the provider count in `run.json` `pool` is 0 |
+| **B9-8b-10** | B.7 | `voll_order` reads "priced award" on the net price $\lambda-\varepsilon$ |
+| **B9-8b-11** | A.7, B.8 | `pool.identity` and `reserves.tiebreak` are written once per solved LP, after the other rows (not per model year) |
+| **B9-8b-12** | A.1 | no case key forces pooling below F-0.10. Tools may call the transform directly (`scripts/g9/pool_identity.py`), which is how "pooling on = off" is shown on earlier-version cases; their runs and goldens stay unpooled |
+| **B9-8b-13** | B.2 | the loader limits apply to the default too: a reserves-on case with `tol_pi_abs` < 0.01 or a first-step penalty < 15 \$/MWh that does not set `reserves.tiebreak_eps` stops with the `DataError` naming that key (intended: the case must choose its $\varepsilon_0$) |
+| **B9-8b-14** | B.6 | **measured: the tie-break cost does not speed up the full-year fixed-fleet solve; it slows it** (`rts_gmlc_res`, local: solve 29.5 s as built, 164 s with $\varepsilon$ alone; 16.4 s with pooling + bounds, 45.2 s with all three). The default stays 0.01 as the owner asked (DECISIONS 157) until the Actions timing is read; **owner question** (DECISIONS 161) |
+
 ### 7.4 Zonal transmission + expansion (Gate 10) — switches `tx.losses`, `tx.hurdle`, `tx.expansion`, `tx.interfaces`
 Split $f = f^+ - f^-$, $f^\pm \ge 0$. Losses: receiving end gets $(1-\lambda_l)f^\pm$. Hurdle cost $w_p h_l (f^++f^-)$.
 Expansion $y_l\ge0$, cost $\text{ANN}(I_l)+FOM_l$: `flow_ub`: $f^+ \le F^+_l + y_l$, $f^- \le F^-_l + y_l$ (rows when expandable).

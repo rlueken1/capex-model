@@ -135,8 +135,11 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   (gate-9.md §6 amendment); toys for pooling identity and ε.
   Done 2026-12-26 scheduled run (DECISIONS 160): formulation §7.3.16 — `pool.identical` (F-0.10 cases; 155 → 105 and 146 → 104 resources), `reserves.tiebreak_eps` 0.01 graded
   (judged cost Z^net; priced hour λ > 0.025), `reserves.ramp_form: bound`; gate-9.md §6 amendment 2 (spin only); toys T9k–T9n checked by scratch LP. Five rulings for the gate review.
-- [~] G9-8b Builder [Sonnet] + verifier subagent [Sonnet] (tests from the spec): implement G9-8a; Z identical with pooling on vs off on the Gate 8 (claimed 2026-12-26T18:04Z)
+- [x] G9-8b Builder [Sonnet] + verifier subagent [Sonnet] (tests from the spec): implement G9-8a; Z identical with pooling on vs off on the Gate 8
   golden set; re-time `rts_gmlc_res` and `_lcstor_1z_res` on Actions (smoke) against DECISIONS 153.
+  Done 2026-12-26 scheduled run (DECISIONS 161): `src/capex/pool.py`, tie-break cost, ramp bounds; verifier `tests/test_g9_8b_amendment2.py` (303 tests); fast tier 2790 passed / 0 failed.
+  Pooling on = off: Z equal below 1e-13 on eight RTS cases (155 → 105 resources). Local timing `rts_gmlc_res` full year: pooling + bounds 1.9 × off (inside budget);
+  **with the tie-break cost 3.4 × (ε alone slows the solve 29.5 → 164 s), finding F9-8b-1.** Actions timing run (part `smoke`, 14 jobs) started by this push: **read it under G9-8c/G9-10**.
 - [ ] G9-8c Builder [Sonnet] + verifier subagent [Sonnet] (owner, DECISIONS 158; runner only, no `src/capex/` feature): `scripts/g9/res_run.py` solves a
   fixed-fleet full-year run block by block in parallel when no linked storage has capacity (else monolithic); Z and outputs equal to the monolithic
   run on `rts_gmlc_x_lcstor_1z` FY within 1e-9; timing recorded.
@@ -169,6 +172,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-26 (scheduled) G9-8b done (DECISIONS 161): amendment 2 built and tested; pooling pays (solve −40 %), the tie-break cost slows the full-year solve about 3 × (F9-8b-1).** Next gate item: G9-8c (block-by-block full-year runner). Open: read the `gate9-reserves` smoke run started by the G9-8b push (job logs print a TIMING block); owner question (not blocking, dashboard d161): keep `reserves.tiebreak_eps` 0.01 by default or default 0 — recommendation default 0 if Actions confirms.
 
 **2026-12-26 (scheduled) G9-8a done (DECISIONS 160): F-0.10 amendment 2 specified (pooling, graded tie-break cost, ramp bounds, spin-only criteria).** Next gate item: G9-8b (build + verifier tests; the committed T9a–T9i case files need `reserves.tiebreak_eps: 0`; `res_judge.py` must use Z^net and the 0.025 priced-hour threshold; time each switch alone on Actions). For the gate review (not blocking): pooling gated to F-0.10 cases, ε on by default, Q21 over priced hours, C9-5 ratio against the pooled off run, proxy run = S1 + proxy.
 

@@ -29,7 +29,7 @@ class Accreditation:
 def accreditation(sv: Solved) -> Accreditation:
     case, year = sv.case, sv.case.prm.year
     ids = [*case.gen.ids, *case.storage.ids]
-    classes = case.tables["resources"].set_index("resource_id").loc[ids, "elcc_class"].to_numpy()
+    classes = case.lp_tables["resources"].set_index("resource_id").loc[ids, "elcc_class"].to_numpy()
     elcc = case.tables["elcc"].set_index(["class", "year"])["elcc_frac"]
     need = case.tables["ra_requirement"].set_index("year").loc[year]
     pool = need.get("pool_ucap_frac", 1.0)

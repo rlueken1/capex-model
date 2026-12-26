@@ -20,6 +20,7 @@ switches:
   my.tail_years: 1
   my.discount_rate: 0.0
   reserves.enabled: 'on'
+  reserves.tiebreak_eps: 0
 tables:
   periods:
     file: periods.csv

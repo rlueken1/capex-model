@@ -231,11 +231,11 @@ def _reserve_interval(res: ReserveSetter, at_cap_on: np.ndarray, at_cap: np.ndar
     d, n = res.d, res.n_gen
     up, down = np.zeros(at_cap.shape), np.full(at_cap.shape, np.inf)
     for r, k in zip(*np.nonzero(d.eligible[:n])):
-        z = d.zone[r]
+        z, eps = d.zone[r], d.eps[r, k]                       # net of the award's tie-break cost (7.3.16 B.5)
         free = ~res.tight[r][d.tau >= d.tau[k]].any(axis=0)
-        up[r] = np.maximum(up[r], np.where(free, lam_lo[k, z], 0.0))
-        held = res.awarded[r, k] & res.priced[k, z]
-        down[r] = np.minimum(down[r], np.where(held, lam_hi[k, z], np.inf))
+        up[r] = np.maximum(up[r], np.where(free, lam_lo[k, z] - eps, 0.0))
+        held = res.awarded[r, k] & res.priced[r, k]
+        down[r] = np.minimum(down[r], np.where(held, lam_hi[k, z] - eps, np.inf))
     lo = np.where(inisl_g & at_cap_on[None], mc + up[None], -np.inf).max(axis=1, initial=-np.inf)
     return lo, np.minimum(hi, np.where(inisl_g & at_cap[None], mc + down[None], np.inf).min(axis=1, initial=np.inf))
 

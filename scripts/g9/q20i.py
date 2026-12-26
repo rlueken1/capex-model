@@ -11,7 +11,7 @@ import pandas as pd
 DISTANCE_MAX, WIDTH_MAX = 0.15, 0.30
 CONVEX_REL = 1e-9                     # solver noise in a difference of objectives, relative to Z^op(0)
 OP_COMPONENTS = ("Z_var", "Z_use", "reserve_shortage")
-OTHER_COMPONENTS = ("Z0", "Z_inv")
+OTHER_COMPONENTS = ("Z0", "Z_inv", "reserve_tiebreak")          # the tie-break cost is not a system cost (formulation 7.3.16 B.3)
 
 
 def q20i(z_minus: float, z_zero: float, z_plus: float, cfix_usd_mw_yr: float, delta_mw: float = 1.0,

@@ -5,11 +5,11 @@
         --delta-mw (Q20i, benchmarks 6.1; needs --fixed-fleet): change the pk tech capacity of the fixed fleet by D MW, split
         in proportion to the new MW of the run behind --fixed-fleet; pk and C^fix are the Q17r terms of the X0 run --pk-from.
         summary.json `q20i` records them.
-        CASE is a `*_res` case (or a toy). SET: S1 | S3 | off (the reserves-off twin, CASE without `_res`) | case (switches as
-        written). CURVE: O2 | O8 | na (as written). A staged copy gets the overrides, `python -m capex run` solves it in a child
+        CASE is a `*_res` case (or a toy). SET: S1 | S3 | off (the reserves-off twin: the same `_res` case with
+        `reserves.enabled: off`, so both are pooled, gate-9.md amendment 2 (e)) | case (switches as written). CURVE: O2 | O8 | na (as written). A staged copy gets the overrides, `python -m capex run` solves it in a child
         process. Writes DIR/summary.json (always, also on a crash or time-out), DIR/run.log and DIR/run/ (kept tables, gzipped).
-        Prints one line; exit 0 only when the run finished with no failing health check.
-  matrix PART      the workflow job list (PART = smoke | all | c912) as one JSON line.
+        Prints one line and the timing block (sessions read job logs only); exit 0 only when the run finished with no failing health check.
+  matrix PART      the workflow job list (PART = smoke | all | c912 | s3) as one JSON line.
   table DIR [--part PART]   one table over every summary.json under DIR; with --part, jobs without a summary are listed.
 """
 from __future__ import annotations
@@ -34,6 +34,7 @@ REPO = SCRIPTS.parent
 sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "g8"), str(SCRIPTS / "g9")]
 import gate5_fullyear  # noqa: E402
 import gate5b_run  # noqa: E402
+import pool_tables  # noqa: E402
 import q20i  # noqa: E402
 import setter_shares  # noqa: E402
 
@@ -50,8 +51,8 @@ MODES: dict[str, dict] = {
 DROPPED = ("duals_raw", "reduced_costs", "binding", "binding_bounds")
 MAX_GZ_MB = 100
 STAGE_MARK = "RES_RUN stage"
-PRICE_TOL = 1e-6                                                    # $/MW per h: above this an hour is "priced"
-RUN_KEYS = ("status", "valid", "z_total_usd_yr", "solve_time_s", "stage_s", "stage_rss_mb", "rows", "cols", "nnz",
+TOL_PI, TIEBREAK_DEFAULT, TIEBREAK_TOP = 0.01, 0.01, 1.5            # $/MW per h: price tolerance, eps_0, eps_bar / eps_0
+RUN_KEYS = ("status", "valid", "z_total_usd_yr", "z_net_usd_yr", "pool", "solve_time_s", "stage_s", "stage_rss_mb", "rows", "cols", "nnz",
             "iterations", "price_range", "git_commit", "fingerprint", "solver_options")
 
 # ------------------------------------------------------------------------------------------------------------- matrix
@@ -64,8 +65,13 @@ RUN_KEYS = ("status", "valid", "z_total_usd_yr", "solve_time_s", "stage_s", "sta
 #     k in {6, 8}, hours in {150, 200} at N = 16 and 20.
 #   * Q20i +-1 MW re-solves on FY(16) and the same test on battery power and energy (G9-9 / G9-11 code).
 X = "rts_gmlc_x"
-EXPANSION = {X: ("off", "S1", "S3"), f"{X}_lcstor": ("off", "S1", "S1o8"), f"{X}_lcstor_1z": ("off", "S1", "S3", "S1o8")}
-SMOKE_MINUTES, LONG_MINUTES, X0_MINUTES = 120, 240, 350
+EXPANSION = {X: ("off", "S1"), f"{X}_lcstor": ("off", "S1", "S1o8"), f"{X}_lcstor_1z": ("off", "S1", "S1o8")}
+SMOKE_MINUTES, LONG_MINUTES, X0_MINUTES = 80, 240, 350
+SMOKE_LIMIT_S = 4200                                                # the as-built one-zone run may not finish (DECISIONS 153)
+# F-0.10 amendment 2 (formulation 7.3.16): each measure alone, against S1 as built; no override = all three (the defaults)
+AS_BUILT = {"pool.identical": "off", "reserves.tiebreak_eps": "0", "reserves.ramp_form": "row"}
+MEASURES = {"built": (), "pool": ("pool.identical",), "eps": ("reserves.tiebreak_eps",), "bound": ("reserves.ramp_form",),
+            "poolbound": ("pool.identical", "reserves.ramp_form")}       # exact measures only (eps 0): the eps default question
 
 
 def job(case: str, pset: str, mode: str = "case", *, curve: str = "O2", tag: str = "", fy: bool = False,
@@ -78,9 +84,17 @@ def job(case: str, pset: str, mode: str = "case", *, curve: str = "O2", tag: str
 
 
 def smoke_jobs() -> list[dict]:
-    """G9-8 smoke: the 1-zone expansion case at X(16, 4) and the fixed fleet over the full year, each with its off twin."""
-    return [job(case, pset, mode, minutes=SMOKE_MINUTES, limit_s=6600)
-            for case, mode in ((f"{X}_lcstor_1z", "rep16"), ("rts_gmlc", "case")) for pset in ("off", "S1")]
+    """G9-8b smoke, timing of amendment 2: the fixed fleet over the full year and the 1-zone expansion case (its own full
+    year, the run that did not finish as built). Per case: reserves off, S1 as built, each measure alone, pooling + bounds without the tie-break cost, all three."""
+    out = []
+    for case in ("rts_gmlc", f"{X}_lcstor_1z"):
+        limits = dict(minutes=SMOKE_MINUTES, limit_s=SMOKE_LIMIT_S)
+        out.append(job(case, "off", **limits))
+        for tag, measures in MEASURES.items():
+            args = " ".join(f"--switch {k}={v}" for k, v in AS_BUILT.items() if k not in measures)
+            out.append(job(case, "S1", tag=tag, args=args, **limits))
+        out.append(job(case, "S1", tag="all", **limits))
+    return out
 
 
 def expansion_jobs() -> list[dict]:
@@ -101,16 +115,24 @@ def c912_jobs() -> list[dict]:
     return [j for j in all_jobs() if j["case"] in ("rts_gmlc_px_res", "rts_gmlc_px_cp_res", "rts_gmlc_res")]
 
 
+def fixed_fleet_jobs(psets: tuple[str, ...]) -> list[dict]:
+    """The C9-1 (px cases) and C9-2 (rts_gmlc: R0 and C12) runs of the given reserve sets."""
+    return [job(case, pset) for case in ("rts_gmlc_px", "rts_gmlc_px_cp") for pset in psets] + [
+        job("rts_gmlc", pset, mode, tag=tag) for pset in psets for mode, tag in (("full", "r0"), ("rep12", "c12"))]
+
+
+def s3_jobs() -> list[dict]:
+    """The three-product set: a tested option, in no judged part (gate-9.md amendment 2 (a))."""
+    return fixed_fleet_jobs(("S3",))
+
+
 def all_jobs() -> list[dict]:
-    fixed = [job(case, pset) for case in ("rts_gmlc_px", "rts_gmlc_px_cp") for pset in ("off", "S1", "S3")]      # C9-1
-    year = [job("rts_gmlc", pset, mode, tag=tag) for pset in ("off", "S1", "S3")                                 # C9-2
-            for mode, tag in (("full", "r0"), ("rep12", "c12"))]
     multi = [job(case, pset) for case in (f"{X}_my", f"{X}_my_prm") for pset in ("off", "S1")]                   # C9-4
     multi.append(job(f"{X}_my_prm", "S1", "myopic", tag="myopic"))
-    return fixed + year + expansion_jobs() + multi
+    return fixed_fleet_jobs(("off", "S1")) + expansion_jobs() + multi
 
 
-PARTS = {"smoke": smoke_jobs, "all": all_jobs, "c912": c912_jobs}
+PARTS = {"smoke": smoke_jobs, "all": all_jobs, "c912": c912_jobs, "s3": s3_jobs}
 
 
 # ------------------------------------------------------------------------------------------------------------ staging
@@ -135,11 +157,11 @@ def repin_table(case_dir: Path, name: str, edit) -> None:
 
 
 def read_table(run_out: Path, name: str) -> pd.DataFrame:
-    """A table of an earlier `run` --out folder (kept tables are gzipped)."""
+    """A table of an earlier `run` --out folder (kept tables are gzipped), one row per member of a pool."""
     found = sorted((run_out / "run").glob(f"{name}.csv*"))
     if not found:
         raise FileNotFoundError(f"no {name} table under {run_out / 'run'}")
-    return pd.read_csv(found[0])
+    return pool_tables.by_member(name, pd.read_csv(found[0]), pool_tables.read_members(run_out / "run"))
 
 
 def pk_terms(x0_out: Path, case_dir: Path) -> dict:
@@ -168,13 +190,22 @@ def apply_delta(case_dir: Path, args: argparse.Namespace) -> dict:
     return {"delta_mw": args.delta_mw, "pk": terms["pk"], "cfix_usd_mw_yr": terms["cfix_pk"], "deltas_mw": deltas}
 
 
+def switch_reserves_off(case_dir: Path) -> None:
+    """The staged case with `reserves.enabled: off` and without the sub-keys, which are valid only with reserves on."""
+    path = case_dir / "case.yaml"
+    cfg = yaml.safe_load(path.read_text())
+    if "reserves.enabled" in (cfg.get("switches") or {}):
+        kept = {k: v for k, v in cfg["switches"].items() if not k.startswith("reserves.")}
+        cfg["switches"] = kept | {"reserves.enabled": "off"}
+        path.write_text(yaml.safe_dump(cfg, sort_keys=False))
+
+
 def stage(args: argparse.Namespace, dest: Path) -> Path:
-    case = args.case.removesuffix("_res") if args.set == "off" else args.case
-    fixed = None
-    if args.fixed_fleet:
-        fixed = pd.read_csv(next((args.fixed_fleet / "run").glob("capacity.csv*")))
+    fixed = read_table(args.fixed_fleet, "capacity") if args.fixed_fleet else None
     switches = switches_for(args.set, args.curve, args.mode) | gate5b_run.parse_pairs(args.switch)
-    case_dir = gate5b_run.stage_case(case, "case", switches, gate5b_run.parse_pairs(args.option), dest, fixed)
+    case_dir = gate5b_run.stage_case(args.case, "case", switches, gate5b_run.parse_pairs(args.option), dest, fixed)
+    if args.set == "off":
+        switch_reserves_off(case_dir)
     cfg = yaml.safe_load((case_dir / "case.yaml").read_text())
     if fixed is not None and args.set != "off" and "reserve_eligibility" in cfg["tables"]:  # unbuilt candidates are gone
         kept = set(pd.read_csv(case_dir / cfg["tables"]["resources"]["file"])["resource_id"])
@@ -284,8 +315,15 @@ def price_summary(run_dir: Path) -> dict:
     return out
 
 
-def reserve_summary(run_dir: Path) -> dict:
-    """Priced hours, mean price per product and area, payment and value (formulation 7.3.7), shortage by ORDC step."""
+def priced_threshold(case_dir: Path) -> float:
+    """theta_lambda = tol_pi + 1.5 eps_0, $/MW per h: a reserve price above it is a priced hour (formulation 7.3.16 B.5)."""
+    cfg = yaml.safe_load((case_dir / "case.yaml").read_text())
+    tol = (cfg.get("tolerances") or {}).get("tol_pi_abs", TOL_PI)
+    return tol + TIEBREAK_TOP * float((cfg.get("switches") or {}).get("reserves.tiebreak_eps", TIEBREAK_DEFAULT))
+
+
+def reserve_summary(run_dir: Path, theta: float) -> dict:
+    """Priced hours (lambda > `theta`) and Q21 value over them, mean price per product and area, payment and value (formulation 7.3.7), shortage by ORDC step."""
     prices = table(run_dir, "reserve_prices")
     if prices is None:
         return {}
@@ -294,17 +332,24 @@ def reserve_summary(run_dir: Path) -> dict:
         value_usd_yr=prices["price_usd_mwh"] * prices["curve_top_mw"] * prices["weight_hours"],
         price_weight=prices["price_usd_mwh"] * prices["weight_hours"])
     hour = [*years(prices), "period", "t"]
-    priced = prices[prices["price_usd_mwh"] > PRICE_TOL].drop_duplicates(hour)
+    priced = prices[prices["price_usd_mwh"] > theta].drop_duplicates(hour)
     group = [*years(prices), "product", "reserve_area"]
     sums = prices.groupby(group, sort=False)[["price_weight", "weight_hours", "payment_usd_yr", "value_usd_yr"]].sum()
     sums["mean_price_usd_mwh"] = sums.pop("price_weight") / sums.pop("weight_hours")
     totals = prices.groupby(years(prices) or (lambda _: "all"))[["payment_usd_yr", "value_usd_yr"]].sum()
     n_years = prices["year"].nunique() if years(prices) else 1
     short = table(run_dir, "reserve_shortage")
-    return {"priced_hours_per_year": float(priced["weight_hours"].sum()) / n_years,
+    return {"priced_threshold_usd_mwh": theta, "priced_hours_per_year": float(priced["weight_hours"].sum()) / n_years,
+            "q21_value_usd_yr": q21_value(prices, theta) / n_years,
             "reserve_by_product_area": records(sums.reset_index()),
             "reserve_totals": {str(k): v for k, v in totals.to_dict("index").items()},
             "shortage_by_step": [] if short is None else records(short)}
+
+
+def q21_value(prices: pd.DataFrame, theta: float) -> float:
+    """Q21 reserve metric V = sum of lambda R_bar w over priced hours (benchmarks 6.1), $/yr, from a `reserve_prices` table."""
+    rows = prices[prices["price_usd_mwh"] > theta]
+    return float((rows["price_usd_mwh"] * rows["curve_top_mw"] * rows["weight_hours"]).sum())
 
 
 def resource_summary(run_dir: Path, case_dir: Path) -> dict:
@@ -313,6 +358,8 @@ def resource_summary(run_dir: Path, case_dir: Path) -> dict:
     res = pd.read_csv(case_dir / cfg["tables"]["resources"]["file"])
     tech = res["tech"] if "tech" in res.columns else res["type"]
     techs = dict(zip(res["resource_id"].astype(str), tech.astype(str)))
+    pools = pool_tables.read_members(run_dir)
+    techs |= {} if pools is None else dict(zip(pools["pool_id"], pools["tech"]))
     out: dict = {}
     capacity, rents, dispatch, zonal = (table(run_dir, n) for n in ("capacity", "rents", "dispatch", "zone_hourly"))
     if capacity is not None:
@@ -338,8 +385,9 @@ def summarise(run_dir: Path, case_dir: Path) -> dict:
         return {}
     run = json.loads(run_file.read_text())
     out = {("run_status" if k == "status" else k): run.get(k) for k in RUN_KEYS}
+    out["z_net_usd_yr"] = run.get("z_net_usd_yr", run.get("z_total_usd_yr"))      # no tie-break cost: Z itself
     out["cpu_model"] = (run.get("machine") or {}).get("cpu_model")
-    return out | health_summary(run_dir) | price_summary(run_dir) | reserve_summary(run_dir) | resource_summary(run_dir, case_dir)
+    return out | health_summary(run_dir) | price_summary(run_dir) | reserve_summary(run_dir, priced_threshold(case_dir)) | resource_summary(run_dir, case_dir)
 
 
 def keep_tables(run_dir: Path) -> dict:
@@ -376,6 +424,17 @@ def one_line(s: dict) -> str:
             f"priced reserve h {cell(s.get('priced_hours_per_year'))}")
 
 
+def timing_block(s: dict) -> str:
+    """What the performance criterion reads, for the job log: size, stage seconds, memory, Z and Z_net."""
+    done = "" if s["status"] in ("ok", "health_fail") else f"  NOT FINISHED ({s['status']} after {cell(s.get('wall_s'))} s, stage {s.get('stage_reached')})"
+    stages, full = s.get("stage_s") or {}, lambda v: "" if v is None else f"{v:,.2f}"  # noqa: E731
+    fields = {**{k: cell(s.get(k)) for k in ("rows", "cols", "nnz")},
+              **{f"{k}_s": full(stages.get(k)) for k in ("build", "solve", "audit")}, "total_s": full(s.get("wall_s")),
+              "peak_rss_mb": cell(s.get("peak_rss_mb")), "z_usd_yr": full(s.get("z_total_usd_yr")),
+              "z_net_usd_yr": full(s.get("z_net_usd_yr")), "switches": " ".join(s["switches"]) or "(defaults)"}
+    return "\n".join([f"TIMING {s['case']} {s['set']}{done}", *(f"  {k:<13}{v}" for k, v in fields.items())])
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
@@ -406,10 +465,15 @@ def cmd_run(args: argparse.Namespace) -> int:
                     "message": f"{type(exc).__name__}: {exc}"}
     path.write_text(json.dumps(summary, indent=2, default=str))
     print(one_line(summary), summary.get("message", ""))
+    print(timing_block(summary))
     return 0 if summary["status"] == "ok" else 1
 
 
 # ------------------------------------------------------------------------------------------------------------ collect
+HEAD = ["job", "set", "curve", "mode", "status", "rows", "cols", "nnz", "build s", "solve s", "audit s", "total s", "solve / off",
+        "total / off", "peak RSS MB", "Z $/yr", "Z_net $/yr", "health", "priced reserve h", "payment $/yr"]
+
+
 def cell(value: object) -> str:
     if value is None:
         return ""
@@ -429,24 +493,25 @@ def collect_rows(root: Path, jobs: list[dict]) -> list[str]:
     rows = []
     for name, s in found:
         tag = name.partition(f"-{s['curve']}")[2]
-        twin = off.get((s["case"], tag, s["mode"]))
+        twin = off.get((s["case"], tag, s["mode"])) or off.get((s["case"], "", s["mode"]))
         ratios = [s[k] / twin[k] if twin and s.get(k) and twin.get(k) else None for k in ("solve_time_s", "wall_s")]
         counts = s.get("health_counts") or {}
-        values = [name, s["set"], s["curve"], s["mode"], s["status"], cell(s.get("solve_time_s")), cell(s.get("wall_s")),
-                  *(f"{r:.2f}" if r else "" for r in ratios), cell(s.get("rows")), cell(s.get("peak_rss_mb")),
+        stages = s.get("stage_s") or {}
+        values = [name, s["set"], s["curve"], s["mode"], s["status"], *(cell(s.get(k)) for k in ("rows", "cols", "nnz")),
+                  cell(stages.get("build")), cell(s.get("solve_time_s")), cell(stages.get("audit")), cell(s.get("wall_s")),
+                  *(f"{r:.2f}" if r else "" for r in ratios), cell(s.get("peak_rss_mb")), cell(s.get("z_total_usd_yr")),
+                  cell(s.get("z_net_usd_yr")),
                   " ".join(f"{k} {v}" for k, v in sorted(counts.items())), cell(s.get("priced_hours_per_year")),
                   cell(payment(s))]
         rows.append("| " + " | ".join(values) + " |")
     seen = {name for name, _ in found}
-    rows += [f"| {j['name']} | {j['set']} | {j['curve']} | {j['mode']} | no artifact |" + " |" * 9
+    rows += [f"| {j['name']} | {j['set']} | {j['curve']} | {j['mode']} | no artifact |" + " |" * (len(HEAD) - 5)
              for j in jobs if j["name"] not in seen]
     return rows
 
 
 def cmd_table(args: argparse.Namespace) -> int:
-    head = ["job", "set", "curve", "mode", "status", "solve s", "total s", "solve / off", "total / off", "rows",
-            "peak RSS MB", "health", "priced reserve h", "payment $/yr"]
-    print("| " + " | ".join(head) + " |\n|" + "---|" * len(head))
+    print("| " + " | ".join(HEAD) + " |\n|" + "---|" * len(HEAD))
     print("\n".join(collect_rows(args.dir, PARTS[args.part]() if args.part else [])))
     return 0
 

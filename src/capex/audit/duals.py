@@ -15,6 +15,9 @@ BOUND_FAMILIES = {"x_ub": ("x", "hi"), "xP_ub": ("xP", "hi"), "xE_ub": ("xE", "h
                   "flow_lb": ("flow", "lo"), "use_ub": ("use", "hi")}
 
 
+RAMP_FAMILY = ("res_ramp", "res_q")     # a ramp limit written as the bound of an award column keeps the row's label (7.3.16 C)
+
+
 @dataclass(frozen=True)
 class Economics:
     """Economic duals of formulation section 3 (all >= 0 in normal operation)."""
@@ -77,10 +80,18 @@ def _frame(block: Block, **columns: np.ndarray) -> pd.DataFrame:
     return block.frame().assign(**{k: block.members(v) for k, v in columns.items()})
 
 
+def _bound_families(sv: Solved) -> dict[str, tuple[str, str]]:
+    """The bound families of this LP: the ramp bounds of the awards only where the LP has some."""
+    label, col = RAMP_FAMILY
+    blk = sv.lp.cols.get(col)
+    bounded = blk is not None and np.isfinite(blk.members(blk.view(sv.col_hi))).any()
+    return BOUND_FAMILIES | ({label: (col, "hi")} if bounded else {})
+
+
 def raw_duals(sv: Solved) -> pd.DataFrame:
     """Canonical raw duals per row family and per bound family, with slack and weight (hook 2)."""
     frames = [_frame(b, dual=sv.row_dual(n), slack=sv.row_slack(n), weight=sv.weights(b)) for n, b in sv.lp.rows.items()]
-    for label, (col, side) in BOUND_FAMILIES.items():
+    for label, (col, side) in _bound_families(sv).items():
         blk, x, s = sv.lp.cols[col], sv.var(col), sv.col_dual(col)
         bound = blk.view(sv.col_hi if side == "hi" else sv.col_lo)
         dual = np.minimum(s, 0.0) if side == "hi" else np.maximum(s, 0.0)
@@ -114,43 +125,44 @@ def economic_table(sv: Solved, eco: Economics) -> pd.DataFrame:
                   bal_residual_mw=balance_residuals(sv), weight_hours=sv.weights(blk)).drop(columns="label")
 
 
-def _binding_rows(sv: Solved, tol: float) -> list[tuple[str, np.ndarray, np.ndarray]]:
-    """(family, binding mask, weights) over members whose bound is present."""
+def _binding_rows(sv: Solved, tol: float) -> list[tuple[str, str | None, np.ndarray, np.ndarray]]:
+    """(family, column block of a bound family or None, binding mask, weights) over members whose bound is present."""
     out = []
     for name, blk in sv.lp.rows.items():
         binding, weights = sv.row_slack(name) <= tol, sv.weights(blk)
         if isinstance(blk, RaggedBlock):              # absent members of a ragged family are not rows
             binding, weights = blk.members(binding), blk.members(weights)
-        out.append((name, binding, weights))
-    for label, (col, side) in BOUND_FAMILIES.items():
+        out.append((name, None, binding, weights))
+    for label, (col, side) in _bound_families(sv).items():
         blk = sv.lp.cols[col]
         lo, hi = blk.view(sv.col_lo), blk.view(sv.col_hi)
         bound = hi if side == "hi" else lo
         # a bound of zero (xmax=0, D=0, NTC=0) is trivially binding and carries no information
         present = np.isfinite(bound) & ((hi > 0) if side == "hi" else (lo < 0))
         slack = np.abs(bound - sv.var(col))
-        out.append((label, present & (slack <= tol), np.where(present, sv.weights(blk), 0.0)))
+        out.append((label, col, present & (slack <= tol), np.where(present, sv.weights(blk), 0.0)))
     return out
 
 
 def binding_report(sv: Solved) -> pd.DataFrame:
     """Per label family: count and w_p-weighted share of binding rows/bounds (hook 3)."""
     tol = sv.case.tolerances.binding_slack
-    rows = []
-    for name, binding, weights in _binding_rows(sv, tol):
-        total = weights.sum()
-        n_members = int(np.count_nonzero(weights)) if name in BOUND_FAMILIES else binding.size
-        rows.append({"family": name, "n_rows": n_members, "n_binding": int(binding.sum()),
-                     "weighted_share_binding": float((weights * binding).sum() / total) if total else 0.0})
-    return pd.DataFrame(rows)
+    families: dict[str, np.ndarray] = {}              # members, binding members, their weight, total weight
+    for name, col, binding, weights in _binding_rows(sv, tol):
+        n_members = binding.size if col is None else np.count_nonzero(weights)
+        part = np.array([n_members, binding.sum(), (weights * binding).sum(), weights.sum()], float)
+        families[name] = families.get(name, 0.0) + part          # `res_ramp` may hold rows and bounds
+    return pd.DataFrame([{"family": name, "n_rows": int(n), "n_binding": int(b),
+                          "weighted_share_binding": float(share / total) if total else 0.0}
+                         for name, (n, b, share, total) in families.items()])
 
 
 def binding_bounds(sv: Solved) -> pd.DataFrame:
-    """List of binding bounds (x_ub, xP_ub, xE_ub, flow_*, use_ub) with their members."""
+    """List of binding bounds (x_ub, xP_ub, xE_ub, flow_*, use_ub, res_ramp where a bound) with their members."""
     tol = sv.case.tolerances.binding_slack
     frames = []
-    for name, binding, _ in _binding_rows(sv, tol):
-        if name in BOUND_FAMILIES and binding.any():
-            blk = sv.lp.cols[BOUND_FAMILIES[name][0]]
+    for name, col, binding, _ in _binding_rows(sv, tol):
+        if col is not None and binding.any():
+            blk = sv.lp.cols[col]
             frames.append(blk.frame()[blk.members(binding)].assign(label=name))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["label"])

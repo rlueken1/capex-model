@@ -59,7 +59,7 @@ def _run_extra(chain: Chain, total: Totals | None) -> dict:
     if total is None:
         return extra | {"status": f"stopped: my.window_feasible, window {chain.stopped.window.index}", "z_total_usd_yr": None}
     return extra | {"z_total_usd_yr": total.z_chain + chain.case.my.z0, "z_chain_usd": total.z_chain, "z_pf_usd": total.z_pf,
-                    "z_eval_usd": total.z_eval, "regret_usd": total.regret}
+                    "z_eval_usd": total.z_eval, "regret_usd": None if total.z_pf is None else total.net[1] - total.net[2]}
 
 
 def _stages(chain: Chain, stages: perf.Stages) -> perf.Stages:

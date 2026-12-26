@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import pandas as pd
 
-from .. import model, run
+from .. import model, pool, run
 from ..audit import conditioning as cond
 from ..audit import duals, report
 from ..audit.build_range import build_ranges
@@ -127,7 +127,8 @@ def _year_tables(sv: Solved, views: list[Solved], audits: list[report.Audit], re
     builds = tables.builds(sv, rent)
     for k, (view, t) in enumerate(zip(views, per_year)):
         t["rents"], t["capacity"] = tables.year_columns(sv, view, k, t["rents"], t["capacity"], builds, cost)
-    skip = ("annualization", "health", "duals_raw", "reduced_costs", "binding_bounds", "objective", "capacity_price")
+    skip = ("annualization", "health", "duals_raw", "reduced_costs", "binding_bounds", "objective", "capacity_price",
+            "pool_members")
     out = {name: _stack([t[name] for t in per_year], years) for name in per_year[0]
            if name not in skip and not (views[0].case.ts is not None and name in run.ts.output_tables(views[0].case))}
     objectives = [a.objective for a in audits]
@@ -170,7 +171,7 @@ def health_report(sv: Solved) -> report.HealthReport:
     out = _year_tables(sv, views, audits, rent)
     worst = _per_year_unexplained(_worst([c for _, c in results], years), audits, years)
     fit = ts_audit.fit_by_year(sv.case)
-    whole = [*_whole_checks(sv, conditioning, fit), *_my_checks(sv, own, rent, out, ratio), *cert.checks,
+    whole = [*_whole_checks(sv, conditioning, fit), *_my_checks(sv, own, rent, out, ratio), *cert.checks, *report.run_checks(sv, out["objective"]),
              *(ranges.checks if ranges else [])]
     if sv.case.prm is not None:
         capacity = multi_prm(sv, views, audits, own, rent, out["builds"])
@@ -182,6 +183,8 @@ def health_report(sv: Solved) -> report.HealthReport:
         out |= run.ts.output_tables(sv.case)
     if fit is not None:
         out["ts_fit_by_year"] = fit.table
+    if sv.case.pool is not None:
+        out["pool_members"] = pool.members_table(sv.case.pool)
     if ranges:
         out["build_range"] = ranges.table
     out |= {"duals_raw": duals.raw_duals(sv), "reduced_costs": duals.reduced_costs(sv),
@@ -206,7 +209,7 @@ def evaluation_report(sv: Solved) -> report.HealthReport:
     out = {"objective": tables.objective(sv.case, objectives, cost), "pv_cost_by_year": tables.pv_cost(my, objectives, cost)}
     own = recompute(sv.case)
     whole = [*_whole_checks(sv, conditioning, ts_audit.fit_by_year(sv.case)), health.weights(sv, own),
-             health.decomposition(sv, out["pv_cost_by_year"], out["objective"])]
+             health.decomposition(sv, out["pv_cost_by_year"], out["objective"]), *report.run_checks(sv, out["objective"])]
     worst = _per_year_unexplained(_worst([c for _, c in results], years), audits, years)
     checks = report._skip_without_basis(sv, pd.concat([worst, pd.DataFrame(whole)], ignore_index=True))
     return report.HealthReport(checks=checks, audit=MultiAudit(conditioning, out | {"health": checks}, tuple(objectives)))

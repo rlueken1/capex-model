@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from .. import pool
 from ..data import HOURLY_BY_YEAR, MY_TABLES, PROV, PROVENANCE_TABLES, Case
 from ..reserves import outputs as reserve_outputs
 from ..prm import TABLES as PRM_TABLES
@@ -88,7 +89,8 @@ def hourly_summary(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def assumptions_book(case: Case, run_id: str, fingerprint: str) -> str:
-    """Markdown assumptions book for one run."""
+    """Markdown assumptions book for one run. Inputs are listed per resource as loaded, never per pool (7.3.16 A.6)."""
+    pooling, case = case.pool, case.unpooled
     sections = [("Provenance mix by parameter family", provenance_mix(case)), ("Dollar-year conversions to base "
                 f"{case.base_dollar_year}$", case.conversions), ("Annualization table (formulation 5.2)",
                 case.annualization), ("Counts", counts(case))]
@@ -101,6 +103,8 @@ def assumptions_book(case: Case, run_id: str, fingerprint: str) -> str:
         sections += [(f"Reserve margin table {name} (formulation 7.9.1)", case.tables[name]) for name in PRM_TABLES]
     if case.reserves is not None:
         sections += reserve_outputs.assumption_tables(case)
+    if pooling is not None:
+        sections.append(("Pools (formulation 7.3.16 A: identical resources solved as one)", pool.book_table(pooling)))
     parts = [f"# Assumptions book: {case.case_id}", "\n".join(run_header(case, run_id, fingerprint))]
     for title, table in sections:
         parts += [f"## {title}", table.to_string(index=False) if len(table) else "(none)"]

@@ -30,7 +30,7 @@ def objective_decomposition(sv: Solved) -> pd.DataFrame:
         + [("Z_use", z, "", v) for z, v in zip(case.zones, use)]
         + [("Z0", i, "", v) for i, v in zip(gen.ids, gen.fom0)] + [("Z0", i, "", v) for i, v in zip(st.ids, st.fom0)])
     if case.reserves is not None:
-        rows += [(c, i, "", v) for c, i, v in reserve_outputs.shortage_cost(sv)]
+        rows += [(c, i, "", v) for c, i, v in [*reserve_outputs.shortage_cost(sv), *reserve_outputs.tiebreak_cost(sv)]]
     table = pd.DataFrame(rows, columns=["component", "id", "fuel", "value_usd_yr"])
     return pd.concat([table, pd.DataFrame([{"component": "total", "id": "", "fuel": "",
                                             "value_usd_yr": table["value_usd_yr"].sum()}])], ignore_index=True)
@@ -60,8 +60,7 @@ def gen_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     energy_rev = (w * price * sv.var("g")).sum(axis=(1, 2))
     var_cost = (w * gen.mc * sv.var("g")).sum(axis=(1, 2))
     rent = (w * gen.avail * eco.rho).sum(axis=(1, 2))
-    paid, ramp = _reserve_terms(sv)
-    paid, ramp = paid[:len(gen.ids)], ramp[:len(gen.ids)]
+    paid, ramp, extra = (v[:len(gen.ids)] for v in _reserve_terms(sv))
     rent = rent + ramp
     status = _status(x, gen.xmax, _tol_q(sv, k))
     candidate = gen.status == "candidate"
@@ -71,26 +70,27 @@ def gen_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     table = pd.DataFrame({
         "resource_id": gen.ids, "kind": gen.kind, "energy_revenue": energy_rev, "variable_cost": var_cost,
         "rent_cap_usd_mw_yr": rent, "rent_pwr": np.nan, "rent_en": np.nan, "cfix": gen.cfix,
-        "fixed_cost": fixed, "profit": energy_rev + paid - var_cost - fixed,
+        "fixed_cost": fixed, "profit": energy_rev + paid - extra - var_cost - fixed,
         "build_status": np.where(candidate, status, "existing"),
         "excess_rent": np.where(candidate, excess, np.nan), "zero_profit_ok": ok,
-        "revenue_identity_residual": energy_rev + paid - var_cost - rent * k})
-    return _with_reserves(sv, table, paid, ramp)
+        "revenue_identity_residual": energy_rev + paid - extra - var_cost - rent * k})
+    return _with_reserves(sv, table, paid, ramp, extra)
 
 
-def _reserve_terms(sv: Solved) -> tuple[np.ndarray, np.ndarray]:
-    """(reserve revenue $/yr, ramp rent $/MW-yr) of every resource, generators then storage; zeros when off."""
+def _reserve_terms(sv: Solved) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(reserve revenue $/yr, ramp rent $/MW-yr, tie-break cost $/yr) of every resource, generators then storage; zeros when off."""
     n = len(sv.case.gen.ids) + len(sv.case.storage.ids)
     if sv.case.reserves is None:
-        return np.zeros(n), np.zeros(n)
+        return np.zeros(n), np.zeros(n), np.zeros(n)
     ramp = reserve_audit.ramp_rent(sv).sum(axis=(1, 2))          # -y summed is already sum w rho
-    return reserve_audit.revenue(sv), ramp
+    return reserve_audit.revenue(sv), ramp, reserve_audit.tiebreak_cost(sv)
 
 
-def _with_reserves(sv: Solved, table: pd.DataFrame, paid: np.ndarray, ramp: np.ndarray) -> pd.DataFrame:
+def _with_reserves(sv: Solved, table: pd.DataFrame, paid: np.ndarray, ramp: np.ndarray, extra: np.ndarray) -> pd.DataFrame:
     if sv.case.reserves is None:
         return table
-    return table.assign(reserve_rev=paid, rent_ramp_usd_mw_yr=ramp)
+    table = table.assign(reserve_rev=paid, rent_ramp_usd_mw_yr=ramp)
+    return table.assign(reserve_tiebreak_cost=extra) if sv.case.reserves.tiebreak_eps else table
 
 
 def energy_rent(w: np.ndarray, eco: Economics) -> np.ndarray:
@@ -106,8 +106,7 @@ def storage_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     price = eco.pi[st.zone]
     energy_rev = (w * price * (sv.var("dis") - sv.var("ch"))).sum(axis=(1, 2))
     var_cost = (w * st.vom[:, None, None] * sv.var("dis")).sum(axis=(1, 2))
-    paid, ramp = _reserve_terms(sv)
-    paid, ramp = paid[len(sv.case.gen.ids):], ramp[len(sv.case.gen.ids):]
+    paid, ramp, extra = (v[len(sv.case.gen.ids):] for v in _reserve_terms(sv))
     r_p = power_rent(sv, eco)
     r_e = energy_rent(w, eco)
     status = _status(xp, st.xp_max, _tol_q(sv, p_cap))
@@ -121,11 +120,11 @@ def storage_rents(sv: Solved, eco: Economics) -> pd.DataFrame:
     table = pd.DataFrame({
         "resource_id": st.ids, "kind": "ST", "energy_revenue": energy_rev, "variable_cost": var_cost,
         "rent_cap_usd_mw_yr": np.nan, "rent_pwr": r_p, "rent_en": r_e, "cfix": st.cp + delta * st.ce,
-        "fixed_cost": fixed, "profit": energy_rev + paid - var_cost - fixed,
+        "fixed_cost": fixed, "profit": energy_rev + paid - extra - var_cost - fixed,
         "build_status": np.where(candidate, status, "existing"),
         "excess_rent": np.where(candidate, excess, np.nan), "zero_profit_ok": ok,
-        "revenue_identity_residual": energy_rev + paid - var_cost - (r_p * p_cap + r_e * e_cap)})
-    return _with_reserves(sv, table, paid, ramp)
+        "revenue_identity_residual": energy_rev + paid - extra - var_cost - (r_p * p_cap + r_e * e_cap)})
+    return _with_reserves(sv, table, paid, ramp, extra)
 
 
 def power_rent(sv: Solved, eco: Economics) -> np.ndarray:

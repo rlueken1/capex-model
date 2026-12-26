@@ -97,7 +97,7 @@ def year_checks(sv: Solved) -> list[pd.DataFrame]:
     """`my.ts = per_year`: the hook-13 checks of every model year, each against its own year source data."""
     case = sv.case
     return _shortest_year_first([
-        pd.DataFrame(_with_factor_check(audit_ts.ts_checks(Solved(replace(yc, tables=year_source(case, y)), sv.lp, sv.sol)),
+        pd.DataFrame(_with_factor_check(audit_ts.ts_checks(Solved(replace(yc.unpooled, tables=year_source(case, y)), sv.lp, sv.sol)),
                                         case, k))
         for k, (y, yc) in enumerate(zip(case.my.cfg.years, case.my.cases))])
 
@@ -152,9 +152,9 @@ def _year_fit(case: Case, k: int) -> tuple[pd.DataFrame, pd.DataFrame]:
     src = read_source(tables, days_in_year(case.model_year), list(case.zones))
     src = replace(src, phi=src.phi * audit_ts.fuel_factors(case, src.hubs)[:, None])
     pre = copy_blocks(src, rec.rep_block)
-    gen_rows = [list(year_case.gen.ids).index(r) for r in src.avail_ids]
+    gen_rows = [list(year_case.unpooled.gen.ids).index(r) for r in src.avail_ids]
     phi = np.array([year_case.phi[h] for h in src.hubs]).reshape(pre.phi.shape)
-    post = PeriodData(year_case.demand, year_case.gen.avail[gen_rows], phi)
+    post = PeriodData(year_case.demand, year_case.unpooled.gen.avail[gen_rows], phi)
     hours = rec.config.shoulder_hours if rec.config.shoulder_k > 0 else None
     table = fit_report(src, read_fleet(tables), _block_periods(case), case.w, pre, post, hours)
     forced = (rec.periods["rep_kind"] == "forced").to_numpy()

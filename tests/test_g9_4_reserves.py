@@ -465,11 +465,21 @@ def test_core_off_copy(name, tmp_path):
         assert abs(sv.row_dual("prm")).ravel() == pytest.approx([60_000], rel=Z_REL)
 
 
+def in_form(name: str, form: str) -> dict:
+    """The toy with `reserves.ramp_form` written explicitly (7.3.16 C; default `bound`): a staged copy, not the committed case."""
+    s = g9.spec(name)
+    s["switches"]["reserves.ramp_form"] = form
+    return s
+
+
 @core
-def test_core_column_and_row_layout(tmp_path):
+@pytest.mark.parametrize("form", ["row", "bound"])
+def test_core_column_and_row_layout(form, tmp_path):
     """7.3.4/7.3.5: res_head replaces gen_max for eligible resources (not written twice); deepest step unbounded; awards
-    only for eligible pairs; ramp rows omitted when they cannot bind."""
-    sv = solve_toy("T9b", tmp_path)["sv"]
+    only for eligible pairs; ramp rows omitted when they cannot bind. 7.3.16 C and the T9g note of section 10: `row` writes both
+    ramp limits of T9g as rows; `bound` writes the 5-minute limit (one award) as the upper bound 0.01 x 5 x 100 = 5 MW of `reg`
+    and keeps the cumulative 10-minute limit (two awards) as a row."""
+    sv = solve_toy("T9b", tmp_path, in_form("T9b", form))["sv"]
     lp = sv.lp
     assert len(block_positions(lp.cols, "res_q")) == 2 * 72 and len(block_positions(lp.cols, "res_short")) == 2 * 72
     hi = lp.col_hi[block_positions(lp.cols, "res_short")].reshape(2, 72)
@@ -477,10 +487,18 @@ def test_core_column_and_row_layout(tmp_path):
     assert len(block_positions(lp.rows, "res_head")) == 2 * 72
     assert lp.rows.get("gen_max") is None or lp.rows["gen_max"].size == 0
     assert not [n for n, b in lp.rows.items() if n.startswith("res_ramp") and b.size]
-    one = solve_toy("T9a", tmp_path / "a")["sv"].lp                        # B not eligible: keeps gen_max
+    assert np.isposinf(lp.col_hi[block_positions(lp.cols, "res_q")]).all()                 # an omitted limit is no bound either
+    one = solve_toy("T9a", tmp_path / "a", in_form("T9a", form))["sv"].lp                        # B not eligible: keeps gen_max
     assert one.rows["gen_max"].size == 72 and len(block_positions(one.rows, "res_head")) == 72
-    ramp = solve_toy("T9g", tmp_path / "g")["sv"].lp
-    assert len(block_positions(ramp.rows, "res_ramp")) == 2 * 72
+    ramp = solve_toy("T9g", tmp_path / "g", in_form("T9g", form))["sv"].lp
+    rows, q = block_positions(ramp.rows, "res_ramp"), block_positions(ramp.cols, "res_q")
+    awards_per_row = np.diff(ramp.a.tocsr()[rows][:, q].tocsr().indptr)
+    hi = (ramp.col_hi[q] / ramp.col_scale[q]).reshape(2, 72)                                 # reg, spin
+    assert np.isposinf(hi[1]).all()                                                          # spin sits in the cumulative limit only
+    if form == "row":
+        assert len(rows) == 2 * 72 and sorted(awards_per_row) == [1] * 72 + [2] * 72 and np.isposinf(hi[0]).all()
+    else:
+        assert len(rows) == 72 and (awards_per_row == 2).all() and hi[0] == pytest.approx(5, abs=ABS)
 
 
 # ---------------------------------------------------------------- core: A10 identity, selectors
@@ -980,9 +998,9 @@ def test_assumptions_book_names_reserve_inputs(tmp_path):
 
 
 # ---------------------------------------------------------------- mutations M36-M42 (7.3.11): LP only, data untouched
-def _mutate(toy: str, tmp_path, monkeypatch, edit) -> tuple[Run, Run]:
+def _mutate(toy: str, tmp_path, monkeypatch, edit, s=None) -> tuple[Run, Run]:
     """Clean run (must pass), then the same case with `edit(lp) -> dict of replaced LP fields` (must change the LP)."""
-    clean = run_toy(toy, tmp_path / "clean")
+    clean = run_toy(toy, tmp_path / "clean", s)
     assert clean.failing() == []
     import capex.run as run_mod
     orig, hits = run_mod.build_lp, []
@@ -996,7 +1014,7 @@ def _mutate(toy: str, tmp_path, monkeypatch, edit) -> tuple[Run, Run]:
         hits.append(1)
         return dataclasses.replace(lp, **new)
     monkeypatch.setattr(run_mod, "build_lp", mutated)
-    bad = run_toy(toy, tmp_path / "bad")
+    bad = run_toy(toy, tmp_path / "bad", s)
     assert hits
     return clean, bad
 
@@ -1056,12 +1074,15 @@ def m39(lp):
 
 
 def m40(lp):
-    """Per-product ramp on T9g: the 10-minute row keeps the 10-minute product only."""
+    """Per-product ramp on T9g: the 10-minute row keeps the 10-minute product only. The 5-minute product is the one with a
+    limit of its own: a one-award row (`ramp_form: row`) or a column bound (`bound`)."""
     m, mask = _entries(lp, "res_ramp")
     by_row: dict[int, list[int]] = {}
     for n in np.flatnonzero(mask):
         by_row.setdefault(m.row[n], []).append(n)
-    single = {m.col[ix[0]] for ix in by_row.values() if len(ix) == 1}
+    q = block_positions(lp.cols, "res_q")
+    single = {m.col[ix[0]] for ix in by_row.values() if len(ix) == 1} | set(q[np.isfinite(lp.col_hi[q])])
+    assert len(single) == 72, "mutation hook is vacuous: no separate 5-minute limit"
     keep = np.ones(m.nnz, bool)
     for ix in (ix for ix in by_row.values() if len(ix) == 2):
         keep[[n for n in ix if m.col[n] in single]] = False
@@ -1115,8 +1136,9 @@ def test_m39_nesting_transposed(tmp_path, monkeypatch):
 
 
 @audit
-def test_m40_ramp_per_product(tmp_path, monkeypatch):
-    _, bad = _mutate("T9g", tmp_path, monkeypatch, m40)
+@pytest.mark.parametrize("form", ["row", "bound"])
+def test_m40_ramp_per_product(form, tmp_path, monkeypatch):
+    _, bad = _mutate("T9g", tmp_path, monkeypatch, m40, in_form("T9g", form))
     assert bad.sv.z_total == pytest.approx(8_760_000, rel=Z_REL)
     assert bad.status("reserves.ramp") == "fail", bad.failing()
     assert bad.check("reserves.ramp").value >= 2 - 1e-6                       # at least 12 MW > 10 MW (awards are free)
