@@ -1417,3 +1417,9 @@
     the reserves-off solution, ±1 MW re-solves from their base run; (3) non-solver time: reserve audit data computed once per run, vectorised
     price-setter components, compact writing of large tables. Each keeps Z and canonical outputs identical (tests from the spec). Deferred until
     G9-8b is timed: reserve rows by constraint generation, fingerprint cache of identical runs, HiPO retry, wider pooling.
+159. **Schedule and models (owner live, 2026-12-25).** Each scheduled work session does up to three plan items (in order, each with its own claim,
+    commit, tick and log line; stop at a gate boundary or a blocking owner question). Main session model: Fable (`claude-fable-5-2`); subagents
+    default to Opus, Fable allowed for the more intensive problems; [Sonnet]/[Haiku] labels on existing PLAN items are read as Opus. Subagent
+    cap read as 2 per item (was 2 per session; assumption, owner may change). Replaces DECISIONS 87's one-deliverable rule and the Sonnet default.
+    Applied to the three work-session scheduled tasks (prompt and model), `CLAUDE.md` and `.claude/agents/*.md`. The PM scrum is unchanged
+    (Opus main session). `main` still carries the old `CLAUDE.md` until the next gate merge; the scheduled prompt states the new rules.

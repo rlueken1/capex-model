@@ -36,10 +36,9 @@ Runs may start every 20 minutes and overlap. Before doing any work:
 Dashboard writes: on a version conflict, re-read and retry once.
 
 ## Hard rules
-- **One deliverable per session, plus at most one small follow-on** (owner, DECISIONS 87). Pick the next unchecked item,
-  finish it, commit and push. You may then claim and do the *next* gate item only if (a) the session has run < 40 minutes,
-  (b) that item is marked [Haiku] or [Sonnet] and is not marked "needs" an owner action or Actions data that is missing,
-  and (c) it adds no feature to `src/capex/`. Never a third item. Each item gets its own claim, commit, tick and log line.
+- **Up to three items per session** (owner, DECISIONS 159; replaces the one-deliverable rule of DECISIONS 87). Take the next unchecked items
+  strictly in order, one at a time: claim, finish, commit, push, tick and log each before starting the next. Stop early at a gate boundary,
+  when the next item needs an owner answer or Actions data that is missing, or when nothing is claimable. Never a fourth item.
 - **Gate boundaries need the owner.** Never mark a gate DONE, never merge a gate branch
   into `main`, never start work from a later gate. At a gate boundary set
   `STATUS: AWAITING_OWNER_REVIEW` and write the review summary.
@@ -53,9 +52,9 @@ Dashboard writes: on a version conflict, re-read and retry once.
 - **Spec first.** Code implements `docs/formulation.md`. If code needs to differ, change
   the spec in the same commit and log it in DECISIONS.md.
 - **Work on branch `gate-N`** (e.g. `gate-0`, `gate-1`). `main` holds only owner-approved work.
-- **Token economy.** Default to Sonnet for subagents (`model: "sonnet"`); use Opus only for
-  the formulation lead's spec work and gate reviews; Haiku for mechanical data cleanup.
-  Spawn at most 2 subagents per session. Never re-read files you already have.
+- **Models** (owner, DECISIONS 159; replaces the Sonnet default): the main session runs on Fable. Subagents default to Opus (`model: "opus"`),
+  also where an older PLAN item says [Sonnet] or [Haiku]; use Fable (`model: "fable"`) for the hardest problems (formulation spec work, gate
+  reviews, hard debugging). Spawn at most 2 subagents per item. Never re-read files you already have.
 - **No 8760 capacity expansion.** Time structure is weighted representative 3-day periods
   (see DECISIONS.md). A one-off full-year *fixed-fleet dispatch* check is allowed.
 - **Solver:** HiGHS via `highspy`; keep the model solver-agnostic.
