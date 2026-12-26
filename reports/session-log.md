@@ -867,8 +867,9 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
   verifier subagent (Opus) wrote toys T9k–T9n and `tests/test_g9_8b_amendment2.py` (303 tests, own reference LP) and re-stated three older tests that pinned the old layout (both ramp forms; c912 = 8 jobs). DECISIONS 161; spec readings §7.3.16 G.
   Fast tier 2790 passed / 0 failed / 29 xfailed. Pooling on = off below 1e-13 on eight RTS cases. Local timing `rts_gmlc_res`: pooling + bounds 1.9 × off; all three defaults 3.4 × — the tie-break cost slows the solve (F9-8b-1).
   Actions smoke (14 timing jobs) started by push; not read yet. Owner (not blocking): default of `reserves.tiebreak_eps`. Container restarted once mid-item; no work lost.
-- 2026-12-26 19:11–19:50 UTC (scheduled) G9-8c on `gate-9`: builder subagent (Opus) `scripts/g9/blocks.py`, `block_compare.py`, `res_run.py --blocks/--jobs`, workflow part `blocks` (nothing under `src/capex/`);
+- 2026-12-26 19:11–19:37 UTC (scheduled) G9-8c on `gate-9`: builder subagent (Opus) `scripts/g9/blocks.py`, `block_compare.py`, `res_run.py --blocks/--jobs`, workflow part `blocks` (nothing under `src/capex/`);
   verifier subagent (Opus) `tests/test_g9_8c_blocks.py` (117 fast + 9 `ci`, all pass after one ruling: zero-capacity linked storage falls back; DECISIONS 162, formulation §7.3.16 D.1).
   Local: `rts_gmlc_res` S1 solve 48.7 → 4.3 s (122 blocks), Z equal to 1.6e-15, health pass. Tests run: runner and reserve files 415 passed; full fast tier last run at G9-8b (2790 / 0), CI on push.
   G9-8b Actions smoke read (run 51994578700): expansion case 459 s with all three measures (2.14 × off; as built 980 s), fixed fleet 2.19 ×; pooling is the large gain; 58 priced reserve hours on `_lcstor_1z_res`.
   Actions part `blocks` started by push; not read. Owner: nothing blocking; C9-5 time budget still missed (2.14 ×) — gate review.
+- 2026-12-26 19:40–20:05 UTC (scheduled) end of session: Actions part `blocks` read (run 51998154082; G9-8c acceptance met, DECISIONS 162 addendum); Model results export re-solved 73 of 75 cases (stale within budget: `pjm_scale_synth_y1`, `rts_gmlc_x_tr4`); no bad finding.

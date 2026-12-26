@@ -44,4 +44,13 @@ loop, and the split of cost and revenue between tied units (at most about 1.1e5 
 | any run with free builds | monolithic | rows gen_max, ... through columns x, xP, xE ... |
 
 The 12-period runs of `_lcstor_1z` and `_lcstor_1z_res` build no `ldes_100h`; X(16) was not run here, and a fleet that builds it stays monolithic.
-Actions times: workflow part `blocks` (4 jobs) prints the same comparison to its job logs; not run yet.
+## Actions (run 51998154082, commit e7b2177, 4 workers, read from the job logs)
+
+| run | solve s, monolithic | solve s, blocks | total s, monolithic | total s, blocks | peak RSS MB | Z relative difference | prices that differ |
+|---|---|---|---|---|---|---|---|
+| `rts_gmlc_res`, reserves off | 5.29 | 3.98 | 22.7 | 20.4 | 1,646 → 765 | 1.5e-16 | 0 of 26,352 |
+| `rts_gmlc_res`, S1 defaults | 31.1 | 3.26 | 47.8 | 19.4 | 2,037 → 948 | 1.5e-16 | 0 of 26,352 (energy and reserve) |
+| `rts_gmlc_x_lcstor_1z_res` FY(12), reserves off | 4.07 | 3.49 | 19.3 | 17.8 | 1,659 → 689 | 5.2e-16 | 0 of 8,784 |
+| `rts_gmlc_x_lcstor_1z_res` FY(12), S1 defaults | 29.2 | 3.24 | 43.3 | 17.0 | 1,952 → 809 | 3.5e-16 | 0 of 8,784 (energy and reserve) |
+
+Every pair: "solved as monolithic | blocks, 122 blocks, 4 workers"; health counts equal (48 / 36 pass). The FY(12) S1 run has 90 priced reserve hours.

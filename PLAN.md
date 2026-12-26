@@ -144,7 +144,7 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   fixed-fleet full-year run block by block in parallel when no linked storage has capacity (else monolithic); Z and outputs equal to the monolithic
   run on `rts_gmlc_x_lcstor_1z` FY within 1e-9; timing recorded.
   Done 2026-12-26 scheduled run (DECISIONS 162): `scripts/g9/blocks.py`, `--blocks auto|off`; verifier `tests/test_g9_8c_blocks.py` (117 + 9 `ci` pass). Local: `rts_gmlc_res` S1 solve 48.7 → 4.3 s,
-  total 70.3 → 24.7 s; `_lcstor_1z` FY(12) 8.2 → 4.1 s; Z equal to 1.6e-15. Falls back with linked storage, `inter_period: all` (C9-2 R0) or free builds. Actions part `blocks` started by this push: **read it under G9-8d**.
+  total 70.3 → 24.7 s; `_lcstor_1z` FY(12) 8.2 → 4.1 s; Z equal to 1.6e-15. Falls back with linked storage, `inter_period: all` (C9-2 R0) or free builds. Actions part `blocks` read (run 51998154082): all four pairs solved by 122 blocks, Z rel ≤ 5.2e-16, no price differs; S1 solve 31 → 3.3 s and 29 → 3.2 s.
   G9-8b smoke read (run 51994578700): expansion case all three measures 459 s = 2.14 × off (as built 980 s); fixed fleet 2.19 ×; 58 priced reserve hours on `_lcstor_1z_res`.
 - [ ] G9-8d Formulation lead [Opus] (rule) + builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158): warm start from a stored basis (on from off;
   ±1 MW from base) as a solver option, results identical; timing recorded.
@@ -176,7 +176,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 ## Next
 
-**2026-12-26 (scheduled) G9-8c done (DECISIONS 162): fixed-fleet full-year runs solve block by block (exact; S1 total 70 → 25 s locally). G9-8b Actions timing read: pooling is the large gain; all three measures 2.14 × off on the expansion case (as built 4.5 ×), still above the 2 × budget; ε default kept.** Next gate item: G9-8d (warm start; spec rule first). First read the `gate9-reserves` part `blocks` run started by the G9-8c push (job logs: `solved as … blocks, 122 blocks`, rel ≤ 1e-9). Nothing blocks; for the gate review: the five rulings of DECISIONS 160 and the C9-5 time budget.
+**2026-12-26 (scheduled) G9-8c done (DECISIONS 162): fixed-fleet full-year runs solve block by block (exact; S1 total 70 → 25 s locally). G9-8b Actions timing read: pooling is the large gain; all three measures 2.14 × off on the expansion case (as built 4.5 ×), still above the 2 × budget; ε default kept.** Next gate item: G9-8d (warm start; spec rule first). The Actions `blocks` run is read (acceptance met; DECISIONS 162 addendum). Nothing blocks; for the gate review: the five rulings of DECISIONS 160 and the C9-5 time budget.
 
 **2026-12-26 (scheduled) G9-8b done (DECISIONS 161): amendment 2 built and tested; pooling pays (solve −40 %), the tie-break cost slows the full-year solve about 3 × (F9-8b-1).** Next gate item: G9-8c (block-by-block full-year runner). Open: read the `gate9-reserves` smoke run started by the G9-8b push (job logs print a TIMING block); owner question (not blocking, dashboard d161): keep `reserves.tiebreak_eps` 0.01 by default or default 0 — recommendation default 0 if Actions confirms.
 

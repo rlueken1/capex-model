@@ -1487,3 +1487,8 @@
     large gain on both; the tie-break cost helps the expansion solve (560 → 459 s) and hurts the monolithic fixed-fleet solve (11 → 32 s), a penalty the block solve removes. **This
     replaces the recommendation of DECISIONS 161: keep ε = 0.01 as the default** (owner's instruction stands; question closed unless the owner wants otherwise). **C9-5 time budget
     (≤ 2 ×) is still missed on the expansion case (2.14 ×) and on the monolithic fixed fleet (2.19 ×)**: carried to G9-8d/G9-8e and the gate review.
+    **Addendum, same session — Actions part `blocks` read (run 51998154082, commit e7b2177, 4 workers; job logs):** every pair "solved as monolithic | blocks, 122 blocks".
+    `rts_gmlc_res` S1: solve 31.1 → 3.26 s, total 47.8 → 19.4 s, peak RSS 2,037 → 948 MB; off: 5.29 → 3.98 s, total 22.7 → 20.4 s; Z rel 1.5e-16, 0 of 26,352 prices differ, health 48 / 36 pass.
+    `rts_gmlc_x_lcstor_1z_res` FY(12) S1: solve 29.2 → 3.24 s, total 43.3 → 17.0 s, Z^net 1,354,821,599.41 both ways (rel 3.5e-16), 0 of 8,784 energy or reserve prices differ, 90 priced
+    reserve hours; off: 4.07 → 3.49 s, rel 5.2e-16. **The G9-8c acceptance (Z and outputs equal within 1e-9 on the `_lcstor_1z` FY) is met on Actions.** By blocks the fixed-fleet S1 run
+    takes 0.95 × the off run's total time on `rts_gmlc_res`, so the C9-5 time budget holds for fixed-fleet full-year runs; it is still missed on the expansion solve (2.14 ×).
