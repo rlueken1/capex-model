@@ -169,7 +169,7 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
   **Range narrower with the ORDC: yes (width 0.305 → 0.140 on `_lcstor`). Scarcity revenue stays restricted at X(16, 4): the alternate year fails Q20i (a) (0.278) and Q21 (+17.5 %); with shoulder k ≥ 6 it passes both (Q21 0–1 %)** → review question.
 - [x] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). Done 2026-12-27 scheduled run: `cases/T9f` (reference LP agrees with the spec: Z 16,644,000, λ = ν = 20), `tests/test_g9_12_online_proxy.py` (39 tests: 15 pass now, 24 strict xfail until G9-13).
   For G9-13: set `BUILT = True` there, drop the `proxy_not_built` row in `test_g9_4_reserves.py`, accept an explicit `off`, add `min_load_frac` to the pool key (§7.3.16 A.2 item 4).
-- [ ] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` (not by the session that did G9-12)
+- [~] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` (not by the session that did G9-12) (claimed 2026-12-27T21:15:17Z)
 - [ ] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13`
 - G9-15 = G9-F13b above (done, DECISIONS 152).
 - [ ] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13`
