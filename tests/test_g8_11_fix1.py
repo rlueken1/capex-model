@@ -157,14 +157,14 @@ def _storage_toy(cd, cfg):
 
 def test_item5_storage_stranded_is_one_asset_on_the_xp_row(tmp_path):
     r = Run(stage("T7h", tmp_path, edit=_storage_toy, **MODES["myopic"]), tmp_path / "out")
-    s = r.csv("stranded")
+    s = r.csv("unrecovered")
     s = s[(s.resource_id == "sto") & (s.vintage == 2025)].set_index("column")
     assert sorted(s.index) == ["xE", "xP"]
     assert s.loc["xP", "x"] == pytest.approx(P_MW, rel=1e-6) and s.loc["xE", "x"] == pytest.approx(E_MWH, rel=1e-6)
     joint = max(0.0, -(s.loc["xP", "net_usd_per_unit"] * s.loc["xP", "x"] + s.loc["xE", "net_usd_per_unit"] * s.loc["xE", "x"]))
     assert joint == pytest.approx(AP * P_MW + AE * E_MWH, rel=1e-6), "closed form: one of the two annuities is never repaid"
-    assert s.loc["xP", "stranded_usd"] == pytest.approx(joint, rel=1e-9)
-    assert math.isnan(s.loc["xE", "stranded_usd"]), "the xE row's stranded_usd is blank"
+    assert s.loc["xP", "unrecovered_usd"] == pytest.approx(joint, rel=1e-9)
+    assert math.isnan(s.loc["xE", "unrecovered_usd"]), "the xE row's unrecovered_usd is blank"
 
 
 # ================================================================ item 6: worst-window ranking

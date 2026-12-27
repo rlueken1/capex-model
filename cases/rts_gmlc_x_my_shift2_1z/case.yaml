@@ -1,0 +1,80 @@
+case_id: rts_gmlc_x_my_shift2_1z
+description: 'rts_gmlc_x_my_shift2 on one copper-plate zone; DECISIONS 145(13). Synthetic test shape, all trajectories
+  assumed. F7-0-2: no age retirement.'
+schema_version: S-0.1
+formulation_version: F-0.9
+base_dollar_year: 2024
+model_year: 2020
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: x_simple_crf
+seed: 0
+solver:
+  name: highs
+switches:
+  ts.mode: clustered
+  ts.n_periods: 16
+  ts.shoulder.k: 4
+  ts.shoulder.hours: 100
+  my.mode: multi
+  my.years:
+  - 2025
+  - 2030
+  - 2035
+  - 2040
+  my.tail_years: 5
+  my.discount_rate: 0.07
+audit_profile: standard
+tables:
+  periods:
+    file: ../rts_gmlc/periods.csv
+    sha256: 4ebc36301416c251009fcd2f1e80c0283849fe02b04e5c7ffaef1814a15d39d7
+  zones:
+    file: zones.csv
+    sha256: 22a1e270046735aebd2024fe8e71a86d45a39022afa89b1310ff54175ed68580
+  load:
+    file: load.csv
+    sha256: a372428f9ac14f50e745dfa89b814c466f23cc2e3c5d595bb596cd4a6efd63f6
+  load_meta:
+    file: load_meta.csv
+    sha256: 3500753893a867e4cfb0fd92d80ba6db7f10b687e3c7f40cbf1f99bccec4acf7
+  resources:
+    file: resources.csv
+    sha256: 2d38876489f813b38169384493b5941f1c99cb493463348c80960160dfbcaf62
+  finance:
+    file: ../rts_gmlc_x/finance.csv
+    sha256: 3cdaca5aedff81715eec140d90b2819e6a3b687cf388c8ba414eea351382cfc9
+  availability:
+    file: ../rts_gmlc_x/availability.csv.gz
+    sha256: a6785493d1a7e4b84b60390b921171409692686ece994009af560c734587043b
+  availability_meta:
+    file: ../rts_gmlc_x/availability_meta.csv
+    sha256: d016611e5c59e8f3782f23ada91dc52f06c7d169ec19f9334475c4f1f2aea5be
+  fuel_map:
+    file: ../rts_gmlc/fuel_map.csv
+    sha256: 31133261760d6d0afaab43e56e15eb538b0d2ead22327643481a4940d4a616d2
+  fuel_prices:
+    file: ../rts_gmlc/fuel_prices.csv
+    sha256: c40650c51cc4d4509eac5af50787a10ae07ce65b28ff848270ba0376c9269f02
+  fuel_prices_meta:
+    file: ../rts_gmlc/fuel_prices_meta.csv
+    sha256: 93d327f94a021cc417768ebea0596aaa6979b5ceb72378d43ae18f0ebc1ffa26
+  sources:
+    file: ../rts_gmlc_x_my_shift2/sources.csv
+    sha256: d1dbda3bce8e4dda981208ab9fab705500b4593921dd7c26d74b239264fe0ddb
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  existing_by_year:
+    file: existing_by_year.csv
+    sha256: 46238765add9731850fead4466ad51c856c61ecd5b97529d443dba873cdab219
+  fuel_by_year:
+    file: ../rts_gmlc_x_my/fuel_by_year.csv
+    sha256: 1c5bc578eb961a32c1b0e1d0bacbb4e70c9581b6f20e67c515fb799f8f7afbd1
+  candidate_by_vintage:
+    file: candidate_by_vintage.csv
+    sha256: 536f349a25fc1f7bdf6c926c604c5099e68d8dd23ca72980f26269d37dcf814e
+  load_hourly_by_year:
+    file: load_hourly_by_year.csv.gz
+    sha256: feca92f4880ef25c54027cf9763af3a344b768af4b9ba45211de250ec46f0003

@@ -10,6 +10,7 @@ from ..audit.fingerprint import Fingerprint
 from ..audit.report import HealthReport
 from ..audit.solved import Solved
 from ..data import Case
+from ..warm import cold_record
 from .audit import MultiAudit
 from .chain import Totals, chain_tables, partial_tables, totals
 from .chain_health import chain_checks, stopped_checks
@@ -59,7 +60,7 @@ def _run_extra(chain: Chain, total: Totals | None) -> dict:
     if total is None:
         return extra | {"status": f"stopped: my.window_feasible, window {chain.stopped.window.index}", "z_total_usd_yr": None}
     return extra | {"z_total_usd_yr": total.z_chain + chain.case.my.z0, "z_chain_usd": total.z_chain, "z_pf_usd": total.z_pf,
-                    "z_eval_usd": total.z_eval, "regret_usd": total.regret}
+                    "z_eval_usd": total.z_eval, "regret_usd": None if total.z_pf is None else total.net[1] - total.net[2]}
 
 
 def _stages(chain: Chain, stages: perf.Stages) -> perf.Stages:
@@ -76,23 +77,24 @@ def _worst_conditioning(chain: Chain):
 
 
 def _top_level(out_dir: Path, chain: Chain, checks, tables: dict, total: Totals | None, prints: list[Fingerprint],
-               stages: perf.Stages) -> tuple[Solved, HealthReport, Fingerprint]:
+               stages: perf.Stages, warm_asked: bool) -> tuple[Solved, HealthReport, Fingerprint]:
     last = chain.windows[-1]
     health = HealthReport(checks=checks, audit=MultiAudit(_worst_conditioning(chain), tables | {"health": checks}))
     regret_failed = ((checks["check_id"] == "my.regret_runs") & (checks["status"] == "fail")).any()
     fp = replace(prints[-1], sha256=chain_fingerprint(chain), valid=all(p.valid for p in prints) and not regret_failed)
-    run.write_outputs(out_dir, last.solved, health, _stages(chain, stages), fp, _run_extra(chain, total),
+    unused = {"warm_start": cold_record(last.solved.lp, "foresight chain")} if warm_asked else {}      # 7.3.16 D.2 item 3
+    run.write_outputs(out_dir, last.solved, health, _stages(chain, stages), fp, _run_extra(chain, total) | unused,
                       meta_case=chain.case, sols=[w.solved.sol for w in chain.windows])
     return last.solved, health, fp
 
 
-def run_foresight(case: Case, out_dir: Path, stages: perf.Stages) -> tuple[Solved, HealthReport, Fingerprint]:
+def run_foresight(case: Case, out_dir: Path, stages: perf.Stages, warm_asked: bool = False) -> tuple[Solved, HealthReport, Fingerprint]:
     """Solve the chain and write its outputs; returns the last solved window, the chain health and the chain fingerprint.
     A chain stopped by the item 6 precheck keeps the finished windows and reports the failing `my.window_feasible` row."""
     chain = run_chain(case)
     prints = _write_windows(out_dir, chain)
     if chain.stopped is not None:
-        return _top_level(out_dir, chain, stopped_checks(chain), partial_tables(chain), None, prints, stages)
+        return _top_level(out_dir, chain, stopped_checks(chain), partial_tables(chain), None, prints, stages, warm_asked)
     total = totals(chain)
     checks = chain_checks(chain, total, chain_fingerprint(chain))
-    return _top_level(out_dir, chain, checks, chain_tables(chain, total), total, prints, stages)
+    return _top_level(out_dir, chain, checks, chain_tables(chain, total), total, prints, stages, warm_asked)

@@ -9,10 +9,12 @@ from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from .. import FORMULATION_VERSION
 from .. import ts
+from ..cells import coded
 from ..data import Case
 from ..solver import Solution
 
@@ -35,10 +37,19 @@ def _cell(value) -> str:
     return format(value, ".17g") if isinstance(value, float) else str(value)
 
 
+def _column_cells(column: pd.Series) -> list[str]:
+    """`_cell` of every cell of a column. An object column may hold several kinds of blank, so it is read cell by cell."""
+    if column.dtype == object:
+        return [_cell(v) for v in column]
+    codes, values = coded(column)
+    blank = [_cell(column.iloc[codes.argmin()])] if (codes < 0).any() else []
+    return np.array([*map(_cell, values.astype(object)), *blank], dtype=object)[codes].tolist()
+
+
 def canonical_table(df: pd.DataFrame) -> str:
     """Columns sorted by name, rows sorted lexicographically, floats at 17 significant digits."""
     cols = sorted(df.columns)
-    rows = sorted("\x1f".join(_cell(v) for v in row) for row in df[cols].astype(object).itertuples(index=False))
+    rows = sorted(map("\x1f".join, zip(*(_column_cells(df[c]) for c in cols))))
     return "\x1e".join(["\x1f".join(cols), *rows])
 
 

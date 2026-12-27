@@ -38,6 +38,7 @@ from pathlib import Path
 import pandas as pd
 
 GIB = 1024.0
+OPERATING = ["var", "use", "res", "res_tb"]                      # a year's dispatch cost; res, res_tb exist only with reserves on (Gate 9)
 TOL_CHAIN, TOL_RECOMP, TOL_ZP, TOL_PF = 1e-7, 1e-9, 1e-6, 1e-9
 RSS_FAIL_MB, RSS_WARN_MB = 5.0 * GIB, 4.0 * GIB
 G7_Z = {"my": 22_432_140_782.58, "prm": 28_097_021_823.53}      # reports/gate-7-evidence.md (run 51544367252), reported only
@@ -64,7 +65,7 @@ def table(df: pd.DataFrame, fmt: str = ",.1f") -> str:
 def z_of(d: Path) -> float:
     """PV objective without the constant Z0, from pv_cost_by_year.csv (own sum over components)."""
     pv = rd(d / "pv_cost_by_year.csv")
-    pv = pv[pv["component"].isin(["inv", "fom", "var", "use"])]
+    pv = pv[pv["component"].isin(["inv", "fom", *OPERATING])]
     return float(pv["pv_usd"].sum())
 
 
@@ -150,14 +151,22 @@ def judge_regret_runs(v: Verdict, d: Path) -> None:
     v.add("J11 PF and evaluation LP health", ok, "; ".join(parts) + (f"; fail rows {bad}" if bad else ""))
 
 
+def stored_unrecovered(d: Path) -> pd.DataFrame | None:
+    """A run's unrecovered-cost table under either name (formulation 7.0.17 item 1; Gate 8 artifacts have
+    stranded.csv / stranded_usd), with the value column as `stranded_usd`; None if the run has neither."""
+    for name in ("unrecovered.csv", "stranded.csv"):
+        if (d / name).exists():
+            return rd(d / name).rename(columns={"unrecovered_usd": "stranded_usd"})
+    return None
+
+
 def stranded_report(d: Path) -> str:
     """J12 text (formulation 7.0.15 item 9): total stranded_usd with its non-unique share, by vintage and tech, and the unclipped net."""
-    f = d / "stranded.csv"
-    if not f.exists():
-        return "stranded.csv absent"
-    s = rd(f)
+    s = stored_unrecovered(d)
+    if s is None:
+        return "unrecovered.csv absent"
     if s.empty:
-        return "stranded.csv has no rows"
+        return "unrecovered.csv has no rows"
     usd = s["stranded_usd"].fillna(0.0)
     # one asset per (resource, vintage): a storage flag on the xE row covers the value written on the xP row (7.0.16 item 5)
     flag = s["rent_note"].fillna("").astype(str).str.strip() != ""
@@ -246,7 +255,7 @@ def judge_foresight(v: Verdict, d: Path, rec: dict, perfect: Path | None, timing
     op = 0.0
     for y, j in decided.items():
         pv = rd(d / "windows" / f"w{j:02d}" / "pv_cost_by_year.csv")
-        pv = pv[pv["component"].isin(["var", "use"])]
+        pv = pv[pv["component"].isin(OPERATING)]
         op += float(pv.loc[pv["year"].astype(float) == float(y), "pv_usd"].sum())
     z_own = inv + op
     z_chain = float(run["z_chain_usd"])
@@ -435,10 +444,9 @@ def main() -> int:
             print("\n### Capacity price kappa per year\n\n" + table(kp, ",.0f"))
         # stranded
         for m in modes:
-            f = dirs[m] / "stranded.csv"
-            if not f.exists():
+            s = stored_unrecovered(dirs[m])
+            if s is None:
                 continue
-            s = rd(f)
             s["rent_note"] = s["rent_note"].fillna("")
             own = (-(s["pv_rent_chain_usd"] - s["c_case_pv_usd"])).clip(lower=0.0) * s["x"]
             diff = float((own - s["stranded_usd"]).abs().max()) if len(s) else 0.0

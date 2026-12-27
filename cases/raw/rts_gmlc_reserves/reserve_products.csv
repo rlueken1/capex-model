@@ -1,0 +1,4 @@
+product_id,direction,response_time_min,sustain_h,nests_into,area_scope,in_set_s1,in_set_s3,source_id,vintage,retrieved,method,basis,confidence,est_level
+spin_up,up,10,1,,zone,1,1,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,"reserves.csv Spin_Up_R1: Timeframe (sec) / 60, Direction, Eligible Regions (spin per area R1-R3, the others over (1,2,3))",high,
+reg_up,up,5,1,,system,0,1,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,"reserves.csv Reg_Up: Timeframe (sec) / 60, Direction, Eligible Regions (spin per area R1-R3, the others over (1,2,3))",high,
+flex_up,up,20,1,,system,0,1,rts_gmlc,rts_gmlc@3ece0d3,2026-11-26,observed,"reserves.csv Flex_Up: Timeframe (sec) / 60, Direction, Eligible Regions (spin per area R1-R3, the others over (1,2,3))",high,

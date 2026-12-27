@@ -1,7 +1,8 @@
 # PLAN
 
 STATUS: IN_PROGRESS
-CURRENT GATE: 9 (reserves + shortage pricing) — criteria draft G9-0 next; branch `gate-9` (from `gate-8`)
+CURRENT GATE: 13 (PJM one-zone data slice) — criteria to be drafted and frozen by the first Gate 13 item (DECISIONS 168); branch `gate-13` (from `gate-9`)
+GATE 9: approved by owner 2026-12-28 as "pass with one documented failure" (DECISIONS 170, yes to all 3: Q21 fails on the alternate year at X(16, 4)); merged into `main` 2026-12-28 on owner instruction (live session)
 GATE 8: approved by owner 2026-12-25 as "pass with findings" (DECISIONS 145, yes to all 14); merged into `main` 2026-12-25 on owner instruction (live session)
 GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
@@ -13,7 +14,10 @@ GATE 2: approved by owner 2026-11-27 (DECISIONS 42); merged into `main` 2026-11-
 GATE 1: approved by owner 2026-11-26 (DECISIONS 33, 37); merged into `main` 2026-11-26 on owner instruction
 GATE 0: approved by owner 2026-11-24 (DECISIONS 26–30); merged into `main` 2026-11-24 on owner go-ahead
 
-## Gates (each ends in owner sign-off; criteria in docs/gates/; rules in docs/gates/README.md)
+## Gates (criteria in docs/gates/; a gate that passes closes itself, the owner rules on failures — DECISIONS 168)
+**Order from here (owner, 2026-12-27, DECISIONS 168): finish Gate 9 → Gate 13 (PJM one-zone data slice) → Gate 14 (scoreboard v0, fixed-fleet backcast with the
+model as it stands) → then Gates 10, 11, 12, 12a in the order the backcast errors call for (the scrum proposes the order with the error table), → 15 onward.**
+Gate numbers are unchanged. "12a before 14" (DECISIONS 62) no longer holds: Gate 14 gives the baseline that 12a must improve.
 Test ladder: analytic toys → PJM 5-bus → RTS-GMLC → GenX cross-check → one PJM zone →
 PJM single node → PJM zonal. Features are proven on test systems before touching PJM data.
 
@@ -104,6 +108,89 @@ every feature has a switch, ablation identity test and complexity-ledger row. Cr
 - [x] G8-11-fix4 Verifier [Sonnet], tests only: `test_g8_11_fix4_gaps.py` — `per_year` first-year-fleet mutant caught by `my.ts_year`; fail sides of g1(iv)/g2/g3 (health `fail`, nonzero exit); storage-chain stranded rent closed form. 20 pass. §7.0.16 item 4 wording corrected (`valid` is the fingerprint flag). Done 2026-12-25 owner-live.
 - [x] G8-12 PM [Fable] + markets and consulting reviewers [Opus] + rigor audit [Sonnet], branch `gate-8`: `reports/gate-8-review.md` (pass with findings; 14 yes/no decisions), `reports/gate-8-evidence.md` assembled A–G → **AWAITING_OWNER_REVIEW**. Done 2026-12-25 owner-live (DECISIONS 141). Conditions for the merge: CI green on head; burst session ticks G8-8, G8-4f, G8-10b.
 
+## Gate 9 work items — branch `gate-9` (from `gate-8`, 2026-12-25, DECISIONS 145)
+Scope: PLAN gate table row 9 (reserves + ORDC-style shortage pricing on RTS-GMLC; ledger) plus the Gate 8 carries (F7-R-2 / Q20, DECISIONS
+101(3) restrictions, M8-7 price ranges) and the approved follow-ups DECISIONS 145 (10)–(14). Items G9-1… are listed in gate-9.md and enter
+this list when the owner approves the criteria.
+- [x] G9-0 Formulation lead [Opus], branch `gate-9`: `docs/gates/gate-9.md` drafted (products: 10-min spin per area, then + regulation-up
+  + flex-up; two-step ORDC as bounded slack, deepest step unbounded; toys T9*; 15 owner questions, all recommended yes) →
+  STATUS: AWAITING_OWNER_REVIEW (criteria approval). Done 2026-12-25 owner-live (DECISIONS 146).
+- [x] G9-F13 Data lead [Sonnet]: `rts_gmlc_x_my_shift2` (+`_shift2_1z`): net-load peak moves to winter from 2030 (inside the reported years);
+  PRM cases labelled "mixed-vintage ELCC/IRM" (DECISIONS 145 (12), (13)). Done 2026-12-25; fast tier 2232 passed.
+- [x] G9-F14 Verifier [Sonnet]: `scripts/g8/setter_shares.py` + test + `gate8-setters.yml` (dispatch-only; price-setter share by technology
+  for multi-year runs, DECISIONS 145 (14)). Done 2026-12-25. **Not yet run**: a dispatch-only workflow must be on `main` first (next merge), then
+  dispatch with `judge_run=51685381910` (artifacts expire 2027-01-23).
+- [x] G9-F10 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (DECISIONS 145 (10)): `unrecovered.csv` (was `stranded.csv`) with `net_usd`, `cost_usd`, `non_unique`; `unrecovered_summary.csv`; F-0.9 amendment 3 §7.0.17 items 1–4. Done 2026-12-25 owner-live (DECISIONS 147).
+- [x] G9-F11 Formulation lead [Opus] + builder [Sonnet] + verifier [Sonnet] (DECISIONS 145 (11)): `ts_fit_by_year.csv` and warn-only health row `ts.fit_year` under `shared` + `load_hourly_by_year`; §7.0.17 items 5–8. Done 2026-12-25 owner-live (DECISIONS 147). `_shift_1z`: warn, 2040 net-load peak −5.13 %.
+- [x] G9-F13b (= G9-15) Verifier [Sonnet], Actions run 51720349304: shared vs per_year vs X0^my on `rts_gmlc_x_my_shift2` (+`_1z`). Done 2026-12-25 (DECISIONS 152; `reports/gate9-data/c82s2/judge_run51720349304.md`): **`shared` fails in 2030 and 2035 (Q16 7.5 % / 9.5 %; 26–33 GWh unserved on the full chronology against 1.8–2.0); `per_year` passes Q2, Q16, Q17r every reported year and fails only Q3 in 2030.** `my.ts` default = question (7) of the Gate 9 review.
+Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data may run beside the spec and tests):
+- [x] G9-1 reporting carries (decisions 10, 11, 12, 14): done as G9-F10, G9-F11, G9-F13, G9-F14 above (DECISIONS 146, 147). Left under G9-8: dispatch `gate8-setters.yml` once it is on `main`.
+- [x] G9-2 Builder [Sonnet] + verifier [Sonnet] (audit, no feature): `run.json` `price_range` (mean price at the low, solver and high ends of non-unique hours; energy, and reserve records from G9-6) and the per_year audit re-derivation (trace B-2: mutants b, c, d caught). Done 2026-12-25 owner-live (DECISIONS 151). **Finding F9-2-1, verifier test left failing in CI:** an hour whose load exactly equals a capacity step is classed `TIE_AT_BOUND` with no `price_lo`/`price_hi`, so its non-unique price is not counted → G9-2-fix1.
+- [x] G9-2-fix1 Formulation lead [Opus] (rule) + builder [Sonnet] (DECISIONS 90; the judging test exists and fails until fixed: `tests/test_g9_2_price_range_b2.py::test_kinked_hour_gives_the_hand_interval[between_units]`): give `TIE_AT_BOUND` hours (and any other class whose price is non-unique) their `price_lo`/`price_hi` in `price_setter` — spec rule in §4/§4.1 first; also say in §4.1 where "the summary" prints the three means. Done 2026-12-25 scheduled run: F-0.10 amendment 1, F-0.10 cases only (DECISIONS 154); fast tier 2486 passed / 0 failed.
+- [x] G9-3 Formulation lead [Opus]: F-0.10 — §7.3 `reserves.*` in full (rows `res_req`, `res_head`, `res_ramp`, `res_st_head`, `res_st_soc`, `res_online`; keys `reserves.enabled`, `.online_proxy`, `.products`, `.curve`), class `RESERVE_ORDC`, toys T9a–j (checked by scratch LP except the T9j(a) byte identity), schema, benchmarks Q20i/Q21. Done 2026-12-25 owner-live (DECISIONS 149; findings F9-3-1..11).
+- [x] G9-4 Verifier [Sonnet]: toys `cases/T9a`–`T9e`, `T9g`–`T9i` (+ fixtures in `tests/g9_toys.py`) and `tests/test_g9_4_reserves.py` from the F-0.10 spec, with the verifier's own reference LP. Done 2026-12-25 owner-live: 172 tests pass on the built code; two expectations corrected by the verifier after its own LP (B9-6-1, B9-6-2; DECISIONS 150). Not covered: T9f (`online_proxy`, G9-12), the T9j(a) golden set, multi-zone behaviour.
+- [x] G9-5 Builder [Sonnet]: `reserves.enabled` core — `src/capex/reserves/` (loader, variables, rows `res_req`, `res_head`, `res_ramp`, `res_st_head`, `res_st_soc`, objective, reserve prices); code version F-0.10; eight `cases/*_res` (generator `scripts/make_rts_gmlc_res_cases.py`, default S1 + O2). Done 2026-12-25 owner-live (DECISIONS 150); reserves-off LP and outputs unchanged on six cases.
+- [x] G9-6 Builder [Sonnet]: `reserves.enabled` audit — `src/capex/audit/{reserves,reserve_setter}.py`, class `RESERVE_ORDC`, rents and certificates with reserve revenue, outputs, reserve price ranges. Done 2026-12-25 owner-live (DECISIONS 150): all G9-4 tests pass; smoke `rts_gmlc_res` 65 s, health clean, **no hour with a reserve price** (spin never binds on the fixed fleet without `online_proxy`).
+- [x] G9-7 Data lead [Sonnet]: `cases/raw/rts_gmlc_reserves/` (requirements, eligibility and capability, ORDC O2/O8, provenance), generator `scripts/make_rts_gmlc_reserves.py`, 57 tests. Done 2026-12-25 owner-live. The loader rejects unknown tables, so the `*_res` case folders are created with the builder item (G9-5/G9-8).
+- [x] G9-8 Builder [2 Sonnet subagents]: `gate9-reserves.yml` + `scripts/g9/res_run.py` (parts `smoke`, `all` = 37 jobs, `judge` placeholder); timing study `reports/gate9-data/reserves/timing_study.md`. Done 2026-12-25 owner-live (DECISIONS 153); smoke run started by push (4 jobs: `rts_gmlc_x_lcstor_1z` and `rts_gmlc`, each off and S1/O2). **Findings:** the solve is the slow stage (`res_head` rows cannot be presolved into bounds; 1-zone presolved rows 208k → 733k): `rts_gmlc_res` solve 3.2–4.1 × the base locally (budget 2 ×), `_lcstor_1z_res` not solved locally under simplex, IPX or HiPO. **Left for G9-9/G9-10:** read the smoke run; start part `all` only after G9-2-fix1; alternate-year `_res` variant, S3 + proxy and VRE-eligible sensitivity entries are not in the matrix yet; which `_res` cases the results tab shows.
+- [x] G9-9 Verifier [Sonnet], Actions: judge script and C9-1, C9-2; Q20i code. Done 2026-12-25 scheduled run (DECISIONS 155): `scripts/g9/res_judge.py`, `scripts/g9/q20i.py`, `res_run.py --delta-mw/--pk-from`, part `c912`; evidence run 51833868721, judge 51835213115 (`reports/gate9-data/reserves/judge_run51833868721.md`). **C9-1 and C9-2 pass but are vacuous: no hour with λ>0 under S1 or S3; Z_off = Z_S1 = Z_S3.** C9-5 budgets missed on these cases (S3 RSS 5.07–5.54 GiB > 5.0; S3 solve 6–9 × off > 4 ×; S1 solve 2.8–3.6 × > 2 ×). Not run: S3 + proxy (G9-13/14), VRE-eligible sensitivity (no VRE capability data).
+- [x] G9-8a Formulation lead [Opus] (owner, DECISIONS 157): spec F-0.10 amendment 2 — exact pooling of identical units per zone (default on, all
+  cases; identity rules, output naming), graded reserve tie-break cost ε, `res_ramp` as bounds where single-column, spin-only gate criteria
+  (gate-9.md §6 amendment); toys for pooling identity and ε.
+  Done 2026-12-26 scheduled run (DECISIONS 160): formulation §7.3.16 — `pool.identical` (F-0.10 cases; 155 → 105 and 146 → 104 resources), `reserves.tiebreak_eps` 0.01 graded
+  (judged cost Z^net; priced hour λ > 0.025), `reserves.ramp_form: bound`; gate-9.md §6 amendment 2 (spin only); toys T9k–T9n checked by scratch LP. Five rulings for the gate review.
+- [x] G9-8b Builder [Sonnet] + verifier subagent [Sonnet] (tests from the spec): implement G9-8a; Z identical with pooling on vs off on the Gate 8
+  golden set; re-time `rts_gmlc_res` and `_lcstor_1z_res` on Actions (smoke) against DECISIONS 153.
+  Done 2026-12-26 scheduled run (DECISIONS 161): `src/capex/pool.py`, tie-break cost, ramp bounds; verifier `tests/test_g9_8b_amendment2.py` (303 tests); fast tier 2790 passed / 0 failed.
+  Pooling on = off: Z equal below 1e-13 on eight RTS cases (155 → 105 resources). Local timing `rts_gmlc_res` full year: pooling + bounds 1.9 × off (inside budget);
+  **with the tie-break cost 3.4 × (ε alone slows the solve 29.5 → 164 s), finding F9-8b-1.** Actions timing run (part `smoke`, 14 jobs) started by this push: **read it under G9-8c/G9-10**.
+- [x] G9-8c Builder [Sonnet] + verifier subagent [Sonnet] (owner, DECISIONS 158; runner only, no `src/capex/` feature): `scripts/g9/res_run.py` solves a
+  fixed-fleet full-year run block by block in parallel when no linked storage has capacity (else monolithic); Z and outputs equal to the monolithic
+  run on `rts_gmlc_x_lcstor_1z` FY within 1e-9; timing recorded.
+  Done 2026-12-26 scheduled run (DECISIONS 162): `scripts/g9/blocks.py`, `--blocks auto|off`; verifier `tests/test_g9_8c_blocks.py` (117 + 9 `ci` pass). Local: `rts_gmlc_res` S1 solve 48.7 → 4.3 s,
+  total 70.3 → 24.7 s; `_lcstor_1z` FY(12) 8.2 → 4.1 s; Z equal to 1.6e-15. Falls back with linked storage, `inter_period: all` (C9-2 R0) or free builds. Actions part `blocks` read (run 51998154082): all four pairs solved by 122 blocks, Z rel ≤ 5.2e-16, no price differs; S1 solve 31 → 3.3 s and 29 → 3.2 s.
+  G9-8b smoke read (run 51994578700): expansion case all three measures 459 s = 2.14 × off (as built 980 s); fixed fleet 2.19 ×; 58 priced reserve hours on `_lcstor_1z_res`.
+- [x] G9-8d Formulation lead [Opus] (rule) + builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158): warm start from a stored basis (on from off;
+  ±1 MW from base) as a solver option, results identical; timing recorded.
+  Done 2026-12-27 scheduled run (DECISIONS 163): formulation §7.3.16 D.2; `src/capex/warm.py`, `res_run.py --warm-from` (`basis.npz` always written), workflow part `warm`; verifier
+  `tests/test_g9_8d_warm.py` (189 tests pass). Local: 12-period expansion case S1 from off 37,561 → 4,778 iterations (solve 14.8 → 1.3 s); fixed fleet full year 55 → 6.4 s; +1 MW 38.7 → 2.3 s; Z equal to 4.5e-16.
+  **Finding F9-8d-1:** matching by label alone gave no gain (capacity rows are `res_head` with reserves on); twin row labels `res_head` ↔ `gen_max` added to the rule. Actions part `warm` started by the push: **read it under G9-8e/G9-10**; G9-10/G9-11 runs must pass `--warm-from` to gain.
+- [x] G9-8e Builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158; no LP change): reserve audit data once per run, vectorised price-setter
+  components, compact writing of large tables; canonical outputs hash-identical; stage times before/after.
+  Done 2026-12-27 scheduled run (DECISIONS 164): `src/capex/cells.py` (fast identical CSV writer), fingerprint, price-setter rows and islands, reserve audit data kept on the solve.
+  Local `rts_gmlc_res` full year S1 by blocks: audit 4.2 → 1.45 s, write 6.9 → 2.0 s, total 20 → 11 s. Verifier `tests/test_g9_8e_identity.py` (pins from `ac265f4`, 41 cases, 1,920 tests pass): every output byte-identical, LPs equal.
+  Not built (change what is written): skip the dual tables the runner deletes; compress or thin the dual tables.
+  G9-8d Actions part `warm` read (run 52047650264, DECISIONS 163 addendum): expansion case S1 from off solve 506 → 31.7 s, total 527 → 52 s (0.21 × the off run); results equal.
+Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earlier item ticked. The scrum sets the tags and carries what no criterion needs.
+- [x] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E. `after: none` Done 2026-12-27 scheduled run: judge run 52168636232 (all 45 jobs in), `reports/gate-9-evidence.md` D, E.
+  **C9-3 items 6, 8, 9 pass on all four cases; Q21 passes on three (+4.1 %, 0.0 %, 0.0 %) and fails on the `_x` alternate year (+17.5 % against 15 %); C9-4 passes** (reserves never priced with the PRM on).
+- [x] G9-10a Builder + verifier subagent (DECISIONS 90; C9-4 myopic evidence): `pool.identity` false alarm in myopic windows after the first (window ELCC compared with the case's first year). Done 2026-12-27 scheduled run: `src/capex/audit/pools.py` compares with the window's own first year; verifier `tests/test_g9_10a_pool_windows.py` (8 tests, catch the old code; also `rolling`).
+  Actions part `c94` run 52156647474: all five multi-year jobs green, myopic health pass.
+- [x] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict. `after: G9-10` Done 2026-12-27 scheduled run: part `f7r2` (run 52170995802), judge 52171721999, evidence F; `scripts/g9/f7r2.py`, 29 tests.
+  **Range narrower with the ORDC: yes (width 0.305 → 0.140 on `_lcstor`). Scarcity revenue stays restricted at X(16, 4): the alternate year fails Q20i (a) (0.278) and Q21 (+17.5 %); with shoulder k ≥ 6 it passes both (Q21 0–1 %)** → review question.
+- [x] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). Done 2026-12-27 scheduled run: `cases/T9f` (reference LP agrees with the spec: Z 16,644,000, λ = ν = 20), `tests/test_g9_12_online_proxy.py` (39 tests: 15 pass now, 24 strict xfail until G9-13).
+  For G9-13: set `BUILT = True` there, drop the `proxy_not_built` row in `test_g9_4_reserves.py`, accept an explicit `off`, add `min_load_frac` to the pool key (§7.3.16 A.2 item 4).
+- [x] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` Done 2026-12-27 scheduled run: `res_online` rows, ν in the audit, reserve class `ONLINE`, set `S1p` + workflow part `proxy` (4 jobs, not started); all 39 G9-12 tests pass, off = byte-identical.
+  Local: Z_off ≤ Z_S1 ≤ Z_S1+proxy on `px`, `px_cp`, C(12) (proxy +0.3 to +0.5 %; reserve priced in every hour; health 49/49). For G9-16: §7.3.13 `MARGINAL_UNIT` reads hν ≤ tol (corrected); gap — hours set jointly by `res_online` units and a `KINK` have no energy class (19 of 250 random toys, none on RTS).
+- [x] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13` Done 2026-12-27 scheduled run: part `proxy` run 52182900994, judge 52183571615, evidence C and G; ledger rows written. **C9-1 items 1, 2, 3 pass with S1 + proxy** (cost +0.3 to +0.5 %, reserve priced in every hour, 1.9–2.5 M$/yr); keep rule met.
+  For G9-17: C9-5 size and memory pass, time passes only if the warm-started run counts (R0 cold 3.78 ×); proxy reserve price non-unique in about 1,800 h; proxy C(12) Q12 storage cycles 20 % (not judged).
+- G9-15 = G9-F13b above (done, DECISIONS 152).
+- [x] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13` Done 2026-12-27 scheduled run: 167 clauses, 148 MATCH, 8 MISMATCH, 11 GAP; **the LP matches F-0.10 (rows rebuilt independently from the tables), no finding moves a judged result**; all 19 findings carried.
+- [x] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md` (pass with one documented failure; no blocking finding; 3 owner questions) → **AWAITING_OWNER_REVIEW**. Done 2026-12-27 scheduled run (DECISIONS 169).
+  On yes to question 1: merge `gate-9` to `main`, open `gate-13`, then dispatch `gate8-setters.yml` (`judge_run=51685381910`, before 2027-01-23).
+
+## Gate 13 work items — branch `gate-13` (from `gate-9`, 2026-12-28, DECISIONS 170)
+Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; daily hub gas; fleet with provenance and the estimation hierarchy). At most 5 criteria, each tied to a client question or a backcast number (DECISIONS 168).
+- [ ] G13-0 Formulation lead [Fable] + data lead: draft `docs/gates/gate-13.md` (≤ 5 criteria with pass/fail numbers; work items G13-1…), PM checks, frozen without owner approval. `after: none`
+- [ ] G13-0a Formulation lead (rule) + builder + verifier subagent (DECISIONS 90, 170 (3)): `my.ts` default `per_year` for new multi-year cases; existing cases pinned to `shared` explicitly so stored baselines hold; spec line first. `after: none`
+- [ ] G13-0b Verifier, Actions (DECISIONS 145 (14), review K9-12): dispatch `gate8-setters.yml` with `judge_run=51685381910` and record the price-setter shares by technology — **dispatched 2026-12-28, read the run** (artifacts expire 2027-01-23). `after: none`
+
+## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
+- F7-R-2 battery ±1 MW test (power and energy) for lifting storage value/MW (gate-9.md §7, third bullet): not run; the restriction stays. Restore when the scarcity restriction lifts (G9-11, 2026-12-27).
+- G9-16 trace findings A-1..A-7, B-2..B-12 (audit labels, tolerances, wording, test gaps; `reports/gate-9-spec-trace.md`): no judged result moves. Restore with the gate that next touches reserves or storage rents (G9-16, 2026-12-27).
+- G9-16 B-1: no price-setter class for an hour set by `res_online` units at a reserve `KINK` (health fails; 0 h on the RTS fixed-fleet proxy runs). Restore before `online_proxy` is used in an expansion run, or drop with the proxy at Gate 11.
+- Gate 9 reviewer findings M9-1..M9-10, K9-1..K9-12 (`reports/gate-9-review.md` §5: PJM requirement and ORDC data, price series, price cap, shoulder setting k and hours apart, cost split): Gates 13–17 as listed there (G9-17, 2026-12-27).
+
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
 no changes to `src/capex/`, no gate branch edits except ticking these boxes and the session log.
@@ -120,6 +207,50 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-28 Gate 9 approved (owner live, DECISIONS 170, "Yes to all" = yes to the 3 questions of gate-9-review.md §3):** `gate-9` merged into `main`; branch `gate-13` opened from `gate-9`. **Next claimable: G13-0** (Gate 13 criteria), G13-0a (`my.ts` default), G13-0b (read the price-setter share run).
+
+**2026-12-27 (scheduled, 23:55 UTC) G9-17 done: Gate 9 review → STATUS: AWAITING_OWNER_REVIEW.** Owner answers `reports/gate-9-review.md` §3: (1) accept the Q21 documented failure and close Gate 9 [yes]; (2) count the warm-started run for C9-5 time [yes]; (3) `my.ts = per_year` default for new multi-year cases [yes]. No gate work until then; no prep item is open.
+
+**2026-12-27 (scheduled, 23:35 UTC) G9-16 done: spec trace, LP matches F-0.10, findings carried.** Next claimable: G9-17 (gate review; every other item is ticked or carried).
+
+**2026-12-27 (scheduled, 23:15 UTC) G9-14 done: C9-1 passes with S1 + `online_proxy`; Gate 9 ledger rows written.** Next claimable: G9-16 (spec trace), then the review G9-17.
+
+**2026-12-27 (scheduled, 21:50 UTC) G9-13 done: `reserves.online_proxy` built.** Next claimable: G9-14 (verifier: proxy runs on Actions, C9-1 order with the proxy, ledger rows) and G9-16 (spec trace); then the review G9-17.
+
+**2026-12-27 (scheduled, 21:20 UTC) G9-11 done.** F7-R-2: the ORDC narrows the peaker-rent range (yes); restrictions stay at the frozen X(16, 4) because of the alternate year, which passes Q21 and Q20i at every larger shoulder setting. **For G9-17 (one of the ≤ 3 owner questions): Q21 documented failure on the alternate year at (16, 4) — accept, or judge that case at k = 8, 150 h (recommended: accept the failure for Gate 9 and take k = 8 into Gate 14's settings).** Next claimable: G9-13 (builder, `online_proxy`).
+
+**2026-12-27 (scheduled, 20:41 UTC) G9-10 done.** C9-3 and C9-4 judged on complete data: everything passes except Q21 on the alternate year (+17.5 %). Next claimable: G9-11 (F7-R-2 re-judge; also the second Q21 attempt on the shoulder settings), G9-13 (builder, `online_proxy`).
+
+**2026-12-27 (scheduled) G9-10 first verdict, G9-10a and G9-12 done.** Part `all` now takes about 25 min except the `_lcstor` X0 pair (warm starts from the off twin). C9-3 passes on `_x` and `_lcstor_1z`, C9-4 passes; **Q21 fails on the `_x` alternate year (+17.5 %)** — second attempt under G9-11 (shoulder settings), else a documented failure at the review. Next claimable: G9-10 (re-judge once `_lcstor` X0 is in), G9-13 (builder, `online_proxy`; not the session of G9-12). For the review: item 9 on FY(16) compares two different fleets, so it is not implied by the LP (it passed on all four cases).
+
+**2026-12-27 (owner live) restructure (DECISIONS 165–168):** work sessions every two hours; one scrum a day (6:45am ET) that applies the algorithm, tags independent items `after:`, carries what no criterion needs and refreshes the results tab; gates that pass close themselves; after Gate 9 come Gates 13 and 14 (PJM one-zone backcast). **For the next scrum: test G9-10…G9-17 against gate-9.md's frozen criteria, tag what can run side by side (G9-12 `online_proxy` tests do not depend on G9-10), question C9-5 (time budget) and whether the `online_proxy` items are needed to close Gate 9.** Next claimable item: G9-10 (dispatch part `all` first, with `--warm-from`).
+
+**2026-12-27 (scheduled) G9-8e done (DECISIONS 164): audit and writing of reserve runs about 3 × faster, outputs byte-identical. G9-8d Actions run read: the expansion case with reserves takes 52 s from its off twin against 527 s cold.** Next gate item: G9-10 (C9-3, C9-4, Q21; evidence D, E) — **needs Actions data that does not exist yet**: first wire `--warm-from` (on from off; FY and ±1 MW from their base) into the `all` jobs of `res_run.py matrix`, then dispatch part `all` (X0 jobs up to about 6 h), judge in a later session. For the gate review: whether C9-5 counts the warm-started run (recommended yes); fingerprint unchanged by a warm start; twin labels; the five rulings of DECISIONS 160.
+
+**2026-12-27 (scheduled) G9-8d done (DECISIONS 163): warm start from a stored basis; reserves on from off about 8–11 × faster in the solve locally, ±1 MW re-solves about 17 ×; results equal.** Next gate item: G9-8e (non-solver time). Open: read Actions part `warm` (the judged expansion pair, cold about 460 s); wire `--warm-from` into the G9-10/G9-11 jobs. For the gate review: fingerprint unchanged by a warm start; twin labels.
+
+**2026-12-26 (scheduled) G9-8c done (DECISIONS 162): fixed-fleet full-year runs solve block by block (exact; S1 total 70 → 25 s locally). G9-8b Actions timing read: pooling is the large gain; all three measures 2.14 × off on the expansion case (as built 4.5 ×), still above the 2 × budget; ε default kept.** Next gate item: G9-8d (warm start; spec rule first). The Actions `blocks` run is read (acceptance met; DECISIONS 162 addendum). Nothing blocks; for the gate review: the five rulings of DECISIONS 160 and the C9-5 time budget.
+
+**2026-12-26 (scheduled) G9-8b done (DECISIONS 161): amendment 2 built and tested; pooling pays (solve −40 %), the tie-break cost slows the full-year solve about 3 × (F9-8b-1).** Next gate item: G9-8c (block-by-block full-year runner). Open: read the `gate9-reserves` smoke run started by the G9-8b push (job logs print a TIMING block); owner question (not blocking, dashboard d161): keep `reserves.tiebreak_eps` 0.01 by default or default 0 — recommendation default 0 if Actions confirms.
+
+**2026-12-26 (scheduled) G9-8a done (DECISIONS 160): F-0.10 amendment 2 specified (pooling, graded tie-break cost, ramp bounds, spin-only criteria).** Next gate item: G9-8b (build + verifier tests; the committed T9a–T9i case files need `reserves.tiebreak_eps: 0`; `res_judge.py` must use Z^net and the 0.025 priced-hour threshold; time each switch alone on Actions). For the gate review (not blocking): pooling gated to F-0.10 cases, ε on by default, Q21 over priced hours, C9-5 ratio against the pooled off run, proxy run = S1 + proxy.
+
+**2026-12-25 (scheduled) G9-9 done (DECISIONS 155): C9-1/C9-2 judge; pass, vacuous (reserves never bind on the RTS fixed fleet).** Next gate item: G9-10 (C9-3, C9-4, Q21) — its X0 runs still need the owner's ruling on linked batteries (Needs owner above). Note: sessions cannot download Actions artifacts (storage host blocked); judges must print their verdict to the job log.
+
+**Answered 2026-12-25 (owner live, DECISIONS 156):** X-family X0 / FY runs use `storage.inter_period = flagged` — batteries cyclic per 3-day block, co-optimised for energy and reserves; only long-duration storage stays linked. G9-10's reference runs are unblocked (`res_run.py` mode `x0`).
+
+**2026-12-25 (scheduled) G9-2-fix1 done (DECISIONS 154): tie hours report their price interval in F-0.10 cases.** Next gate item: G9-9 (judge prints `mean_lo`/`mean_hi`; §4.1).
+
+**2026-12-25 (owner-live) G9-2 … G9-7 done; reserves core and audit are built (F-0.10).** **Next gate item: G9-2-fix1** (price interval for
+`TIE_AT_BOUND` hours; its judging test fails in CI until fixed), then G9-8 (Actions workflow; time the `_res` cases first). Owner to
+confirm at the gate review: F9-3-1, F9-3-3 (DECISIONS 149) and the `my.ts` default in the light of DECISIONS 152.
+
+**2026-12-25 Gate 9 criteria approved (owner live, DECISIONS 148, "yes" = yes to all 15 of gate-9.md §12; the assumed 3 % net-load peak limit of
+`ts.fit_year` confirmed).** `gate-9.md` frozen. **Next gate item: G9-3** (F-0.10 spec, Opus); G9-7 (RTS reserve data) may run beside it.
+
+**2026-12-25 G9-0 done (owner-live): `docs/gates/gate-9.md` drafted → STATUS: AWAITING_OWNER_REVIEW.** Owner answers its 15 questions (all
+recommended yes). While waiting: G9-F10, G9-F11, G9-F13b (approved follow-ups) may run; they add no Gate 9 feature.
 
 **2026-12-25 Gate 8 approved (owner live, DECISIONS 145, "pass" = yes to all 14 of gate-8-review.md §5):** `gate-8` merged into `main`;
 branch `gate-9` opened from `gate-8`. **Next gate item: G9-0** (Gate 9 criteria draft → AWAITING_OWNER_REVIEW). Approved follow-ups

@@ -17,6 +17,7 @@ import scipy.sparse as sp
 
 from .errors import ModelError
 from .model import LP
+from .warm import Fitted, WarmSource, cold_record, highs_basis, prepare
 
 DEFAULT_HIGHS_OPTIONS: dict = {
     "solver": "simplex", "simplex_strategy": 1, "presolve": "on", "run_crossover": "on", "parallel": "off",
@@ -78,6 +79,7 @@ class Solution:
     presolve_s: float | None = None                 # from the HiGHS log where it reports them, else None
     crossover_s: float | None = None
     basis: object | None = field(default=None, repr=False, compare=False)   # HiGHS basis when valid (build-range warm start)
+    warm: dict | None = None                        # warm-start record (7.3.16 D.2 item 6); None = no warm start asked
 
     @property
     def optimal(self) -> bool:
@@ -145,12 +147,35 @@ class HighsSolver:
     """HiGHS via highspy, dual simplex by default (a basic solution is required by the price-setter)."""
     name = "highs"
 
-    def __init__(self, options: dict | None = None) -> None:
+    def __init__(self, options: dict | None = None, warm: WarmSource | None = None) -> None:
         self.options = normalize_options({**DEFAULT_HIGHS_OPTIONS, **(options or {})})
+        self.warm = warm
 
     def solve(self, lp: LP) -> Solution:
-        import highspy
         require_linear(lp)
+        return self._run(lp) if self.warm is None else self._solve_warm(lp, self.warm)
+
+    def _solve_warm(self, lp: LP, source: WarmSource) -> Solution:
+        """Solve from the stored basis, or cold when that fails for any reason (7.3.16 D.2 items 3, 5). `solve_time_s` is the
+        whole route: reading and fitting the basis and a warm solve that was thrown away included."""
+        t0 = time.perf_counter()
+        fitted, record = prepare(source, lp)
+        spent = time.perf_counter() - t0
+        if fitted is not None:
+            try:
+                sol = self._run(lp, fitted)
+                record |= {"used": sol.optimal, "fallback": None if sol.optimal else f"warm solve ended {sol.status}"}
+                spent += sol.solve_time_s
+            except SolverError as exc:
+                record |= {"fallback": str(exc)}
+        if not record["used"]:
+            sol = self._run(lp)
+            spent += sol.solve_time_s
+        return replace(sol, solve_time_s=spent, warm=record | {"simplex_iterations": sol.simplex_iterations})
+
+    def _run(self, lp: LP, start: Fitted | None = None) -> Solution:
+        """One HiGHS run on the case options, from the basis `start` when given; a rejected basis is a SolverError."""
+        import highspy
         model = _highs_lp(lp)
         h = highspy.Highs()
         with tempfile.TemporaryDirectory() as tmp:
@@ -159,6 +184,8 @@ class HighsSolver:
                 _set_option(h, key, value)
             h.passModel(model)
             t0 = time.perf_counter()
+            if start is not None and h.setBasis(highs_basis(start.col_status, start.row_status)) == highspy.HighsStatus.kError:
+                raise SolverError("HiGHS rejected the basis")
             h.run()
             elapsed = time.perf_counter() - t0
             h.setOptionValue("log_file", "")
@@ -242,7 +269,15 @@ class ScipyHighsSolver:
     """Independent route: scipy.optimize.linprog(method='highs-ds'); marginals already follow the convention."""
     name = "scipy-highs-ds"
 
+    def __init__(self, warm: WarmSource | None = None) -> None:
+        self.warm = warm
+
     def solve(self, lp: LP) -> Solution:
+        """linprog takes no basis: a warm start that was asked for is only recorded (7.3.16 D.2 item 3)."""
+        sol = self._run(lp)
+        return sol if self.warm is None else replace(sol, warm=cold_record(lp, "adapter", sol.simplex_iterations))
+
+    def _run(self, lp: LP) -> Solution:
         require_linear(lp)
         a = lp.a.tocsr()
         eq = lp.row_lo == lp.row_hi
@@ -274,11 +309,11 @@ class ScipyHighsSolver:
             simplex_iterations=int(res.nit))
 
 
-def make_solver(config: dict) -> Solver:
-    """Adapter factory from the case's `solver:` map (name, options)."""
+def make_solver(config: dict, warm: WarmSource | None = None) -> Solver:
+    """Adapter factory from the case's `solver:` map (name, options); `warm`: the stored basis to start from."""
     name = config.get("name", "highs")
     if name == "highs":
-        return HighsSolver(config.get("options"))
+        return HighsSolver(config.get("options"), warm)
     if name == "scipy":
-        return ScipyHighsSolver()
+        return ScipyHighsSolver(warm)
     raise ValueError(f"unknown solver '{name}'")

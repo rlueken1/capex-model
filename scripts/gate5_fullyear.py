@@ -27,7 +27,7 @@ from gate4_fullyear import summary
 
 REPO = Path(__file__).resolve().parents[1]
 F05 = "F-0.5"
-F06 = ("F-0.6", "F-0.7", "F-0.8", "F-0.9")      # G5b-4a: F-0.6+ cases keep their version when staged (F-0.8: G7-8; F-0.9: G8-4)
+F06 = ("F-0.6", "F-0.7", "F-0.8", "F-0.9", "F-0.10")      # G5b-4a: F-0.6+ cases keep their version when staged (F-0.8: G7-8; F-0.9: G8-4)
 WINDOW = ("p063", "p064", "p065", "p066", "p067")          # Gate 4 PLEXOS reference window
 FULL = {"ts.mode": "full_blocks"}
 BASE = {"R0": ("rts_gmlc", {**FULL, "storage.inter_period": "all"}),
@@ -77,7 +77,7 @@ def stage_variant(case: str, label: str, switches: dict, dest: Path, window: tup
             out.unlink()
         df.to_csv(out, index=False)
         spec.update(file=out.name, sha256=_pin(out))
-    if fixed_fleet is not None:                                # cell overrides of dropped candidates would be unknown row keys
+    if fixed_fleet is not None and (dst / "provenance_cells.csv").exists():   # cell overrides of dropped candidates would be unknown row keys
         cells_file = dst / "provenance_cells.csv"
         cells = pd.read_csv(cells_file)
         cells_file.unlink()

@@ -1,0 +1,59 @@
+case_id: T9m
+description: T9m graded tie-break cost (formulation 7.3.16, 10 T9)
+schema_version: S-0.1
+formulation_version: F-0.10
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches:
+  reserves.enabled: 'on'
+tables:
+  periods:
+    file: periods.csv
+    sha256: be54c447078291544753fa0ddab586e08260008a654435adaa57c084cd6ca686
+  zones:
+    file: zones.csv
+    sha256: 8f6320184f299a5220e83b88f4db432a66eca805aa83f5bc3b563b6a2af1dcbf
+  load:
+    file: load.csv
+    sha256: 6655e32b18bbe2fd922a2e97631a42a00e7778cdafc80a7a2cb3e6303b25b752
+  load_meta:
+    file: load_meta.csv
+    sha256: 1630c1017058aed268ed22a11dcc5b7743c285f534c7d5e4949f5db48635a355
+  finance:
+    file: finance.csv
+    sha256: 47fcaa731ddf46c9302ae13cccddba3efa32ac6f5accca24d621422169b2d5eb
+  resources:
+    file: resources.csv
+    sha256: 1fa087e488a26128c6bb6992578db82f3f1ec183e78ebec2e0c4132019541b5a
+  reserve_products:
+    file: reserve_products.csv
+    sha256: 5fe370b511ea952c2715d540653cb14438c54492e0eed74f26e5ebe98cc8d644
+  reserve_areas:
+    file: reserve_areas.csv
+    sha256: ce83ec14fe36a768bd0c3e89d3f06147593059567db7d90d8023baa8d9f17bb7
+  reserve_requirements:
+    file: reserve_requirements.csv
+    sha256: 3e4c8435eb17758ae3c5421e5861ece18c59db0b920dc468d3c8ab5a4461b61a
+  reserve_requirements_meta:
+    file: reserve_requirements_meta.csv
+    sha256: 947c8fd5d620d8c92b454974168fda224c0e34f79e03313c44264be44ad1d2fe
+  reserve_eligibility:
+    file: reserve_eligibility.csv
+    sha256: 9052b19d551ba03a140fe4cccaf08861e1b742455e352d2bf8c7f2ba53b5d089
+  ordc_curve:
+    file: ordc_curve.csv
+    sha256: 31089625f6e81ba1731156b5a80381747d5f2a0690ac466812b5e4fc0634681d
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
+    sha256: 6d204a7f789674321bfa1e22afe6fefc59f2cefbb2a43cb05ff57aef937e579e

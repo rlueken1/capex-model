@@ -9,6 +9,7 @@ import numpy as np
 from .. import model
 from ..config import Scaling
 from ..data import Case
+from ..reserves import lp as reserves_lp
 from .data import BUILD_BLOCKS
 
 CAP_BLOCKS = {"x": "K", "xP": "P", "xE": "E"}
@@ -22,9 +23,18 @@ def _expand(layout: model._Layout, blocks: dict[str, model.Block], case: Case, v
     for name, b in blocks.items():
         if name in BUILD_BLOCKS:
             layout.add(name, (b.dims[0], "vintage"), (b.ids[0], my.vintages), my.builds[name].present)
+            continue
+        lead = b.dims.index("period") if "period" in b.dims else 1     # the year axis follows the leading index sets
+        dim = "vintage" if name in vintage else "year"
+        dims, ids = (*b.dims[:lead], dim, *b.dims[lead:]), (*b.ids[:lead], my.cfg.years, *b.ids[lead:])
+        present = None
+        if isinstance(b, model.RaggedBlock):
+            present = np.broadcast_to(np.expand_dims(b.present, lead), tuple(map(len, ids)))
+        if isinstance(b, model.InterleavedBlock):
+            if name == "gen_max":
+                layout.split("gen_max", "res_head", dims, ids, present)
         else:
-            dim = "vintage" if name in vintage else "year"
-            layout.add(name, (b.dims[0], dim, *b.dims[1:]), (b.ids[0], my.cfg.years, *b.ids[1:]))
+            layout.add(name, dims, ids, present)
 
 
 def year_index(single: dict[str, model.Block], multi: dict[str, model.Block], size: int, n_years: int, k: int) -> np.ndarray:
@@ -32,11 +42,11 @@ def year_index(single: dict[str, model.Block], multi: dict[str, model.Block], si
     own vintage, which follows any earlier fixed vintage on the vintage axis)."""
     out = np.empty(size, dtype=np.int64)
     for name, b in single.items():
-        rest = int(np.prod(b.shape[1:]))
-        i = np.arange(b.size)
         if b.size:
-            width = multi[name].shape[1]
-            out[b.offset:b.offset + b.size] = multi[name].at((i // rest * width + width - n_years + k) * rest + i % rest)
+            lead = next(a for a, d in enumerate(multi[name].dims) if d in ("year", "vintage"))
+            rest, width = int(np.prod(b.shape[lead:])), multi[name].shape[lead]
+            i = b.flats()
+            out[b.at(i)] = multi[name].at((i // rest * width + width - n_years + k) * rest + i % rest)
     return out
 
 
@@ -97,10 +107,12 @@ def _year_parts(case: Case, lp: model.LP, rows: model._Layout, cols: model._Layo
 
 def _layouts(case: Case, lp: model.LP) -> tuple[model._Layout, model._Layout]:
     cols, rows = model._Layout(), model._Layout()
-    _expand(cols, lp.cols, case, BUILD_BLOCKS)
-    _expand(rows, lp.rows, case, VINTAGE_ROWS)
+    _expand(cols, {n: b for n, b in lp.cols.items() if n not in reserves_lp.COLUMNS}, case, BUILD_BLOCKS)
+    _expand(rows, {n: b for n, b in lp.rows.items() if n not in reserves_lp.ROWS}, case, VINTAGE_ROWS)
     if case.my.accounted:
         _capacity_blocks(case, cols, rows)
+    _expand(cols, {n: b for n, b in lp.cols.items() if n in reserves_lp.COLUMNS}, case, BUILD_BLOCKS)
+    _expand(rows, {n: b for n, b in lp.rows.items() if n in reserves_lp.ROWS}, case, VINTAGE_ROWS)
     return cols, rows
 
 
@@ -137,7 +149,8 @@ def build_lp(case: Case, scaling: Scaling) -> model.LP:
         cap, rhs = _capacity_parts(case, cols, rows)
         parts += cap
         blk = rows.blocks["cap_acc"]
-        row_lo[blk.offset:], row_hi[blk.offset:] = rhs * scaling.k_p, rhs * scaling.k_p
+        blk.put(row_lo, (rhs * scaling.k_p).reshape(blk.shape))
+        blk.put(row_hi, (rhs * scaling.k_p).reshape(blk.shape))
     return model.LP(a=model._triplets(parts, (rows.size, cols.size)), c=c, row_lo=row_lo, row_hi=row_hi, col_lo=col_lo,
                     col_hi=col_hi, rows=rows.blocks, cols=cols.blocks, scaling=scaling)
 

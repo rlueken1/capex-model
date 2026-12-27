@@ -1,0 +1,240 @@
+# G9-F13b (verifier): C8-2-style comparison on rts_gmlc_x_my_shift2 (net-load peak moves to winter inside the reported years,
+# DECISIONS 145(13)): `my.ts` shared vs per_year against the full-chronology reference X0^my. Jobs copied from
+# gate8-c82.yml (frozen Gate 8 evidence, not modified); the runner, digest and decomposition scripts are scripts/g8/ unchanged.
+#   xn    : per case (three-zone `my_shift2`, copper-plate `my_shift2_1z`) and mode: X(16, 4) and the Q16 evaluation LPs.
+#   bd    : decomposition reference for X0^my (both cases; the judged reference of the three-zone case).
+#   x0    : monolithic HiPO X0^my of `my_shift2_1z` only (cross-check; the judge prefers it over bd).
+#   judge : scripts/g9/c82s2_judge.py on this run's g9-c82s2-* artifacts; tables in the step summary and artifact.
+# Trigger: a push to gate-9 that touches reports/gate9-data/c82s2/trigger.txt (workflow_dispatch works once this file is on
+# `main`). trigger.txt line 1: `all` | `xn` | `bd` | `x0` | joined by `+`, or `judge <run_id>[,<run_id>...]`.
+name: gate9-c82-shift2
+
+on:
+  workflow_dispatch:
+    inputs:
+      part: { description: "x0 | xn | bd | all | judge", default: "all" }
+      judge_runs: { description: "judge: comma-separated run ids with g9-c82s2-* artifacts", default: "" }
+  push:
+    branches: [gate-9]
+    paths: ["reports/gate9-data/c82s2/trigger.txt"]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  FULL: "--switch ts.mode=full_blocks --switch storage.inter_period=all --switch ts.n_periods=null --switch ts.shoulder.k=null --switch ts.shoulder.hours=null"
+  HIPO: "--option solver=hipo --option run_crossover=on --option presolve=on"
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      part: ${{ steps.p.outputs.part }}
+      runs: ${{ steps.p.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: p
+        env:
+          IN_PART: ${{ inputs.part }}
+          IN_RUNS: ${{ inputs.judge_runs }}
+        run: |
+          read -r part runs < reports/gate9-data/c82s2/trigger.txt || true
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then part="$IN_PART"; runs="$IN_RUNS"; fi
+          case "$part" in judge) ;; ''|*[!a-z0-9+]*) echo "bad part '$part'"; exit 1;; *) runs="$GITHUB_RUN_ID";; esac
+          case "$runs" in ''|*[!0-9,]*) echo "bad run ids"; exit 1;; esac
+          echo "part=$part" >> "$GITHUB_OUTPUT"; echo "runs=$runs" >> "$GITHUB_OUTPUT"; echo "$part $runs"
+
+  x0:
+    name: x0_${{ matrix.name }}_hipo
+    needs: plan
+    if: contains(needs.plan.outputs.part, 'x0') || needs.plan.outputs.part == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [my_shift2_1z]
+    env:
+      CASE: rts_gmlc_x_${{ matrix.name }}
+      LABEL: c82.${{ matrix.name }}.X0.hipo
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - &install
+        name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+      - &extras
+        name: HiPO wheel (highspy-extras, pinned)
+        run: python -m pip install highspy-extras==1.16.0
+      - name: X0^my (full_blocks, inter_period = all, presolve on, HiPO + crossover)
+        run: |
+          o="$RUNNER_TEMP/out"; mkdir -p "$o"
+          python scripts/gate5b_run.py machine --out "$o/machine.$LABEL.json"; cat "$o/machine.$LABEL.json"; echo; nproc; free -g
+          python -m pip list 2>/dev/null | grep -i highs
+          nohup bash -c 'while sleep 10; do for p in $(pgrep -f "[c]apex run"); do grep VmHWM /proc/$p/status; done; done' \
+            >> "$o/rss.$LABEL.txt" 2>/dev/null &
+          status=0
+          timeout -k 60 335m python scripts/g8/c82_run.py run "$CASE" --label "$LABEL" --out "$o" $FULL $HIPO || status=$?
+          echo "exit $status (124 = time-out at 335 min)"
+          sort -k2 -n "$o/rss.$LABEL.txt" | tail -n 1 || true
+          tail -n 120 "$o/$LABEL.log" || true
+          exit "$status"
+      - name: Digest, then drop the bulk tables
+        if: always()
+        run: |
+          o="$RUNNER_TEMP/out"
+          if [ -f "$o/$LABEL/run.json" ]; then
+            python scripts/g8/c82_digest.py "$o/$LABEL" --case "$CASE" --out "$o/$LABEL.digest.json" || echo "digest failed"
+            ls -la "$o/$LABEL" | head -n 80
+            python scripts/g8/c82_run.py slim "$o/$LABEL" --max-mb 150
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g9-c82s2-x0-${{ matrix.name }}-hipo
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  xn:
+    name: xn_${{ matrix.name }}_${{ matrix.mode }}
+    needs: plan
+    if: contains(needs.plan.outputs.part, 'xn') || needs.plan.outputs.part == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [my_shift2, my_shift2_1z]
+        mode: [shared, per_year]
+    env:
+      CASE: rts_gmlc_x_${{ matrix.name }}
+      LABEL: c82.${{ matrix.name }}.${{ matrix.mode }}
+      MODE: ${{ matrix.mode }}
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: X(16, 4) (case settings; before the HiPO wheel is installed)
+        run: |
+          o="$RUNNER_TEMP/out"; mkdir -p "$o"
+          python scripts/gate5b_run.py machine --out "$o/machine.$LABEL.json"; cat "$o/machine.$LABEL.json"; echo; nproc; free -g
+          status=0
+          python scripts/g8/c82_run.py run "$CASE" --label "$LABEL.X16" --out "$o" --switch "my.ts=$MODE" || status=$?
+          tail -n 60 "$o/$LABEL.X16.log" || true
+          exit "$status"
+      - name: Q16 evaluation (X0^my LP with every build column fixed at the X(16) builds, one LP per year; case solver, presolve on)
+        run: |
+          o="$RUNNER_TEMP/out"
+          timeout -k 60 100m python scripts/g8/c82_run.py eval "$CASE" --label "$LABEL.EV" --out "$o" --builds "$o/$LABEL.X16" --by-year $FULL \
+            --option presolve=on 2>&1 | tee "$o/$LABEL.EV.log" | grep -v "^Running HiGHS\|third-party" | tail -n 60 || true
+          test -f "$o/$LABEL.EV.record.json" || echo "simplex evaluation did not finish in 100 min"
+      - *extras
+      - name: Q16 evaluation with HiPO (only if the simplex evaluation did not finish)
+        run: |
+          o="$RUNNER_TEMP/out"
+          if [ ! -f "$o/$LABEL.EV.record.json" ]; then
+            timeout -k 60 200m python scripts/g8/c82_run.py eval "$CASE" --label "$LABEL.EV" --out "$o" --builds "$o/$LABEL.X16" --by-year $FULL \
+              $HIPO 2>&1 | tee "$o/$LABEL.EV.hipo.log" | grep -v "^Running HiGHS\|third-party" | tail -n 60 || true
+          fi
+          test -f "$o/$LABEL.EV.record.json"
+      - name: Digest, then drop the bulk tables
+        if: always()
+        run: |
+          o="$RUNNER_TEMP/out"
+          if [ -f "$o/$LABEL.X16/run.json" ]; then
+            python scripts/g8/c82_digest.py "$o/$LABEL.X16" --case "$CASE" --out "$o/$LABEL.X16.digest.json" || echo "digest failed"
+            python scripts/g8/c82_run.py slim "$o/$LABEL.X16" --max-mb 150
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g9-c82s2-xn-${{ matrix.name }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  bd:
+    name: bd_${{ matrix.name }}
+    needs: plan
+    if: contains(needs.plan.outputs.part, 'bd') || needs.plan.outputs.part == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [my_shift2, my_shift2_1z]
+    env:
+      CASE: rts_gmlc_x_${{ matrix.name }}
+      LABEL: c82.${{ matrix.name }}.X0.benders
+    steps:
+      - *checkout
+      - *python
+      - *install
+      - name: First point = X(16, 4) shared builds
+        run: |
+          o="$RUNNER_TEMP/out"; mkdir -p "$o"
+          python scripts/gate5b_run.py machine --out "$o/machine.$LABEL.json"; cat "$o/machine.$LABEL.json"; echo; nproc; free -g
+          python scripts/g8/c82_run.py run "$CASE" --label "c82.${{ matrix.name }}.bdstart" --out "$o" --switch my.ts=shared
+      - name: Cutting planes on the full chronology (year LPs in parallel, warm-started simplex)
+        run: |
+          o="$RUNNER_TEMP/out"
+          python scripts/g8/c82_benders.py "$CASE" --label "$LABEL" --out "$o" --start "$o/c82.${{ matrix.name }}.bdstart" $FULL \
+            --option presolve=on --gap 1e-6 --minutes 200 --max-iter 1000 2>&1 | grep -v "^Running HiGHS\|third-party\|Using BLAS" | cut -c1-600
+          test -f "$o/$LABEL/benders.json"
+      - name: Audited evaluation of the best point (one LP per year) and the reference digest
+        run: |
+          o="$RUNNER_TEMP/out"
+          python scripts/g8/c82_run.py eval "$CASE" --label "$LABEL.EV" --out "$o" --builds "$o/$LABEL" --by-year $FULL --option presolve=on \
+            2>&1 | grep -v "^Running HiGHS\|third-party" | tail -n 20
+          python scripts/g8/c82_benders.py digest "$o/$LABEL" --case "$CASE" --eval "$o/$LABEL.EV" --out "$o/$LABEL.digest.json"
+          rm -rf "$o/c82.${{ matrix.name }}.bdstart"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g9-c82s2-bd-${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  judge:
+    needs: [plan, x0, xn, bd]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: gate-9            # the judge is read-only; a judge-only run picks up a fixed script
+      - *python
+      - *install
+      - name: Judge shared vs per_year
+        shell: bash        # -o pipefail: a judge FAIL or crash fails the job, not hidden by tee
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_RUNS: ${{ needs.plan.outputs.runs }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/a" "$RUNNER_TEMP/judge"
+          for r in ${SRC_RUNS//,/ }; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/a/$r" -p "g9-c82s2-*" || echo "run $r: no artifacts (yet)"
+          done
+          find "$RUNNER_TEMP/a" -maxdepth 3 | head -n 200
+          python scripts/g9/c82s2_judge.py "$RUNNER_TEMP/a" --emit --json "$RUNNER_TEMP/judge/c82s2.json" | tee "$RUNNER_TEMP/judge/c82s2.md"
+      - name: Summary
+        if: always()
+        run: grep -v '^C82B64' "$RUNNER_TEMP/judge/c82s2.md" | head -c 900000 >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: g9-c82s2-judge
+          path: ${{ runner.temp }}/judge
+          retention-days: 90

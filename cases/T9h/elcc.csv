@@ -1,0 +1,2 @@
+class,year,elcc_frac,source_id,vintage,retrieved,method,basis,confidence
+Peaker,2025,1,toy_spec,F-0.10,2026-12-25,assumed,docs/formulation.md section 10 T9; docs/gates/gate-9.md section 4,low

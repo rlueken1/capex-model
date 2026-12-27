@@ -138,8 +138,10 @@ def year_columns(sv: Solved, view: Solved, k: int, rents_table: pd.DataFrame, ca
     build_status = np.array([status.get(("x" if i < len(gen.ids) else "xP", r), "existing") for i, r in enumerate(ids)])
     worst = builds_table.groupby("resource_id")["zero_profit_gap_rel"].max().reindex(ids).to_numpy(float)
     cap_rev = rents_table["cap_rev"] if "cap_rev" in rents_table else 0.0
+    paid = rents_table["reserve_rev"] if "reserve_rev" in rents_table else 0.0
+    extra = rents_table["reserve_tiebreak_cost"] if "reserve_tiebreak_cost" in rents_table else 0.0
     rents_table = rents_table.assign(
-        cfix=cfix, fixed_cost=fixed, profit=rents_table["energy_revenue"] - rents_table["variable_cost"] - fixed + cap_rev,
+        cfix=cfix, fixed_cost=fixed, profit=rents_table["energy_revenue"] + paid - extra - rents_table["variable_cost"] - fixed + cap_rev,
         build_status=build_status, excess_rent=np.where(cand, rent + np.concatenate(capacity_revenue(view)) - cfix, np.nan),
         zero_profit_ok=~cand | (worst <= sv.case.tolerances.zero_profit_rel),
         rent_note=np.where(build_status == "at_zero", "non-unique (bound)", ""))
@@ -197,7 +199,10 @@ def pv_cost(my: MultiYear, tables: list[pd.DataFrame], cost: Investment) -> pd.D
         annual = tables[k].groupby("component")["value_usd_yr"].sum()
         parts = {name: (sum(a[:, k].sum() for a in part.values()), sum(a[:, k].sum() for a in pv.values()))
                  for name, part, pv in (("inv", cost.inv, cost.inv_pv), ("fom", cost.fom, cost.fom_pv))}
-        for name, source in (("var", "Z_var"), ("use", "Z_use"), ("z0", "Z0")):
+        block = my.cases[k].reserves
+        reserve = (("res", "reserve_shortage"),) if block is not None else ()
+        reserve += (("res_tb", "reserve_tiebreak"),) if block is not None and block.tiebreak_eps else ()
+        for name, source in (("var", "Z_var"), ("use", "Z_use"), *reserve, ("z0", "Z0")):
             value = annual.get(source, 0.0)
             parts[name] = (value * my.spans[k] if value else 0.0, value * my.omega[k])
         rows += [{"year": year, "component": c, "undiscounted_usd": u, "pv_usd": p, "omega": my.omega[k]}

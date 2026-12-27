@@ -1,0 +1,40 @@
+case_id: T9k
+description: T9k pooling identity, reserves off (formulation 7.3.16, 10 T9)
+schema_version: S-0.1
+formulation_version: F-0.10
+base_dollar_year: 2024
+model_year: 2025
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: toy_simple
+audit_profile: exact
+seed: 0
+solver:
+  name: highs
+switches: {}
+tables:
+  periods:
+    file: periods.csv
+    sha256: be54c447078291544753fa0ddab586e08260008a654435adaa57c084cd6ca686
+  zones:
+    file: zones.csv
+    sha256: 8f6320184f299a5220e83b88f4db432a66eca805aa83f5bc3b563b6a2af1dcbf
+  load:
+    file: load.csv
+    sha256: d3e76b28b5074778e8afdf221223814128bfb085213f59d98997a70c2b5b54d1
+  load_meta:
+    file: load_meta.csv
+    sha256: 1630c1017058aed268ed22a11dcc5b7743c285f534c7d5e4949f5db48635a355
+  finance:
+    file: finance.csv
+    sha256: 47fcaa731ddf46c9302ae13cccddba3efa32ac6f5accca24d621422169b2d5eb
+  resources:
+    file: resources.csv
+    sha256: ccec74fbfe6786c03ac3aab9853f9ed3c4b41cf900130194de1521352a9cb4d2
+  deflator:
+    file: ../../data/common/deflator.csv
+    sha256: c1fc4b6c9f000aa97d6821cf43f4d20daf61cadb31ab71239a911aa9733b153f
+  sources:
+    file: ../../data/common/sources.csv
+    sha256: 6d204a7f789674321bfa1e22afe6fefc59f2cefbb2a43cb05ff57aef937e579e

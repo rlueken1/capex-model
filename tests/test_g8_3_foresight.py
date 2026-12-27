@@ -41,14 +41,15 @@ H, D, VOLL = 8760.0, 100.0, 10_000.0
 E30 = D * H * 30.0                                     # annual energy cost of 100 MW at MC 30 = 26.28 M$
 G7_TOYS = ["T7b", "T7c", "T7d", "T7e", "T7g", "T7h", "T7i", "T7q"]
 FORESIGHT_KEYS = ("my.foresight", "my.foresight_window", "my.regret")
-CHAIN_FILES = ("foresight_chain.csv", "regret.csv", "stranded.csv")
+CHAIN_FILES = ("foresight_chain.csv", "regret.csv", "unrecovered.csv", "unrecovered_summary.csv")
 G_CHECKS = ("my.chain", "my.regret_sign", "my.fingerprint", "my.window_feasible", "my.regret_runs")
 CHAIN_COLS = ["window", "first_year", "last_year", "years", "t_end", "eoh", "decided_vintages", "fixed_vintages", "n_fixed_cols",
               "n_free_cols", "rows", "cols", "nnz", "z_window_usd", "z_chain_term_usd", "status"]
 REGRET_COLS = ["year", "z_pf_undisc_usd", "z_pf_pv_usd", "z_chain_undisc_usd", "z_chain_pv_usd", "z_eval_undisc_usd",
                "z_eval_pv_usd", "regret_undisc_usd", "regret_pv_usd", "regret_rel"]
 STRANDED_COLS = ["resource_id", "vintage", "column", "zone", "tech", "x", "decision_window", "c_case_pv_usd", "c_window_pv_usd",
-                 "pv_rent_chain_usd", "net_usd_per_unit", "stranded_usd", "rent_note"]
+                 "pv_rent_chain_usd", "net_usd_per_unit", "unrecovered_usd", "rent_note",
+                 "net_usd", "cost_usd", "non_unique"]
 
 
 # ================================================================ verifier's own closed forms (no capex code)
@@ -596,7 +597,7 @@ def test_toy_prices_come_from_the_decision_window(run, name, mode):
 @pytest.mark.parametrize("name,mode", KA)
 def test_toy_stranded_value(run, name, mode):
     r, e = run(name, mode), expect(name, mode)
-    s = r.csv("stranded", keep_default_na=False)
+    s = r.csv("unrecovered", keep_default_na=False)
     assert list(s.columns) == STRANDED_COLS
     s = s.set_index(["resource_id", "vintage"])
     assert sorted(s.index) == sorted(e["stranded"]), "one row per decided build column with x > 0"
@@ -610,8 +611,8 @@ def test_toy_stranded_value(run, name, mode):
         if w["note"] == "":                                                     # `non-unique` rows are not judged (item 7)
             assert float(row["pv_rent_chain_usd"]) == pytest.approx(w["rent"], rel=RENT_REL)
             assert float(row["net_usd_per_unit"]) == pytest.approx(w["rent"] - w["c_case"], abs=RENT_REL * w["c_case"])
-            assert float(row["stranded_usd"]) == pytest.approx(w["usd"], abs=RENT_REL * w["c_case"] * D)
-            assert float(row["stranded_usd"]) == pytest.approx(max(0.0, -float(row["net_usd_per_unit"])) * float(row["x"]), abs=1e-3)
+            assert float(row["unrecovered_usd"]) == pytest.approx(w["usd"], abs=RENT_REL * w["c_case"] * D)
+            assert float(row["unrecovered_usd"]) == pytest.approx(max(0.0, -float(row["net_usd_per_unit"])) * float(row["x"]), abs=1e-3)
 
 
 @pytest.mark.parametrize("name,mode", KA)
@@ -696,7 +697,7 @@ def test_regret_off_solves_windows_only(run, tmp_path, solver_hook):
     blank = [c for c in t.columns if c.startswith(("z_pf", "z_eval", "regret"))]
     assert t[blank].isna().all().all(), "pf, eval and regret columns are blank under my.regret = off"
     assert sorted(p.name for p in (off.out / "windows").iterdir()) == ["w01", "w02", "w03"]
-    for f in ("builds.csv", "foresight_chain.csv", "stranded.csv", "zone_hourly.csv"):
+    for f in ("builds.csv", "foresight_chain.csv", "unrecovered.csv", "zone_hourly.csv"):
         assert (off.out / f).read_bytes() == (on.out / f).read_bytes(), f"{f}: the chain does not depend on my.regret"
 
 

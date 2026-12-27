@@ -21,7 +21,7 @@ import gate5b_run  # noqa: E402
 
 F09_KEYS = ("my.foresight", "my.foresight_window", "my.regret")
 KEEP = (*gate5b_run.SLIM_KEEP, "builds.csv", "capacity_by_year.csv", "capacity_price.csv", "pv_cost_by_year.csv", "foresight_chain.csv",
-        "regret.csv", "stranded.csv", "price_setter_summary.csv", "health_report.md")
+        "regret.csv", "unrecovered.csv", "unrecovered_summary.csv", "stranded.csv", "price_setter_summary.csv", "health_report.md")
 _stage = gate5b_run.stage_case
 
 

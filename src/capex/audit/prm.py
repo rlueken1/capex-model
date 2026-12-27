@@ -29,7 +29,7 @@ class Accreditation:
 def accreditation(sv: Solved) -> Accreditation:
     case, year = sv.case, sv.case.prm.year
     ids = [*case.gen.ids, *case.storage.ids]
-    classes = case.tables["resources"].set_index("resource_id").loc[ids, "elcc_class"].to_numpy()
+    classes = case.lp_tables["resources"].set_index("resource_id").loc[ids, "elcc_class"].to_numpy()
     elcc = case.tables["elcc"].set_index(["class", "year"])["elcc_frac"]
     need = case.tables["ra_requirement"].set_index("year").loc[year]
     pool = need.get("pool_ucap_frac", 1.0)
@@ -92,7 +92,10 @@ def _unit_hours(sv: Solved, eco: Economics) -> tuple[np.ndarray, np.ndarray]:
     tol = t.tol_q_abs_mw
     earns = np.concatenate([gen.avail * eco.rho > t.tol_pi_abs,
                             (eco.rho_p > t.tol_pi_abs) | (eco.rho_e > t.tol_pi_abs)])
-    at_cap = np.concatenate([(gen.avail > 0) & (sv.var("g") >= gen.avail * k - tol),
+    used = sv.var("g")
+    if sv.case.reserves is not None:               # `g = A K` reads "res_head binding" (7.3.7)
+        used = used + sv.var("res_q")[:len(gen.ids)].sum(axis=1)
+    at_cap = np.concatenate([(gen.avail > 0) & (used >= gen.avail * k - tol),
                              (sv.var("ch") + sv.var("dis") >= p - tol) | (sv.var("soc") >= e - tol)])
     return earns, at_cap
 

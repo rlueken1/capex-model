@@ -1,7 +1,7 @@
 # How a gate is passed
 
 Each gate N has `docs/gates/gate-N.md` with exit criteria and numeric tolerances,
-approved by the owner at the end of gate N-1's review. Criteria do not move during the work.
+drafted by the formulation lead and frozen by the PM (at most 5 criteria, each tied to a client question or a backcast number; owner, DECISIONS 168). Criteria do not move during the work.
 
 A gate passes only with an evidence file `reports/gate-N-evidence.md` linking to:
 
@@ -16,9 +16,10 @@ A gate passes only with an evidence file `reports/gate-N-evidence.md` linking to
 3. **Scoreboard** (from Gate 5): hold-out backcast error improves or holds vs previous gate.
 4. **Complexity value review** (from Gate 5, see below).
 5. **Independent review**: verifier + the relevant reviewer role(s) write pass/fail against
-   the gate checklist in `reports/gate-N-review.md`, ending in an explicit yes/no
-   **decision list** for the owner.
-6. **Owner sign-off.** Only the owner marks a gate DONE and merges to `main`.
+   the gate checklist in `reports/gate-N-review.md`.
+6. **Closing (owner, DECISIONS 168).** Every criterion passes, no blocking reviewer finding, CI green: the review session closes the gate,
+   merges to `main` and opens the next gate. A failing criterion, a documented failure or a real judgement call: `AWAITING_OWNER_REVIEW`
+   with at most 3 yes/no questions for the owner. A gate with a failing criterion is never closed without the owner.
 
 ## Marginal price-setter report (every solve)
 For each zone and timestep, identify what sets the price, from duals and dispatch:
