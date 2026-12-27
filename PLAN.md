@@ -161,7 +161,7 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   Not built (change what is written): skip the dual tables the runner deletes; compress or thin the dual tables.
   G9-8d Actions part `warm` read (run 52047650264, DECISIONS 163 addendum): expansion case S1 from off solve 506 → 31.7 s, total 527 → 52 s (0.21 × the off run); results equal.
 Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earlier item ticked. The scrum sets the tags and carries what no criterion needs.
-- [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E. `after: none` (first step: dispatch part `all` with `--warm-from`; judge when the data is there)
+- [~] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E. `after: none` (first step: dispatch part `all` with `--warm-from`; judge when the data is there) (claimed 2026-12-27T18:44Z)
 - [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict. `after: G9-10`
 - [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). `after: none`
 - [ ] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` (not by the session that did G9-12)
