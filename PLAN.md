@@ -2,7 +2,7 @@
 
 STATUS: IN_PROGRESS
 CURRENT GATE: 13 (PJM one-zone data slice) — criteria to be drafted and frozen by the first Gate 13 item (DECISIONS 168); branch `gate-13` (from `gate-9`)
-GATE 9: approved by owner 2026-12-27 as "pass with one documented failure" (DECISIONS 170, yes to all 3: Q21 fails on the alternate year at X(16, 4)); merged into `main` 2026-12-28 on owner instruction (live session)
+GATE 9: approved by owner 2026-12-27 as "pass with one documented failure" (DECISIONS 170, yes to all 3: Q21 fails on the alternate year at X(16, 4)); merged into `main` 2026-12-27 on owner instruction (live session)
 GATE 8: approved by owner 2026-12-25 as "pass with findings" (DECISIONS 145, yes to all 14); merged into `main` 2026-12-25 on owner instruction (live session)
 GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
