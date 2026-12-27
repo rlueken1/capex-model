@@ -174,7 +174,7 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
 - [x] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13` Done 2026-12-27 scheduled run: part `proxy` run 52182900994, judge 52183571615, evidence C and G; ledger rows written. **C9-1 items 1, 2, 3 pass with S1 + proxy** (cost +0.3 to +0.5 %, reserve priced in every hour, 1.9–2.5 M$/yr); keep rule met.
   For G9-17: C9-5 size and memory pass, time passes only if the warm-started run counts (R0 cold 3.78 ×); proxy reserve price non-unique in about 1,800 h; proxy C(12) Q12 storage cycles 20 % (not judged).
 - G9-15 = G9-F13b above (done, DECISIONS 152).
-- [ ] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13`
+- [~] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13` (claimed 2026-12-27T22:55:15Z)
 - [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → gate closes itself if every criterion passes, else AWAITING_OWNER_REVIEW with at most 3 questions (DECISIONS 168). Needs every other item ticked or carried.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
