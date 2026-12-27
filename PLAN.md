@@ -146,7 +146,7 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   Done 2026-12-26 scheduled run (DECISIONS 162): `scripts/g9/blocks.py`, `--blocks auto|off`; verifier `tests/test_g9_8c_blocks.py` (117 + 9 `ci` pass). Local: `rts_gmlc_res` S1 solve 48.7 → 4.3 s,
   total 70.3 → 24.7 s; `_lcstor_1z` FY(12) 8.2 → 4.1 s; Z equal to 1.6e-15. Falls back with linked storage, `inter_period: all` (C9-2 R0) or free builds. Actions part `blocks` read (run 51998154082): all four pairs solved by 122 blocks, Z rel ≤ 5.2e-16, no price differs; S1 solve 31 → 3.3 s and 29 → 3.2 s.
   G9-8b smoke read (run 51994578700): expansion case all three measures 459 s = 2.14 × off (as built 980 s); fixed fleet 2.19 ×; 58 priced reserve hours on `_lcstor_1z_res`.
-- [ ] G9-8d Formulation lead [Opus] (rule) + builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158): warm start from a stored basis (on from off;
+- [~] G9-8d Formulation lead [Opus] (rule) + builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158): warm start from a stored basis (on from off; (claimed 2026-12-27T01:42Z)
   ±1 MW from base) as a solver option, results identical; timing recorded.
 - [ ] G9-8e Builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158; no LP change): reserve audit data once per run, vectorised price-setter
   components, compact writing of large tables; canonical outputs hash-identical; stage times before/after.
