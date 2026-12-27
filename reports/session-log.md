@@ -915,4 +915,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-27 23:36–23:58 UTC (scheduled, same session) G9-17 on `gate-9` done: Gate 9 review with markets and consulting reviewers (Opus): no blocking finding; every criterion passes except Q21 on the alternate year (+17.5 %, documented failure) and C9-5 time, which holds only with the warm start. Evidence A, B added, overstated wording corrected.
   STATUS: AWAITING_OWNER_REVIEW. **Owner: three yes/no questions (review §3), all recommended yes: accept the Q21 failure and close; count the warm run for C9-5; `my.ts = per_year` default.** No code, no tests.
   Algorithm: questioned C9-5 time (kept as an owner question; later gates carry no time budget) and a third reviewer; deleted/carried the rigor-audit subagent, every reviewer finding (one carry line) and the tie-break default change; skipped steps none.
+- 2026-12-28 (owner live, same session) Gate 9 approved, "yes to all" (DECISIONS 170): PLAN → Gate 13, `gate-9` merged into `main` (plain merge), branch `gate-13` opened, `gate8-setters.yml` dispatched. No code. Owner: nothing open.
+  Algorithm: questioned doing the `my.ts` default change inside the merge (no: own item G13-0a with spec and tests); deleted/carried nothing new; skipped steps none.
 
