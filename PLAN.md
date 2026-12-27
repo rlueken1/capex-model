@@ -174,11 +174,13 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
 - [x] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13` Done 2026-12-27 scheduled run: part `proxy` run 52182900994, judge 52183571615, evidence C and G; ledger rows written. **C9-1 items 1, 2, 3 pass with S1 + proxy** (cost +0.3 to +0.5 %, reserve priced in every hour, 1.9–2.5 M$/yr); keep rule met.
   For G9-17: C9-5 size and memory pass, time passes only if the warm-started run counts (R0 cold 3.78 ×); proxy reserve price non-unique in about 1,800 h; proxy C(12) Q12 storage cycles 20 % (not judged).
 - G9-15 = G9-F13b above (done, DECISIONS 152).
-- [~] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13` (claimed 2026-12-27T22:55:15Z)
+- [x] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13` Done 2026-12-27 scheduled run: 167 clauses, 148 MATCH, 8 MISMATCH, 11 GAP; **the LP matches F-0.10 (rows rebuilt independently from the tables), no finding moves a judged result**; all 19 findings carried.
 - [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → gate closes itself if every criterion passes, else AWAITING_OWNER_REVIEW with at most 3 questions (DECISIONS 168). Needs every other item ticked or carried.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
 - F7-R-2 battery ±1 MW test (power and energy) for lifting storage value/MW (gate-9.md §7, third bullet): not run; the restriction stays. Restore when the scarcity restriction lifts (G9-11, 2026-12-27).
+- G9-16 trace findings A-1..A-7, B-2..B-12 (audit labels, tolerances, wording, test gaps; `reports/gate-9-spec-trace.md`): no judged result moves. Restore with the gate that next touches reserves or storage rents (G9-16, 2026-12-27).
+- G9-16 B-1: no price-setter class for an hour set by `res_online` units at a reserve `KINK` (health fails; 0 h on the RTS fixed-fleet proxy runs). Restore before `online_proxy` is used in an expansion run, or drop with the proxy at Gate 11.
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -196,6 +198,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (scheduled, 23:35 UTC) G9-16 done: spec trace, LP matches F-0.10, findings carried.** Next claimable: G9-17 (gate review; every other item is ticked or carried).
 
 **2026-12-27 (scheduled, 23:15 UTC) G9-14 done: C9-1 passes with S1 + `online_proxy`; Gate 9 ledger rows written.** Next claimable: G9-16 (spec trace), then the review G9-17.
 
