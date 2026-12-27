@@ -68,15 +68,13 @@ class PriceSetter:
 
 
 def _components(edges: np.ndarray, origin: np.ndarray, end: np.ndarray, n_zones: int) -> np.ndarray:
-    """Island labels (Z,P,T): zones joined by links whose price gap is within tolerance."""
-    n_p, n_t = edges.shape[1:]
-    out = np.zeros((n_zones, n_p, n_t), dtype=int)
-    for p in range(n_p):
-        for t in range(n_t):
-            on = edges[:, p, t]
-            graph = coo_matrix((np.ones(on.sum()), (origin[on], end[on])), shape=(n_zones, n_zones))
-            out[:, p, t] = connected_components(graph, directed=False)[1]
-    return out
+    """Island labels (Z,P,T): zones joined by links whose price gap is within tolerance, found once per set of links."""
+    patterns, where = np.unique(edges.reshape(len(edges), int(np.prod(edges.shape[1:]))), axis=1, return_inverse=True)
+    labels = np.empty((n_zones, patterns.shape[1]), dtype=int)
+    for i, on in enumerate(patterns.T):
+        graph = coo_matrix((np.ones(on.sum()), (origin[on], end[on])), shape=(n_zones, n_zones))
+        labels[:, i] = connected_components(graph, directed=False)[1]
+    return labels[:, where].reshape(n_zones, *edges.shape[1:])
 
 
 def _link_state(sv: Solved, eco: Economics, tol_pi: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -279,21 +277,40 @@ def pools(case, kind: str, n_p: int, n_t: int) -> dict[str, np.ndarray]:
             "cost": np.full((n_z, n_p, n_t), case.voll)}
 
 
-def setter_costs(case, eco: Economics, cls: _Class, members: np.ndarray, p: int, t: int) -> list[float]:
-    """Section 4 Outputs: class cost of each setter; STORAGE_DIS VOM + v/eta_d, STORAGE_CH eta_c v (v = water value)."""
+def setter_costs(case, eco: Economics, cls: _Class, members: np.ndarray, p, t) -> np.ndarray:
+    """Section 4 Outputs: class cost of each setter; STORAGE_DIS VOM + v/eta_d, STORAGE_CH eta_c v (v = water value).
+    `p` and `t` are one hour, or index arrays that broadcast against `members`."""
     st = case.storage
     if cls.cost is not None:
-        return list(cls.cost[members, p, t])
+        return cls.cost[members, p, t]
     if cls.kind == "storage":
         v = eco.v[members, p, t]
-        return list(st.vom[members] + v / st.eta_d[members]) if cls.name == "STORAGE_DIS" \
-            else list(st.eta_c[members] * v)
-    return list(pools(case, cls.kind, *eco.pi.shape[1:])["cost"][members, p, t])
+        return st.vom[members] + v / st.eta_d[members] if cls.name == "STORAGE_DIS" else st.eta_c[members] * v
+    return pools(case, cls.kind, *eco.pi.shape[1:])["cost"][members, p, t]
+
+
+TEXT_COLUMNS = ("zone", "primary_class", "all_classes", "setter_ids", "setter_tech", "setter_fuel", "setter_zone", "binding_links",
+                "flags", "rent_ids", "reserve_steps")
+TABLE_COLUMNS = ["zone", "period_id", "t", "primary_class", "all_classes", "setter_ids", "setter_tech", "setter_fuel", "setter_zone",
+                 "price", "setter_cost", "residual", "island_id", "binding_links", "flags", "price_lo", "price_hi", "rent_ids",
+                 "weight_hours"]
+
+
+class _Shared(NamedTuple):
+    """What the zone-hours of one signature have in common."""
+    text: dict[str, str]            # TEXT_COLUMNS cells
+    setters: list[tuple[str, str]]  # (tech, fuel) of every setter; ("none", "none") when there is none
+
+
+def _packed(mask: np.ndarray) -> np.ndarray:
+    """A (Z,N,P,T) mask as bytes per zone-hour, (Z,P,T,bytes)."""
+    return np.moveaxis(np.packbits(mask, axis=1), 1, -1)
 
 
 @dataclass(frozen=True)
 class _Ctx:
-    """Everything the per-zone-hour record needs, bundled once."""
+    """Everything the output rows need, bundled once. The text of a row depends only on its zone, classes, setters and
+    links, so it is written once per signature (the zone-hours that share all of these); the numbers are arrays."""
     sv: Solved
     eco: Economics
     classes: list[_Class]
@@ -307,47 +324,85 @@ class _Ctx:
     loops: dict[tuple[int, int, int], LoopRow]
     reserve: Members | None = None
 
-    def _tie_interval(self, z: int, p: int, t: int, price: float) -> tuple[float, float]:
-        """Formulation 4, `TIE_AT_BOUND` interval rule 1: the CAPACITY_RENT check interval if both ends are finite and hold
-        the price within tol_pi, else both empty."""
-        lo, hi = float(self.interval.lo[z, p, t]), float(self.interval.hi[z, p, t])
-        tol = self.sv.case.tolerances
-        tpi = max(tol.tol_pi_abs, tol.tol_pi_rel * abs(price))
-        if np.isfinite(lo) and np.isfinite(hi) and lo - tpi <= price <= hi + tpi:
-            return lo, hi
-        return np.nan, np.nan
+    def _of_class(self, name: str) -> np.ndarray:
+        """(Z,P,T) zone-hours explained by the class `name`."""
+        return self.explained & np.array([c.name == name for c in self.classes])[self.primary]
 
-    def record(self, z: int, p: int, t: int) -> tuple[dict, list[tuple]]:
-        """Table row and (zone, tech, fuel, class, hours) pieces for the summary, for one zone-hour."""
-        case, price = self.sv.case, self.eco.pi[z, p, t]
-        zones = case.zones
-        matched = self.matched[:, z, p, t]
+    def _reserve_masks(self, cls: _Class) -> np.ndarray:
+        """(Z,N,P,T): each `reserve_steps` label, then SHORTAGE, held by a setter of RESERVE_ORDC."""
+        return np.stack([(cls.setters & held[None]).any(axis=1) for held in (*self.reserve.steps.values(), self.reserve.shortage)], axis=1)
+
+    def _signature(self) -> np.ndarray:
+        """(zone-hours, bytes): equal rows have equal text. A CONGESTION_LOOP zone-hour is a signature of its own."""
+        shape = self.primary.shape
+        loop_no = np.zeros(shape, dtype=np.int64)
+        for i, key in enumerate(self.loops):
+            loop_no[key] = i + 1
+        numbers = np.stack([np.broadcast_to(np.arange(shape[0])[:, None, None], shape), np.where(self.explained, self.primary, -1),
+                            np.where(self._of_class("CONGESTION_LOOP"), loop_no, 0)], axis=-1).astype(np.int64)
+        parts = [np.ascontiguousarray(numbers).view(np.uint8), _packed(np.moveaxis(self.matched, 0, 1)), _packed(self.binding),
+                 self.touching_bad.any(axis=1)[..., None].astype(np.uint8)]
+        for i, cls in enumerate(self.classes):
+            here = (self.explained & (self.primary == i))[..., None]
+            if not here.any():
+                continue
+            parts.append(_packed(cls.setters) * here)
+            if cls.name == "CAPACITY_RENT":
+                parts.append(_packed(self.interval.rent) * here)
+            if cls.name == "RESERVE_ORDC":
+                parts.append(_packed(self._reserve_masks(cls)) * here)
+        return np.concatenate(parts, axis=-1).reshape(self.primary.size, -1)
+
+    def _price_ends(self) -> tuple[np.ndarray, np.ndarray]:
+        """(price_lo, price_hi) (Z,P,T), NaN = empty: the check interval of CAPACITY_RENT; of TIE_AT_BOUND only where both
+        ends are finite and hold the price within tol_pi (formulation 4, interval rule 1); the ends of a loop row."""
+        lo, hi, price, tol = self.interval.lo, self.interval.hi, self.eco.pi, self.sv.case.tolerances
+        shown = self._of_class("CAPACITY_RENT")
+        if self.interval.tie_ok is not None:
+            tpi = np.maximum(tol.tol_pi_abs, tol.tol_pi_rel * np.abs(price))
+            held = np.isfinite(lo) & np.isfinite(hi) & (lo - tpi <= price) & (price <= hi + tpi)
+            shown = shown | (self._of_class("TIE_AT_BOUND") & self.interval.tie_ok & held)
+        out_lo, out_hi = np.where(shown, lo, np.nan), np.where(shown, hi, np.nan)
+        for key in zip(*np.nonzero(self._of_class("CONGESTION_LOOP"))):
+            out_lo[key], out_hi[key] = self.loops[key].lo, self.loops[key].hi
+        return out_lo, out_hi
+
+    def _mean_cost(self, z: int, p: np.ndarray, t: np.ndarray) -> np.ndarray | float:
+        """Mean setter cost of the hours (p, t) of one signature in zone z."""
+        first = (z, p[0], t[0])
+        cls = self.classes[self.primary[first]]
+        if not self.explained[first]:
+            return np.nan
+        if cls.kind == "loop":
+            return self.loops[first].cost
+        if cls.name == "CAPACITY_RENT":
+            return self.interval.lo[z, p, t]
+        members = np.flatnonzero(cls.setters[z, :, p[0], t[0]])
+        costs = setter_costs(self.sv.case, self.eco, cls, members[None, :], p[:, None], t[:, None])
+        return np.ascontiguousarray(costs).mean(axis=1) if len(members) else np.nan
+
+    def _shared(self, z: int, p: int, t: int) -> _Shared:
+        """Text cells and setters of the signature of one zone-hour."""
+        case, zones = self.sv.case, self.sv.case.zones
         explained = bool(self.explained[z, p, t])
         cls = self.classes[self.primary[z, p, t]]
         name = PRIMARY_NAME.get(cls.name, cls.name) if explained else "UNEXPLAINED"
         flags: list[str] = [] if explained else ["UNEXPLAINED"]
         ids = techs = fuels = szones = []
-        costs: list[float] = []
-        lo = hi = np.nan
         rent_ids: list[str] = []
+        steps: list[str] = []
         if explained and cls.kind == "loop":
             loop = self.loops[(z, p, t)]
             ids, techs, fuels, szones = loop.ids, loop.techs, loop.fuels, loop.zones
-            costs, lo, hi = [loop.cost], loop.lo, loop.hi
             flags += ["DEGENERATE"] * (loop.case != "unique")
         elif explained:
             pool = pools(case, cls.kind, *self.eco.pi.shape[1:])
             members = np.flatnonzero(cls.setters[z, :, p, t])
             ids, techs, fuels = pool["ids"][members], pool["tech"][members], pool["fuel"][members]
             szones = [zones[i] for i in pool["zone"][members]]
-            costs = setter_costs(case, self.eco, cls, members, p, t)
             if cls.name == "CAPACITY_RENT":
-                lo, hi = self.interval.lo[z, p, t], self.interval.hi[z, p, t]
-                costs = [lo]
                 rent_ids = sorted(pool["ids"][self.interval.rent[z, :, p, t]])
                 flags.append("INVESTMENT_MARGIN" if self.interval.invest[members].any() else "DEGENERATE")
-            if cls.name == "TIE_AT_BOUND" and self.interval.tie_ok is not None and self.interval.tie_ok[z, p, t]:
-                lo, hi = self._tie_interval(z, p, t, price)
             if cls.name == "VOLL_BLACKOUT":
                 flags.append("BLACKOUT")
         if any(sz != zones[z] for sz in szones):
@@ -357,26 +412,31 @@ class _Ctx:
             flags.append("CONGESTED")
         if self.touching_bad[z, :, p, t].any():
             flags.append("LINK_INCONSISTENT")
-        steps: list[str] = []
         if explained and cls.name == "RESERVE_ORDC":
-            members = np.flatnonzero(cls.setters[z, :, p, t])
             steps = sorted(label for label, held in self.reserve.steps.items() if held[members, p, t].any())
             flags.append("SHORTAGE" if self.reserve.shortage[members, p, t].any() else "OPP_COST")
-        cost = float(np.mean(costs)) if costs else np.nan
         all_classes = [PRIMARY_NAME.get(c.name, c.name) + (":BLACKOUT" if c.name == "VOLL_BLACKOUT" else "")
-                       for c, m in zip(self.classes, matched) if m]
-        row = {"zone": zones[z], "period_id": case.periods[p], "t": t + 1, "primary_class": name,
-               "all_classes": _join(all_classes), "setter_ids": _join(ids), "setter_tech": _join(sorted(set(techs))),
-               "setter_fuel": _join(sorted(set(fuels))), "setter_zone": _join(sorted(set(szones))), "price": price,
-               "setter_cost": cost, "residual": price - cost, "island_id": int(self.islands[z, p, t]),
-               "binding_links": _join(links), "flags": _join(flags), "price_lo": lo, "price_hi": hi,
-               "rent_ids": _join(rent_ids), "weight_hours": case.w[p]}
-        if self.reserve is not None:
-            row["reserve_steps"] = _join(steps)
-        n = len(ids)
-        pieces = [(zones[z], "none", "none", name, case.w[p])] if n == 0 else \
-            [(zones[z], tc, fl, name, case.w[p] / n) for tc, fl in zip(techs, fuels)]
-        return row, pieces
+                       for c, m in zip(self.classes, self.matched[:, z, p, t]) if m]
+        cells = (zones[z], name, *map(_join, (all_classes, ids, sorted(set(techs)), sorted(set(fuels)), sorted(set(szones)), links,
+                                              flags, rent_ids, steps)))
+        return _Shared(dict(zip(TEXT_COLUMNS, cells)), list(zip(techs, fuels)) or [("none", "none")])
+
+    def tables(self) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """(price_setter table, price_setter_summary), one table row per zone-hour in (z, p, t) order."""
+        case, price = self.sv.case, self.eco.pi.ravel()
+        z, p, t = (ix.ravel() for ix in np.indices(self.primary.shape))
+        _, first, label = np.unique(self._signature(), axis=0, return_index=True, return_inverse=True)
+        shared = [self._shared(*ix) for ix in zip(z[first], p[first], t[first])]
+        cost = np.empty(len(price))
+        for hours in np.split(np.argsort(label, kind="stable"), np.cumsum(np.bincount(label))[:-1]):
+            cost[hours] = self._mean_cost(z[hours[0]], p[hours], t[hours])
+        lo, hi = self._price_ends()
+        columns = {c: np.array([s.text[c] for s in shared], dtype=object)[label] for c in TEXT_COLUMNS}
+        columns |= {"period_id": np.asarray(case.periods, dtype=object)[p], "t": t + 1, "price": price, "setter_cost": cost,
+                    "residual": price - cost, "island_id": np.asarray(self.islands).ravel().astype(int), "price_lo": lo.ravel(),
+                    "price_hi": hi.ravel(), "weight_hours": case.w[p]}
+        names = TABLE_COLUMNS + ["reserve_steps"] * (self.reserve is not None)
+        return _empty_cells(pd.DataFrame({c: columns[c] for c in names})), _summary(shared, label, case.w[p])
 
 
 def price_setter(sv: Solved, eco: Economics) -> PriceSetter:
@@ -398,16 +458,15 @@ def assemble(sv: Solved, eco: Economics, classes: list[_Class], interval: _Inter
              binding: np.ndarray, touching_bad: np.ndarray, link_state: tuple[np.ndarray, np.ndarray],
              loops: dict[tuple[int, int, int], LoopRow], res: ReserveSetter | None = None) -> PriceSetter:
     """First matching class per zone-hour (section 4 Step 2) and the output tables for the given class list."""
-    n_z, n_p, n_t = eco.pi.shape
     matched = np.stack([c.cond for c in classes])
     ok = np.stack([c.ok for c in classes])
     primary = matched.argmax(axis=0)
     explained = matched.any(axis=0) & np.take_along_axis(ok, primary[None], 0)[0]
     ctx = _Ctx(sv, eco, classes, interval, matched, primary, explained, binding, touching_bad, isl, loops,
                None if res is None else res.members)
-    records = [ctx.record(z, p, t) for z in range(n_z) for p in range(n_p) for t in range(n_t)]
+    table, summary = ctx.tables()
     separated, bad = link_state
-    return PriceSetter(table=_empty_cells(pd.DataFrame([r for r, _ in records])), summary=_summary([pc for _, ps in records for pc in ps]),
+    return PriceSetter(table=table, summary=summary,
                        link_issues=_link_issues(sv, separated, bad), unexplained=int((~explained).sum()),
                        link_inconsistent=int(bad.sum()), islands=isl, reserve=None if res is None else res.table())
 
@@ -419,9 +478,15 @@ def _empty_cells(table: pd.DataFrame) -> pd.DataFrame:
     return table
 
 
-def _summary(pieces: list[tuple]) -> pd.DataFrame:
-    """Weighted hours by (zone, tech, fuel, class); ties split the hour equally (section 4)."""
-    summary = pd.DataFrame(pieces, columns=["zone", "tech", "fuel", "class", "weighted_hours"])
+def _summary(shared: list[_Shared], label: np.ndarray, hours: np.ndarray) -> pd.DataFrame:
+    """Weighted hours by (zone, tech, fuel, class); ties split the hour equally (section 4). `label` is the signature of
+    every zone-hour, `hours` its weight; the pieces are summed zone-hour by zone-hour."""
+    count = np.array([len(s.setters) for s in shared])
+    pieces = np.array([(s.text["zone"], tech, fuel, s.text["primary_class"]) for s in shared for tech, fuel in s.setters], dtype=object)
+    n = count[label]
+    start = (np.cumsum(count) - count)[label] - (np.cumsum(n) - n)         # piece of the signature less piece of the table
+    at = np.repeat(start, n) + np.arange(n.sum())
+    summary = pd.DataFrame(pieces[at], columns=["zone", "tech", "fuel", "class"]).assign(weighted_hours=np.repeat(hours / n, n))
     summary = summary.groupby(["zone", "tech", "fuel", "class"], as_index=False)["weighted_hours"].sum()
     summary["share_weighted_hours"] = summary["weighted_hours"] / summary.groupby("zone")["weighted_hours"].transform("sum")
     return summary

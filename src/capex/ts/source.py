@@ -88,8 +88,8 @@ def read_source(tables: dict[str, pd.DataFrame], n_days: int, zones: list[str]) 
             return np.zeros((0, n_full * T_BLOCK + h_r))
         return _dense(tables[name], key, ids, pids, value, n_full, h_r, name)
 
-    av_ids = sorted(set(tables["availability"]["resource_id"])) if "availability" in tables else []
-    hubs = sorted(set(tables["fuel_prices"]["fuel_hub"])) if "fuel_prices" in tables else []
+    av_ids = sorted(tables["availability"]["resource_id"].unique()) if "availability" in tables else []
+    hubs = sorted(tables["fuel_prices"]["fuel_hub"].unique()) if "fuel_prices" in tables else []
     src = Source(n_days=n_days, n_blocks=n_full, r_days=r_days, period_ids=tuple(pids), zones=tuple(zones),
                   demand=table("load", "zone", "demand_mw", list(zones)), avail_ids=tuple(av_ids),
                   avail=table("availability", "resource_id", "availability_frac", av_ids), hubs=tuple(hubs),

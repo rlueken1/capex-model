@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -10,6 +11,9 @@ from ..data import Case
 from ..model import LP, Block
 from ..reserves import outputs as reserve_outputs
 from ..solver import Solution
+
+if TYPE_CHECKING:
+    from .reserves import Data as ReserveData
 
 
 @dataclass(frozen=True)
@@ -75,6 +79,12 @@ class Solved:
     def reserve_prices(self) -> reserve_outputs.Prices | None:
         """Requirement and clearing prices of the reserve block, $/MW per hour (formulation 7.3.7); None when off."""
         return reserve_outputs.prices(self) if "res_req" in self.lp.rows else None
+
+    @cached_property
+    def reserve_data(self) -> ReserveData:
+        """The audit's own reading of the reserve tables (formulation 7.3.10), once per solve."""
+        from .reserves import data      # imports this module
+        return data(self.case)
 
     def var(self, name: str) -> np.ndarray:
         return self.lp.cols[name].view(self.x)

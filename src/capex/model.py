@@ -1,6 +1,7 @@
 """LP assembly (formulation section 2) with scaling (section 6.1). Every row/column block carries its spec label."""
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -62,8 +63,13 @@ class Block:
 
     def frame(self) -> pd.DataFrame:
         """Labelled index table: one row per member, columns = dims."""
-        grids = np.indices(self.shape).reshape(len(self.shape), -1)
-        cols = {d: np.asarray(ids, dtype=object)[g] for d, ids, g in zip(self.dims, self.ids, grids)}
+        return self._index_table(np.indices(self.shape).reshape(len(self.shape), -1))
+
+    def _index_table(self, grids: Sequence[np.ndarray]) -> pd.DataFrame:
+        """Label and ids at the given positions per dimension. Pandas infers the type of each id once, not once per member;
+        a block with an empty dimension has untyped (object) columns."""
+        typed = {d: pd.Series(np.asarray(() if 0 in self.shape else ids, dtype=object)).array for d, ids in zip(self.dims, self.ids)}
+        cols = {d: ids.take(g) for (d, ids), g in zip(typed.items(), grids)}
         return pd.DataFrame({"label": self.name, **cols})
 
 
@@ -93,15 +99,19 @@ class RaggedBlock(Block):
 
     def view(self, vec: np.ndarray) -> np.ndarray:
         out = np.zeros(self.shape, dtype=vec.dtype)
-        out[self.present] = vec[self.at(self.flats())]
+        out[self.present] = self._entries(vec)
         out.flags.writeable = False
         return out
+
+    def _entries(self, vec: np.ndarray) -> np.ndarray:
+        """The members' entries of a full-length vector, in `frame()` order: they are contiguous."""
+        return vec[self.offset:self.offset + self.size]
 
     def members(self, values: np.ndarray) -> np.ndarray:
         return np.broadcast_to(values, self.shape)[self.present]
 
     def frame(self) -> pd.DataFrame:
-        return super().frame()[self.present.ravel()].reset_index(drop=True)
+        return self._index_table(np.nonzero(self.present))
 
 
 @dataclass(frozen=True, eq=False)
@@ -113,6 +123,9 @@ class InterleavedBlock(RaggedBlock):
         if not self.present.ravel()[flat].all():
             raise IndexError(f"block {self.name}: absent member addressed")
         return self.offset + flat
+
+    def _entries(self, vec: np.ndarray) -> np.ndarray:
+        return vec[self.offset:self.offset + self.present.size][self.present.ravel()]
 
 
 @dataclass(frozen=True)

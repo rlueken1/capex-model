@@ -160,7 +160,7 @@ def ramp_dual(sv: Solved) -> np.ndarray:
 
 def ramp_rent(sv: Solved) -> np.ndarray:
     """sum_tau rr tau x (-y of `res_ramp`, row or bound): the ramp part of a resource's rent per MW of capacity, (R,P,T)."""
-    d = data(sv.case)
+    d = sv.reserve_data
     weight = (d.ramp[:, None] * d.tau[None, :])[:, :, None, None]
     return -(ramp_dual(sv) * weight).sum(axis=1)
 
@@ -177,14 +177,14 @@ def storage_row(sv: Solved, name: str) -> np.ndarray:
 
 def revenue(sv: Solved) -> np.ndarray:
     """sum w lambda_eff q per resource, $/yr."""
-    d = data(sv.case)
+    d = sv.reserve_data
     paid = sv.reserve_prices.clearing[:, d.zone].swapaxes(0, 1)
     return (sv.case.w[None, None, :, None] * paid * sv.var("res_q")).sum(axis=(1, 2, 3))
 
 
 def tiebreak_cost(sv: Solved) -> np.ndarray:
     """sum w eps q per resource, $/yr (formulation 7.3.16 B.4)."""
-    return (sv.case.w[:, None] * data(sv.case).eps[:, :, None, None] * sv.var("res_q")).sum(axis=(1, 2, 3))
+    return (sv.case.w[:, None] * sv.reserve_data.eps[:, :, None, None] * sv.var("res_q")).sum(axis=(1, 2, 3))
 
 
 def net_price(d: Data, lam: np.ndarray) -> np.ndarray:
@@ -194,7 +194,7 @@ def net_price(d: Data, lam: np.ndarray) -> np.ndarray:
 
 def market_terms(sv: Solved) -> dict[str, float]:
     """The two C6 terms: reserve value sum w lambda R_bar and the rent of the bounded ORDC steps."""
-    d, w = data(sv.case), sv.case.w[None, None, :, None]
+    d, w = sv.reserve_data, sv.case.w[None, None, :, None]
     lam = sv.reserve_prices.requirement
     short = sv.var("res_short")
     bounded = np.arange(short.shape[2])[None, None, :] < d.n_steps[:, :, None] - 1
@@ -402,9 +402,9 @@ def tiebreak_checks(sv: Solved, objective: pd.DataFrame) -> list[dict]:
     my = sv.case.my
     weighted = [(1.0, sv.case)] if my is None else list(zip(my.omega, my.cases))
     built, award = (sv.lp.cols["res_q"].view(v) for v in (sv.lp.c * sv.lp.col_scale / (sv.lp.scaling.k_c * sv.lp.scaling.s_obj), sv.x))
+    read = [sv.reserve_data] if my is None else [data(case) for case in my.cases]
     legs, recomputed, ceiling = [0.0], 0.0, 0.0
-    for y, (omega, case) in enumerate(weighted):
-        d = data(case)
+    for y, ((omega, case), d) in enumerate(zip(weighted, read)):
         w = (omega * case.w)[:, None]
         cost, q = (v if my is None else v[:, :, y] for v in (built, award))
         expected = w * d.eps[:, :, None, None]
@@ -413,7 +413,7 @@ def tiebreak_checks(sv: Solved, objective: pd.DataFrame) -> list[dict]:
         ceiling += float(GRADE_TOP * d.eps0 * (w * d.top).sum())
     extra, z = reserve_outputs.tiebreak_total(objective), max(abs(sv.z_total), 1.0)
     gap = abs(recomputed - extra) / max(abs(extra), 1.0)
-    bad = max(legs) > GRADE_REL or gap > TIEBREAK_REL or not _tiebreak_limits(weighted[0][1], data(weighted[0][1]))
+    bad = max(legs) > GRADE_REL or gap > TIEBREAK_REL or not _tiebreak_limits(weighted[0][1], read[0])
     return [{"check_id": "reserves.tiebreak", "family": "reserves", "status": "fail" if bad else "pass",
              "value": max(*legs, gap), "tolerance": TIEBREAK_REL,
              "detail": f"res_q cost vs recomputed grades, rel {max(legs):.3g} (tolerance {GRADE_REL:g}); Z_tb vs objective, rel {gap:.3g}; "
@@ -423,7 +423,7 @@ def tiebreak_checks(sv: Solved, objective: pd.DataFrame) -> list[dict]:
 def checks(sv: Solved, audit: Audit, tables: dict[str, pd.DataFrame]) -> list[dict]:
     """Family `reserves` (formulation 7.3.10). `tables` are the block's raw output tables."""
     from .report import _check, _info, _profile_check
-    p = primal(sv, data(sv.case))
+    p = primal(sv, sv.reserve_data)
     pi = audit.economics.pi
 
     def exact(name: str, value: float, detail: str) -> dict:

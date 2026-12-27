@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .duals import Economics
-from .reserves import GRADE_TOP, Data, Primal, data, net_price, price_tol, primal, ramp_excess, ramp_rows, storage_row
+from .reserves import GRADE_TOP, Data, Primal, net_price, price_tol, primal, ramp_excess, ramp_rows, storage_row
 from .solved import Solved
 
 UNSET, ZERO, TIEBREAK, ORDC_STEP, OPP_COST, STORAGE_ENERGY, KINK, UNEXPLAINED = range(8)
@@ -51,7 +51,7 @@ class ReserveSetter:
 
     def __init__(self, sv: Solved, eco: Economics) -> None:
         self.sv, self.eco = sv, eco
-        self.d: Data = data(sv.case)
+        self.d: Data = sv.reserve_data
         self.p: Primal = primal(sv, self.d)
         d, p, st = self.d, self.p, sv.case.storage
         self.n_gen = len(sv.case.gen.ids)

@@ -40,3 +40,20 @@ equal check by check; no UNEXPLAINED hour.
 
 The judged run (free builds of `rts_gmlc_x_lcstor_1z_res` at its own time structure, about 460 s cold on Actions) was not run here;
 it is in workflow part `warm`.
+
+## Actions, part `warm` (run 52047650264, commit ac265f4; read from the job logs 2026-12-27) — the judged machine
+
+Cold and warm run on the same runner; "source" is the run whose basis is used.
+
+| pair | simplex iterations cold → warm | solve s cold → warm | total s cold → warm | warm total ÷ source total | Z^net relative difference |
+|---|---|---|---|---|---|
+| `rts_gmlc_x_lcstor_1z_res` expansion, own time structure, S1 from off (off: solve 234 s, total 249 s) | 389,404 → 40,953 | 506 → 31.7 | 527 → 52.0 | 0.21 | 1.4e-16 |
+| `rts_gmlc_res` full year, S1 from off, monolithic (off: 4.07 / 18.1 s) | 185,235 → 36,419 | 35.7 → 5.17 | 56.2 → 25.6 | 1.41 | 1.5e-16 |
+| the same by blocks, 4 workers (off: 2.95 / 16.1 s) | 184,080 → 55,195 | 3.78 → 3.10 | 22.2 → 21.4 | 1.33 | 0 |
+| `rts_gmlc_x_lcstor_1z_res` FY(12) S1, +1 MW from its base run, monolithic | 227,273 → 100 | 40.5 → 2.59 | 61.7 → 23.4 | 0.38 | 0 |
+| the same by blocks | 227,101 → 104 | 3.15 → 2.32 | 17.8 → 17.0 | 0.96 | 0 |
+
+In all five pairs: no energy or reserve price differs in unique or tied hours (largest difference 4.4e-11 $/MWh), health equal check by
+check (51 / 51 pass on the expansion case, 58 priced reserve hours both ways), warm start used, no fallback.
+Reading: the expansion run with reserves, started from its reserves-off twin, takes 52 s against 527 s cold (0.21 × the off run's total;
+cold it was 2.12 ×). By blocks the gain is small because the block solve is already about 3 s.

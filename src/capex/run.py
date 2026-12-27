@@ -16,6 +16,7 @@ from .audit.fingerprint import Fingerprint, run_fingerprint
 from .audit.price_range import price_range
 from .audit.report import HealthReport, health_report
 from .audit.solved import Solved
+from .cells import write_csv
 from .config import Scaling
 from .data import Case, load_case
 from .model import build_lp
@@ -168,7 +169,7 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.
     with stages.stage("write"):
         tables = output_tables(sv, health)
         for name, table in tables.items():
-            table.to_csv(out_dir / f"{name}.csv", index=False)
+            write_csv(table, out_dir / f"{name}.csv")
     fp = fingerprint or fingerprint_of(sv, health)
     run = run_json(sv, health, fp, stages, sols) | (extra or {})
     if sv.case.reserves is not None and sv.case.reserves.tiebreak_eps and "objective" in tables:

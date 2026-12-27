@@ -1511,3 +1511,24 @@
     on rows only. **Rulings for the gate review (not blocking):** (1) the run fingerprint is not changed by a warm start; (2) twin labels. Not verified: the judged expansion run
     (about 460 s cold) — Actions part `warm`, started by this push, to be read by a later session; a basis HiGHS itself rejects (never seen); warm starts are used by the runner
     only when `--warm-from` is given — G9-10/G9-11 must pass it for the on-from-off and ±1 MW runs to gain.
+    **Addendum, same session — Actions part `warm` read (run 52047650264, commit ac265f4; job logs; table in `warm_timing.md`):** `rts_gmlc_x_lcstor_1z_res` expansion at its own
+    time structure, S1 from the off run: **389,404 → 40,953 iterations, solve 506 → 31.7 s, total 527 → 52 s**; the off run takes 234 / 249 s, so the reserve run costs 0.21 × the
+    off run when started from it (cold 2.12 ×). `rts_gmlc_res` full year monolithic: solve 35.7 → 5.2 s; by blocks 3.8 → 3.1 s. +1 MW on FY(12): 227,273 → 100 iterations, solve
+    40.5 → 2.6 s (by blocks 3.2 → 2.3 s). Z^net equal to 1.5e-16, no price differs (largest 4.4e-11 $/MWh), health equal, no fallback in all five pairs. **Question for the gate
+    review (not blocking): does C9-5 (reserve run ≤ 2 × the off run) count the warm-started run?** If yes the budget holds on the expansion case (0.21 × after the off run; off + on
+    together 1.21 × the off run); cold it is still 2.12 ×. Recommendation: yes, with the cold ratio printed beside it — every judged reserve run has its off twin anyway.
+164. **G9-8e non-solver time (builder and verifier Opus; scheduled run 2026-12-27; no LP change, no spec change).** Profile of the full-year reserve run by blocks: table writing
+    (`to_csv`) first, then the run fingerprint (3.4 M input cells formatted one by one), the price-setter's island search per hour, `reserves.data` read 21 times per run, price-setter
+    rows built one zone-hour at a time. Changes: `src/capex/cells.py` `write_csv` (each distinct value formatted once by `to_csv` itself, tables from 5,000 rows), the same lookup in
+    `audit/fingerprint.py` (same hashes); `audit/pricesetter.py` islands once per distinct link pattern and row text once per distinct combination; reserve audit data kept on the
+    solve (`Solved.reserve_data`; `audit/solved.py`, `reserves.py`, `reserve_setter.py`); `model.py` `Block.frame` / `RaggedBlock.view` only; `ts/source.py`.
+    **Local, 2 cores, before → after (two runs each; `reports/gate9-data/reserves/nonsolver_timing.md`):** `rts_gmlc_res` full year S1 by blocks: audit 4.2 → 1.45 s, write 6.9 → 2.0 s,
+    runner total 20.0 / 19.3 → 11.1 / 10.9 s; `rts_gmlc_x_lcstor_1z_res` 12 periods: audit 1.25 → 0.42 s, write 0.67 → 0.32 s, total 15.0 → 12.6 s (the solve is now 79 % there).
+    **Identity:** builder, 60 cases old against new code, every output file byte-identical and every LP hash equal; verifier `tests/test_g9_8e_identity.py` with pins from commit
+    `ac265f4` (`tests/golden/g9_8e/pins.json`; 41 cases, 1,498 fast + 422 `ci` tests, all pass): every file as written, canonical `run.json` / `summary.json`, the set of files, Z as an
+    exact float, each health row, every LP handed to HiGHS; sensitivity shown (last-bit change, float format, row order, line endings, dropped file; a `%.15g` writer mutant gives 36
+    failures). Health values are compared exactly (stricter than the 1e-12 of §8.10a). **Consequence: a later item that changes an output on purpose must retire its case from
+    these pins explicitly.** On another machine a differing hash is re-checked against `ac265f4` code run there (DECISIONS 88); the fetch from a shallow clone is untested — watch the
+    first CI run. **Proposals not built (they change what is written; owner or formulation lead):** (1) do not write the four dual tables the runner deletes (about 1.45 s of the 2.0 s
+    write stage); (2) zero rows dropped or gzip/parquet for the dual tables (136 MB of the full-year output); (3) lower gzip level in the runner. Not compared: full-year nodal cases,
+    RTS expansion at its own time structure, `res_run.py` with `--fixed-fleet`, `--delta-mw`, `--warm-from`.

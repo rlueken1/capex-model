@@ -151,8 +151,12 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   Done 2026-12-27 scheduled run (DECISIONS 163): formulation §7.3.16 D.2; `src/capex/warm.py`, `res_run.py --warm-from` (`basis.npz` always written), workflow part `warm`; verifier
   `tests/test_g9_8d_warm.py` (189 tests pass). Local: 12-period expansion case S1 from off 37,561 → 4,778 iterations (solve 14.8 → 1.3 s); fixed fleet full year 55 → 6.4 s; +1 MW 38.7 → 2.3 s; Z equal to 4.5e-16.
   **Finding F9-8d-1:** matching by label alone gave no gain (capacity rows are `res_head` with reserves on); twin row labels `res_head` ↔ `gen_max` added to the rule. Actions part `warm` started by the push: **read it under G9-8e/G9-10**; G9-10/G9-11 runs must pass `--warm-from` to gain.
-- [~] G9-8e Builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158; no LP change): reserve audit data once per run, vectorised price-setter (claimed 2026-12-27T02:59Z)
+- [x] G9-8e Builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158; no LP change): reserve audit data once per run, vectorised price-setter
   components, compact writing of large tables; canonical outputs hash-identical; stage times before/after.
+  Done 2026-12-27 scheduled run (DECISIONS 164): `src/capex/cells.py` (fast identical CSV writer), fingerprint, price-setter rows and islands, reserve audit data kept on the solve.
+  Local `rts_gmlc_res` full year S1 by blocks: audit 4.2 → 1.45 s, write 6.9 → 2.0 s, total 20 → 11 s. Verifier `tests/test_g9_8e_identity.py` (pins from `ac265f4`, 41 cases, 1,920 tests pass): every output byte-identical, LPs equal.
+  Not built (change what is written): skip the dual tables the runner deletes; compress or thin the dual tables.
+  G9-8d Actions part `warm` read (run 52047650264, DECISIONS 163 addendum): expansion case S1 from off solve 506 → 31.7 s, total 527 → 52 s (0.21 × the off run); results equal.
 - [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.
 - [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict.
 - [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity).
@@ -178,6 +182,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (scheduled) G9-8e done (DECISIONS 164): audit and writing of reserve runs about 3 × faster, outputs byte-identical. G9-8d Actions run read: the expansion case with reserves takes 52 s from its off twin against 527 s cold.** Next gate item: G9-10 (C9-3, C9-4, Q21; evidence D, E) — **needs Actions data that does not exist yet**: first wire `--warm-from` (on from off; FY and ±1 MW from their base) into the `all` jobs of `res_run.py matrix`, then dispatch part `all` (X0 jobs up to about 6 h), judge in a later session. For the gate review: whether C9-5 counts the warm-started run (recommended yes); fingerprint unchanged by a warm start; twin labels; the five rulings of DECISIONS 160.
 
 **2026-12-27 (scheduled) G9-8d done (DECISIONS 163): warm start from a stored basis; reserves on from off about 8–11 × faster in the solve locally, ±1 MW re-solves about 17 ×; results equal.** Next gate item: G9-8e (non-solver time). Open: read Actions part `warm` (the judged expansion pair, cold about 460 s); wire `--warm-from` into the G9-10/G9-11 jobs. For the gate review: fingerprint unchanged by a warm start; twin labels.
 
