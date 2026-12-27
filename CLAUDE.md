@@ -86,6 +86,18 @@ Dashboard writes: on a version conflict, re-read and retry once.
   its own gate, and only after the simpler model passes its gate.
 - **Scope:** PJM only for now. Other RTOs come later, one at a time.
 
+## The algorithm (owner, 2026-12-27, DECISIONS 166, 167) — every session and scrum, in this order
+The goal is to close gates. Apply Elon Musk's five steps strictly in order; never do a later step on something an earlier step would remove.
+1. **Question every requirement.** Each item and criterion traces to a named owner decision (DECISIONS number) and to a client question or the backcast.
+   If it does not, or the reason no longer holds, say so: recommend dropping or loosening it (frozen criteria: as a yes/no for the gate review).
+2. **Delete.** Drop or carry to a later gate every item, test, run and process step that step 1 does not defend. If nothing deleted ever has to come
+   back, not enough was deleted. One line per deletion so it can be restored. The hard rules below are the owner's to delete, not yours: flag them.
+3. **Simplify and optimise** only what survived. Do not speed up, generalise or polish anything a gate criterion does not need.
+4. **Accelerate cycle time** after 1–3: small items, long Actions runs dispatched first, work side by side.
+5. **Automate last:** no new workflow or tooling for a step that has not first been done by hand, questioned and kept.
+In a work session: a finding that changes no pass/fail verdict of the current gate is written down as a carry (PLAN.md "Carried to a later gate"), not
+turned into a new item before the gate review. Do not add items to the current gate yourself unless a frozen criterion requires it.
+
 ## End of every session
 1. Commit with a clear message on the gate branch and push:
    `git -c push.negotiate=true push -u origin gate-N`

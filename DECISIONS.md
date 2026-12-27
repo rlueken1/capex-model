@@ -1542,3 +1542,10 @@
     a defect that makes a criterion's evidence wrong is still fixed; (3) a criterion failing after two attempts goes to the review as a documented failure (as Gate 5b,
     DECISIONS 93); (4) no new items in a gate unless a criterion requires them; (5) long Actions runs start early, items are ordered so nothing waits; (6) non-blocking owner
     questions take the recommended answer and wait for the review. Gate sign-off stays with the owner.
+167. **The algorithm (owner live, 2026-12-27: "Make sure we're following Elon Musk's algorithm in this endeavor").** Five steps, strictly in order, for every scrum and work
+    session (CLAUDE.md "The algorithm"; scrum prompt; `.claude/agents/pm.md`): (1) question every requirement — each item and criterion traces to a named owner decision and to a
+    client question or the backcast; (2) delete what step 1 does not defend (carry list, one line each; if nothing ever comes back, not enough was deleted); (3) simplify and
+    optimise only what survived; (4) accelerate cycle time; (5) automate last. Limits: frozen gate criteria and the owner's hard rules (builder ≠ verifier, spec first, linear
+    builds, provenance, gate sign-off) are questioned to the owner, not deleted by a session. Work sessions no longer add items to the current gate unless a frozen criterion
+    requires it; other findings are carries. **Example of the order broken (for the scrum): G9-8a–G9-8e spent five items making reserve runs faster (steps 3–4) to meet the C9-5
+    2 × time budget before asking whether that budget is needed to answer the Gate 9 question (step 1).**
