@@ -165,7 +165,8 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
   **C9-3 items 6, 8, 9 pass on all four cases; Q21 passes on three (+4.1 %, 0.0 %, 0.0 %) and fails on the `_x` alternate year (+17.5 % against 15 %); C9-4 passes** (reserves never priced with the PRM on).
 - [x] G9-10a Builder + verifier subagent (DECISIONS 90; C9-4 myopic evidence): `pool.identity` false alarm in myopic windows after the first (window ELCC compared with the case's first year). Done 2026-12-27 scheduled run: `src/capex/audit/pools.py` compares with the window's own first year; verifier `tests/test_g9_10a_pool_windows.py` (8 tests, catch the old code; also `rolling`).
   Actions part `c94` run 52156647474: all five multi-year jobs green, myopic health pass.
-- [~] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict. `after: G9-10` (claimed 2026-12-27T20:47:59Z) Notes from G9-10: also read Q21 on the alternate-year shoulder settings (second attempt at the Q21 miss, DECISIONS 166 (3)); `res_run.pk_terms` must split the pooled `objective` rows to members first (it picks `gas_cc` instead of `gas_ct` on pooled runs; the judge's `objective_by_member` does it).
+- [x] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict. `after: G9-10` Done 2026-12-27 scheduled run: part `f7r2` (run 52170995802), judge 52171721999, evidence F; `scripts/g9/f7r2.py`, 29 tests.
+  **Range narrower with the ORDC: yes (width 0.305 → 0.140 on `_lcstor`). Scarcity revenue stays restricted at X(16, 4): the alternate year fails Q20i (a) (0.278) and Q21 (+17.5 %); with shoulder k ≥ 6 it passes both (Q21 0–1 %)** → review question.
 - [x] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). Done 2026-12-27 scheduled run: `cases/T9f` (reference LP agrees with the spec: Z 16,644,000, λ = ν = 20), `tests/test_g9_12_online_proxy.py` (39 tests: 15 pass now, 24 strict xfail until G9-13).
   For G9-13: set `BUILT = True` there, drop the `proxy_not_built` row in `test_g9_4_reserves.py`, accept an explicit `off`, add `min_load_frac` to the pool key (§7.3.16 A.2 item 4).
 - [ ] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` (not by the session that did G9-12)
@@ -175,7 +176,7 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
 - [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → gate closes itself if every criterion passes, else AWAITING_OWNER_REVIEW with at most 3 questions (DECISIONS 168). Needs every other item ticked or carried.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
-- (none yet — the scrum fills this)
+- F7-R-2 battery ±1 MW test (power and energy) for lifting storage value/MW (gate-9.md §7, third bullet): not run; the restriction stays. Restore when the scarcity restriction lifts (G9-11, 2026-12-27).
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -193,6 +194,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (scheduled, 21:20 UTC) G9-11 done.** F7-R-2: the ORDC narrows the peaker-rent range (yes); restrictions stay at the frozen X(16, 4) because of the alternate year, which passes Q21 and Q20i at every larger shoulder setting. **For G9-17 (one of the ≤ 3 owner questions): Q21 documented failure on the alternate year at (16, 4) — accept, or judge that case at k = 8, 150 h (recommended: accept the failure for Gate 9 and take k = 8 into Gate 14's settings).** Next claimable: G9-13 (builder, `online_proxy`).
 
 **2026-12-27 (scheduled, 20:41 UTC) G9-10 done.** C9-3 and C9-4 judged on complete data: everything passes except Q21 on the alternate year (+17.5 %). Next claimable: G9-11 (F7-R-2 re-judge; also the second Q21 attempt on the shoulder settings), G9-13 (builder, `online_proxy`).
 

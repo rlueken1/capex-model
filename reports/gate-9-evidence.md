@@ -36,3 +36,32 @@ Penalty sensitivity on `_lcstor_1z` X(16): × 0.5 / × 1 / × 2 → Z^net 1,681.
 **Verdict C9-4: pass.** Builds by vintage (`_x_my`, S1 − off): `gas_ct` +1 / +15 / +39 / −45 MW (2025…2040), `gas_cc` −10 in 2040, `solar_pv` +25 / +4;
 `_my_prm` builds are unchanged — **with the planning reserve margin on, spin is never short, so reserves are never priced** (κ does not rise; nothing to explain).
 Not run, and not asked by item 11: per-year Q-metrics against an X0^my with reserves.
+
+## F. Carries — F7-R-2 re-judge (G9-11, 2026-12-27)
+
+Source: Actions run 52170995802 (part `f7r2`, 25 jobs) with X0 from run 52154614220; judge run 52171721999, full verdict
+`reports/gate9-data/reserves/f7r2_judge_run52171721999.md`. Q20i: ±1 MW of the peaker (`gas_ct`) in FY; C^fix 129,762 $/MW-yr; (a) distance ≤ 0.15, (b) width ≤ 0.30.
+
+| case, X(16, 4) | off: range R+ to R− (width) | S1/O2: range (width) | (a) O2 | (b) O2 | S1/O8 width |
+|---|---|---|---|---|---|
+| `rts_gmlc_x_lcstor` | 102,041 to 141,638 (0.305, (b) fails) | 124,505 to 142,699 (0.140) | pass | pass | 0.022 |
+| `rts_gmlc_x_lcstor_1z` | 102,041 to 141,638 (0.305, (b) fails) | 124,505 to 142,692 (0.140) | pass | pass | 0.021 |
+| `rts_gmlc_x` alternate year | 151,804 to 171,646 (0.153; (a) 0.170 fails) | 165,807 to 184,177 (0.142) | **0.278 FAIL** | pass | 0.025 |
+
+**Answer required: yes, the range is narrower with the ORDC on** — width 0.305 → 0.140 (O2) → 0.02 (O8) on `_lcstor`; what is left sits in a few tied hours whose
+upper price is VOLL (alternate year: two hours carry 97–100 % of the width; with O2 they are reserve-priced hours, 951 to 10,000 $/MWh).
+**Restriction verdict at the frozen setting X(16, 4): scarcity revenue stays restricted** — (a) and (b) pass with O2 on both `_lcstor` cases and criterion 8 holds, but the
+alternate year fails (a) (the X(16, 4) fleet is 35 MW short of peakers, rent +27.8 % above cost) and Q21 (+17.5 %). **Storage value/MW: not lifted** (battery ±1 MW test not run; carried).
+
+**Second attempt at Q21 (alternate year, shoulder settings, S1/O2):** every other setting tested passes Q21 and Q20i (a), (b):
+
+| setting (N, k, hours) | Q21 | Q20i (a) distance | (b) width | `gas_ct` MW X / X0 |
+|---|---|---|---|---|
+| (16, 4, 100) frozen | +17.5 % FAIL | 0.278 FAIL | 0.142 | 2,137 / 2,172 |
+| (16, 6, 150) | +1.1 % pass | 0 pass | 0.142 | 2,240 / 2,172 |
+| (16, 6, 200), (16, 8, 150), (16, 8, 200) | 0.0 % pass | 0 pass | 0.142–0.144 | 2,239 / 2,166 / 2,162 |
+| (20, 6 or 8, 150 or 200) | 0.0 % pass | 0 pass | 0.142 | 2,172–2,188 |
+
+With any of these settings on the alternate year the lifting rule would give "lifted". The frozen criterion names X(16, 4), so **Q21 stays a failure on the alternate year after
+two attempts** and goes to the review as a documented failure with one question: judge the alternate year at k = 8, 150 h (the Gate 6 shoulder remedy with a larger k)?
+Not independently checked: V_FY equals V_X0 to the dollar under six settings (the same priced hours at the same step prices is the likely reason).
