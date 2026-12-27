@@ -151,7 +151,7 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   Done 2026-12-27 scheduled run (DECISIONS 163): formulation §7.3.16 D.2; `src/capex/warm.py`, `res_run.py --warm-from` (`basis.npz` always written), workflow part `warm`; verifier
   `tests/test_g9_8d_warm.py` (189 tests pass). Local: 12-period expansion case S1 from off 37,561 → 4,778 iterations (solve 14.8 → 1.3 s); fixed fleet full year 55 → 6.4 s; +1 MW 38.7 → 2.3 s; Z equal to 4.5e-16.
   **Finding F9-8d-1:** matching by label alone gave no gain (capacity rows are `res_head` with reserves on); twin row labels `res_head` ↔ `gen_max` added to the rule. Actions part `warm` started by the push: **read it under G9-8e/G9-10**; G9-10/G9-11 runs must pass `--warm-from` to gain.
-- [ ] G9-8e Builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158; no LP change): reserve audit data once per run, vectorised price-setter
+- [~] G9-8e Builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158; no LP change): reserve audit data once per run, vectorised price-setter (claimed 2026-12-27T02:59Z)
   components, compact writing of large tables; canonical outputs hash-identical; stage times before/after.
 - [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.
 - [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict.
