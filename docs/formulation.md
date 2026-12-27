@@ -2356,6 +2356,51 @@ present with zero capacity (multi-year cases only) keeps its `st_link*` rows and
 feasibility and carry dual 0. "Z and outputs equal" means: $Z$ within $10^{-9}$ relative, outputs that are unique at the optimum equal, and the stitched primal and dual solution
 certified optimal in the full LP (the rule of A.7 (c)); tied dispatch, storage state and price-setter names in tied hours may differ.
 
+**D.2 Warm start from a stored basis (G9-8d, DECISIONS 158 (2), 163; a solver option, no model switch, LP unchanged).** A run may start its main solve from the basis of an
+earlier run. The LP that is solved is the LP of §2–§7 unchanged, so every audit, certificate and health check applies as written and decides the run; the stored basis is a
+starting point, never a result. Two uses are judged: reserves on from the reserves-off twin, and a ±1 MW re-solve (Q20i) from its base run.
+
+1. *Stored basis.* After a main solve that ends optimal with a valid basis, the basis can be stored: for every row family and every column family of the LP (the labels of §8,
+   `Block.name`) its dimension names, its index ids per dimension and one status per element (HiGHS codes: 0 at lower, 1 basic, 2 at upper, 3 free at zero, 4 nonbasic), with the
+   source run's case id and scaling constants. File `basis.npz` (module `capex.warm`: `store(lp, sol) → StoredBasis`, `save(path, stored)`, `load(path) → StoredBasis`).
+2. *Fitting to another LP* (`capex.warm.fit(stored, lp) → Fitted` with `col_status`, `row_status` and the counts of item 6). Statuses are matched by **family label and index
+   tuple**, never by position: an element of the target LP whose family exists in the source with the same dimension names and whose index tuple (ids) exists there takes the
+   stored status. Every other element takes the default: a column is nonbasic at its lower bound (at its upper bound when the lower is infinite; free at zero when both are), a
+   row is basic. A stored status that the target bounds do not allow (at lower with an infinite lower bound, at upper with an infinite upper bound) is replaced by the default.
+   Nothing else is required of the two LPs: they may differ in families (reserves off against on), in ids (a pool that the ±1 MW change split or merged, F9-8a-10 — the
+   refinement argument of A.8 is **not** needed and is not used), in bounds, costs and right-hand sides. The fitted basis need not have one basic variable per row; the solver
+   completes or repairs it. The fit is refused (cold start, item 5) only when the scaling constants differ.
+3. *Solve.* The fitted basis is handed to HiGHS before the run (`setBasis`); the case's solver options are **not** changed (dual simplex by default; HiGHS itself skips presolve
+   when it starts from a basis). `make_solver(config, warm=stored)` / `HighsSolver(options, warm=stored)`; an adapter without a basis route (`scipy`) ignores it and records
+   `fallback: "adapter"`. Only the main solve of a single-LP run is warm-started: the windows of a foresight chain, the regret and evaluation LPs and the build-range solves of
+   §3.1 are as before.
+4. *By blocks (D.1).* When the run is solved block by block, each block is handed the part of the fitted basis that belongs to its rows and columns; constants and rows without
+   a free column are dropped. A basis stored from a monolithic run can start a run by blocks and the reverse (the stitched basis of D.1 is a stored basis like any other).
+5. *Never an error.* A missing or unreadable file, a refused fit, a basis HiGHS rejects, or a warm solve that does not end optimal: the solve is repeated cold with the case
+   options, and the record of item 6 says why (`fallback`). A warm start cannot make a run fail that would pass cold.
+6. *Record.* `run.json` gains `warm_start` **only when a warm start was asked for** (a run without one is byte-identical to the run before this rule, commit hash apart):
+   `source_case_id`, `cols`, `cols_matched`, `rows`, `rows_matched`, `used` (true when the reported solution comes from the warm solve), `fallback` (null or the reason),
+   `simplex_iterations`. The run fingerprint is **not** changed by a warm start: inputs, switches, code and solver options are the same, and the fingerprint names the LP and how
+   it is posed, not the vertex the solver reached (*ruling for the gate review*).
+7. *"Results identical"* is the rule of D.1 and A.7 (c): $Z$ (and $Z^{net}$) within $10^{-9}$ relative of the cold run, every output that is unique at the optimum equal
+   (prices outside tied hours, builds where the build range is a point, costs by component, reserve prices of priced hours), status `Optimal`, a valid basis, and every health
+   check with the cold run's status. Tied dispatch, storage state, the price inside a non-unique hour (it stays inside the cold run's `price_lo`..`price_hi`) and price-setter
+   names in tied hours may differ, as between two solvers.
+8. *Runner* (`scripts/g9/res_run.py`; nothing else calls it yet): `run` always writes `DIR/basis.npz` after an optimal solve with a valid basis; `--warm-from RUN_OUT` reads
+   `RUN_OUT/basis.npz`. `summary.json` carries the `warm_start` record and the TIMING block prints `warm` (source, matched share, iterations, or the fallback reason).
+   Workflow part `warm`: per judged pair the cold run and the warm run on the same machine, compared as in item 7; times in `reports/gate9-data/reserves/warm_timing.md`.
+9. *Tests (verifier, from this text; own reference values).* W1 self-start: a toy re-solved from its own stored basis ends optimal in 0 simplex iterations with the same $Z$,
+   `cols_matched = cols`, `rows_matched = rows`. W2 on from off: T9a, T9b, T9d, T9k (reserves on) started from the same toy with `reserves.enabled: off` reach the closed-form
+   values of §10; the off families are fully matched, `res_*` elements take the defaults. W3 ±1 MW: a toy with one capacity changed by ±1 MW started from its base run reaches the
+   re-solved cold $Z$ within $10^{-9}$. W4 a hostile basis (statuses drawn at random, families renamed, ids permuted, a file of another toy) still ends at the cold $Z$ with every
+   health check as cold — by repair or by the cold fallback. W5 fit rules: defaults by bound type, disallowed statuses replaced, permuted ids matched by id not position,
+   differing scaling refused. W6 no warm start asked: `run.json` has no `warm_start` key and outputs equal the committed goldens. W7 by blocks: a separable toy started from a
+   monolithic basis and the reverse, 1 and 2 workers. W8 round trip `save` / `load` bit-identical. Mutation M47: the fit matched by position instead of by id on a permuted
+   family — caught by W5; vacuity guard: the permutation changes at least one status.
+
+First measurement (formulation lead's scratch run, 2 cores, `rts_gmlc_x_lcstor_1z_res` at 12 periods, S1 with the defaults; not a judged number): cold 37,561 simplex iterations in
+12.5 s; from the reserves-off basis 4,778 iterations in 1.07 s, the same $Z$ to 14 digits; primal simplex from the same basis (`simplex_strategy: 4`) 8.6 s, hence item 3.
+
 **E. Mutation hooks** (LP or transform only, case data untouched; verifier writes the tests, each with a vacuity guard):
 | Id | Defect | Must fail | Seen on |
 |---|---|---|---|
