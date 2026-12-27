@@ -1535,3 +1535,10 @@
 165. **Schedule (owner live, 2026-12-27).** Work sessions run every other hour, every day, at :41 past the odd hours ET (1:41am … 11:41pm; 12 a day; three scheduled tasks by
     weekday group, `41 1-23/2`); the PM scrum runs twice daily at 6:45am and 6:45pm ET. Rules unchanged (DECISIONS 159: up to three items per run; claim before work). Runs can
     last longer than two hours, so runs will overlap: the claim rule of CLAUDE.md decides who works on what.
+166. **Close gates first (owner live, 2026-12-27).** Owner: "Make sure the scrum is emphasizing the need to make progress in closing gates. It seems like we continuously get stuck
+    going down rabbit holes. We have plenty of compute resources so make it thru the gates and keep pushing." Read as rules for the PM scrum (scheduled-task prompt and
+    `.claude/agents/pm.md`): (1) every scrum reports the items left to the gate review and what it carried; (2) an item stays before the review only if a frozen exit criterion
+    requires it — runtime tuning beyond a stated budget, extra sensitivities, extra test coverage, refactors and findings that change no verdict are carried to a later gate;
+    a defect that makes a criterion's evidence wrong is still fixed; (3) a criterion failing after two attempts goes to the review as a documented failure (as Gate 5b,
+    DECISIONS 93); (4) no new items in a gate unless a criterion requires them; (5) long Actions runs start early, items are ordered so nothing waits; (6) non-blocking owner
+    questions take the recommended answer and wait for the review. Gate sign-off stays with the owner.
