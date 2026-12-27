@@ -2134,7 +2134,7 @@ $$\texttt{res\_online[r,p,t]}:\quad\sum_{k\in\mathcal K_r}q_{r,k}-h_r\,g_r\le0,\
 - **Data:** `min_load_frac` is required for every eligible thermal resource when on (0 = no row, recorded); a missing value is a `DataError`. Off ⇒ the column is not read into the LP.
 - **Dual:** $\nu_r=-S\tilde y/(\omega w)\ge0$, the cost of being online to hold reserve. Stationarity: $\pi=MC+\mu-h\nu$ ($g>0$); $\lambda^{eff}_k=\mu+\nu+\sum\rho^{rr}$ ($q>0$). With both, and ramp slack,
   $\pi=MC+\lambda^{eff}_k-\nu/m$. The row has RHS 0: no term in rents, strong duality or C6; the revenue identity is unchanged.
-- **Price-setter.** `MARGINAL_UNIT` needs $\nu\le tol_\pi$. `RESERVE_ORDC` also accepts a unit with $g,q_k>tol_q$, headroom slack and `res_online` binding: $\pi=MC-h\lambda^{eff}_k$. If headroom **and** `res_online`
+- **Price-setter.** `MARGINAL_UNIT` needs $h\nu\le tol_\pi$ (the unit's price term is $MC+\mu-h\nu$; corrected in G9-13, 2026-12-27: "$\nu\le tol_\pi$" vetoed true marginal units with small $h\nu$ and every unit with $m=1$, $h=0$). `RESERVE_ORDC` also accepts a unit with $g,q_k>tol_q$, headroom slack and `res_online` binding: $\pi=MC-h\lambda^{eff}_k$. If headroom **and** `res_online`
   bind with $\mu,\nu>tol_\pi$, the unit pins neither price alone and is not a member. Reserve class **`ONLINE`** (after `STORAGE_ENERGY`): provider with $g,q>tol_q$, `res_online` binding, headroom and ramp slack, $\pi$ explained:
   $\lambda^{eff}_k=(MC-\pi)\,m/(1-m)$ ($m<1$; T9f: 20). `OPP_COST`/`energy` needs $\nu\le tol_\pi$. In the `CAPACITY_RENT` interval a unit with `res_online` binding contributes $MC-h\lambda^{eff,hi}$ to lo.
 - **Check** `reserves.online` (profile, MW): $\max(0,\sum q-h g)$ from case data. $Z$ with the proxy $\ge$ $Z$ without.

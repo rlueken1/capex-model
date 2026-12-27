@@ -169,8 +169,9 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
   **Range narrower with the ORDC: yes (width 0.305 → 0.140 on `_lcstor`). Scarcity revenue stays restricted at X(16, 4): the alternate year fails Q20i (a) (0.278) and Q21 (+17.5 %); with shoulder k ≥ 6 it passes both (Q21 0–1 %)** → review question.
 - [x] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). Done 2026-12-27 scheduled run: `cases/T9f` (reference LP agrees with the spec: Z 16,644,000, λ = ν = 20), `tests/test_g9_12_online_proxy.py` (39 tests: 15 pass now, 24 strict xfail until G9-13).
   For G9-13: set `BUILT = True` there, drop the `proxy_not_built` row in `test_g9_4_reserves.py`, accept an explicit `off`, add `min_load_frac` to the pool key (§7.3.16 A.2 item 4).
-- [~] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` (not by the session that did G9-12) (claimed 2026-12-27T21:15:17Z)
-- [ ] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13`
+- [x] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` Done 2026-12-27 scheduled run: `res_online` rows, ν in the audit, reserve class `ONLINE`, set `S1p` + workflow part `proxy` (4 jobs, not started); all 39 G9-12 tests pass, off = byte-identical.
+  Local: Z_off ≤ Z_S1 ≤ Z_S1+proxy on `px`, `px_cp`, C(12) (proxy +0.3 to +0.5 %; reserve priced in every hour; health 49/49). For G9-16: §7.3.13 `MARGINAL_UNIT` reads hν ≤ tol (corrected); gap — hours set jointly by `res_online` units and a `KINK` have no energy class (19 of 250 random toys, none on RTS).
+- [ ] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13` Notes from G9-13: start part `proxy` (trigger line `proxy`), off and S1 twins are in run 52154614220; the judge still prints "no online_proxy code yet".
 - G9-15 = G9-F13b above (done, DECISIONS 152).
 - [ ] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13`
 - [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → gate closes itself if every criterion passes, else AWAITING_OWNER_REVIEW with at most 3 questions (DECISIONS 168). Needs every other item ticked or carried.
@@ -194,6 +195,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (scheduled, 21:50 UTC) G9-13 done: `reserves.online_proxy` built.** Next claimable: G9-14 (verifier: proxy runs on Actions, C9-1 order with the proxy, ledger rows) and G9-16 (spec trace); then the review G9-17.
 
 **2026-12-27 (scheduled, 21:20 UTC) G9-11 done.** F7-R-2: the ORDC narrows the peaker-rent range (yes); restrictions stay at the frozen X(16, 4) because of the alternate year, which passes Q21 and Q20i at every larger shoulder setting. **For G9-17 (one of the ≤ 3 owner questions): Q21 documented failure on the alternate year at (16, 4) — accept, or judge that case at k = 8, 150 h (recommended: accept the failure for Gate 9 and take k = 8 into Gate 14's settings).** Next claimable: G9-13 (builder, `online_proxy`).
 
