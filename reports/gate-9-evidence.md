@@ -1,6 +1,6 @@
 # Gate 9 evidence: reserves + shortage pricing
 
-Sections per gate-9.md §9. Written so far: D and E (G9-10, 2026-12-27). A–C, F, G are added by their items and assembled at G9-17.
+Sections per gate-9.md §9. Written so far: C (G9-9, G9-14), D and E (G9-10), F (G9-11), G (G9-14). A and B are assembled at G9-17.
 Source for D and E: judge run 52168636232 over Actions runs 52154614220 (part `all`) and 52156647474 (part `c94`), full verdict
 `reports/gate9-data/reserves/judge_run52168636232.md` (45 of 45 jobs usable; health pass and UNEXPLAINED = 0 on all 39 judged runs).
 Settings of every judged run: S1 (spin), curve O2, pooling on, tie-break 0.01, ramp bounds; costs are Z^net; priced hour = λ > 0.025 (amendment 2).
@@ -65,3 +65,31 @@ alternate year fails (a) (the X(16, 4) fleet is 35 MW short of peakers, rent +27
 With any of these settings on the alternate year the lifting rule would give "lifted". The frozen criterion names X(16, 4), so **Q21 stays a failure on the alternate year after
 two attempts** and goes to the review as a documented failure with one question: judge the alternate year at k = 8, 150 h (the Gate 6 shoulder remedy with a larger k)?
 Not independently checked: V_FY equals V_X0 to the dollar under six settings (the same priced hours at the same step prices is the likely reason).
+
+## C. C9-1 and C9-2 fixed fleet — off, S1, S1 + `online_proxy` (G9-9, G9-14, 2026-12-27)
+
+Source: part `proxy` run 52182900994 (4 jobs) with the off and S1 twins of run 52154614220; judge run 52183571615,
+`reports/gate9-data/reserves/proxy_judge_run52183571615.md`. All runs: health pass, UNEXPLAINED = 0 (energy and reserve), unserved energy 0.
+
+| case | item 1: Z_off ≤ Z^net_S1 ≤ Z^net_S1+proxy (M$/yr) | item 2: C1 (≤ stored) S1 / proxy | item 2: G1 worst margin, proxy | item 3 unserved | priced h/yr S1 / proxy | payment S1 / proxy |
+|---|---|---|---|---|---|---|
+| `rts_gmlc_px` | 413.385 = 413.385 ≤ 415.155 (+0.43 %) **pass** | 7.10 / 6.97 % (7.10) **pass** | gas_ct 1.60 pp (limit 1.69) **pass** | 0 **pass** | 0 / 8,784 | 13 k$ / 2.34 M$ |
+| `rts_gmlc_px_cp` | 413.277 = 413.277 ≤ 414.593 (+0.32 %) **pass** | 7.14 / 7.05 % (7.14) **pass** | gas_ct 1.45 pp (limit 1.68) **pass** | 0 **pass** | 0 / 8,784 | 13 k$ / 1.93 M$ |
+
+**Verdict C9-1: items 1, 2, 3 pass with S1 and with S1 + proxy.** Without the proxy the spin requirement costs nothing on the fixed fleet (idle units hold it; Z_S1 = Z_off);
+with the proxy a unit must generate to hold spin, so the reserve is priced in every hour (mean 1.5–3.1 $/MW per h) and cost rises 0.3–0.5 %. Spin then comes from coal (73–81 MW),
+CC (36 MW) and CT (24–32 MW). PLEXOS price comparison (label `expected gap: UC`): ours 25.85 against 21.79 $/MWh in the window. Not run: VRE-eligible sensitivity (no VRE capability data; reported item, no pass/fail).
+
+**C9-2 (`rts_gmlc`, C(12) against R0): item 4 passes with S1** (Gate 5 Q-metrics at their thresholds) **and is vacuous** — no priced hour, prices equal to reserves off (W1 0).
+With the proxy (shown, not judged): 12 of 13 Q-metrics inside their limits, Q12 storage cycles outside (20 % against 10 %); priced in 8,784 h, payment 2.50 M$/yr (R0) against 2.42 (C(12)), mean energy price 22.38 against 22.53 $/MWh off,
+W1 to the reference price duration curve 0.22 $/MWh (1.0 % of the mean). **For the review:** with the proxy the reserve price is non-unique in about 1,800 h (mean between 1.3 and 64 $/MW per h; solver 1.5).
+
+## G. Ledgers (G9-14)
+
+Complexity ledger (`reports/complexity-ledger.md`, Gate 9 rows): `reserves.enabled` S1, `reserves.online_proxy`, O2 against O8, and one row each for `pool.identical`,
+`reserves.ramp_form`, `reserves.tiebreak_eps`. Performance ledger: 24 rows `G9-C95-*` (off / S1 / proxy per case).
+
+**C9-5 against the pooled off twin (S1; proxy shown):** size — rows × 1.01–1.12, cols × 1.29–1.41, nnz × 1.27–1.29 (budget 1.6: **pass**; proxy rows × 1.38, nnz × 1.53).
+Memory — peak 2.6 GiB (budget 5.0: **pass**; proxy 2.4). Time (total, budget 2 ×) — fixed fleet solved by blocks 0.93–1.51 ×; expansion runs started from their off twin 0.04–0.35 ×;
+**`rts_gmlc` R0 (linked storage, one LP) 3.78 × cold (61 s against 16 s), 1.41 × when started from the off run (run 52047650264); the expansion case cold 2.14 × (DECISIONS 162).**
+So the time budget holds only if the warm-started run counts (review question of DECISIONS 163; recommended yes).

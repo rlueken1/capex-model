@@ -171,7 +171,8 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
   For G9-13: set `BUILT = True` there, drop the `proxy_not_built` row in `test_g9_4_reserves.py`, accept an explicit `off`, add `min_load_frac` to the pool key (§7.3.16 A.2 item 4).
 - [x] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` Done 2026-12-27 scheduled run: `res_online` rows, ν in the audit, reserve class `ONLINE`, set `S1p` + workflow part `proxy` (4 jobs, not started); all 39 G9-12 tests pass, off = byte-identical.
   Local: Z_off ≤ Z_S1 ≤ Z_S1+proxy on `px`, `px_cp`, C(12) (proxy +0.3 to +0.5 %; reserve priced in every hour; health 49/49). For G9-16: §7.3.13 `MARGINAL_UNIT` reads hν ≤ tol (corrected); gap — hours set jointly by `res_online` units and a `KINK` have no energy class (19 of 250 random toys, none on RTS).
-- [~] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13` Notes from G9-13: start part `proxy` (trigger line `proxy`), off and S1 twins are in run 52154614220; the judge still prints "no online_proxy code yet". (claimed 2026-12-27T22:42:20Z)
+- [x] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13` Done 2026-12-27 scheduled run: part `proxy` run 52182900994, judge 52183571615, evidence C and G; ledger rows written. **C9-1 items 1, 2, 3 pass with S1 + proxy** (cost +0.3 to +0.5 %, reserve priced in every hour, 1.9–2.5 M$/yr); keep rule met.
+  For G9-17: C9-5 size and memory pass, time passes only if the warm-started run counts (R0 cold 3.78 ×); proxy reserve price non-unique in about 1,800 h; proxy C(12) Q12 storage cycles 20 % (not judged).
 - G9-15 = G9-F13b above (done, DECISIONS 152).
 - [ ] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13`
 - [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → gate closes itself if every criterion passes, else AWAITING_OWNER_REVIEW with at most 3 questions (DECISIONS 168). Needs every other item ticked or carried.
@@ -195,6 +196,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (scheduled, 23:15 UTC) G9-14 done: C9-1 passes with S1 + `online_proxy`; Gate 9 ledger rows written.** Next claimable: G9-16 (spec trace), then the review G9-17.
 
 **2026-12-27 (scheduled, 21:50 UTC) G9-13 done: `reserves.online_proxy` built.** Next claimable: G9-14 (verifier: proxy runs on Actions, C9-1 order with the proxy, ledger rows) and G9-16 (spec trace); then the review G9-17.
 

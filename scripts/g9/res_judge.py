@@ -461,7 +461,7 @@ def judge_c92(rep: Report, runs: dict) -> None:
             if judged:
                 rep.check("C9-2.4", word, f"{s} {name}: {text}{note}")
             else:
-                rep.check("C9-2.4", REPORTED, f"off {name}: {text} [{'within' if ok else 'outside'} limit]")
+                rep.check("C9-2.4", REPORTED, f"{s} {name}: {text} [{'within' if ok else 'outside'} limit]")
 
     rep.say("\n### Criterion 5 (reported): weighted price duration curve against the reference PDC (R0, reserves off)")
     ref = arts["off", "r0"]
