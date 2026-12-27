@@ -241,3 +241,19 @@ def test_judge_on_a_synthetic_artifact_tree(tmp_path):
 def test_judge_main_writes_the_verdict(tmp_path):
     out = tmp_path / "v.md"
     assert j.main([str(tmp_path / "none"), "--out", str(out)]) == 2 and out.read_text().startswith("# G9-9 judge")
+
+
+# ---------------------------------------------------------------- G9-14: S1 + online_proxy in the judge (gate-9.md C9-1 item 1, amendment 2)
+def test_proxy_set_is_last_in_the_cost_order_and_only_where_it_ran():
+    runs = {j.job_name("rts_gmlc_px", "S1p"): object()}
+    assert j.sets_of(runs, "rts_gmlc_px") == ["off", "S1", "S1p"]
+    assert j.sets_of(runs, "rts_gmlc_px_cp") == ["off", "S1"]
+    runs[j.job_name("rts_gmlc_px", "S3")] = object()
+    assert j.sets_of(runs, "rts_gmlc_px") == ["off", "S1", "S3", "S1p"]
+
+
+def test_proxy_cost_order_is_judged_and_a_missing_proxy_run_is_never_a_pass():
+    order = j.monotone([("off", 100.0), ("S1", 100.0), ("S1p", 100.4)])
+    assert [v for _, v, _ in order] == ["PASS", "PASS"] and order[1][0] == "Z_S1 <= Z_S1p"
+    assert j.monotone([("S1", 100.0), ("S1p", 99.0)])[0][1] == "FAIL"
+    assert j.monotone([("S1", 100.0), ("S1p", None)])[0][1] == "NOT RUN"

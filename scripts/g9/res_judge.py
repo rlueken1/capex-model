@@ -58,6 +58,7 @@ G1_SLACK_PP = 0.5
 NSTAR = 12
 SETS = ("off", "S1")                       # judged (gate-9.md amendment 2 (a))
 OPTIONAL_SET = "S3"                        # checked where an artifact exists
+PROXY_SET = "S1p"                          # S1 + online_proxy (C9-1 item 1 as amended); last in the cost order
 WINDOW_CASES = {"rts_gmlc_px": "alltx", "rts_gmlc_px_cp": "notx"}
 # Stored Gate 4 values (reports/gate-4-evidence.md sections 2 and 4: runs R4-Z and R4-C), two decimals as stored.
 STORED_C1_PCT = {"rts_gmlc_px": 7.10, "rts_gmlc_px_cp": 7.14}
@@ -197,8 +198,8 @@ def job_name(case: str, pset: str, tag: str = "") -> str:
 
 
 def sets_of(runs: dict, case: str, tag: str = "") -> list[str]:
-    """The judged sets, and the optional one where it has an artifact."""
-    return [*SETS, *([OPTIONAL_SET] if job_name(case, OPTIONAL_SET, tag) in runs else [])]
+    """The judged sets, then S3 and S1 + proxy where they have an artifact (cost order: off, S1, S3, S1p)."""
+    return [*SETS, *(s for s in (OPTIONAL_SET, PROXY_SET) if job_name(case, s, tag) in runs)]
 
 
 def health_line(a: Artifact | str) -> tuple[str, str]:
@@ -280,7 +281,8 @@ def judge_c91(rep: Report, runs: dict) -> None:
         arts = {s: runs[job_name(case, s)] for s in sets_of(runs, case)}
         for label, verdict, text in monotone([(s, None if isinstance(a, str) else a.z) for s, a in arts.items()]):
             rep.check("C9-1.1", verdict, f"{case}: {label}: {text}")
-    rep.not_built("Z_S1 <= Z_S1+proxy: not run (G9-13/G9-14, no online_proxy code yet)")
+    if any(PROXY_SET not in sets_of(runs, case) for case in WINDOW_CASES):
+        rep.not_built("Z_S1 <= Z_S1+proxy: no S1p artifact in the listed runs (part `proxy`)")
 
     rep.say("\n### Criterion 2: Gate 4 cost gap C1 <= stored, tech-share gaps G1 <= stored + 0.5 pp")
     for case, variant in WINDOW_CASES.items():
@@ -443,7 +445,7 @@ def judge_c92(rep: Report, runs: dict) -> None:
     rep.say("\n### Criterion 4: Gate 5 Q-metrics at their thresholds, S1 (S3 where run; off shown, not judged)")
     for s in sets:
         c, r0 = arts[s, f"c{NSTAR}"], arts[s, "r0"]
-        judged = s != "off"
+        judged = s not in ("off", PROXY_SET)       # item 4 is judged with S1 (amendment 2); S1 + proxy is shown
         bad = next((x for x in (c, r0) if isinstance(x, str)), None)
         if bad is not None:
             rep.check("C9-2.4", NOT_RUN if judged else REPORTED, f"{s}: {bad}")
@@ -917,7 +919,7 @@ def judge(root: Path) -> tuple[str, int]:
     rep = Report()
     found = find(root)
     with tempfile.TemporaryDirectory() as tmp:
-        optional = [j for j in res_run.s3_jobs() if j["name"] in found]
+        optional = [j for j in [*res_run.s3_jobs(), *res_run.proxy_jobs()] if j["name"] in found]
         runs = {j["name"]: load(j["name"], found, Path(tmp)) for j in [*res_run.c912_jobs(), *optional]}
         runs |= {n: load(n, found, Path(tmp), EXPANSION_TABLES) for n in expansion_names()}
         runs |= {n: load(n, found, Path(tmp)) for n in multi_year_names()}
