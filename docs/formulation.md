@@ -2397,6 +2397,11 @@ starting point, never a result. Two uses are judged: reserves on from the reserv
    differing scaling refused. W6 no warm start asked: `run.json` has no `warm_start` key and outputs equal the committed goldens. W7 by blocks: a separable toy started from a
    monolithic basis and the reverse, 1 and 2 workers. W8 round trip `save` / `load` bit-identical. Mutation M47: the fit matched by position instead of by id on a permuted
    family — caught by W5; vacuity guard: the permutation changes at least one status.
+10. *Interface (so tests can be written from this text).* `capex.warm`: `Family(dims: tuple[str, ...], ids: tuple[tuple, ...], status: int8 array, flat in C order)`;
+   `StoredBasis(cols: dict[str, Family], rows: dict[str, Family], source_case_id: str, scaling: dict)`; `store(lp, sol, case_id="")`; `save(path, stored)`; `load(path)`;
+   `fit(stored, lp) → Fitted(col_status, row_status, cols, cols_matched, rows, rows_matched)` (int8 arrays of the LP's size), raising `WarmRefused` when the scaling differs.
+   `capex.solver`: `make_solver(config, warm=None)`, `HighsSolver(options=None, warm=None)`, `Solution.warm` (the record of item 6 as a dict, `None` when no warm start was
+   asked). `capex.run`: `solve_case(case, …, warm=None)`, `run_case(case_dir, out_dir, warm=None)`. Runner: `blocks.BlockSolver(config, mode, jobs, warm=None)`.
 
 First measurement (formulation lead's scratch run, 2 cores, `rts_gmlc_x_lcstor_1z_res` at 12 periods, S1 with the defaults; not a judged number): cold 37,561 simplex iterations in
 12.5 s; from the reserves-off basis 4,778 iterations in 1.07 s, the same $Z$ to 14 digits; primal simplex from the same basis (`simplex_strategy: 4`) 8.6 s, hence item 3.
