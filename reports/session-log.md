@@ -892,3 +892,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-27 19:10 UTC (scheduled) G9-10a on `gate-9` (DECISIONS 90, found by the G9-10 judge work): `pool.identity` failed in myopic/rolling windows after the first — the audit compared the window's ELCC with the case's first year; one-line audit fix, LP unchanged; verifier subagent (Opus) 8 tests from the spec.
   Actions part `c94` (run 52156647474): five multi-year jobs green; the myopic job was red in run 52154614220 for this reason only. Owner: nothing.
   Algorithm: questioned whether C9-4 needs the myopic run (yes, item 11 names it); deleted/carried nothing; skipped steps none.
+- 2026-12-27 19:25 UTC (scheduled) G9-12 on `gate-9`: verifier subagent (Opus) wrote toy `cases/T9f` and `tests/test_g9_12_online_proxy.py` from formulation §7.3.13 with its own reference LP (39 tests: 15 pass now, 24 strict xfail until G9-13 builds the switch; 0 failed). No product code.
+  Spec readings left for the G9-16 trace (no verdict changes): `min_load_frac` per product, where m = 0 is recorded, no output column named for ν. Owner: nothing.
+  Algorithm: questioned whether a criterion needs `online_proxy` (yes: C9-1 as amended runs S1 + proxy); deleted the proxy mutation tests on product code and any RTS-size run; skipped steps none.

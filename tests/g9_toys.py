@@ -1,13 +1,13 @@
 """Generator of the Gate 9 reserve toy case directories (formulation 10 T9; data-schema 3.9; G9-4, verifier).
 
-Usage: python tests/g9_toys.py     (rewrites cases/T9a-T9e, T9g-T9i; tests/test_g9_4_reserves.py checks that the committed
+Usage: python tests/g9_toys.py     (rewrites cases/T9a-T9i; tests/test_g9_4_reserves.py checks that the committed
                                     directories equal this generator's output byte for byte)
 
 Formulation 10 T9 conventions: one zone `A`, periods of 72 h, D_y = 365, VOM 0, FOM 0, VOLL 10,000, no links, MC by
 `mc_override`, reserve area `ar` = zone A, tau 10 min, sigma 1 h, `ramp_frac_min` 1 (no ramp row) unless stated, penalties in
 $/MWh of 2024, provenance assumed / low, audit_profile exact, formulation_version F-0.10. Committed switch state: reserves on.
 The fixtures of section 10 (T9a_lf, T9e_k, T9i_r, T9j) are NOT committed directories; `spec(name)` builds them for the tests.
-T9f belongs to `reserves.online_proxy` (G9-12) and is not here.
+T9f (`reserves.online_proxy`, G9-12) is in PROXY_SPECS, judged by tests/test_g9_12_online_proxy.py; `min_load` fills `min_load_frac`.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 PROV_COLS = "source_id,vintage,retrieved,method,basis,confidence"
 PROV = "toy_spec,F-0.10,2026-12-25,assumed,docs/formulation.md section 10 T9; docs/gates/gate-9.md section 4,low"
 W1 = 365 / 3
-COMMITTED = ["T9a", "T9b", "T9c", "T9d", "T9e", "T9g", "T9h", "T9i"]
+COMMITTED = ["T9a", "T9b", "T9c", "T9d", "T9e", "T9f", "T9g", "T9h", "T9i"]
 RESERVE_TABLES = ["reserve_products", "reserve_areas", "reserve_requirements", "reserve_requirements_meta",
                   "reserve_eligibility", "ordc_curve"]
 
@@ -73,8 +73,14 @@ SPECS = {"T9a": _T9a, "T9b": _T9b, "T9c": _T9c, "T9d": _T9d, "T9e": _T9e, "T9g":
          "T9j_b": dict(_T9b, desc="inert: zero requirement", req={"spin": (0, 0, [(0.5, 300), (1.0, 850)])})}
 
 
+# formulation 7.3.13: kept apart from SPECS, which the G9-4 tests run in full. A is not eligible, so its min_load_frac stays blank
+PROXY_SPECS = {"T9f": dict(desc="online proxy", periods=FLAT(80), resources=[A, _th("B", 50, k0=50)], products=_SPIN,
+                           req={"spin": (0, 15, [(1, 1000)])}, elig={("B", "spin"): 1}, min_load={"B": 0.4},
+                           switches={"reserves.online_proxy": "on"})}
+
+
 def spec(name: str) -> dict:
-    return copy.deepcopy(SPECS[name])
+    return copy.deepcopy((SPECS | PROXY_SPECS)[name])
 
 
 def tables(s: dict, reserves: bool = True) -> dict[str, str]:
@@ -129,7 +135,7 @@ def tables(s: dict, reserves: bool = True) -> dict[str, str]:
         out["reserve_requirements_meta"] = f"product_id,reserve_area,load_frac,{PROV_COLS}\n" + "".join(
             f"{k},ar,{s['req'][k][0]},{PROV}\n" for k, *_ in s["products"])
         out["reserve_eligibility"] = f"resource_id,product_id,eligible,ramp_frac_min,min_load_frac,{PROV_COLS}\n" + "".join(
-            f"{r['id']},{k},{int((r['id'], k) in s['elig'])},{s['elig'].get((r['id'], k), '')},,{PROV}\n"
+            f"{r['id']},{k},{int((r['id'], k) in s['elig'])},{s['elig'].get((r['id'], k), '')},{s.get('min_load', {}).get(r['id'], '')},{PROV}\n"
             for r in res for k, *_ in s["products"])
         out["ordc_curve"] = ("curve_id,product_id,reserve_area,step_s,width_req_frac,penalty_usd_mwh,unbounded,dollar_year,"
                              f"{PROV_COLS}\n") + "".join(
