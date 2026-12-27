@@ -1,2 +1,1 @@
-judge 52154614220,52156647474
-# re-judge after the _lcstor X0 pair finished (2026-12-27T20:45Z)
+f7r2 52154614220
