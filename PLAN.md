@@ -161,10 +161,11 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   Not built (change what is written): skip the dual tables the runner deletes; compress or thin the dual tables.
   G9-8d Actions part `warm` read (run 52047650264, DECISIONS 163 addendum): expansion case S1 from off solve 506 → 31.7 s, total 527 → 52 s (0.21 × the off run); results equal.
 Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earlier item ticked. The scrum sets the tags and carries what no criterion needs.
-- [~] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E. `after: none` (first step: dispatch part `all` with `--warm-from`; judge when the data is there) (claimed 2026-12-27T18:44Z)
+- [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E. `after: none` **Left: `_lcstor` X0 (off and S1 still running in run 52154614220) → push trigger `judge 52154614220,52156647474` again, then write evidence D, E.** Judge built (`res_judge.py`, 38 tests), first verdict `reports/gate9-data/reserves/judge_run52154614220.md`:
+  C9-3 passes on `_x` and `_lcstor_1z` (Q21 +4.1 % / 0.0 %; 52 / 58 priced h/yr); **Q21 fails on the `_x` alternate year (+17.5 % against 15 %)**; C9-4 passes incl. myopic g1–g3 (run 52156647474; reserves never priced on `_my_prm`).
 - [x] G9-10a Builder + verifier subagent (DECISIONS 90; C9-4 myopic evidence): `pool.identity` false alarm in myopic windows after the first (window ELCC compared with the case's first year). Done 2026-12-27 scheduled run: `src/capex/audit/pools.py` compares with the window's own first year; verifier `tests/test_g9_10a_pool_windows.py` (8 tests, catch the old code; also `rolling`).
   Actions part `c94` run 52156647474: all five multi-year jobs green, myopic health pass.
-- [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict. `after: G9-10`
+- [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict. `after: G9-10` Notes from G9-10: also read Q21 on the alternate-year shoulder settings (second attempt at the Q21 miss, DECISIONS 166 (3)); `res_run.pk_terms` must split the pooled `objective` rows to members first (it picks `gas_cc` instead of `gas_ct` on pooled runs; the judge's `objective_by_member` does it).
 - [x] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). Done 2026-12-27 scheduled run: `cases/T9f` (reference LP agrees with the spec: Z 16,644,000, λ = ν = 20), `tests/test_g9_12_online_proxy.py` (39 tests: 15 pass now, 24 strict xfail until G9-13).
   For G9-13: set `BUILT = True` there, drop the `proxy_not_built` row in `test_g9_4_reserves.py`, accept an explicit `off`, add `min_load_frac` to the pool key (§7.3.16 A.2 item 4).
 - [ ] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` (not by the session that did G9-12)
@@ -192,6 +193,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (scheduled) G9-10 first verdict, G9-10a and G9-12 done.** Part `all` now takes about 25 min except the `_lcstor` X0 pair (warm starts from the off twin). C9-3 passes on `_x` and `_lcstor_1z`, C9-4 passes; **Q21 fails on the `_x` alternate year (+17.5 %)** — second attempt under G9-11 (shoulder settings), else a documented failure at the review. Next claimable: G9-10 (re-judge once `_lcstor` X0 is in), G9-13 (builder, `online_proxy`; not the session of G9-12). For the review: item 9 on FY(16) compares two different fleets, so it is not implied by the LP (it passed on all four cases).
 
 **2026-12-27 (owner live) restructure (DECISIONS 165–168):** work sessions every two hours; one scrum a day (6:45am ET) that applies the algorithm, tags independent items `after:`, carries what no criterion needs and refreshes the results tab; gates that pass close themselves; after Gate 9 come Gates 13 and 14 (PJM one-zone backcast). **For the next scrum: test G9-10…G9-17 against gate-9.md's frozen criteria, tag what can run side by side (G9-12 `online_proxy` tests do not depend on G9-10), question C9-5 (time budget) and whether the `online_proxy` items are needed to close Gate 9.** Next claimable item: G9-10 (dispatch part `all` first, with `--warm-from`).
 
