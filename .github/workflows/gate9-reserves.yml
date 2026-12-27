@@ -17,9 +17,10 @@
 #           Not here, no case or code yet: S1 + online_proxy; VRE-eligible sensitivity; the ts.shoulder k / hours / N = 20
 #           grid on the alternate year; the Q20i +-1 MW re-solves.
 #   c912  : only the C9-1 and C9-2 jobs of `all` (8 fixed-fleet runs; no X0 needed).
+#   c94   : only the C9-4 jobs of `all` (5 multi-year runs).
 #   s3    : the C9-1 and C9-2 runs of the three-product set S3: a tested option, required by no criterion.
 #   pools : scripts/g9/pool_identity.py on the RTS and reserve cases: Z with pooling on against off (prints the table).
-#   judge : scripts/g9/res_judge.py on C9-1 / C9-2 (G9-9); the other criteria of `all` have no judge yet.
+#   judge : scripts/g9/res_judge.py on C9-1 to C9-4 and Q21 (G9-9, G9-10) over the listed runs; a job found in several runs is taken from the largest run id.
 # Trigger: a push to gate-9 that touches reports/gate9-data/reserves/trigger.txt (workflow_dispatch works once this file is on
 # `main`). trigger.txt line 1: `smoke` | `blocks` | `warm` | `all` | `c912` | `s3` | `pools` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
 name: gate9-reserves
@@ -67,7 +68,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then part="$IN_PART"; runs="$IN_RUNS"; fi
           matrix='[]'
           case "$part" in
-            smoke|blocks|warm|all|c912|s3) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
+            smoke|blocks|warm|all|c912|c94|s3) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
             pools) runs="$GITHUB_RUN_ID" ;;
             judge) ;;
             *) echo "bad part '$part'"; exit 1 ;;
@@ -207,7 +208,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.part == 'judge'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
         with:
@@ -223,7 +224,7 @@ jobs:
           done
       - *python
       - *install
-      - name: Judge C9-1 and C9-2
+      - name: Judge C9-1 to C9-4
         shell: bash
         run: |
           set +e

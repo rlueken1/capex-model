@@ -89,7 +89,10 @@ def _case_violations(case: Case, skip: tuple[str, ...]) -> list[str]:
     if case.reserves is not None:
         carried += [("eligible", case.reserves.eligible, source.reserves.eligible), ("ramp", case.reserves.ramp, source.reserves.ramp)]
     if case.prm is not None:
-        carried.append(("elcc", *(np.r_[c.prm.eps_gen, c.prm.eps_st] for c in (case, source))))
+        # a multi-year record carries the ELCC of its first year, and a foresight window starts at its own first year
+        # (7.0.11), not at the case's: compare with the unpooled case of that year
+        own = case.my.cases[0].pool.source if case.my is not None else source
+        carried.append(("elcc", *(np.r_[c.prm.eps_gen, c.prm.eps_st] for c in (case, own))))
     return out + [f"{name} of {rid}" for name, have, own in carried for i, m in enumerate(case.pool.members)
                   for rid in m if _wrong(np.asarray(have[i]), np.asarray(own[position[rid]]))]
 

@@ -38,6 +38,7 @@ from pathlib import Path
 import pandas as pd
 
 GIB = 1024.0
+OPERATING = ["var", "use", "res", "res_tb"]                      # a year's dispatch cost; res, res_tb exist only with reserves on (Gate 9)
 TOL_CHAIN, TOL_RECOMP, TOL_ZP, TOL_PF = 1e-7, 1e-9, 1e-6, 1e-9
 RSS_FAIL_MB, RSS_WARN_MB = 5.0 * GIB, 4.0 * GIB
 G7_Z = {"my": 22_432_140_782.58, "prm": 28_097_021_823.53}      # reports/gate-7-evidence.md (run 51544367252), reported only
@@ -64,7 +65,7 @@ def table(df: pd.DataFrame, fmt: str = ",.1f") -> str:
 def z_of(d: Path) -> float:
     """PV objective without the constant Z0, from pv_cost_by_year.csv (own sum over components)."""
     pv = rd(d / "pv_cost_by_year.csv")
-    pv = pv[pv["component"].isin(["inv", "fom", "var", "use"])]
+    pv = pv[pv["component"].isin(["inv", "fom", *OPERATING])]
     return float(pv["pv_usd"].sum())
 
 
@@ -254,7 +255,7 @@ def judge_foresight(v: Verdict, d: Path, rec: dict, perfect: Path | None, timing
     op = 0.0
     for y, j in decided.items():
         pv = rd(d / "windows" / f"w{j:02d}" / "pv_cost_by_year.csv")
-        pv = pv[pv["component"].isin(["var", "use"])]
+        pv = pv[pv["component"].isin(OPERATING)]
         op += float(pv.loc[pv["year"].astype(float) == float(y), "pv_usd"].sum())
     z_own = inv + op
     z_chain = float(run["z_chain_usd"])

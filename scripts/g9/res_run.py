@@ -164,13 +164,17 @@ def s3_jobs() -> list[dict]:
     return fixed_fleet_jobs(("S3",))
 
 
+def c94_jobs() -> list[dict]:
+    """C9-4: the multi-year cases off and S1, and `_my_prm` once under myopic foresight."""
+    multi = [job(case, pset, source=True) for case in (f"{X}_my", f"{X}_my_prm") for pset in ("off", "S1")]
+    return multi + [job(f"{X}_my_prm", "S1", "myopic", tag="myopic")]
+
+
 def all_jobs() -> list[dict]:
-    multi = [job(case, pset, source=True) for case in (f"{X}_my", f"{X}_my_prm") for pset in ("off", "S1")]                   # C9-4
-    multi.append(job(f"{X}_my_prm", "S1", "myopic", tag="myopic"))
-    return fixed_fleet_jobs(("off", "S1")) + expansion_jobs() + multi
+    return fixed_fleet_jobs(("off", "S1")) + expansion_jobs() + c94_jobs()
 
 
-PARTS = {"smoke": smoke_jobs, "blocks": block_jobs, "warm": warm_jobs, "all": all_jobs, "c912": c912_jobs, "s3": s3_jobs}
+PARTS = {"smoke": smoke_jobs, "blocks": block_jobs, "warm": warm_jobs, "all": all_jobs, "c912": c912_jobs, "c94": c94_jobs, "s3": s3_jobs}
 
 
 # ------------------------------------------------------------------------------------------------------------ staging
