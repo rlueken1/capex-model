@@ -12,8 +12,10 @@
 #           by blocks); +1 MW on the 12-period builds of rts_gmlc_x_lcstor_1z_res, full chronology (whole and by blocks).
 #   all   : C9-1 (px, px_cp: off, S1), C9-2 (rts_gmlc: off, S1 as R0 and C12), C9-3 / F7-R-2 (x, x_lcstor, x_lcstor_1z:
 #           X(16, 4) + FY(16), X0 apart; O8 on the lcstor cases; penalties x0.5 / x2), C9-4 (x_my, x_my_prm).
-#           Not here, no case or code yet: S1 + online_proxy; VRE-eligible sensitivity; `_x` alternate year (with its
-#           ts.shoulder k / hours / N = 20 grid); the Q20i +-1 MW re-solves.
+#           and the `_x` alternate year (written in the job). G9-10: an S1 expansion or multi-year job first solves its
+#           reserves-off twin and starts from that basis (--warm-from); the judged off run stays its own job.
+#           Not here, no case or code yet: S1 + online_proxy; VRE-eligible sensitivity; the ts.shoulder k / hours / N = 20
+#           grid on the alternate year; the Q20i +-1 MW re-solves.
 #   c912  : only the C9-1 and C9-2 jobs of `all` (8 fixed-fleet runs; no X0 needed).
 #   s3    : the C9-1 and C9-2 runs of the three-product set S3: a tested option, required by no criterion.
 #   pools : scripts/g9/pool_identity.py on the RTS and reserve cases: Z with pooling on against off (prints the table).
@@ -91,6 +93,8 @@ jobs:
       MODE: ${{ matrix.mode }}
       LIMIT: ${{ matrix.limit_s }}
       ARGS: ${{ matrix.args }}
+      PREPARE: ${{ matrix.prepare }}
+      SOURCE: ${{ matrix.source }}
     steps:
       - *checkout
       - *python
@@ -99,8 +103,13 @@ jobs:
         shell: bash        # -o pipefail: a failed run fails the job, not hidden by tee
         run: |
           free -g; nproc
-          o="$RUNNER_TEMP/out/$MODE"
-          python scripts/g9/res_run.py run "$CASE" "$SET" "$CURVE" --mode "$MODE" --out "$o" --time-limit "$LIMIT" $ARGS \
+          if [ -n "$PREPARE" ]; then $PREPARE; fi
+          o="$RUNNER_TEMP/out/$MODE"; warm=()
+          if [ "$SOURCE" = true ]; then      # reserves-off twin, kept out of the artifact; if it fails the main run starts cold
+            python scripts/g9/res_run.py run "$CASE" off na --mode "$MODE" --out "$RUNNER_TEMP/src" --time-limit "$LIMIT" > /dev/null \
+              && warm=(--warm-from "$RUNNER_TEMP/src") || echo "source run failed: cold start"
+          fi
+          python scripts/g9/res_run.py run "$CASE" "$SET" "$CURVE" --mode "$MODE" --out "$o" --time-limit "$LIMIT" $ARGS "${warm[@]}" \
             | tee -a "$GITHUB_STEP_SUMMARY" || { tail -n 80 "$o/run.log"; exit 1; }
       - name: FY (builds of the run above fixed, full chronology)
         if: matrix.fy

@@ -70,11 +70,15 @@ RUN_KEYS = ("status", "valid", "z_total_usd_yr", "z_net_usd_yr", "pool", "solve_
 # Gate text that has no job here because the case, table or code does not exist yet:
 #   * C9-1 "S3 + proxy" and every `reserves.online_proxy` run (G9-13, G9-14).
 #   * C9-1 sensitivity with VRE eligible (needs a second reserve_eligibility table).
-#   * C9-3 / F7-R-2 `_x` alternate year: {off, S1 O2, S1 O8} (no `_res` variant yet), and on it `ts.shoulder`
-#     k in {6, 8}, hours in {150, 200} at N = 16 and 20.
+#   * F7-R-2 on the `_x` alternate year: `ts.shoulder` k in {6, 8}, hours in {150, 200} at N = 16 and 20 (G9-11).
 #   * Q20i +-1 MW re-solves on FY(16) and the same test on battery power and energy (G9-9 / G9-11 code).
 X = "rts_gmlc_x"
 EXPANSION = {X: ("off", "S1"), f"{X}_lcstor": ("off", "S1", "S1o8"), f"{X}_lcstor_1z": ("off", "S1", "S1o8")}
+# G9-10: the `_x` alternate year with reserves is written in the job (throw-away, as in Gate 8): the transform of G7-9 on the
+# `_res` case. The spin requirement is a load fraction, so it follows the resampled load.
+ALT, ALT_CASE = f"{X}_altyear", f"_g7_rob_{X}_res_altyear"
+ALT_PREPARE = f"python scripts/g7/make_robust_variant.py {X}_res altyear"
+ALT_SETS = ("off", "S1", "S1o8")
 SMOKE_MINUTES, LONG_MINUTES, X0_MINUTES = 80, 240, 350
 SMOKE_LIMIT_S = 4200                                                # the as-built one-zone run may not finish (DECISIONS 153)
 MONOLITHIC = "--blocks off"                                          # timing of the LP itself, comparable with DECISIONS 161
@@ -85,12 +89,14 @@ MEASURES = {"built": (), "pool": ("pool.identical",), "eps": ("reserves.tiebreak
 
 
 def job(case: str, pset: str, mode: str = "case", *, curve: str = "O2", tag: str = "", fy: bool = False,
-        minutes: int = LONG_MINUTES, limit_s: int = 6000, args: str = "") -> dict:
-    """One matrix entry. `limit_s` is per solve; a job with FY has two, both inside `minutes`."""
+        minutes: int = LONG_MINUTES, limit_s: int = 6000, args: str = "", source: bool = False) -> dict:
+    """One matrix entry. `limit_s` is per solve; a job with FY has two, both inside `minutes`. `source` (G9-10): the job first
+    solves its reserves-off twin and starts the main solve from that basis (--warm-from, formulation 7.3.16 D.2; results equal)."""
     curve = "na" if pset == "off" else curve
     name = f"{case}_res-{pset}-{curve}" + (f"-{tag}" if tag else "")
-    return {"name": name, "case": f"{case}_res", "set": pset, "curve": curve, "mode": mode, "fy": fy,
-            "minutes": minutes, "limit_s": limit_s, "args": args}
+    return {"name": name, "case": ALT_CASE if case == ALT else f"{case}_res", "set": pset, "curve": curve, "mode": mode, "fy": fy,
+            "minutes": minutes, "limit_s": limit_s, "args": args, "source": source and pset != "off",
+            "prepare": ALT_PREPARE if case == ALT else ""}
 
 
 def smoke_jobs() -> list[dict]:
@@ -132,13 +138,13 @@ def warm_jobs() -> list[dict]:
 def expansion_jobs() -> list[dict]:
     """C9-3 and the F7-R-2 runs: X(16, 4) + FY(16) per set, X0 apart (not for O8), penalties x0.5 / x2 on `_lcstor_1z`."""
     out = []
-    for case, sets in EXPANSION.items():
+    for case, sets in (EXPANSION | {ALT: ALT_SETS}).items():
         for entry in sets:
             pset, curve = entry.removesuffix("o8"), "O8" if entry.endswith("o8") else "O2"
-            out.append(job(case, pset, "rep16", curve=curve, tag="rep16", fy=True))
-            if curve == "O2":
-                out.append(job(case, pset, "x0", tag="x0", minutes=X0_MINUTES, limit_s=20100))
-    out += [job(f"{X}_lcstor_1z", "S1", "rep16", tag=f"rep16-pen{f}", args=f"--penalty-scale {f}") for f in (0.5, 2)]
+            out.append(job(case, pset, "rep16", curve=curve, tag="rep16", fy=True, source=True))
+            if curve == "O2":                  # X0: the off twin and the warm run share one job; a cold source time-out leaves a cold run
+                out.append(job(case, pset, "x0", tag="x0", minutes=X0_MINUTES, limit_s=10000 if pset != "off" else 20100, source=True))
+    out += [job(f"{X}_lcstor_1z", "S1", "rep16", tag=f"rep16-pen{f}", args=f"--penalty-scale {f}", source=True) for f in (0.5, 2)]
     return out
 
 
@@ -159,7 +165,7 @@ def s3_jobs() -> list[dict]:
 
 
 def all_jobs() -> list[dict]:
-    multi = [job(case, pset) for case in (f"{X}_my", f"{X}_my_prm") for pset in ("off", "S1")]                   # C9-4
+    multi = [job(case, pset, source=True) for case in (f"{X}_my", f"{X}_my_prm") for pset in ("off", "S1")]                   # C9-4
     multi.append(job(f"{X}_my_prm", "S1", "myopic", tag="myopic"))
     return fixed_fleet_jobs(("off", "S1")) + expansion_jobs() + multi
 
