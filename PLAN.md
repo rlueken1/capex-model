@@ -13,7 +13,10 @@ GATE 2: approved by owner 2026-11-27 (DECISIONS 42); merged into `main` 2026-11-
 GATE 1: approved by owner 2026-11-26 (DECISIONS 33, 37); merged into `main` 2026-11-26 on owner instruction
 GATE 0: approved by owner 2026-11-24 (DECISIONS 26–30); merged into `main` 2026-11-24 on owner go-ahead
 
-## Gates (each ends in owner sign-off; criteria in docs/gates/; rules in docs/gates/README.md)
+## Gates (criteria in docs/gates/; a gate that passes closes itself, the owner rules on failures — DECISIONS 168)
+**Order from here (owner, 2026-12-27, DECISIONS 168): finish Gate 9 → Gate 13 (PJM one-zone data slice) → Gate 14 (scoreboard v0, fixed-fleet backcast with the
+model as it stands) → then Gates 10, 11, 12, 12a in the order the backcast errors call for (the scrum proposes the order with the error table), → 15 onward.**
+Gate numbers are unchanged. "12a before 14" (DECISIONS 62) no longer holds: Gate 14 gives the baseline that 12a must improve.
 Test ladder: analytic toys → PJM 5-bus → RTS-GMLC → GenX cross-check → one PJM zone →
 PJM single node → PJM zonal. Features are proven on test systems before touching PJM data.
 
@@ -157,6 +160,7 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   Local `rts_gmlc_res` full year S1 by blocks: audit 4.2 → 1.45 s, write 6.9 → 2.0 s, total 20 → 11 s. Verifier `tests/test_g9_8e_identity.py` (pins from `ac265f4`, 41 cases, 1,920 tests pass): every output byte-identical, LPs equal.
   Not built (change what is written): skip the dual tables the runner deletes; compress or thin the dual tables.
   G9-8d Actions part `warm` read (run 52047650264, DECISIONS 163 addendum): expansion case S1 from off solve 506 → 31.7 s, total 527 → 52 s (0.21 × the off run); results equal.
+Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earlier item ticked. The scrum sets the tags and carries what no criterion needs.
 - [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.
 - [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict.
 - [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity).
@@ -165,6 +169,9 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
 - G9-15 = G9-F13b above (done, DECISIONS 152).
 - [ ] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10).
 - [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → AWAITING_OWNER_REVIEW.
+
+## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
+- (none yet — the scrum fills this)
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -182,6 +189,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (owner live) restructure (DECISIONS 165–168):** work sessions every two hours; one scrum a day (6:45am ET) that applies the algorithm, tags independent items `after:`, carries what no criterion needs and refreshes the results tab; gates that pass close themselves; after Gate 9 come Gates 13 and 14 (PJM one-zone backcast). **For the next scrum: test G9-10…G9-17 against gate-9.md's frozen criteria, tag what can run side by side (G9-12 `online_proxy` tests do not depend on G9-10), question C9-5 (time budget) and whether the `online_proxy` items are needed to close Gate 9.** Next claimable item: G9-10 (dispatch part `all` first, with `--warm-from`).
 
 **2026-12-27 (scheduled) G9-8e done (DECISIONS 164): audit and writing of reserve runs about 3 × faster, outputs byte-identical. G9-8d Actions run read: the expansion case with reserves takes 52 s from its off twin against 527 s cold.** Next gate item: G9-10 (C9-3, C9-4, Q21; evidence D, E) — **needs Actions data that does not exist yet**: first wire `--warm-from` (on from off; FY and ±1 MW from their base) into the `all` jobs of `res_run.py matrix`, then dispatch part `all` (X0 jobs up to about 6 h), judge in a later session. For the gate review: whether C9-5 counts the warm-started run (recommended yes); fingerprint unchanged by a warm start; twin labels; the five rulings of DECISIONS 160.
 

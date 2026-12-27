@@ -35,8 +35,10 @@ Keep text short (one line per field). If the write fails, note it in
 - `id`, `asked` (date), `status` ("open" | "answered"), `question`, `recommendation`,
   `answer` (empty while open). Mark answered when DECISIONS.md records the answer.
 
-`data/board/sessions/s<YYYY-MM-DDTHHMM>` — create one per session (UTC start time). This
-is the owner's **full run report**, so keep notes as you work (who was spawned, what was
+`data/board/sessions/s<YYYY-MM-DDTHHMM>` — create one per session (UTC start time). **Keep it short (DECISIONS 168):** `id`, `at`,
+`duration_min`, `task`, `item`, `result`, `summary`, `work_done`, `tests`, `needs_owner`, `next_steps` — one or two lines each; the other
+fields below are optional and at most one line. A skipped run writes no row. The fuller form below is for the PM scrum and gate reviews.
+This is the owner's **full run report**, so keep notes as you work (who was spawned, what was
 debated, what was decided) and write them here at the end. Multi-line fields are plain
 text with one point per line (newline-separated), each line one short sentence:
 - `id`, `at` (ISO UTC start), `duration_min` (number)
@@ -83,8 +85,7 @@ The "Model results" tab reads 10 JSON datasets made by `scripts/export_dashboard
 (ranked key findings per case), `builds` (new capacity and cost recovery by zone × tech), `prices`, `prices_large`,
 `resources`, `setters`, `links`, `binding`, `health`.
 
-**When:** last step of any session that added or changed anything under `cases/` (a new test case is picked up
-automatically — no list to edit) or under `src/capex/` (a new feature and its test cases). Prep-only sessions skip it.
+**When (DECISIONS 168):** once a day, in the PM scrum (and in a gate review session). Work sessions do not run it.
 
 1. `python scripts/export_dashboard.py /tmp/dash_out` (add `--dry-run` first to see what is stale). It re-solves
    only cases whose inputs or the model code changed: new and changed cases always, code-stale ones cheapest first
