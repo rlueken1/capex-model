@@ -4,7 +4,27 @@ Owner: Roger (rlueken1). One-person energy consulting firm. This repo is a capac
 expansion model with **its own formulation**, in Python, built gate by gate by a small
 team of role agents. The repo is the only memory between sessions.
 
-## Start of every session (in this order, read nothing else first)
+## THE ALGORITHM — the first rule of this project (owner, 2026-12-27, DECISIONS 166, 167)
+**The goal is to close gates. Every session and every scrum applies Elon Musk's five steps, strictly in this order, before and during the work.
+Never do a later step on something an earlier step would remove.**
+1. **Question every requirement.** Each item and criterion traces to a named owner decision (DECISIONS number) and to a client question or the backcast.
+   If it does not, or the reason no longer holds, say so: recommend dropping or loosening it (frozen criteria: as a yes/no for the gate review).
+2. **Delete.** Drop or carry to a later gate every item, test, run and process step that step 1 does not defend. If nothing deleted ever has to come
+   back, not enough was deleted. One line per deletion so it can be restored. The hard rules below are the owner's to delete, not yours: flag them.
+3. **Simplify and optimise** only what survived. Do not speed up, generalise or polish anything a gate criterion does not need.
+4. **Accelerate cycle time** after 1–3: small items, long Actions runs dispatched first, work side by side.
+5. **Automate last:** no new workflow or tooling for a step that has not first been done by hand, questioned and kept.
+
+**How it shows (so the owner can check it is followed):**
+- Before starting an item, a work session asks steps 1 and 2 of that item: which frozen criterion needs it, and what part of it can be left out.
+  If no criterion needs it, do not do it: move it to PLAN.md "Carried to a later gate" with one line and take the next item.
+- Inside an item, do the smallest thing that gives the criterion its verdict. A finding that changes no pass/fail verdict is a carry, not a new item.
+  Do not add items to the current gate unless a frozen criterion requires it.
+- Every session-log entry and dashboard session row ends with one line: `Algorithm: questioned <what>; deleted/carried <what>; skipped steps <none|which>`.
+  "Nothing questioned, nothing deleted" is allowed only with the criterion named that needed every part of the item.
+- The scrum report has an "Algorithm" section and counts, per gate, items done against items carried or deleted.
+
+## Start of every session (in this order, read nothing else first; then apply THE ALGORITHM above to the item you pick)
 0. Find the newest gate branch (`git ls-remote --heads origin 'gate-*'`). If one exists,
    fetch it (`git fetch --depth=1 origin gate-N && git checkout gate-N`) and read the
    files below from there — the live PLAN.md lives on the newest gate branch, not on `main`.
@@ -101,18 +121,6 @@ Dashboard writes: on a version conflict, re-read and retry once.
 - **Buy nothing; simplest model first** (owner, DECISIONS 26): no paid data or services. Add a feature only in
   its own gate, and only after the simpler model passes its gate.
 - **Scope:** PJM only for now. Other RTOs come later, one at a time.
-
-## The algorithm (owner, 2026-12-27, DECISIONS 166, 167) — every session and scrum, in this order
-The goal is to close gates. Apply Elon Musk's five steps strictly in order; never do a later step on something an earlier step would remove.
-1. **Question every requirement.** Each item and criterion traces to a named owner decision (DECISIONS number) and to a client question or the backcast.
-   If it does not, or the reason no longer holds, say so: recommend dropping or loosening it (frozen criteria: as a yes/no for the gate review).
-2. **Delete.** Drop or carry to a later gate every item, test, run and process step that step 1 does not defend. If nothing deleted ever has to come
-   back, not enough was deleted. One line per deletion so it can be restored. The hard rules below are the owner's to delete, not yours: flag them.
-3. **Simplify and optimise** only what survived. Do not speed up, generalise or polish anything a gate criterion does not need.
-4. **Accelerate cycle time** after 1–3: small items, long Actions runs dispatched first, work side by side.
-5. **Automate last:** no new workflow or tooling for a step that has not first been done by hand, questioned and kept.
-In a work session: a finding that changes no pass/fail verdict of the current gate is written down as a carry (PLAN.md "Carried to a later gate"), not
-turned into a new item before the gate review. Do not add items to the current gate yourself unless a frozen criterion requires it.
 
 ## End of every session
 1. Commit with a clear message on the gate branch and push:
