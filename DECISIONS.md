@@ -1532,3 +1532,6 @@
     first CI run. **Proposals not built (they change what is written; owner or formulation lead):** (1) do not write the four dual tables the runner deletes (about 1.45 s of the 2.0 s
     write stage); (2) zero rows dropped or gzip/parquet for the dual tables (136 MB of the full-year output); (3) lower gzip level in the runner. Not compared: full-year nodal cases,
     RTS expansion at its own time structure, `res_run.py` with `--fixed-fleet`, `--delta-mw`, `--warm-from`.
+165. **Schedule (owner live, 2026-12-27).** Work sessions run every other hour, every day, at :41 past the odd hours ET (1:41am … 11:41pm; 12 a day; three scheduled tasks by
+    weekday group, `41 1-23/2`); the PM scrum runs twice daily at 6:45am and 6:45pm ET. Rules unchanged (DECISIONS 159: up to three items per run; claim before work). Runs can
+    last longer than two hours, so runs will overlap: the claim rule of CLAUDE.md decides who works on what.
