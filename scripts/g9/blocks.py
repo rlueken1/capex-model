@@ -4,7 +4,8 @@
 bounds is a constant, every other column ties its rows together, and the LP separates when no connected part holds two
 (year, period) blocks. `solve_blocks` solves the parts unchanged (same costs, scaling and solver options, right-hand sides less
 the constants) in worker processes and stitches primal, duals, reduced costs and basis into one `Solution` of the full LP, so
-audit and output code run as after a monolithic solve. `BlockSolver` is the `capex.solver.Solver` that chooses between the two.
+audit and output code run as after a monolithic solve. A warm start (formulation 7.3.16 D.2) is fitted to the full LP and each
+block starts from its own part of it. `BlockSolver` is the `capex.solver.Solver` that chooses between the two.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from capex.model import LP, Block  # noqa: E402
 from capex.perf import vm_hwm_mb  # noqa: E402
 from capex.solver import Solution, SolverError, SolveStatus, make_solver, require_linear  # noqa: E402
+from capex.warm import BASIC, LOWER, Fitted, WarmSource, basis_codes, highs_basis, prepare  # noqa: E402
 
 ANNUAL = "annual"                       # label of the block holding what belongs to no period and couples none
 FEASIBILITY_TOL = 1e-9                  # scaled units, the solver's own primal tolerance
@@ -166,19 +168,23 @@ def _sub_lps(lp: LP, part: Partition, shift: np.ndarray) -> Iterator[LP]:
         r0, c0 = r1, c1
 
 
-def _solve_one(task: tuple[LP, dict]) -> tuple[Solution, float]:
+def _sub_starts(part: Partition, start: Fitted | None) -> Iterator[Fitted | None]:
+    """The part of a fitted basis that belongs to the rows and columns of each block."""
+    for b in part.blocks:
+        yield None if start is None else replace(start, col_status=start.col_status[b.cols], row_status=start.row_status[b.rows])
+
+
+def _solve_one(task: tuple[LP, dict, Fitted | None]) -> tuple[Solution, float]:
     """One block with the solver of the case (a worker task); the basis as status codes, which can be sent between
     processes, and the peak RSS of the process in MB."""
-    lp, config = task
-    sol = make_solver(config).solve(lp)
-    codes = None if sol.basis is None else tuple(
-        np.fromiter((int(s) for s in side), np.int8) for side in (sol.basis.col_status, sol.basis.row_status))
-    return replace(sol, basis=codes), vm_hwm_mb()
+    lp, config, start = task
+    sol = make_solver(config, warm=start).solve(lp)
+    return replace(sol, basis=None if sol.basis is None else basis_codes(sol.basis)), vm_hwm_mb()
 
 
-def _solve_all(lps: Iterator[LP], config: dict, workers: int) -> list[tuple[Solution, float]]:
+def _solve_all(lps: Iterator[LP], starts: Iterator[Fitted | None], config: dict, workers: int) -> list[tuple[Solution, float]]:
     """Every block, in order. Fresh (spawned) workers: a fork would inherit the thread pool of an earlier HiGHS solve."""
-    tasks = ((lp, config) for lp in lps)
+    tasks = ((lp, config, start) for lp, start in zip(lps, starts))
     if workers == 1:
         return [_solve_one(t) for t in tasks]
     with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) as pool:
@@ -199,16 +205,10 @@ def _stitched_basis(lp: LP, part: Partition, sols: list[Solution]) -> object | N
     """HiGHS basis of the full LP: block statuses, fixed columns nonbasic at their bound, loose rows basic."""
     if any(s.basis is None for s in sols):
         return None
-    import highspy
-    status = highspy.HighsBasisStatus
-    col, row = np.full(lp.n_cols, int(status.kLower), np.int8), np.full(lp.n_rows, int(status.kBasic), np.int8)
+    col, row = np.full(lp.n_cols, LOWER, np.int8), np.full(lp.n_rows, BASIC, np.int8)
     for b, s in zip(part.blocks, sols):
         col[b.cols], row[b.rows] = s.basis
-    kinds = {int(k): k for k in (status.kLower, status.kBasic, status.kUpper, status.kZero, status.kNonbasic)}
-    basis = highspy.HighsBasis()
-    basis.col_status, basis.row_status = ([kinds[v] for v in side.tolist()] for side in (col, row))
-    basis.valid = True
-    return basis
+    return highs_basis(col, row)
 
 
 def _dual_side(dual: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> tuple[float, float]:
@@ -255,24 +255,36 @@ def _stitch(lp: LP, part: Partition, sols: list[Solution], x: np.ndarray) -> Sol
                    max_dual_infeasibility=proof["dual_infeasibility"])
 
 
-def _solve(lp: LP, part: Partition, config: dict, workers: int) -> tuple[Solution, dict]:
+def _warm_record(record: dict, sols: list[Solution]) -> dict:
+    """The warm-start record of the whole LP: used when every block ended from its warm start, else the reasons."""
+    reasons = sorted({s.warm["fallback"] for s in sols if s.warm["fallback"]})
+    cold = sum(not s.warm["used"] for s in sols)
+    where = "" if cold == len(sols) else f" ({cold} of {len(sols)} blocks)"
+    return record | {"used": not cold, "fallback": "; ".join(reasons) + where if cold else None}
+
+
+def _solve(lp: LP, part: Partition, config: dict, workers: int, warm: WarmSource | None = None) -> tuple[Solution, dict]:
     start = time.perf_counter()
+    fitted, record = (None, None) if warm is None else prepare(warm, lp)
     x, shift = _constants(lp, part)
-    results = _solve_all(_sub_lps(lp, part, shift), config, workers)
+    results = _solve_all(_sub_lps(lp, part, shift), _sub_starts(part, fitted), config, workers)
     sols = [r[0] for r in results]
+    if record is not None:
+        record |= {"simplex_iterations": sum(s.simplex_iterations for s in sols)}
+        record = record if fitted is None else _warm_record(record, sols)
     status = _status(part, sols)
     loose, tol = part.loose_rows, FEASIBILITY_TOL
     if (shift[loose] < lp.row_lo[loose] - tol).any() or (shift[loose] > lp.row_hi[loose] + tol).any():
         status = SolveStatus.INFEASIBLE                             # a row of constants only that they do not meet
     if status is not SolveStatus.OPTIMAL:
-        return _failed(lp, status, sols[0], time.perf_counter() - start), {}
+        return replace(_failed(lp, status, sols[0], time.perf_counter() - start), warm=record), {}
     whole = _stitch(lp, part, sols, x)
     seconds = np.array([s.solve_time_s for s in sols])
     stats = {"block_solve_s": {"sum": seconds.sum(), "min": seconds.min(), "median": np.median(seconds), "max": seconds.max()},
              "worker_peak_rss_mb": max(r[1] for r in results),
              "certificate": {"primal_infeasibility": whole.max_primal_infeasibility,
                              "dual_infeasibility": whole.max_dual_infeasibility, "objective_gap": whole.objective_gap}}
-    return replace(whole, solve_time_s=time.perf_counter() - start), stats
+    return replace(whole, solve_time_s=time.perf_counter() - start, warm=record), stats
 
 
 def _workers(part: Partition, jobs: int | None) -> int:
@@ -290,12 +302,13 @@ def solve_blocks(lp: LP, part: Partition, config: dict | None = None, jobs: int 
 
 class BlockSolver:
     """A `capex.solver.Solver`: by blocks when the LP separates (`auto`), else, or with `off`, the case's own solver on the
-    whole LP. `record` describes the last solve."""
+    whole LP. `warm`: a stored basis to start from, either way (7.3.16 D.2). `record` describes the last solve."""
 
-    def __init__(self, config: dict | None, mode: str = "auto", jobs: int | None = None) -> None:
+    def __init__(self, config: dict | None, mode: str = "auto", jobs: int | None = None,
+                 warm: WarmSource | None = None) -> None:
         if mode not in MODES:
             raise ValueError(f"unknown blocks mode {mode!r}")
-        self.config, self.mode, self.jobs = config or {}, mode, jobs
+        self.config, self.mode, self.jobs, self.warm = config or {}, mode, jobs, warm
         self.name = make_solver(self.config).name
         self.record: dict = {}
 
@@ -305,11 +318,11 @@ class BlockSolver:
         part = partition(lp) if self.mode == "auto" else None
         split_s = time.perf_counter() - start
         if part is None or not part.separable:
-            sol, stats = make_solver(self.config).solve(lp), {}
+            sol, stats = make_solver(self.config, warm=self.warm).solve(lp), {}
             how = {"mode": "monolithic", "reason": part.reason if part else "--blocks off", "blocks": 1, "workers": 1}
         else:
             workers = _workers(part, self.jobs)
-            sol, stats = _solve(lp, part, self.config, workers)
+            sol, stats = _solve(lp, part, self.config, workers, self.warm)
             sol = replace(sol, solve_time_s=sol.solve_time_s + split_s)
             how = {"mode": "blocks", "reason": None, "blocks": len(part.blocks), "workers": workers}
         self.record = how | {"partition_s": split_s, "wall_s": time.perf_counter() - start} | stats

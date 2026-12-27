@@ -2370,6 +2370,10 @@ starting point, never a result. Two uses are judged: reserves on from the reserv
    Nothing else is required of the two LPs: they may differ in families (reserves off against on), in ids (a pool that the ±1 MW change split or merged, F9-8a-10 — the
    refinement argument of A.8 is **not** needed and is not used), in bounds, costs and right-hand sides. The fitted basis need not have one basic variable per row; the solver
    completes or repairs it. The fit is refused (cold start, item 5) only when the scaling constants differ.
+   **Twin labels (amended in the same item after the build, DECISIONS 163).** With reserves on, the capacity row of an eligible unit-hour carries the label `res_head`
+   instead of `gen_max` (§7.3.5): one row per unit-hour under either label. An element of `res_head` not found in the source under its own label takes the stored status of
+   `gen_max` at the same index tuple, and the reverse; the element's own label wins where both exist. Such an element counts as matched. No other pair of labels is twinned. The rule holds for row families only.
+   Without this rule the binding capacity limits of every eligible unit are lost and the warm solve is no faster than the cold one (measured below).
 3. *Solve.* The fitted basis is handed to HiGHS before the run (`setBasis`); the case's solver options are **not** changed (dual simplex by default; HiGHS itself skips presolve
    when it starts from a basis). `make_solver(config, warm=stored)` / `HighsSolver(options, warm=stored)`; an adapter without a basis route (`scipy`) ignores it and records
    `fallback: "adapter"`. Only the main solve of a single-LP run is warm-started: the windows of a foresight chain, the regret and evaluation LPs and the build-range solves of
@@ -2391,20 +2395,32 @@ starting point, never a result. Two uses are judged: reserves on from the reserv
    Workflow part `warm`: per judged pair the cold run and the warm run on the same machine, compared as in item 7; times in `reports/gate9-data/reserves/warm_timing.md`.
 9. *Tests (verifier, from this text; own reference values).* W1 self-start: a toy re-solved from its own stored basis ends optimal in 0 simplex iterations with the same $Z$,
    `cols_matched = cols`, `rows_matched = rows`. W2 on from off: T9a, T9b, T9d, T9k (reserves on) started from the same toy with `reserves.enabled: off` reach the closed-form
-   values of §10; the off families are fully matched, `res_*` elements take the defaults. W3 ±1 MW: a toy with one capacity changed by ±1 MW started from its base run reaches the
+   values of §10; the off families are fully matched, `res_head` elements take the `gen_max` status of the off run (twin labels), every other `res_*` element takes the default. W3 ±1 MW: a toy with one capacity changed by ±1 MW started from its base run reaches the
    re-solved cold $Z$ within $10^{-9}$. W4 a hostile basis (statuses drawn at random, families renamed, ids permuted, a file of another toy) still ends at the cold $Z$ with every
    health check as cold — by repair or by the cold fallback. W5 fit rules: defaults by bound type, disallowed statuses replaced, permuted ids matched by id not position,
    differing scaling refused. W6 no warm start asked: `run.json` has no `warm_start` key and outputs equal the committed goldens. W7 by blocks: a separable toy started from a
    monolithic basis and the reverse, 1 and 2 workers. W8 round trip `save` / `load` bit-identical. Mutation M47: the fit matched by position instead of by id on a permuted
    family — caught by W5; vacuity guard: the permutation changes at least one status.
 10. *Interface (so tests can be written from this text).* `capex.warm`: `Family(dims: tuple[str, ...], ids: tuple[tuple, ...], status: int8 array, flat in C order)`;
-   `StoredBasis(cols: dict[str, Family], rows: dict[str, Family], source_case_id: str, scaling: dict)`; `store(lp, sol, case_id="")`; `save(path, stored)`; `load(path)`;
+   `StoredBasis(cols: dict[str, Family], rows: dict[str, Family], source_case_id: str | None, scaling: dict)`; `store(lp, sol, case_id="")`; `save(path, stored)`; `load(path)`;
    `fit(stored, lp) → Fitted(col_status, row_status, cols, cols_matched, rows, rows_matched)` (int8 arrays of the LP's size), raising `WarmRefused` when the scaling differs.
    `capex.solver`: `make_solver(config, warm=None)`, `HighsSolver(options=None, warm=None)`, `Solution.warm` (the record of item 6 as a dict, `None` when no warm start was
    asked). `capex.run`: `solve_case(case, …, warm=None)`, `run_case(case_dir, out_dir, warm=None)`. Runner: `blocks.BlockSolver(config, mode, jobs, warm=None)`.
 
-First measurement (formulation lead's scratch run, 2 cores, `rts_gmlc_x_lcstor_1z_res` at 12 periods, S1 with the defaults; not a judged number): cold 37,561 simplex iterations in
-12.5 s; from the reserves-off basis 4,778 iterations in 1.07 s, the same $Z$ to 14 digits; primal simplex from the same basis (`simplex_strategy: 4`) 8.6 s, hence item 3.
+11. *Build readings (G9-8d, DECISIONS 163; each is the rule from now on).* (a) `Family.status` covers the full index grid of the family, −1 where a ragged or split family
+   has no member. (b) "Matched" counts the target elements whose index tuple was found in the source (own label or twin), also when the stored status is then replaced by
+   the default. (c) `warm` may be a `StoredBasis` or a file path; a missing or unreadable file is a fallback with `source_case_id` null; `store` with the default `case_id`
+   gives `source_case_id` null. A `Family` whose status array does not fit its ids is an error where it is constructed; in a file it makes the file unreadable (fallback).
+   (d) `solve_time_s` of a warm run includes reading and fitting the basis and any discarded warm attempt; `simplex_iterations` of the record are those of the reported
+   solution (the cold solve after a fallback). (e) By blocks each block falls back on its own; `used` is true only when every block used its warm start, and `fallback` then
+   names the first reason. (f) A foresight chain asked for a warm start warm-starts nothing and records `fallback: "foresight chain"`. (g) `solve_case` given both a solver
+   and `warm` is an error (the warm start belongs to the solver). (h) T9k has no reserves, so its W2 test is a self-start; T9l (a pool with reserves) is the pooled W2 case.
+
+Measurements (local, 2 cores, not judged; `reports/gate9-data/reserves/warm_timing.md`). `rts_gmlc_x_lcstor_1z_res` at 12 periods, S1 from off: cold 37,561 simplex iterations,
+14.8 s; label-and-id rule **without** twin labels 44,514 iterations, 28.9 s (slower); with twin labels 4,778 iterations, 1.3 s. `rts_gmlc_res` full year monolithic: 185,235 →
+36,419 iterations, 55.2 → 6.4 s with twin labels (no gain without). ±1 MW on FY(12): 227,273 → 100 iterations, 38.7 → 2.3 s. $Z$ equal to 4.5e-16 in every pair. Primal
+simplex from the same basis (`simplex_strategy: 4`) was 8× slower in the formulation lead's probe, hence item 3. The first draft of this paragraph quoted the 4,778 figure for
+the rule without twin labels: the probe had copied the `gen_max` span by position, which holds the `res_head` rows (found by the builder).
 
 **E. Mutation hooks** (LP or transform only, case data untouched; verifier writes the tests, each with a vacuity guard):
 | Id | Defect | Must fail | Seen on |

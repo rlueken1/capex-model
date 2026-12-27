@@ -146,8 +146,11 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   Done 2026-12-26 scheduled run (DECISIONS 162): `scripts/g9/blocks.py`, `--blocks auto|off`; verifier `tests/test_g9_8c_blocks.py` (117 + 9 `ci` pass). Local: `rts_gmlc_res` S1 solve 48.7 → 4.3 s,
   total 70.3 → 24.7 s; `_lcstor_1z` FY(12) 8.2 → 4.1 s; Z equal to 1.6e-15. Falls back with linked storage, `inter_period: all` (C9-2 R0) or free builds. Actions part `blocks` read (run 51998154082): all four pairs solved by 122 blocks, Z rel ≤ 5.2e-16, no price differs; S1 solve 31 → 3.3 s and 29 → 3.2 s.
   G9-8b smoke read (run 51994578700): expansion case all three measures 459 s = 2.14 × off (as built 980 s); fixed fleet 2.19 ×; 58 priced reserve hours on `_lcstor_1z_res`.
-- [~] G9-8d Formulation lead [Opus] (rule) + builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158): warm start from a stored basis (on from off; (claimed 2026-12-27T01:42Z)
+- [x] G9-8d Formulation lead [Opus] (rule) + builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158): warm start from a stored basis (on from off;
   ±1 MW from base) as a solver option, results identical; timing recorded.
+  Done 2026-12-27 scheduled run (DECISIONS 163): formulation §7.3.16 D.2; `src/capex/warm.py`, `res_run.py --warm-from` (`basis.npz` always written), workflow part `warm`; verifier
+  `tests/test_g9_8d_warm.py` (189 tests pass). Local: 12-period expansion case S1 from off 37,561 → 4,778 iterations (solve 14.8 → 1.3 s); fixed fleet full year 55 → 6.4 s; +1 MW 38.7 → 2.3 s; Z equal to 4.5e-16.
+  **Finding F9-8d-1:** matching by label alone gave no gain (capacity rows are `res_head` with reserves on); twin row labels `res_head` ↔ `gen_max` added to the rule. Actions part `warm` started by the push: **read it under G9-8e/G9-10**; G9-10/G9-11 runs must pass `--warm-from` to gain.
 - [ ] G9-8e Builder [Sonnet] + verifier subagent [Sonnet] (DECISIONS 158; no LP change): reserve audit data once per run, vectorised price-setter
   components, compact writing of large tables; canonical outputs hash-identical; stage times before/after.
 - [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.
@@ -175,6 +178,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (scheduled) G9-8d done (DECISIONS 163): warm start from a stored basis; reserves on from off about 8–11 × faster in the solve locally, ±1 MW re-solves about 17 ×; results equal.** Next gate item: G9-8e (non-solver time). Open: read Actions part `warm` (the judged expansion pair, cold about 460 s); wire `--warm-from` into the G9-10/G9-11 jobs. For the gate review: fingerprint unchanged by a warm start; twin labels.
 
 **2026-12-26 (scheduled) G9-8c done (DECISIONS 162): fixed-fleet full-year runs solve block by block (exact; S1 total 70 → 25 s locally). G9-8b Actions timing read: pooling is the large gain; all three measures 2.14 × off on the expansion case (as built 4.5 ×), still above the 2 × budget; ε default kept.** Next gate item: G9-8d (warm start; spec rule first). The Actions `blocks` run is read (acceptance met; DECISIONS 162 addendum). Nothing blocks; for the gate review: the five rulings of DECISIONS 160 and the C9-5 time budget.
 

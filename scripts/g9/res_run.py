@@ -1,18 +1,21 @@
 """G9-8 runner for the Gate 9 reserve cases (docs/gates/gate-9.md sections 6, 7). Nothing under src/capex/ is changed.
 
   run CASE SET CURVE --mode M --out DIR [--fixed-fleet RUN_OUT] [--switch K=V ...] [--option K=V ...] [--time-limit S]
-      [--penalty-scale F] [--delta-mw D --pk-from X0_OUT] [--blocks auto|off] [--jobs N]
+      [--penalty-scale F] [--delta-mw D --pk-from X0_OUT] [--blocks auto|off] [--jobs N] [--warm-from RUN_OUT]
         --blocks auto (G9-8c, default): when no row of the LP couples two representative periods (a fixed fleet without linked
         storage), solve them block by block in N worker processes (default: cores) and stitch one solution (blocks.py); any other
         LP, and `off`, takes the monolithic solve. summary.json `blocks` and the TIMING block say which and why.
+        --warm-from (G9-8d, formulation 7.3.16 D.2): start the main solve from RUN_OUT/basis.npz, the optimal basis of an earlier
+        `run`; a file that is missing or does not fit gives a cold solve. summary.json `warm_start` and the TIMING block say which.
         --delta-mw (Q20i, benchmarks 6.1; needs --fixed-fleet): change the pk tech capacity of the fixed fleet by D MW, split
         in proportion to the new MW of the run behind --fixed-fleet; pk and C^fix are the Q17r terms of the X0 run --pk-from.
         summary.json `q20i` records them.
         CASE is a `*_res` case (or a toy). SET: S1 | S3 | off (the reserves-off twin: the same `_res` case with
         `reserves.enabled: off`, so both are pooled, gate-9.md amendment 2 (e)) | case (switches as written). CURVE: O2 | O8 | na (as written). A staged copy gets the overrides, `python -m capex run` solves it in a child
-        process. Writes DIR/summary.json (always, also on a crash or time-out), DIR/run.log and DIR/run/ (kept tables, gzipped).
+        process. Writes DIR/summary.json (always, also on a crash or time-out), DIR/run.log, DIR/run/ (kept tables, gzipped)
+        and DIR/basis.npz (the optimal basis, for --warm-from).
         Prints one line and the timing block (sessions read job logs only); exit 0 only when the run finished with no failing health check.
-  matrix PART      the workflow job list (PART = smoke | blocks | all | c912 | s3) as one JSON line.
+  matrix PART      the workflow job list (PART = smoke | blocks | warm | all | c912 | s3) as one JSON line.
   table DIR [--part PART]   one table over every summary.json under DIR; with --part, jobs without a summary are listed.
 """
 from __future__ import annotations
@@ -55,10 +58,11 @@ MODES: dict[str, dict] = {
     "myopic": {"my.foresight": "myopic"}}
 DROPPED = ("duals_raw", "reduced_costs", "binding", "binding_bounds")
 MAX_GZ_MB = 100
+BASIS = "basis.npz"
 STAGE_MARK, BLOCKS_MARK = "RES_RUN stage", "RES_RUN blocks "
 TOL_PI, TIEBREAK_DEFAULT, TIEBREAK_TOP = 0.01, 0.01, 1.5            # $/MW per h: price tolerance, eps_0, eps_bar / eps_0
 RUN_KEYS = ("status", "valid", "z_total_usd_yr", "z_net_usd_yr", "pool", "solve_time_s", "stage_s", "stage_rss_mb", "rows", "cols", "nnz",
-            "iterations", "price_range", "git_commit", "fingerprint", "solver_options")
+            "iterations", "price_range", "git_commit", "fingerprint", "solver_options", "warm_start")
 
 # ------------------------------------------------------------------------------------------------------------- matrix
 # RULED (owner 2026-12-25, DECISIONS 156): X0 and FY use storage.inter_period = flagged (mode `x0`): batteries are cyclic per
@@ -112,6 +116,19 @@ def block_jobs() -> list[dict]:
     return [j | {"compare": True} for j in out]
 
 
+def warm_jobs() -> list[dict]:
+    """G9-8d: a run cold and warm from the basis of its source run, on the same machine (`warm`, warm_compare.py). Source:
+    the reserves-off twin; for the `delta` jobs (`fy`) the run by full chronology on the same 12-period builds, before 1 MW is
+    added to the pk technology. There pk comes from the 12-period run, not from X0: a timing pair, not a judged Q20i."""
+    limits = dict(minutes=SMOKE_MINUTES, limit_s=1500)
+    one_zone = f"{X}_lcstor_1z"
+    out = [job(one_zone, "S1", tag="warm", args=MONOLITHIC, **limits)]
+    for tag, args in (("", MONOLITHIC), ("-blocks", "--blocks auto")):
+        out.append(job("rts_gmlc", "S1", tag=f"warm{tag}", args=args, **limits))
+        out.append(job(one_zone, "S1", "rep12", tag=f"warm-delta{tag}", fy=True, args=args, **limits))
+    return [j | {"warm": True} for j in out]
+
+
 def expansion_jobs() -> list[dict]:
     """C9-3 and the F7-R-2 runs: X(16, 4) + FY(16) per set, X0 apart (not for O8), penalties x0.5 / x2 on `_lcstor_1z`."""
     out = []
@@ -147,7 +164,7 @@ def all_jobs() -> list[dict]:
     return fixed_fleet_jobs(("off", "S1")) + expansion_jobs() + multi
 
 
-PARTS = {"smoke": smoke_jobs, "blocks": block_jobs, "all": all_jobs, "c912": c912_jobs, "s3": s3_jobs}
+PARTS = {"smoke": smoke_jobs, "blocks": block_jobs, "warm": warm_jobs, "all": all_jobs, "c912": c912_jobs, "s3": s3_jobs}
 
 
 # ------------------------------------------------------------------------------------------------------------ staging
@@ -243,13 +260,23 @@ class LoggedSolver(blocks.BlockSolver):
         return sol
 
 
-def child(case_dir: str, run_dir: str, mode: str, jobs: str) -> int:
-    """`python -m capex run`, with a flushed log line at the start of every stage so a killed run shows how far it got, and
-    the main solve of the run handed to the block solver (`--blocks mode --jobs jobs`)."""
+def child(case_dir: str, run_dir: str, mode: str, jobs: str, warm_from: str = "") -> int:
+    """`python -m capex run`, with a flushed log line at the start of every stage so a killed run shows how far it got, the
+    main solve of the run handed to the block solver (`--blocks mode --jobs jobs`), started from the basis file `warm_from`
+    if one is named, and its optimal basis written next to `run_dir`."""
     from contextlib import contextmanager
-    from capex import cli, perf, run
-    run.make_solver = lambda config: LoggedSolver(config, mode, int(jobs))
+    from capex import cli, perf, run, warm
+    run.make_solver = lambda config, warm=None: LoggedSolver(config, mode, int(jobs), warm)
     original = perf.Stages.stage
+
+    def run_and_store(case: str, out: str):
+        result = run.run_case(case, out, warm=warm_from or None)
+        solved = result[0]
+        if solved.sol.basis is not None:
+            warm.save(Path(run_dir).with_name(BASIS), warm.store(solved.lp, solved.sol, solved.case.case_id))
+        return result
+
+    cli.run_case = run_and_store
 
     @contextmanager
     def marked(self, name):
@@ -261,13 +288,13 @@ def child(case_dir: str, run_dir: str, mode: str, jobs: str) -> int:
     return cli.main(["run", case_dir, "--out", run_dir])
 
 
-def solve(case_dir: Path, run_dir: Path, log: Path, limit_s: float, mode: str, jobs: int) -> dict:
+def solve(case_dir: Path, run_dir: Path, log: Path, limit_s: float, mode: str, jobs: int, warm_from: Path | None) -> dict:
     """The child run under a wall-clock limit: wall seconds, peak RSS of the child (its block workers count one by one: the
     largest process, not the sum), return code, time-out flag. A time-out kills the workers too (their process group)."""
     start, expired = time.monotonic(), threading.Event()
     with log.open("w") as sink:
-        proc = subprocess.Popen([sys.executable, __file__, "child", str(case_dir), str(run_dir), mode, str(jobs)], stdout=sink,
-                                stderr=sink, start_new_session=True)
+        proc = subprocess.Popen([sys.executable, __file__, "child", str(case_dir), str(run_dir), mode, str(jobs), str(warm_from or "")],
+                                stdout=sink, stderr=sink, start_new_session=True)
 
         def kill() -> None:
             expired.set()
@@ -472,6 +499,16 @@ def block_fields(record: dict | None) -> dict[str, str]:
     return out
 
 
+def warm_fields(record: dict | None) -> dict[str, str]:
+    """TIMING line on the warm start: source, matched share and iterations, or why the solve was cold; none when not asked."""
+    if not record:
+        return {}
+    if not record["used"]:
+        return {"warm": f"not used ({record['fallback']}), {record['simplex_iterations']:,} iterations"}
+    shares = ", ".join(f"{k} matched {record[f'{k}_matched']:,} of {record[k]:,} ({record[f'{k}_matched'] / record[k]:.1%})" for k in ("cols", "rows"))
+    return {"warm": f"from {record['source_case_id']}: {shares}, {record['simplex_iterations']:,} iterations"}
+
+
 def timing_block(s: dict) -> str:
     """What the performance criterion reads, for the job log: size, stage seconds, memory, Z and Z_net."""
     done = "" if s["status"] in ("ok", "health_fail") else f"  NOT FINISHED ({s['status']} after {cell(s.get('wall_s'))} s, stage {s.get('stage_reached')})"
@@ -479,7 +516,8 @@ def timing_block(s: dict) -> str:
     fields = {**{k: cell(s.get(k)) for k in ("rows", "cols", "nnz")},
               **{f"{k}_s": full(stages.get(k)) for k in ("build", "solve", "audit")}, "total_s": full(s.get("wall_s")),
               "peak_rss_mb": cell(s.get("peak_rss_mb")), "z_usd_yr": full(s.get("z_total_usd_yr")),
-              "z_net_usd_yr": full(s.get("z_net_usd_yr")), "switches": " ".join(s["switches"]) or "(defaults)", **block_fields(s.get("blocks"))}
+              "z_net_usd_yr": full(s.get("z_net_usd_yr")), "switches": " ".join(s["switches"]) or "(defaults)", **block_fields(s.get("blocks")),
+              **warm_fields(s.get("warm_start"))}
     return "\n".join([f"TIMING {s['case']} {s['set']}{done}", *(f"  {k:<14}{v}" for k, v in fields.items())])
 
 
@@ -487,6 +525,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(out / "run", ignore_errors=True)
+    source = args.warm_from and args.warm_from.resolve() / BASIS
+    if source != out.resolve() / BASIS:
+        (out / BASIS).unlink(missing_ok=True)                       # of an earlier run; a run may start from its own
     summary = {"case": args.case, "set": args.set, "curve": args.curve, "mode": "fy" if args.fixed_fleet else args.mode,
                "penalty_scale": args.penalty_scale, "switches": args.switch, "options": args.option,
                "time_limit_s": args.time_limit, "status": "stage_error"}
@@ -499,7 +540,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             if getattr(args, "q20i", None):
                 summary["q20i"] = args.q20i
             summary["status"] = "error"
-            solved = solve(case_dir, out / "run", out / "run.log", args.time_limit, args.blocks, args.jobs)
+            solved = solve(case_dir, out / "run", out / "run.log", args.time_limit, args.blocks, args.jobs, source)
             summary |= solved | {"status": outcome(solved, (out / "run" / "run.json").exists()),
                                  "stage_reached": stage_reached(out / "run.log"), "blocks": block_record(out / "run.log")}
             if summary["status"] == "error":
@@ -535,19 +576,22 @@ def payment(summary: dict) -> float | None:
 
 
 def read_summary(path: Path) -> dict:
-    """One summary.json; the by-blocks twin of a `blocks` job (folder `blocks`) is marked in `mode`, so ratios pair like with like."""
+    """One summary.json; the by-blocks twin of a `blocks` job (folder `blocks`) and a warm run (folder `warm`) are marked in
+    `mode`, so ratios pair like with like."""
     s = json.loads(path.read_text())
-    return s | ({"mode": f"{s['mode']} by blocks"} if path.parent.name == "blocks" else {})
+    mark = {"blocks": " by blocks", "warm": " warm"}.get(path.parent.name, "")
+    return s | {"mode": s["mode"] + mark}
 
 
 def collect_rows(root: Path, jobs: list[dict]) -> list[str]:
     """Markdown rows, one per summary.json (artifact folder = its parent's parent), then one per job without any."""
     found = [(p.parent.parent.name.removeprefix("g9-res-"), read_summary(p)) for p in sorted(root.rglob("summary.json"))]
-    off = {(s["case"], name.partition("-na")[2], s["mode"]): s for name, s in found if s["set"] == "off"}
+    off = {(s["case"], key, s["mode"]): s for name, s in found if s["set"] == "off" for key in (name.partition("-na")[2], name)}
     rows = []
     for name, s in found:
         tag = name.partition(f"-{s['curve']}")[2]
-        twin = off.get((s["case"], tag, s["mode"])) or off.get((s["case"], "", s["mode"]))
+        mode = s["mode"].removesuffix(" warm")                      # the off twin of a warm run is its cold source, same job
+        twin = next((off[k] for k in ((s["case"], key, mode) for key in (name, tag, "")) if k in off), None)
         ratios = [s[k] / twin[k] if twin and s.get(k) and twin.get(k) else None for k in ("solve_time_s", "wall_s")]
         counts = s.get("health_counts") or {}
         stages = s.get("stage_s") or {}
@@ -588,6 +632,7 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--pk-from", type=Path, help="--out folder of the X0 run that defines pk and C^fix")
     run.add_argument("--blocks", choices=blocks.MODES, default="auto", help="solve independent periods in parallel where exact")
     run.add_argument("--jobs", type=int, default=blocks.cores(), help="worker processes of --blocks auto (default: cores)")
+    run.add_argument("--warm-from", type=Path, help="--out folder of an earlier run: start the main solve from its basis.npz")
     matrix = sub.add_parser("matrix")
     matrix.add_argument("part", choices=list(PARTS))
     collect = sub.add_parser("table")

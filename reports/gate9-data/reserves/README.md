@@ -8,6 +8,7 @@ starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, `c912`, or `judge <run_id
 | `smoke` | 4 jobs: `rts_gmlc_x_lcstor_1z` at X(16, 4), off and S1/O2; `rts_gmlc` full year, off and S1/O2 | unknown, the first smoke run measures it (`rts_gmlc_res` took 65 s once on the work box, DECISIONS; job limit 120 min) |
 | `all` | 37 jobs: C9-1, C9-2, C9-3 and F7-R-2 runs, C9-4 (list: `python scripts/g9/res_run.py matrix all`) | unknown, the first smoke run measures it; X0 jobs may use their 350 min |
 | `c912` | the 12 C9-1 and C9-2 jobs of `all` (fixed fleets, no X0) | about 10 min |
+| `warm` | 5 jobs: a run cold, then warm from the stored basis of its source run, compared in the job log (G9-8d, `warm_timing.md`) | 5 to 30 min per job |
 | `judge` | `scripts/g9/res_judge.py` on C9-1 / C9-2 over the listed runs; artifact `g9-res-judge`; red on FAIL or NOT RUN | a few min |
 
 **The evidence runs (`all`) must wait for item G9-2-fix1**: Q20i reads the price intervals of the price-setter.

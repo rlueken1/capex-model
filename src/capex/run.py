@@ -21,17 +21,21 @@ from .data import Case, load_case
 from .model import build_lp
 from .reserves import outputs as reserve_outputs
 from .solver import Solution, Solver, SolverError, make_solver
+from .warm import WarmSource
 
 
 def solve_case(case: Case, scaling: Scaling | None = None, solver: Solver | None = None,
-               stages: perf.Stages | None = None) -> Solved:
-    """Build the LP and solve it; raises SolverError unless optimal. `stages` records the build and solve stage."""
+               stages: perf.Stages | None = None, warm: WarmSource | None = None) -> Solved:
+    """Build the LP and solve it; raises SolverError unless optimal. `stages` records the build and solve stage; `warm` is
+    a stored basis (or its file) to start the case's own solver from (formulation 7.3.16 D.2)."""
+    if solver is not None and warm is not None:
+        raise ValueError("solve_case: give the warm start to the solver, or no solver")
     stages = stages or perf.Stages()
     scaling = scaling or (Scaling() if case.switches.get("scaling", True) else Scaling.off())
     with stages.stage("build"):
         lp = build_lp(case, scaling)
     with stages.stage("solve"):
-        sol = (solver or make_solver(case.solver_config)).solve(lp)
+        sol = (solver or make_solver(case.solver_config, warm=warm)).solve(lp)
     if not sol.optimal:
         raise SolverError(f"{case.case_id}: solver status {sol.status}")
     return Solved(case, lp, sol)
@@ -100,7 +104,7 @@ def run_json(sv: Solved, health: HealthReport, fp: Fingerprint, stages: perf.Sta
         "solver_version": sol.solver_version, "solver_options": sol.options, "python": comps["python"],
         "packages": comps["packages"], "seed": c.seed, "timestamp": datetime.now(timezone.utc).isoformat(),
         "solve_time_s": sol.solve_time_s, "rows": sv.lp.n_rows, "cols": sv.lp.n_cols, "nnz": int(sv.lp.a.nnz),
-        **_ignored_tables(c), **pooled,
+        **_ignored_tables(c), **pooled, **({"warm_start": sol.warm} if sol.warm else {}),
         "status": sol.status, "excluded_links": list(c.excluded_links), "crossover_ran": sol.crossover_ran,
         "machine": perf.machine(sol.options.get("threads")), "stage_s": _stage_s(sols or [sol], stages),
         "iterations": {"simplex": sol.simplex_iterations, "ipm": sol.ipm_iterations, "crossover": sol.crossover_iterations},
@@ -180,9 +184,11 @@ def write_outputs(out_dir: Path, sv: Solved, health: HealthReport, stages: perf.
     return fp
 
 
-def run_case(case_dir: str | Path, out_dir: str | Path) -> tuple[Solved, HealthReport, Fingerprint]:
-    """Load, solve, audit and write one case. Under `my.foresight = myopic | rolling` the run is a chain of window LPs
-    (formulation 7.0.11): the returned solve is the last window's, the health report and the fingerprint are the chain's."""
+def run_case(case_dir: str | Path, out_dir: str | Path, warm: WarmSource | None = None
+             ) -> tuple[Solved, HealthReport, Fingerprint]:
+    """Load, solve, audit and write one case, starting the main solve from the stored basis `warm` if given. Under
+    `my.foresight = myopic | rolling` the run is a chain of window LPs (formulation 7.0.11): the returned solve is the last
+    window's, the health report and the fingerprint are the chain's, and `warm` is only recorded as not used."""
     stages = perf.Stages()
     with stages.stage("load"):
         case = load_case(case_dir)
@@ -190,8 +196,8 @@ def run_case(case_dir: str | Path, out_dir: str | Path) -> tuple[Solved, HealthR
     stages.seconds["load"] -= case.ts_seconds
     if case.my is not None and case.my.cfg.foresight != "perfect":
         from .multiyear import chain_io     # imports this module
-        return chain_io.run_foresight(case, Path(out_dir), stages)
-    sv = solve_case(case, stages=stages)
+        return chain_io.run_foresight(case, Path(out_dir), stages, warm_asked=warm is not None)
+    sv = solve_case(case, stages=stages, warm=warm)
     with stages.stage("audit"):
         health = health_report(sv)
     return sv, health, write_outputs(Path(out_dir), sv, health, stages)

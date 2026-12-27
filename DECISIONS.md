@@ -1492,3 +1492,22 @@
     `rts_gmlc_x_lcstor_1z_res` FY(12) S1: solve 29.2 → 3.24 s, total 43.3 → 17.0 s, Z^net 1,354,821,599.41 both ways (rel 3.5e-16), 0 of 8,784 energy or reserve prices differ, 90 priced
     reserve hours; off: 4.07 → 3.49 s, rel 5.2e-16. **The G9-8c acceptance (Z and outputs equal within 1e-9 on the `_lcstor_1z` FY) is met on Actions.** By blocks the fixed-fleet S1 run
     takes 0.95 × the off run's total time on `rts_gmlc_res`, so the C9-5 time budget holds for fixed-fleet full-year runs; it is still missed on the expansion solve (2.14 ×).
+163. **G9-8d warm start from a stored basis (formulation lead Fable = main session; builder and verifier Opus; scheduled run 2026-12-26/27).** Rule first: formulation §7.3.16 D.2
+    (items 1–11), data-schema row `basis.npz` / `run.json` `warm_start`. A run may start its main solve from the basis of an earlier run; the LP is unchanged and every audit
+    decides the run as before. Statuses are matched by family label and index ids, never by position; unmatched elements take defaults; nothing else is asked of the two LPs
+    (the refinement argument of A.8 / F9-8a-10 is not needed). Case solver options stay (dual simplex); any problem falls back to a cold solve, never an error. `run.json`
+    `warm_start` is written only when a warm start was asked for; a run without one is byte-identical to before (T1, T9a, T7b compared).
+    **Finding F9-8d-1 (builder): the first draft of the rule gave no gain for reserves on from off** (12 periods: 37,561 → 44,514 iterations, 14.8 → 28.9 s), because with reserves
+    on the capacity rows of eligible units are labelled `res_head`, not `gen_max`; the formulation lead's probe figure in the first draft (4,778 iterations) had matched those rows
+    by position without saying so. **Amendment in the same item: twin row labels `res_head` ↔ `gen_max`** (own label wins; rows only). With it, local 2 cores, not judged
+    (`reports/gate9-data/reserves/warm_timing.md`): `rts_gmlc_x_lcstor_1z_res` 12 periods S1 from off 37,561 → 4,778 iterations, solve 14.8 → 1.3 s; `rts_gmlc_res` full year
+    monolithic 185,235 → 36,419 iterations, 55.2 → 6.4 s; by blocks 8.1 → 4.8 s; +1 MW on FY(12) 227,273 → 100 iterations, 38.7 → 2.3 s (by blocks 4.3 → 2.1 s). Z and Z^net equal
+    to 4.5e-16, no price differs by more than 1e-6 $/MWh, health equal check by check in every pair.
+    Code: `src/capex/warm.py`, `solver.py` (`make_solver(config, warm)`, `Solution.warm`), `run.py`, `multiyear/chain_io.py` (record only), `scripts/g9/blocks.py`, `res_run.py`
+    (`basis.npz` always written; `--warm-from`), `scripts/g9/warm_compare.py`, workflow part `warm` (5 jobs: the 1-zone expansion case at its own time structure S1 from off — the
+    run that misses the C9-5 2 × budget; `rts_gmlc_res` monolithic and by blocks; +1 MW monolithic and by blocks, a timing pair, not a judged Q20i; −1 MW not wired).
+    Verifier `tests/test_g9_8d_warm.py` (189 tests, 150 fast + 39 `ci`, all pass; written from the spec without reading the code; W1–W8, M47, twin-rule mutants, hostile bases, blocks,
+    runner CLI; RTS 1-zone at 4 periods: 14,697 → 1,872 iterations). Two code defects found by the verifier and fixed by the main session: default `source_case_id` null; twin rule
+    on rows only. **Rulings for the gate review (not blocking):** (1) the run fingerprint is not changed by a warm start; (2) twin labels. Not verified: the judged expansion run
+    (about 460 s cold) — Actions part `warm`, started by this push, to be read by a later session; a basis HiGHS itself rejects (never seen); warm starts are used by the runner
+    only when `--warm-from` is given — G9-10/G9-11 must pass it for the on-from-off and ±1 MW runs to gain.
