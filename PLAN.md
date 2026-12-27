@@ -161,14 +161,14 @@ Criteria approved (DECISIONS 148); items per gate-9.md §10, in order (G9-7 data
   Not built (change what is written): skip the dual tables the runner deletes; compress or thin the dual tables.
   G9-8d Actions part `warm` read (run 52047650264, DECISIONS 163 addendum): expansion case S1 from off solve 506 → 31.7 s, total 527 → 52 s (0.21 × the off run); results equal.
 Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earlier item ticked. The scrum sets the tags and carries what no criterion needs.
-- [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E.
-- [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict.
-- [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity).
-- [ ] G9-13 Builder [Sonnet]: `online_proxy`.
-- [ ] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows.
+- [ ] G9-10 Verifier [Sonnet], Actions: C9-3, C9-4, Q21; evidence D, E. `after: none` (first step: dispatch part `all` with `--warm-from`; judge when the data is there)
+- [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict. `after: G9-10`
+- [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). `after: none`
+- [ ] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` (not by the session that did G9-12)
+- [ ] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13`
 - G9-15 = G9-F13b above (done, DECISIONS 152).
-- [ ] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10).
-- [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → AWAITING_OWNER_REVIEW.
+- [ ] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13`
+- [ ] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → gate closes itself if every criterion passes, else AWAITING_OWNER_REVIEW with at most 3 questions (DECISIONS 168). Needs every other item ticked or carried.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
 - (none yet — the scrum fills this)

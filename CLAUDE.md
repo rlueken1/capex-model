@@ -62,7 +62,7 @@ Dashboard writes: on a version conflict, re-read and retry once.
   builder and verifier items.
 - **Spec first.** Code implements `docs/formulation.md`. If code needs to differ, change
   the spec in the same commit and log it in DECISIONS.md.
-- **Work on branch `gate-N`** (e.g. `gate-0`, `gate-1`). `main` holds only owner-approved work.
+- **Work on branch `gate-N`** (e.g. `gate-0`, `gate-1`). `main` holds only closed gates.
 - **Models** (owner, DECISIONS 159; replaces the Sonnet default): the main session runs on Fable. Subagents default to Opus (`model: "opus"`),
   also where an older PLAN item says [Sonnet] or [Haiku]; use Fable (`model: "fable"`) for the hardest problems (formulation spec work, gate
   reviews, hard debugging). Spawn at most 2 subagents per item. Never re-read files you already have.
@@ -90,8 +90,8 @@ Dashboard writes: on a version conflict, re-read and retry once.
   recommendation), not only on the dashboard. Non-blocking questions wait for the scrum or gate review.
 - **Gate rigor:** follow `docs/gates/README.md`: evidence file, health checks including the
   marginal price-setter report, scoreboard no-regression, complexity value review
-  (ablation switch per feature, `reports/complexity-ledger.md`), and a review ending in a
-  yes/no decision list for the owner.
+  (ablation switch per feature, `reports/complexity-ledger.md`), and a review that closes the gate or ends in
+  at most 3 yes/no questions for the owner (see "Gates close themselves").
 
 - **Data provenance:** every input value carries source_id, vintage, method
   (observed/derived/estimated/assumed), basis and confidence, per `docs/data-sources.md`.
@@ -118,8 +118,7 @@ turned into a new item before the gate review. Do not add items to the current g
 1. Commit with a clear message on the gate branch and push:
    `git -c push.negotiate=true push -u origin gate-N`
 2. Tick the item in PLAN.md, update "Next".
-3. Append 3–5 lines to `reports/session-log.md`: date, item, result, tests passed/failed,
-   anything needing the owner.
+3. Append at most 3 lines to `reports/session-log.md`: date, item, result, tests, anything needing the owner.
 4. Do **not** run the Model results export in a work session (DECISIONS 168): the daily PM scrum refreshes the results tab once a day.
    Update the owner's status dashboard per `docs/status-dashboard.md`: summary, changed items, and one short session row.
 5. Send the owner a ≤5-line summary only when an item was finished, a gate closed, or something needs him. A skipped run sends nothing.
