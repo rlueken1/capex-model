@@ -1,9 +1,25 @@
 # Gate 9 evidence: reserves + shortage pricing
 
-Sections per gate-9.md §9. Written so far: C (G9-9, G9-14), D and E (G9-10), F (G9-11), G (G9-14). A and B are assembled at G9-17.
+Sections per gate-9.md §9. All sections written (A, B and the corrections marked [review] added at G9-17, 2026-12-27).
 Source for D and E: judge run 52168636232 over Actions runs 52154614220 (part `all`) and 52156647474 (part `c94`), full verdict
 `reports/gate9-data/reserves/judge_run52168636232.md` (45 of 45 jobs usable; health pass and UNEXPLAINED = 0 on all 39 judged runs).
 Settings of every judged run: S1 (spin), curve O2, pooling on, tie-break 0.01, ramp bounds; costs are Z^net; priced hour = λ > 0.025 (amendment 2).
+
+## A. Identity, toys, mutations (G9-4, G9-5, G9-8b, G9-12, G9-13, G9-16)
+
+- **Switch off = earlier LP and outputs:** reserves-off LP and outputs unchanged on six cases (G9-5); earlier-version outputs byte-identical on 40 case folders and LP hashes equal with the three
+  amendment-2 switches off (G9-8b); `online_proxy: off` byte-identical (G9-13). Tests: `test_g9_4_reserves.py` (off = F-0.9 LP and outputs), `test_g9_8b_amendment2.py`, `test_g9_12_online_proxy.py`, `test_g9_8e_identity.py` (41 pinned cases).
+- **Toys exact against the verifier's own LP:** T9a–T9e, T9g–T9i (174 tests), T9f proxy (Z 16,644,000, λ = ν = 20; 39 tests), T9k–T9n pooling, tie-break, ramp bound (303 tests). T9j(a) full golden byte set: covered by the 40-folder comparison, not by a stored test.
+- **Mutations:** M36–M42 (core), M43–M46 (amendment 2), M47 (warm start) each caught by the named check; the proxy has an equivalent unnumbered test (trace B-4).
+- **Spec trace:** `reports/gate-9-spec-trace.md` — 167 clauses, 148 MATCH; reserve rows rebuilt from the tables equal `build_lp`; no finding moves a judged result.
+- **CI:** fast and `ci` tiers green on `1704452` (run 52183571595), the last commit that changes code under test; later commits are reports and one judge label.
+- **Scoreboard no-regression:** `reports/scoreboard` is unchanged against `main`; the off runs reproduce the stored Gate 4 C1 (7.0968 % / 7.1360 % against 7.10 / 7.14). The scorer was not re-run (default stays off).
+
+## B. Data and provenance (G9-7)
+
+`cases/raw/rts_gmlc_reserves/` (requirements, eligibility and capability, curves O2 and O8, full provenance columns; generator `scripts/make_rts_gmlc_reserves.py`, 57 tests); eight `*_res` cases.
+Deviations from the source, both assumed and labelled: PV, wind and CSP not eligible; candidate batteries eligible. **PLEXOS statement (gate-9.md §5): the vendored PLEXOS results hold no reserve awards,
+prices or shortfalls, so no reserve result is judged against PLEXOS**; correctness rests on the toys, the health checks and our own full-chronology runs. Curve O2 is from memory, not PJM's.
 
 ## D. C9-3 expansion — X(16, 4) and FY(16) against X0, reserves on in all three
 
@@ -24,6 +40,15 @@ about 0 on the two `_lcstor` cases, where the reserve is met by +4 MW of new `ba
 Peaker rent moves from "energy at MC" hours to reserve-shortage hours (`gas_ct` X0 `_x`: 87,106 + 42,656 VOLL → 92,445 shortage + 37,069 VOLL $/MW-yr);
 new storage earns about 5,200 $/MW-yr from reserves against 105,000 from arbitrage. Shortfall by step: step 1 about 1,580 MWh, step 2 about 8,800 MWh a year.
 Penalty sensitivity on `_lcstor_1z` X(16): × 0.5 / × 1 / × 2 → Z^net 1,681.6 / 1,685.1 / 1,691.3 M$/yr, `battery_4h` 387 / 390 / 446 MW, priced 47 / 47 / 40 h.
+
+**[review] Corrections to read with the table and text above (K9-1..K9-5, M9-1..M9-3; no verdict changes).**
+- Q21 is the reserve *scarcity value* (price × the full curve quantity, including MW that were short), not what providers are paid. Alternate year: Q21 22.04 against 18.76 M$ (+17.5 %, FAIL);
+  payment to providers 7.44 (FY) against 7.10 M$ (X0), +4.7 %.
+- The +0.48 % cost is mostly shortage penalty (`_x` X0: 1,582 MWh × 300 + 8,843 MWh × 850 ≈ 8.0 M$ of the 8.15 M$), not resource cost.
+- The storage build depends strongly on the curve: O2 → O8 at X(16, 4) moves new `battery_4h` 390 → 643 MW (`_lcstor`) and 390 → 657 MW (`_lcstor_1z`).
+- New storage earns 110,464 $/MW-yr with reserves off and 110,465 on (zero profit): reserves moved about 5,200 out of arbitrage and added nothing per MW; the case assumes battery cost cut 60 %.
+- The Q21 miss: X(16) builds 35 MW less `gas_ct` and 21 MW less `gas_cc` than X0 in the alternate year.
+- Health wording: "no health failure" (clustered runs warn on `ts.fit`; two multi-year S1 runs also on `conditioning.objective_ratio`).
 
 ## E. C9-4 multi-year — S1 against off
 
@@ -62,6 +87,7 @@ alternate year fails (a) (the X(16, 4) fleet is 35 MW short of peakers, rent +27
 | (16, 6, 200), (16, 8, 150), (16, 8, 200) | 0.0 % pass | 0 pass | 0.142–0.144 | 2,239 / 2,166 / 2,162 |
 | (20, 6 or 8, 150 or 200) | 0.0 % pass | 0 pass | 0.142 | 2,172–2,188 |
 
+[review] The grid changes k and the shoulder hours together ((16, 4, 150) was not run), and on the alternate year the width hardly moves with the ORDC (0.153 → 0.142); the 0.305 → 0.140 narrowing is on the two `_lcstor` cases. Part of the "reserve shortage" peaker rent comes from tied hours priced above the top step (951 to 10,000 $/MWh).
 With any of these settings on the alternate year the lifting rule would give "lifted". The frozen criterion names X(16, 4), so **Q21 stays a failure on the alternate year after
 two attempts** and goes to the review as a documented failure with one question: judge the alternate year at k = 8, 150 h (the Gate 6 shoulder remedy with a larger k)?
 Not independently checked: V_FY equals V_X0 to the dollar under six settings (the same priced hours at the same step prices is the likely reason).
@@ -78,7 +104,7 @@ Source: part `proxy` run 52182900994 (4 jobs) with the off and S1 twins of run 5
 
 **Verdict C9-1: items 1, 2, 3 pass with S1 and with S1 + proxy.** Without the proxy the spin requirement costs nothing on the fixed fleet (idle units hold it; Z_S1 = Z_off);
 with the proxy a unit must generate to hold spin, so the reserve is priced in every hour (mean 1.5–3.1 $/MW per h) and cost rises 0.3–0.5 %. Spin then comes from coal (73–81 MW),
-CC (36 MW) and CT (24–32 MW). PLEXOS price comparison (label `expected gap: UC`): ours 25.85 against 21.79 $/MWh in the window. Not run: VRE-eligible sensitivity (no VRE capability data; reported item, no pass/fail).
+CC (36 MW) and CT (24–32 MW). PLEXOS price comparison (label `expected gap: UC`), simple area mean, like for like [review, M9-4]: ours 25.57 against 21.79 $/MWh in the window (with the proxy); the spread differs more (PLEXOS q05 / q99 0 / 87, ours 22 / 29): missing commitment, which reserves do not fix. Not run: VRE-eligible sensitivity (no VRE capability data; reported item, no pass/fail).
 
 **C9-2 (`rts_gmlc`, C(12) against R0): item 4 passes with S1** (Gate 5 Q-metrics at their thresholds) **and is vacuous** — no priced hour, prices equal to reserves off (W1 0).
 With the proxy (shown, not judged): 12 of 13 Q-metrics inside their limits, Q12 storage cycles outside (20 % against 10 %); priced in 8,784 h, payment 2.50 M$/yr (R0) against 2.42 (C(12)), mean energy price 22.38 against 22.53 $/MWh off,

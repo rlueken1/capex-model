@@ -1,6 +1,6 @@
 # PLAN
 
-STATUS: IN_PROGRESS
+STATUS: AWAITING_OWNER_REVIEW
 CURRENT GATE: 9 (reserves + shortage pricing) — criteria approved 2026-12-25 (DECISIONS 148, `docs/gates/gate-9.md` frozen); branch `gate-9` (from `gate-8`)
 GATE 8: approved by owner 2026-12-25 as "pass with findings" (DECISIONS 145, yes to all 14); merged into `main` 2026-12-25 on owner instruction (live session)
 GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
@@ -175,12 +175,14 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
   For G9-17: C9-5 size and memory pass, time passes only if the warm-started run counts (R0 cold 3.78 ×); proxy reserve price non-unique in about 1,800 h; proxy C(12) Q12 storage cycles 20 % (not judged).
 - G9-15 = G9-F13b above (done, DECISIONS 152).
 - [x] G9-16 Formulation lead [Opus]: spec trace `reports/gate-9-spec-trace.md` (A1–A10). `after: G9-13` Done 2026-12-27 scheduled run: 167 clauses, 148 MATCH, 8 MISMATCH, 11 GAP; **the LP matches F-0.10 (rows rebuilt independently from the tables), no finding moves a judged result**; all 19 findings carried.
-- [~] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md`, §11 → gate closes itself if every criterion passes, else AWAITING_OWNER_REVIEW with at most 3 questions (DECISIONS 168). Needs every other item ticked or carried. (claimed 2026-12-27T23:06:50Z)
+- [x] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md` (pass with one documented failure; no blocking finding; 3 owner questions) → **AWAITING_OWNER_REVIEW**. Done 2026-12-27 scheduled run (DECISIONS 169).
+  On yes to question 1: merge `gate-9` to `main`, open `gate-13`, then dispatch `gate8-setters.yml` (`judge_run=51685381910`, before 2027-01-23).
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
 - F7-R-2 battery ±1 MW test (power and energy) for lifting storage value/MW (gate-9.md §7, third bullet): not run; the restriction stays. Restore when the scarcity restriction lifts (G9-11, 2026-12-27).
 - G9-16 trace findings A-1..A-7, B-2..B-12 (audit labels, tolerances, wording, test gaps; `reports/gate-9-spec-trace.md`): no judged result moves. Restore with the gate that next touches reserves or storage rents (G9-16, 2026-12-27).
 - G9-16 B-1: no price-setter class for an hour set by `res_online` units at a reserve `KINK` (health fails; 0 h on the RTS fixed-fleet proxy runs). Restore before `online_proxy` is used in an expansion run, or drop with the proxy at Gate 11.
+- Gate 9 reviewer findings M9-1..M9-10, K9-1..K9-12 (`reports/gate-9-review.md` §5: PJM requirement and ORDC data, price series, price cap, shoulder setting k and hours apart, cost split): Gates 13–17 as listed there (G9-17, 2026-12-27).
 
 ## Prep while awaiting owner review (owner-approved 2026-11-25) — branch `prep`, never merged without owner sign-off
 Use when STATUS is AWAITING_OWNER_REVIEW, or when the next gate item is already claimed by another run (owner, 2026-11-26). One item per session, in order. Drafts and raw data only:
@@ -198,6 +200,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-27 (scheduled, 23:55 UTC) G9-17 done: Gate 9 review → STATUS: AWAITING_OWNER_REVIEW.** Owner answers `reports/gate-9-review.md` §3: (1) accept the Q21 documented failure and close Gate 9 [yes]; (2) count the warm-started run for C9-5 time [yes]; (3) `my.ts = per_year` default for new multi-year cases [yes]. No gate work until then; no prep item is open.
 
 **2026-12-27 (scheduled, 23:35 UTC) G9-16 done: spec trace, LP matches F-0.10, findings carried.** Next claimable: G9-17 (gate review; every other item is ticked or carried).
 
