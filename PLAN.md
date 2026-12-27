@@ -2,7 +2,7 @@
 
 STATUS: IN_PROGRESS
 CURRENT GATE: 13 (PJM one-zone data slice) — criteria to be drafted and frozen by the first Gate 13 item (DECISIONS 168); branch `gate-13` (from `gate-9`)
-GATE 9: approved by owner 2026-12-28 as "pass with one documented failure" (DECISIONS 170, yes to all 3: Q21 fails on the alternate year at X(16, 4)); merged into `main` 2026-12-28 on owner instruction (live session)
+GATE 9: approved by owner 2026-12-27 as "pass with one documented failure" (DECISIONS 170, yes to all 3: Q21 fails on the alternate year at X(16, 4)); merged into `main` 2026-12-28 on owner instruction (live session)
 GATE 8: approved by owner 2026-12-25 as "pass with findings" (DECISIONS 145, yes to all 14); merged into `main` 2026-12-25 on owner instruction (live session)
 GATE 7: approved by owner 2026-12-24 as "pass with findings" (DECISIONS 120, all 12 as recommended); merged into `main` 2026-12-24 on owner instruction (live session)
 GATE 6: approved by owner 2026-12-23 as "pass with findings" (DECISIONS 101, yes to all 13); merged into `main` 2026-12-23 on owner instruction (live session)
@@ -179,11 +179,11 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
 - [x] G9-17 PM + markets and consulting reviewers [Opus]: `reports/gate-9-review.md` (pass with one documented failure; no blocking finding; 3 owner questions) → **AWAITING_OWNER_REVIEW**. Done 2026-12-27 scheduled run (DECISIONS 169).
   On yes to question 1: merge `gate-9` to `main`, open `gate-13`, then dispatch `gate8-setters.yml` (`judge_run=51685381910`, before 2027-01-23).
 
-## Gate 13 work items — branch `gate-13` (from `gate-9`, 2026-12-28, DECISIONS 170)
+## Gate 13 work items — branch `gate-13` (from `gate-9`, 2026-12-27, DECISIONS 170)
 Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; daily hub gas; fleet with provenance and the estimation hierarchy). At most 5 criteria, each tied to a client question or a backcast number (DECISIONS 168).
 - [ ] G13-0 Formulation lead [Fable] + data lead: draft `docs/gates/gate-13.md` (≤ 5 criteria with pass/fail numbers; work items G13-1…), PM checks, frozen without owner approval. `after: none`
 - [ ] G13-0a Formulation lead (rule) + builder + verifier subagent (DECISIONS 90, 170 (3)): `my.ts` default `per_year` for new multi-year cases; existing cases pinned to `shared` explicitly so stored baselines hold; spec line first. `after: none`
-- [ ] G13-0b Verifier, Actions (DECISIONS 145 (14), review K9-12): dispatch `gate8-setters.yml` with `judge_run=51685381910` and record the price-setter shares by technology — **dispatched 2026-12-28, read the run** (artifacts expire 2027-01-23). `after: none`
+- [ ] G13-0b Verifier, Actions (DECISIONS 145 (14), review K9-12): dispatch `gate8-setters.yml` with `judge_run=51685381910` and record the price-setter shares by technology — **dispatched 2026-12-27 (run 52189318862), read the run** (artifacts expire 2027-01-23). `after: none`
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
 - F7-R-2 battery ±1 MW test (power and energy) for lifting storage value/MW (gate-9.md §7, third bullet): not run; the restriction stays. Restore when the scarcity restriction lifts (G9-11, 2026-12-27).
@@ -208,13 +208,13 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 ## Next
 
-**2026-12-28 Gate 9 approved (owner live, DECISIONS 170, "Yes to all" = yes to the 3 questions of gate-9-review.md §3):** `gate-9` merged into `main`; branch `gate-13` opened from `gate-9`. **Next claimable: G13-0** (Gate 13 criteria), G13-0a (`my.ts` default), G13-0b (read the price-setter share run).
+**2026-12-27 Gate 9 approved (owner live, DECISIONS 170, "Yes to all" = yes to the 3 questions of gate-9-review.md §3):** `gate-9` merged into `main`; branch `gate-13` opened from `gate-9`. **Next claimable: G13-0** (Gate 13 criteria), G13-0a (`my.ts` default), G13-0b (read the price-setter share run).
 
-**2026-12-27 (scheduled, 23:55 UTC) G9-17 done: Gate 9 review → STATUS: AWAITING_OWNER_REVIEW.** Owner answers `reports/gate-9-review.md` §3: (1) accept the Q21 documented failure and close Gate 9 [yes]; (2) count the warm-started run for C9-5 time [yes]; (3) `my.ts = per_year` default for new multi-year cases [yes]. No gate work until then; no prep item is open.
+**2026-12-27 (scheduled, 23:11 UTC) G9-17 done: Gate 9 review → STATUS: AWAITING_OWNER_REVIEW.** Owner answers `reports/gate-9-review.md` §3: (1) accept the Q21 documented failure and close Gate 9 [yes]; (2) count the warm-started run for C9-5 time [yes]; (3) `my.ts = per_year` default for new multi-year cases [yes]. No gate work until then; no prep item is open.
 
-**2026-12-27 (scheduled, 23:35 UTC) G9-16 done: spec trace, LP matches F-0.10, findings carried.** Next claimable: G9-17 (gate review; every other item is ticked or carried).
+**2026-12-27 (scheduled, 23:06 UTC) G9-16 done: spec trace, LP matches F-0.10, findings carried.** Next claimable: G9-17 (gate review; every other item is ticked or carried).
 
-**2026-12-27 (scheduled, 23:15 UTC) G9-14 done: C9-1 passes with S1 + `online_proxy`; Gate 9 ledger rows written.** Next claimable: G9-16 (spec trace), then the review G9-17.
+**2026-12-27 (scheduled, 22:55 UTC) G9-14 done: C9-1 passes with S1 + `online_proxy`; Gate 9 ledger rows written.** Next claimable: G9-16 (spec trace), then the review G9-17.
 
 **2026-12-27 (scheduled, 21:50 UTC) G9-13 done: `reserves.online_proxy` built.** Next claimable: G9-14 (verifier: proxy runs on Actions, C9-1 order with the proxy, ledger rows) and G9-16 (spec trace); then the review G9-17.
 
