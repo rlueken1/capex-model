@@ -67,5 +67,5 @@ def pk_deltas(capacity: pd.DataFrame, resources: pd.DataFrame, tech: str, delta_
     return out
 
 
-# TODO (G9-11): the same test on battery power (+-1 MW of k0_mw) and battery energy (+-1 MWh of e0_mwh); `pk_deltas`
+# TODO (carried from G9-11, needed for storage value/MW): the same test on battery power (+-1 MW of k0_mw) and battery energy (+-1 MWh of e0_mwh); `pk_deltas`
 # covers the power column only.

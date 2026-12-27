@@ -48,6 +48,7 @@ import pool_tables                         # noqa: E402
 import res_run                             # noqa: E402
 import rts_compare as rc                   # noqa: E402
 import test_gate5_comparison as t5         # noqa: E402
+from pool_tables import objective_by_member  # noqa: E402
 
 PASS, FAIL, REPORTED, NOT_RUN = "PASS", "FAIL", "REPORTED", "NOT RUN"
 Z_REL = 1e-7                               # C9-1 criterion 1
@@ -148,15 +149,6 @@ def find(root: Path) -> dict[str, tuple[str, Path]]:
         if job not in out or key > (len(out[job][0]), out[job][0]):
             out[job] = (run_id, path.parent)
     return out
-
-
-def objective_by_member(objective: pd.DataFrame, members: pd.DataFrame) -> pd.DataFrame:
-    """The `objective` rows of a pool split pro rata to its members, so that a cost by technology includes pooled units."""
-    split = members[["pool_id", "resource_id", "share"]]
-    out = objective.merge(split, left_on="id", right_on="pool_id", how="left")
-    share = out["share"].fillna(1.0)
-    values = {c: out[c] * share for c in ("value_usd_yr", "pv_usd") if c in out}
-    return out.assign(id=out["resource_id"].fillna(out["id"]), **values)[objective.columns]
 
 
 def load(name: str, found: dict, work: Path, only: tuple[str, ...] | None = None) -> Artifact | str:

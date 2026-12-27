@@ -15,7 +15,7 @@
         process. Writes DIR/summary.json (always, also on a crash or time-out), DIR/run.log, DIR/run/ (kept tables, gzipped)
         and DIR/basis.npz (the optimal basis, for --warm-from).
         Prints one line and the timing block (sessions read job logs only); exit 0 only when the run finished with no failing health check.
-  matrix PART      the workflow job list (PART = smoke | blocks | warm | all | c912 | s3) as one JSON line.
+  matrix PART      the workflow job list (PART = smoke | blocks | warm | all | c912 | s3 | f7r2) as one JSON line.
   table DIR [--part PART]   one table over every summary.json under DIR; with --part, jobs without a summary are listed.
 """
 from __future__ import annotations
@@ -70,8 +70,7 @@ RUN_KEYS = ("status", "valid", "z_total_usd_yr", "z_net_usd_yr", "pool", "solve_
 # Gate text that has no job here because the case, table or code does not exist yet:
 #   * C9-1 "S3 + proxy" and every `reserves.online_proxy` run (G9-13, G9-14).
 #   * C9-1 sensitivity with VRE eligible (needs a second reserve_eligibility table).
-#   * F7-R-2 on the `_x` alternate year: `ts.shoulder` k in {6, 8}, hours in {150, 200} at N = 16 and 20 (G9-11).
-#   * Q20i +-1 MW re-solves on FY(16) and the same test on battery power and energy (G9-9 / G9-11 code).
+#   * The +-1 MW test on battery power and energy (carried; the peaker test is part `f7r2`, G9-11).
 X = "rts_gmlc_x"
 EXPANSION = {X: ("off", "S1"), f"{X}_lcstor": ("off", "S1", "S1o8"), f"{X}_lcstor_1z": ("off", "S1", "S1o8")}
 # G9-10: the `_x` alternate year with reserves is written in the job (throw-away, as in Gate 8): the transform of G7-9 on the
@@ -79,6 +78,7 @@ EXPANSION = {X: ("off", "S1"), f"{X}_lcstor": ("off", "S1", "S1o8"), f"{X}_lcsto
 ALT, ALT_CASE = f"{X}_altyear", f"_g7_rob_{X}_res_altyear"
 ALT_PREPARE = f"python scripts/g7/make_robust_variant.py {X}_res altyear"
 ALT_SETS = ("off", "S1", "S1o8")
+SHOULDER_N, SHOULDER_K, SHOULDER_HOURS, SETS_COMPARED, F7R2_MINUTES = (16, 20), (6, 8), (150, 200), ("off", "S1"), 120     # G9-11
 SMOKE_MINUTES, LONG_MINUTES, X0_MINUTES = 80, 240, 350
 SMOKE_LIMIT_S = 4200                                                # the as-built one-zone run may not finish (DECISIONS 153)
 MONOLITHIC = "--blocks off"                                          # timing of the LP itself, comparable with DECISIONS 161
@@ -148,6 +148,26 @@ def expansion_jobs() -> list[dict]:
     return out
 
 
+def f7r2_jobs() -> list[dict]:
+    """G9-11, F7-R-2 re-judge (gate-9.md section 7): Q20i on the 9 base runs {_lcstor, _lcstor_1z, _x alternate year} x {off, S1/O2,
+    S1/O8} at (16, 4), and on the alternate year at `ts.shoulder` k x hours x N, off and S1/O2 (the two sets the question "narrower
+    with the ORDC on" and the restriction rule compare). Steps: scripts/g9/f7r2.py. `x0_job`: the X0 run that defines pk and C^fix;
+    O8 has none, so S1/O2 of the same case. `base_job`: finished X(16, 4) + FY(16) run to start from; empty = solve them here."""
+    cases, sets = (f"{X}_lcstor", f"{X}_lcstor_1z", ALT), (("off", "O2"), ("S1", "O2"), ("S1", "O8"))
+    settings = [(case, pset, curve, None) for case in cases for pset, curve in sets]
+    settings += [(ALT, pset, "O2", (n, k, hours)) for n in SHOULDER_N for k in SHOULDER_K for hours in SHOULDER_HOURS for pset in SETS_COMPARED]
+    out = []
+    for case, pset, curve, grid in settings:
+        tag, args = "f7r2-n16-k4-h100", ""
+        if grid:
+            tag = "f7r2-n{}-k{}-h{}".format(*grid)
+            args = "--switch ts.n_periods={} --switch ts.shoulder.k={} --switch ts.shoulder.hours={}".format(*grid)
+        out.append(job(case, pset, "rep16", curve=curve, tag=tag, args=args, minutes=F7R2_MINUTES, limit_s=2400) | {
+            "q20i": True, "x0_job": job(case, pset, "x0", tag="x0")["name"],
+            "base_job": "" if grid else job(case, pset, "rep16", curve=curve, tag="rep16")["name"]})
+    return out
+
+
 def c912_jobs() -> list[dict]:
     """G9-9: only the C9-1 and C9-2 jobs of `all_jobs` (the fixed fleets; they need no X0 run)."""
     return [j for j in all_jobs() if j["case"] in ("rts_gmlc_px_res", "rts_gmlc_px_cp_res", "rts_gmlc_res")]
@@ -174,7 +194,8 @@ def all_jobs() -> list[dict]:
     return fixed_fleet_jobs(("off", "S1")) + expansion_jobs() + c94_jobs()
 
 
-PARTS = {"smoke": smoke_jobs, "blocks": block_jobs, "warm": warm_jobs, "all": all_jobs, "c912": c912_jobs, "c94": c94_jobs, "s3": s3_jobs}
+PARTS = {"smoke": smoke_jobs, "blocks": block_jobs, "warm": warm_jobs, "all": all_jobs, "c912": c912_jobs, "c94": c94_jobs, "s3": s3_jobs,
+         "f7r2": f7r2_jobs}
 
 
 # ------------------------------------------------------------------------------------------------------------ staging
@@ -203,7 +224,10 @@ def read_table(run_out: Path, name: str) -> pd.DataFrame:
     found = sorted((run_out / "run").glob(f"{name}.csv*"))
     if not found:
         raise FileNotFoundError(f"no {name} table under {run_out / 'run'}")
-    return pool_tables.by_member(name, pd.read_csv(found[0]), pool_tables.read_members(run_out / "run"))
+    table, members = pd.read_csv(found[0]), pool_tables.read_members(run_out / "run")
+    if name == "objective" and members is not None:                 # else a cost by technology misses the pooled units (G9-11)
+        return pool_tables.objective_by_member(table, members)
+    return pool_tables.by_member(name, table, members)
 
 
 def pk_terms(x0_out: Path, case_dir: Path) -> dict:
@@ -589,7 +613,7 @@ def read_summary(path: Path) -> dict:
     """One summary.json; the by-blocks twin of a `blocks` job (folder `blocks`) and a warm run (folder `warm`) are marked in
     `mode`, so ratios pair like with like."""
     s = json.loads(path.read_text())
-    mark = {"blocks": " by blocks", "warm": " warm"}.get(path.parent.name, "")
+    mark = {"blocks": " by blocks", "warm": " warm", "minus": " -1 MW", "plus": " +1 MW"}.get(path.parent.name, "")
     return s | {"mode": s["mode"] + mark}
 
 

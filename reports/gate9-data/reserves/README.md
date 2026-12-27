@@ -1,7 +1,7 @@
 # Gate 9 reserve runs (G9-8)
 
 Workflow `.github/workflows/gate9-reserves.yml`, runner `scripts/g9/res_run.py`. A push to `gate-9` that changes `trigger.txt`
-starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, `c912`, or `judge <run_id>[,<run_id>...]`.
+starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, `c912`, `f7r2 <run_id>`, `judge <run_id>[,<run_id>...]` or `f7r2-judge <run_id>,<run_id>`.
 
 | Part | Runs | Expected duration |
 |---|---|---|
@@ -9,6 +9,8 @@ starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, `c912`, or `judge <run_id
 | `all` | 34 jobs: C9-1, C9-2, C9-3 (incl. the `_x` alternate year) and F7-R-2 runs, C9-4; S1 expansion and multi-year jobs start from their off twin (G9-10) (list: `python scripts/g9/res_run.py matrix all`) | unknown, the first smoke run measures it; X0 jobs may use their 350 min |
 | `c912` | the 12 C9-1 and C9-2 jobs of `all` (fixed fleets, no X0) | about 10 min |
 | `warm` | 5 jobs: a run cold, then warm from the stored basis of its source run, compared in the job log (G9-8d, `warm_timing.md`) | 5 to 30 min per job |
+| `f7r2 <all run>` | 25 jobs (G9-11, `scripts/g9/f7r2.py`): Q20i, FY and FY ±1 MW of the peaker. 9 base runs on the X(16, 4) and FY(16) artifacts of the named `all` run; the `_x` alternate year at `ts.shoulder` k 6, 8 x hours 150, 200 x N 16, 20, off and S1/O2, X and FY solved in the job. pk and C^fix from the X0 artifact (O8: the S1/O2 X0) | 2 to 5 min per job |
+| `f7r2-judge <f7r2 run>,<all run>` | `scripts/g9/f7r2.py judge`: Q20i (a) and (b), narrower with the ORDC, hours that carry the width, Q21 per shoulder setting, restriction verdict | a few min |
 | `judge` | `scripts/g9/res_judge.py` on C9-1 / C9-2 over the listed runs; artifact `g9-res-judge`; red on FAIL or NOT RUN | a few min |
 
 **The evidence runs (`all`) must wait for item G9-2-fix1**: Q20i reads the price intervals of the price-setter.
@@ -17,10 +19,7 @@ starts a run. Line 1 of `trigger.txt`: `smoke`, `all`, `c912`, or `judge <run_id
 (batteries cyclic per block, co-optimised for energy and reserves; only `long_duration` storage linked), reserves on and off. The three
 X-family `_res` cases now load. R0 of C9-2 keeps `all`.
 
-Not in `all` (no case or code yet): S3 + `online_proxy`; the VRE-eligible sensitivity; the `_x` alternate-year `_res` variant and its
-`ts.shoulder` grid (k 6, 8; hours 150, 200; N 16, 20); the Q20i +-1 MW re-solves in the matrix (code ready:
-`res_run.py run ... --fixed-fleet FY_BUILDS --delta-mw 1 --pk-from X0_OUT` and `scripts/g9/q20i.py`; wiring is G9-11; battery power /
-energy variants are a TODO there).
+Not in `all` (no case or code yet): S3 + `online_proxy`; the VRE-eligible sensitivity; the ±1 MW test on battery power and energy.
 
 ## C9-1 / C9-2 evidence (G9-9)
 

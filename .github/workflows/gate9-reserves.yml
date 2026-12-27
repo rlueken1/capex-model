@@ -14,22 +14,24 @@
 #           X(16, 4) + FY(16), X0 apart; O8 on the lcstor cases; penalties x0.5 / x2), C9-4 (x_my, x_my_prm).
 #           and the `_x` alternate year (written in the job). G9-10: an S1 expansion or multi-year job first solves its
 #           reserves-off twin and starts from that basis (--warm-from); the judged off run stays its own job.
-#           Not here, no case or code yet: S1 + online_proxy; VRE-eligible sensitivity; the ts.shoulder k / hours / N = 20
-#           grid on the alternate year; the Q20i +-1 MW re-solves.
+#           Not here, no case or code yet: S1 + online_proxy; VRE-eligible sensitivity.
 #   c912  : only the C9-1 and C9-2 jobs of `all` (8 fixed-fleet runs; no X0 needed).
 #   c94   : only the C9-4 jobs of `all` (5 multi-year runs).
 #   s3    : the C9-1 and C9-2 runs of the three-product set S3: a tested option, required by no criterion.
 #   pools : scripts/g9/pool_identity.py on the RTS and reserve cases: Z with pooling on against off (prints the table).
+#   f7r2  : G9-11, `f7r2 <run_id>`: Q20i (+-1 MW of the peaker in FY) on the 9 base runs, taken from the artifacts of that finished
+#           `all` run, and on the 8 shoulder settings of the `_x` alternate year, off and S1/O2 (X and FY solved here; X0 from the run).
+#   f7r2-judge : scripts/g9/f7r2.py judge over the listed runs (the f7r2 run and the `all` run); same job as `judge`.
 #   judge : scripts/g9/res_judge.py on C9-1 to C9-4 and Q21 (G9-9, G9-10) over the listed runs; a job found in several runs is taken from the largest run id.
 # Trigger: a push to gate-9 that touches reports/gate9-data/reserves/trigger.txt (workflow_dispatch works once this file is on
-# `main`). trigger.txt line 1: `smoke` | `blocks` | `warm` | `all` | `c912` | `s3` | `pools` | `judge <run_id>[,<run_id>...]`. Nothing is committed from Actions.
+# `main`). trigger.txt line 1: `smoke` | `blocks` | `warm` | `all` | `c912` | `s3` | `pools` | `f7r2 <run_id>` | `judge <run_id>[,<run_id>...]` | `f7r2-judge <run_id>,<run_id>`. Nothing is committed from Actions.
 name: gate9-reserves
 
 on:
   workflow_dispatch:
     inputs:
-      part: { description: "smoke | blocks | warm | all | c912 | s3 | pools | judge", default: "smoke" }
-      judge_runs: { description: "judge: comma-separated run ids with g9-res-* artifacts", default: "" }
+      part: { description: "smoke | blocks | warm | all | c912 | s3 | pools | f7r2 | judge | f7r2-judge", default: "smoke" }
+      judge_runs: { description: "judge, f7r2, f7r2-judge: comma-separated run ids with g9-res-* artifacts", default: "" }
   push:
     branches: [gate-9]
     paths: ["reports/gate9-data/reserves/trigger.txt"]
@@ -70,7 +72,8 @@ jobs:
           case "$part" in
             smoke|blocks|warm|all|c912|c94|s3) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
             pools) runs="$GITHUB_RUN_ID" ;;
-            judge) ;;
+            f7r2) matrix="$(python scripts/g9/res_run.py matrix f7r2)" ;;
+            judge|f7r2-judge) ;;
             *) echo "bad part '$part'"; exit 1 ;;
           esac
           case "$runs" in ''|*[!0-9,]*) echo "bad run ids '$runs'"; exit 1;; esac
@@ -100,7 +103,23 @@ jobs:
       - *checkout
       - *python
       - *install
+      - name: F7-R-2, Q20i (G9-11)
+        if: matrix.q20i
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ matrix.name }}
+          SRC_RUN: ${{ needs.plan.outputs.runs }}
+          X0_JOB: ${{ matrix.x0_job }}
+          BASE_JOB: ${{ matrix.base_job }}
+        run: |
+          if [ -n "$PREPARE" ]; then $PREPARE; fi
+          fetch() { gh run download "$SRC_RUN" -R "$GITHUB_REPOSITORY" -n "g9-res-$1" -D "$2"; }
+          fetch "$X0_JOB" "$RUNNER_TEMP/src/x0"; base=()
+          if [ -n "$BASE_JOB" ]; then fetch "$BASE_JOB" "$RUNNER_TEMP/src/base"; base=(--base "$RUNNER_TEMP/src/base"); fi
+          python scripts/g9/f7r2.py job "$JOB" --x0 "$RUNNER_TEMP/src/x0/x0" "${base[@]}" --out "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Solve
+        if: ${{ !matrix.q20i }}
         shell: bash        # -o pipefail: a failed run fails the job, not hidden by tee
         run: |
           free -g; nproc
@@ -206,7 +225,7 @@ jobs:
   # when a criterion fails (exit 1) or a judged one could not be run (exit 2); the verdict is uploaded either way.
   judge:
     needs: plan
-    if: needs.plan.outputs.part == 'judge'
+    if: needs.plan.outputs.part == 'judge' || needs.plan.outputs.part == 'f7r2-judge'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -224,11 +243,14 @@ jobs:
           done
       - *python
       - *install
-      - name: Judge C9-1 to C9-4
+      - name: Judge C9-1 to C9-4, or F7-R-2
         shell: bash
+        env:
+          PART: ${{ needs.plan.outputs.part }}
         run: |
           set +e
-          PYTHONPATH=src python scripts/g9/res_judge.py "$RUNNER_TEMP/a" --out "$RUNNER_TEMP/judge/verdict.md" > /dev/null
+          script=(scripts/g9/res_judge.py); if [ "$PART" = f7r2-judge ]; then script=(scripts/g9/f7r2.py judge); fi
+          PYTHONPATH=src python "${script[@]}" "$RUNNER_TEMP/a" --out "$RUNNER_TEMP/judge/verdict.md" > /dev/null
           code=$?
           cat "$RUNNER_TEMP/judge/verdict.md" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/judge/verdict.md"    # whole verdict in the log: sessions cannot reach the artifact host

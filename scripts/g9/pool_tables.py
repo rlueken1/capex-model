@@ -35,3 +35,12 @@ def by_member(name: str, table: pd.DataFrame, members: pd.DataFrame | None) -> p
         out[column] = out[column] * share
     out[key] = out["member"].fillna(out[key])
     return out[table.columns]
+
+
+def objective_by_member(objective: pd.DataFrame, members: pd.DataFrame) -> pd.DataFrame:
+    """The `objective` rows of a pool split pro rata to its members, so that a cost by technology includes pooled units."""
+    split = members[["pool_id", "resource_id", "share"]]
+    out = objective.merge(split, left_on="id", right_on="pool_id", how="left")
+    share = out["share"].fillna(1.0)
+    values = {c: out[c] * share for c in ("value_usd_yr", "pv_usd") if c in out}
+    return out.assign(id=out["resource_id"].fillna(out["id"]), **values)[objective.columns]
