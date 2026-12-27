@@ -165,7 +165,7 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
 - [x] G9-10a Builder + verifier subagent (DECISIONS 90; C9-4 myopic evidence): `pool.identity` false alarm in myopic windows after the first (window ELCC compared with the case's first year). Done 2026-12-27 scheduled run: `src/capex/audit/pools.py` compares with the window's own first year; verifier `tests/test_g9_10a_pool_windows.py` (8 tests, catch the old code; also `rolling`).
   Actions part `c94` run 52156647474: all five multi-year jobs green, myopic health pass.
 - [ ] G9-11 Verifier [Sonnet], Actions: F7-R-2 re-judge (Q20i, O2/O8, shoulder settings); restriction verdict. `after: G9-10`
-- [ ] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). `after: none`
+- [~] G9-12 Verifier [Sonnet]: `online_proxy` tests (T9f, identity). `after: none` (claimed 2026-12-27T19:10Z)
 - [ ] G9-13 Builder [Sonnet]: `online_proxy`. `after: none` (not by the session that did G9-12)
 - [ ] G9-14 Verifier [Sonnet], Actions: proxy runs, ledger rows. `after: G9-12, G9-13`
 - G9-15 = G9-F13b above (done, DECISIONS 152).
