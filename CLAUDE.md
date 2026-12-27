@@ -68,7 +68,9 @@ Dashboard writes: on a version conflict, re-read and retry once.
   (plain merge, no force), creates the next gate branch from it, drafts and freezes that gate's criteria in the same or the next run, and
   tells the owner in one notification what closed and what is next. Work continues; nothing waits. **(b) A criterion fails, is a documented
   failure, or a real judgement call is open:** set `STATUS: AWAITING_OWNER_REVIEW` and send the owner **at most 3** yes/no questions, each
-  with a recommendation; everything else is decided by the PM on the reviewers' recommendation and listed for information. Never close a
+  with a recommendation; everything else is decided by the PM on the reviewers' recommendation and listed for information. **When the owner answers the review questions in a session** (live reply) and says yes to
+  closing, that session closes the gate at once as in (a): records the answers in DECISIONS.md, merges into `main`, opens the next gate branch and
+  lists its first items — no separate instruction to merge is needed (owner, DECISIONS 171). Never close a
   gate with a failing criterion without the owner. Never start work from a gate that is not the current one.
 - **Gate criteria** (DECISIONS 168): drafted by the formulation lead, checked by the PM, frozen without owner approval. At most 5 criteria
   per gate, each tied to a client question or a backcast number, each with a pass/fail number. No time or memory budget unless a client
