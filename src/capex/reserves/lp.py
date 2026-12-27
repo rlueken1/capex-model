@@ -1,4 +1,4 @@
-"""Columns, rows and coefficients of the block (formulation 7.3.4-7.3.6), appended after every earlier block's.
+"""Columns, rows and coefficients of the block (formulation 7.3.4-7.3.6, 7.3.13), appended after every earlier block's.
 
 `res_head[r]` replaces `gen_max[r]` of an eligible thermal or VRE resource in the same row positions, so the `gen_max`
 coefficients and right-hand sides are written as before and the awards are added to them.
@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from ..model import Block
 
 COLUMNS = ("res_q", "res_short")
-ROWS = ("res_req", "res_ramp", "res_st_head", "res_st_soc")
+ROWS = ("res_req", "res_ramp", "res_st_head", "res_st_soc", "res_online")
 RAMP_REDUNDANT_GEN, RAMP_REDUNDANT_STORAGE = 1.0, 2.0     # rr x tau at which the ramp row cannot bind (F9-3-4)
 
 
@@ -70,6 +70,11 @@ def storage_providers(case: Case) -> np.ndarray:
     return np.flatnonzero(case.reserves.eligible[len(case.gen.ids):].any(axis=1))
 
 
+def online_units(case: Case) -> np.ndarray:
+    """Positions in `case.gen` of the units with a `res_online` row (formulation 7.3.13)."""
+    return np.flatnonzero(case.reserves.min_load[:len(case.gen.ids)] > 0)
+
+
 def add_blocks(case: Case, cols, rows, pt: tuple[tuple, tuple]) -> None:
     res = case.reserves
     resources = (*case.gen.ids, *case.storage.ids)
@@ -83,6 +88,9 @@ def add_blocks(case: Case, cols, rows, pt: tuple[tuple, tuple]) -> None:
     stores = tuple(np.asarray(case.storage.ids, dtype=object)[storage_providers(case)])
     for name in ("res_st_head", "res_st_soc"):
         rows.add(name, ("resource", "period", "t"), (stores, *pt))
+    if res.online_proxy:
+        rows.add("res_online", ("resource", "period", "t"),
+                 (tuple(np.asarray(case.gen.ids, dtype=object)[online_units(case)]), *pt))
 
 
 def _requirement_parts(case: Case, cb: dict[str, Block], rb: dict[str, Block], grid: tuple) -> list[tuple]:
@@ -132,10 +140,21 @@ def _storage_parts(case: Case, cb: dict[str, Block], rb: dict[str, Block], grid:
     return parts
 
 
+def _online_parts(case: Case, cb: dict[str, Block], rb: dict[str, Block], grid: tuple) -> list[tuple]:
+    """res_online[r]: sum_k q - (1/m - 1) g <= 0 (the right-hand side is the default of a row)."""
+    res, (p, t) = case.reserves, grid
+    parts = []
+    for i, r in enumerate(online_units(case)):
+        row = rb["res_online"].idx(i, p, t)
+        parts += [(row, cb["res_q"].idx(r, k, p, t), 1.0) for k in np.flatnonzero(res.eligible[r])]
+        parts.append((row, cb["g"].idx(r, p, t), 1.0 - 1.0 / res.min_load[r]))
+    return parts
+
+
 def matrix_parts(case: Case, cols, rows) -> list[tuple]:
     grid = tuple(np.indices((len(case.periods), T)))
     cb, rb = cols.blocks, rows.blocks
-    return [part for build in (_requirement_parts, _generator_parts, _ramp_parts, _storage_parts)
+    return [part for build in (_requirement_parts, _generator_parts, _ramp_parts, _storage_parts, _online_parts)
             for part in build(case, cb, rb, grid)]
 
 

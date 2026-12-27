@@ -16,7 +16,7 @@ import test_g9_4_reserves as t4
 from capex.data import load_case
 from capex.errors import DataError
 
-BUILT = False
+BUILT = True
 proxy = pytest.mark.xfail(not BUILT, strict=True, raises=DataError, reason="Gate 9: needs G9-13 online_proxy")
 
 KEY = "reserves.online_proxy"

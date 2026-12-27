@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 RAMP_LIMIT_GEN, RAMP_LIMIT_STORAGE = 1.0, 2.0       # rr x tau from which the ramp row is omitted (formulation 7.3.5)
 MONEY_REL = 1e-9
+PROXY_KEY = "reserves.online_proxy"                   # formulation 7.3.13
 TIEBREAK_KEY, TIEBREAK_DEFAULT = "reserves.tiebreak_eps", 0.01                # formulation 7.3.16 B
 GRADE_TOP = 1.5                                      # eps_bar / eps_0
 GRADE_REL, TIEBREAK_REL, PENALTY_SHARE = 1e-12, 1e-9, 1e-3
@@ -45,6 +46,9 @@ class Data:
     zone: np.ndarray         # (R,)
     eps0: float              # $/MW per h
     eps: np.ndarray          # (R,K) tie-break cost of an award, $/MW per h (0 where not eligible)
+    proxy: bool              # reserves.online_proxy (formulation 7.3.13)
+    online: np.ndarray       # (R,) bool: thermal units whose awards are tied to their output (m > 0 under the proxy)
+    h: np.ndarray            # (R,) h = 1/m - 1, MW of award per MW of output (0 where not `online`)
 
     @property
     def top(self) -> np.ndarray:
@@ -143,11 +147,16 @@ def data(case: Case) -> Data:
     eligible = np.array([[table.loc[(r, k), "eligible"] == 1 for k in products] for r in ids]) & reachable
     ramp = np.array([table.loc[(r, products[int(np.argmax(e))]), "ramp_frac_min"] if e.any() else 0.0
                      for r, e in zip(ids, eligible)], float)
+    proxy = case.switches.get(PROXY_KEY) in ("on", True)
+    share = np.array([table.loc[(r, products[int(np.argmax(e))]), "min_load_frac"] if proxy and e.any() and kind == "TH" else 0.0
+                      for r, e, kind in zip(gen.ids, eligible, gen.kind)] + [0.0] * len(st.ids), float)
+    online = share > 0
     eps0 = float(case.switches.get(TIEBREAK_KEY, TIEBREAK_DEFAULT))
     return Data(products, areas, selected["response_time_min"].to_numpy(float), selected["sustain_h"].to_numpy(float),
                 _nests(catalog, products), in_area, has_req, requirement * has_req[:, :, None, None],
                 alpha[:, :, :, None, None] * requirement[:, :, None], penalty, n_steps, eligible, ramp, zone,
-                eps0, _grades(eps0, eligible, in_area, has_req, zone))
+                eps0, _grades(eps0, eligible, in_area, has_req, zone), proxy, online,
+                np.divide(1.0 - share, share, out=np.zeros(len(share)), where=online))
 
 
 # ------------------------------------------------------------------------------------------------ rent terms (7.3.7)
@@ -172,6 +181,15 @@ def storage_row(sv: Solved, name: str) -> np.ndarray:
     if block is not None and block.size:
         ix = [list(sv.case.storage.ids).index(r) for r in block.ids[0]]
         out[ix] = sv.row_dual(name)
+    return out
+
+
+def online_rent(sv: Solved) -> np.ndarray:
+    """nu = -y / w of `res_online`, $/MW per h, (R,P,T); 0 where the row does not exist (formulation 7.3.13)."""
+    out = np.zeros((len(sv.reserve_data.h), *sv.var("g").shape[1:]))
+    block = sv.lp.rows.get("res_online")
+    if block is not None and block.size:
+        out[[list(sv.case.gen.ids).index(r) for r in block.ids[0]]] = -sv.row_dual("res_online") / sv.case.w[None, :, None]
     return out
 
 
@@ -282,6 +300,12 @@ def _storage_energy(sv: Solved, p: Primal) -> float:
     return float(np.maximum(over, 0.0).max(initial=0.0))
 
 
+def _online(p: Primal) -> float:
+    n = len(p.g)
+    over = p.q[:n].sum(axis=1) - p.d.h[:n, None, None] * p.g
+    return float(np.maximum(over, 0.0)[p.d.online[:n]].max(initial=0.0))
+
+
 def _eligibility(sv: Solved, p: Primal) -> int:
     built = _present(sv, "res_q").any(axis=(2, 3))
     n_linked = 0
@@ -325,9 +349,10 @@ def _duals(sv: Solved, p: Primal, pi: np.ndarray) -> float:
     rho_p, v = -sv.row_dual("st_pwr") / w, -sv.row_dual("st_soc") / w
     ramp = -ramp_dual(sv) / w[:, None]
     above = (d.tau[None, :] >= d.tau[:, None]).astype(float)                    # [k, j]: rows tau_j >= tau_k
+    nu = online_rent(sv)[:n]
     rho_rr = np.einsum("kj,rjpt->rkpt", above, ramp)
     paid = net_price(d, p.lam)
-    cost = np.concatenate([np.broadcast_to(mu_head[:, None], paid[:n].shape),
+    cost = np.concatenate([np.broadcast_to((mu_head + nu)[:, None], paid[:n].shape),
                            mu_h[:, None] + (d.sigma[None, :, None, None] / st.eta_d[:, None, None, None]) * psi[:, None]])
     tol_q = p.tol_q[:, None, None, None]
     worst = _relation(sv, paid, paid - cost - rho_rr, p.q > tol_q, d.eligible[:, :, None, None])
@@ -335,7 +360,7 @@ def _duals(sv: Solved, p: Primal, pi: np.ndarray) -> float:
     tq = p.tol_q[:, None, None]
     price = pi[d.zone]
     mc = np.broadcast_to(case.gen.mc, p.g.shape)
-    worst = max(worst, _relation(sv, price[:n], price[:n] - mc - mu_head, p.g > tq[:n], provider[:n]))
+    worst = max(worst, _relation(sv, price[:n], price[:n] - mc - mu_head + d.h[:n, None, None] * nu, p.g > tq[:n], provider[:n]))
     k_dis = st.vom[:, None, None] + v / st.eta_d[:, None, None]
     worst = max(worst, _relation(sv, price[n:], price[n:] - k_dis - rho_p - mu_h, p.dis > tq[n:], provider[n:]))
     k_ch = st.eta_c[:, None, None] * v
@@ -435,10 +460,12 @@ def checks(sv: Solved, audit: Audit, tables: dict[str, pd.DataFrame]) -> list[di
         "reserves.price_setter", "reserves", int((setter.reserve["class"] == "UNEXPLAINED").sum()), 0,
         "UNEXPLAINED rows of reserve_price_setter")]
     hours, steps = _nonvacuous(sv, p)
+    online = [exact("online", _online(p), "max(0, sum q - (1/m - 1) g) of thermal units under the online proxy, MW")] if p.d.proxy else []
     return [exact("balance", _balance(sv, p), "shortfall, RHS, step width and priced surplus of res_req, MW"),
             exact("headroom", _headroom(sv, p), "max(0, g + q - AK); storage max(0, d - c + q - P), MW"),
             exact("ramp", _ramp(sv, p), "cumulative ramp limit at every tau; slack of a limit with a positive dual, MW"),
             exact("storage_soc", _storage_energy(sv, p), "max(0, sum sigma q / eta_d - e), MWh"),
+            *online,
             _check("reserves.eligibility", "reserves", _eligibility(sv, p), 0, "res_q columns vs eligibility"),
             _check("reserves.ordc_order", "reserves", _ordc_order(sv, p), 0,
                    "step order, lambda = P_s on a partial step, lambda <= P_S, no bound on step S"),

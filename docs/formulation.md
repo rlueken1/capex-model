@@ -1873,7 +1873,7 @@ sharing or deliverability between areas (Gate 10), linked storage as provider (F
 | Key | Values (default) | Rule |
 |---|---|---|
 | `reserves.enabled` | `off` \| `on` (`off`) | parent switch; F-0.10 input. YAML booleans are read as `on`/`off` (as `my.regret`, §7.0.15 item 7); committed cases write the quoted string |
-| `reserves.online_proxy` | `off` \| `on` (`off`) | §7.3.13; the key is a `DataError` unless `reserves.enabled: on` (sub-switch rule, A1). Until its build item lands the code rejects the key as not implemented |
+| `reserves.online_proxy` | `off` \| `on` (`off`) | §7.3.13; the key is a `DataError` unless `reserves.enabled: on` (sub-switch rule, A1). |
 | `reserves.products` | list of `product_id` (absent = every row of `reserve_products`) | selects the product set (S1 = `[spin_up]`, S3 = all three) from one set of tables. Rows of other products are ignored in every table. Empty list or unknown id: `DataError`. Valid only with the parent on |
 | `reserves.curve` | a `curve_id` of `ordc_curve` (absent = the only one in the file) | selects O2 or O8. Required when the file holds more than one `curve_id`. Valid only with the parent on |
 | `reserves.tiebreak_eps` | number $\varepsilon_0\ge0$, \$/MW per h (`0.01`) | **amendment 2**, §7.3.16 B: graded tie-break cost on awards; `0` = no cost term (F-0.10 as built). Valid only with the parent on |

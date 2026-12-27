@@ -8,7 +8,7 @@ import pandas as pd
 
 from .. import econ
 from ..errors import DataError
-from .config import TABLES, TIEBREAK, ramp_form, tiebreak_eps
+from .config import PROXY, TABLES, TIEBREAK, online_proxy, ramp_form, tiebreak_eps
 
 TIEBREAK_PENALTY_SHARE = 1e-3     # the largest tie-break cost may be this share of the smallest first-step penalty (7.3.16 B.1)
 TIEBREAK_TOP = 1.5                # largest grade over eps_0 (7.3.16 B.2)
@@ -36,6 +36,8 @@ class Reserves:
     voll_margin: float       # $/MWh: VOLL - max MC - max sum of deepest penalties (formulation F9-0-7)
     tiebreak_eps: float      # eps_0, $/MW per h (7.3.16 B); 0 = no tie-break cost
     ramp_form: str           # `bound` | `row` (7.3.16 C)
+    online_proxy: bool       # `res_online` rows (7.3.13)
+    min_load: np.ndarray     # (R,) m_r of eligible thermal units, share of capacity; 0 = no `res_online` row, all 0 when off
 
     def requirement(self, demand: np.ndarray) -> np.ndarray:
         """R_{k,a,p,t} = f x area demand of `bal` + m, MW, (K,A,P,72)."""
@@ -198,6 +200,26 @@ def _eligibility(tables: dict[str, pd.DataFrame], ids: list[str], zone: np.ndarr
     return yes & reachable, np.where((yes & reachable).any(axis=1), ramp, 0.0)
 
 
+def _min_load(case, products: tuple[str, ...], eligible: np.ndarray) -> np.ndarray:
+    """(R,) `min_load_frac` of the eligible thermal units under the proxy, else 0 (formulation 7.3.13)."""
+    out = np.zeros(len(eligible))
+    if not online_proxy(case.switches):
+        return out
+    table = case.tables["reserve_eligibility"]
+    if "min_load_frac" not in table:
+        raise DataError(f"reserve_eligibility: switch {PROXY} = on needs the column min_load_frac")
+    shares = table.pivot(index="resource_id", columns="product_id", values="min_load_frac")
+    n = len(case.gen.ids)
+    share = shares.reindex(index=list(case.gen.ids), columns=list(products)).to_numpy(float)
+    held = eligible[:n] & (case.gen.kind == "TH")[:, None]
+    out[:n] = np.where(held, share, 0.0).max(axis=1, initial=0.0)
+    wrong = held & ~((share >= 0) & (share <= 1) & (share == out[:n, None]))         # a blank fails every comparison
+    if wrong.any():
+        raise DataError(f"reserve_eligibility: under {PROXY} an eligible thermal resource needs one min_load_frac in [0, 1] "
+                        f"over its products: {case.gen.ids[int(np.flatnonzero(wrong.any(axis=1))[0])]}")
+    return out
+
+
 def _voll_margin(case, nests: np.ndarray, in_area: np.ndarray, has_req: np.ndarray, penalty: np.ndarray,
                  n_steps: np.ndarray) -> float:
     """VOLL - max MC - max over (k', zone) of the deepest penalties an award of k' counts toward (rule F9-0-7)."""
@@ -266,7 +288,8 @@ def attach(case, deflator: econ.Deflator):
                   sigma=selected["sustain_h"].to_numpy(float), nests=nests, in_area=in_area, has_req=has_req, alpha=alpha,
                   penalty=penalty, n_steps=n_steps, eligible=eligible, ramp=ramp, curve_id=curve_id,
                   voll_margin=_voll_margin(case, nests, in_area, has_req, penalty, n_steps),
-                  tiebreak_eps=_tiebreak(case, penalty, has_req), ramp_form=ramp_form(switches))
+                  tiebreak_eps=_tiebreak(case, penalty, has_req), ramp_form=ramp_form(switches),
+                  online_proxy=online_proxy(switches), min_load=_min_load(case, products, eligible))
     static = {"req": req, "record": record}
     if case.my is None:
         return _year(case, static)

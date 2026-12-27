@@ -104,6 +104,15 @@ def output_tables(sv) -> dict[str, pd.DataFrame]:
             "reserve_shortage": _shortage_table(sv)}
 
 
+def _online_counts(case) -> pd.DataFrame:
+    """Eligible thermal units by technology and `min_load_frac`, with or without a `res_online` row."""
+    res, gen = case.reserves, case.gen
+    units = np.flatnonzero(res.eligible[:len(gen.ids)].any(axis=1) & (gen.kind == "TH"))
+    share = res.min_load[units]
+    return pd.DataFrame({"tech": gen.tech[units], "min_load_frac": share, "res_online_row": (share > 0).astype(int)}
+                        ).value_counts(sort=False).rename("eligible_units").reset_index()
+
+
 def assumption_tables(case) -> list[tuple[str, pd.DataFrame]]:
     """Sections of the assumptions book (formulation 7.3.11)."""
     res = case.reserves
@@ -114,6 +123,8 @@ def assumption_tables(case) -> list[tuple[str, pd.DataFrame]]:
     tiebreak = [("Reserve tie-break cost (formulation 7.3.16 B; a model parameter, not a market cost)", pd.DataFrame([
         {"parameter": "reserves.tiebreak_eps", "value": res.tiebreak_eps, "unit": "$/MW per h", "method": "assumed",
          "grades": "eps_0 to 1.5 eps_0 by provider"}]))] if res.tiebreak_eps else []
+    online = [("Online proxy: res_online rows by minimum-load share (formulation 7.3.13; share 0 = no row)", _online_counts(case))
+              ] if res.online_proxy else []
     curve = case.tables["ordc_curve"]
     curve = curve[(curve["curve_id"].astype(str) == res.curve_id) & curve["product_id"].isin(res.products)]
     return [("Reserve products (formulation 7.3.2)",
@@ -121,4 +132,4 @@ def assumption_tables(case) -> list[tuple[str, pd.DataFrame]]:
             ("Reserve areas", case.tables["reserve_areas"]),
             ("Reserve requirement series", case.tables["reserve_requirements_meta"]),
             ("Reserve eligibility counts", counts),
-            (f"ORDC curve {res.curve_id}; VOLL-order margin {res.voll_margin:.6g} $/MWh (formulation F9-0-7)", curve), *tiebreak]
+            (f"ORDC curve {res.curve_id}; VOLL-order margin {res.voll_margin:.6g} $/MWh (formulation F9-0-7)", curve), *tiebreak, *online]

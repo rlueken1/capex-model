@@ -30,7 +30,8 @@ def _own_classes(case: Case) -> set[frozenset[str]]:
         read |= {name: case.tables[name] for name in ("existing_by_year", "candidate_by_vintage")}
     if case.reserves is not None:
         table = case.tables["reserve_eligibility"]
-        kept = [c for c in ("resource_id", "product_id", "eligible", "ramp_frac_min") if c in table]
+        proxy = ["min_load_frac"] * (case.switches.get("reserves.online_proxy") in ("on", True))
+        kept = [c for c in ("resource_id", "product_id", "eligible", "ramp_frac_min", *proxy) if c in table]
         read["reserve_eligibility"] = table.loc[table["product_id"].isin(case.reserves.products), kept]
     seen: dict[str, list] = {rid: [] for rid in read["resources"]["resource_id"]}
     for name, table in read.items():
@@ -87,7 +88,8 @@ def _case_violations(case: Case, skip: tuple[str, ...]) -> list[str]:
     position = {rid: i for i, rid in enumerate([*source.gen.ids, *source.storage.ids])}
     carried = []
     if case.reserves is not None:
-        carried += [("eligible", case.reserves.eligible, source.reserves.eligible), ("ramp", case.reserves.ramp, source.reserves.ramp)]
+        carried += [("eligible", case.reserves.eligible, source.reserves.eligible), ("ramp", case.reserves.ramp, source.reserves.ramp),
+                    ("min_load", case.reserves.min_load, source.reserves.min_load)]
     if case.prm is not None:
         # a multi-year record carries the ELCC of its first year, and a foresight window starts at its own first year
         # (7.0.11), not at the case's: compare with the unpooled case of that year

@@ -10,12 +10,12 @@
         --delta-mw (Q20i, benchmarks 6.1; needs --fixed-fleet): change the pk tech capacity of the fixed fleet by D MW, split
         in proportion to the new MW of the run behind --fixed-fleet; pk and C^fix are the Q17r terms of the X0 run --pk-from.
         summary.json `q20i` records them.
-        CASE is a `*_res` case (or a toy). SET: S1 | S3 | off (the reserves-off twin: the same `_res` case with
+        CASE is a `*_res` case (or a toy). SET: S1 | S1p (S1 with `reserves.online_proxy: on`) | S3 | off (the reserves-off twin: the same `_res` case with
         `reserves.enabled: off`, so both are pooled, gate-9.md amendment 2 (e)) | case (switches as written). CURVE: O2 | O8 | na (as written). A staged copy gets the overrides, `python -m capex run` solves it in a child
         process. Writes DIR/summary.json (always, also on a crash or time-out), DIR/run.log, DIR/run/ (kept tables, gzipped)
         and DIR/basis.npz (the optimal basis, for --warm-from).
         Prints one line and the timing block (sessions read job logs only); exit 0 only when the run finished with no failing health check.
-  matrix PART      the workflow job list (PART = smoke | blocks | warm | all | c912 | s3 | f7r2) as one JSON line.
+  matrix PART      the workflow job list (PART = smoke | blocks | warm | all | c912 | c94 | s3 | proxy | f7r2) as one JSON line.
   table DIR [--part PART]   one table over every summary.json under DIR; with --part, jobs without a summary are listed.
 """
 from __future__ import annotations
@@ -46,7 +46,8 @@ import pool_tables  # noqa: E402
 import q20i  # noqa: E402
 import setter_shares  # noqa: E402
 
-PRODUCTS = {"S1": ["spin_up"], "S3": ["spin_up", "reg_up", "flex_up"]}
+PRODUCTS = {"S1": ["spin_up"], "S1p": ["spin_up"], "S3": ["spin_up", "reg_up", "flex_up"]}
+PROXY_SETS = ("S1p",)                                               # with `reserves.online_proxy` (formulation 7.3.13)
 MODES: dict[str, dict] = {
     "case": {},                                                     # the case's own time structure
     "rep16": {"ts.mode": "clustered", "ts.n_periods": 16, "ts.shoulder.k": 4, "ts.shoulder.hours": 100},   # X(16, 4)
@@ -68,7 +69,6 @@ RUN_KEYS = ("status", "valid", "z_total_usd_yr", "z_net_usd_yr", "pool", "solve_
 # RULED (owner 2026-12-25, DECISIONS 156): X0 and FY use storage.inter_period = flagged (mode `x0`): batteries are cyclic per
 # block and co-optimised for energy and reserves; F9-0-5 then applies only to linked long-duration storage.
 # Gate text that has no job here because the case, table or code does not exist yet:
-#   * C9-1 "S3 + proxy" and every `reserves.online_proxy` run (G9-13, G9-14).
 #   * C9-1 sensitivity with VRE eligible (needs a second reserve_eligibility table).
 #   * The +-1 MW test on battery power and energy (carried; the peaker test is part `f7r2`, G9-11).
 X = "rts_gmlc_x"
@@ -184,6 +184,11 @@ def s3_jobs() -> list[dict]:
     return fixed_fleet_jobs(("S3",))
 
 
+def proxy_jobs() -> list[dict]:
+    """C9-1 with S1 + online proxy (G9-13), and the same set on the C9-2 runs; off and S1 come from a `c912` or `all` run."""
+    return fixed_fleet_jobs(PROXY_SETS)
+
+
 def c94_jobs() -> list[dict]:
     """C9-4: the multi-year cases off and S1, and `_my_prm` once under myopic foresight."""
     multi = [job(case, pset, source=True) for case in (f"{X}_my", f"{X}_my_prm") for pset in ("off", "S1")]
@@ -195,7 +200,7 @@ def all_jobs() -> list[dict]:
 
 
 PARTS = {"smoke": smoke_jobs, "blocks": block_jobs, "warm": warm_jobs, "all": all_jobs, "c912": c912_jobs, "c94": c94_jobs, "s3": s3_jobs,
-         "f7r2": f7r2_jobs}
+         "proxy": proxy_jobs, "f7r2": f7r2_jobs}
 
 
 # ------------------------------------------------------------------------------------------------------------ staging
@@ -204,6 +209,8 @@ def switches_for(pset: str, curve: str, mode: str) -> dict:
     out = dict(MODES[mode])
     if pset in PRODUCTS:
         out["reserves.products"] = PRODUCTS[pset]
+    if pset in PROXY_SETS:
+        out["reserves.online_proxy"] = "on"
     if pset != "off" and curve != "na":
         out["reserves.curve"] = curve
     return out
@@ -653,7 +660,7 @@ def parser() -> argparse.ArgumentParser:
     sub = top.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run")
     run.add_argument("case")
-    run.add_argument("set", choices=["S1", "S3", "off", "case"])
+    run.add_argument("set", choices=[*PRODUCTS, "off", "case"])
     run.add_argument("curve", choices=["O2", "O8", "na"])
     run.add_argument("--mode", choices=list(MODES), default="case")
     run.add_argument("--out", type=Path, required=True)

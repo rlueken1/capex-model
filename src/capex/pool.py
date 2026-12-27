@@ -108,7 +108,8 @@ def identity_key(case: Case) -> np.ndarray:
     if case.reserves is not None:
         elig = tables["reserve_eligibility"]
         elig = elig[elig["product_id"].isin(case.reserves.products)]
-        frames.append(_wide(elig, "product_id", ids, [c for c in ("eligible", "ramp_frac_min") if c in elig]))
+        read = ("eligible", "ramp_frac_min", *["min_load_frac"] * case.reserves.online_proxy)
+        frames.append(_wide(elig, "product_id", ids, [c for c in read if c in elig]))
     codes = [pd.factorize(f.iloc[:, j])[0] for f in frames for j in range(f.shape[1])]
     return np.stack([*codes, _series_code(case, ids)], axis=1)
 
@@ -167,7 +168,8 @@ def _year_case(case: Case, gens: _Group, stores: _Group, record: dict) -> Case:
         prm = replace(prm, eps_gen=prm.eps_gen[gens.first], eps_st=prm.eps_st[stores.first])
     if reserves is not None:
         first = np.r_[gens.first, len(case.gen.ids) + stores.first]
-        reserves = replace(reserves, eligible=reserves.eligible[first], ramp=reserves.ramp[first])
+        reserves = replace(reserves, eligible=reserves.eligible[first], ramp=reserves.ramp[first],
+                           min_load=reserves.min_load[first])
     return replace(case, gen=_pooled(case.gen, gens, GEN_SUMS), storage=_pooled(case.storage, stores, STORAGE_SUMS), prm=prm,
                    reserves=reserves, pool=Pooling(source=case, **record))
 

@@ -8,11 +8,12 @@ import numpy as np
 import pandas as pd
 
 from .duals import Economics
-from .reserves import GRADE_TOP, Data, Primal, net_price, price_tol, primal, ramp_excess, ramp_rows, storage_row
+from .reserves import GRADE_TOP, Data, Primal, net_price, price_tol, online_rent, primal, ramp_excess, ramp_rows, storage_row
 from .solved import Solved
 
-UNSET, ZERO, TIEBREAK, ORDC_STEP, OPP_COST, STORAGE_ENERGY, KINK, UNEXPLAINED = range(8)
-NAMES = np.array(["", "ZERO", "TIEBREAK", "ORDC_STEP", "OPP_COST", "STORAGE_ENERGY", "KINK", "UNEXPLAINED"], dtype=object)
+UNSET, ZERO, TIEBREAK, ORDC_STEP, OPP_COST, STORAGE_ENERGY, ONLINE, KINK, UNEXPLAINED = range(9)
+NAMES = np.array(["", "ZERO", "TIEBREAK", "ORDC_STEP", "OPP_COST", "STORAGE_ENERGY", "ONLINE", "KINK", "UNEXPLAINED"],
+                 dtype=object)
 
 
 def _append(text: np.ndarray, mask: np.ndarray, label: str) -> np.ndarray:
@@ -72,6 +73,11 @@ class ReserveSetter:
         self.pwr_slack = np.concatenate([np.ones(p.g.shape, bool), p.cap[self.n_gen:] - p.ch - p.dis > tq[self.n_gen:]])
         self.tight = ramp_rows(d, self.n_gen)[:, :, None, None] & (ramp_excess(p) >= -tq[:, None])
         mc = np.broadcast_to(sv.case.gen.mc, p.g.shape)
+        h, output = d.h[:, None, None], np.concatenate([p.g, np.zeros(p.dis.shape)])
+        self.online_binding = d.online[:, None, None] & (p.q.sum(axis=1) >= h * output - tq)     # `res_online` (7.3.13)
+        nu = online_rent(sv)
+        self.online_free = nu <= price_tol(sv, nu)
+        self.sets_energy = h * nu <= price_tol(sv, nu)          # MARGINAL_UNIT: pi = MC - h nu is MC within tol_pi
         v = eco.v
         self.k_out = np.concatenate([mc, st.vom[:, None, None] + v / st.eta_d[:, None, None]])   # generating cost
         self.k_in = np.concatenate([mc, st.eta_c[:, None, None] * v])                            # charging cost
@@ -135,13 +141,14 @@ class ReserveSetter:
         shortage = np.zeros(shape, bool)
         for r, k in zip(*np.nonzero(d.eligible)):
             z = d.zone[r]
-            base = (self.awarded[r, k] & self.priced[r, k] & self.head_binding[r] & (open_terms[k, z] == 0)
-                    & ~self.tight[r][d.tau >= d.tau[k]].any(axis=0) & self.pwr_slack[r])
+            base = (self.awarded[r, k] & self.priced[r, k] & (self.head_binding[r] | self.online_binding[r])
+                    & (open_terms[k, z] == 0) & ~self.tight[r][d.tau >= d.tau[k]].any(axis=0) & self.pwr_slack[r])
             if not base.any():
                 continue
             swap = self.net[r, k] - (d.sigma[k] / self.eta_d[r]) * self.psi_all[r]
-            for active, own in ((self.generating[r], self.k_out[r]), (self.charging[r], self.k_in[r])):
-                rhs = own + swap
+            head = self.head_binding[r]
+            for active, rhs in ((head & self.generating[r], self.k_out[r] + swap), (head & self.charging[r], self.k_in[r] + swap),
+                                (~head & self.generating[r], self.k_out[r] - d.h[r] * self.net[r, k])):       # 7.3.13
                 ok = base & active & (np.abs(self.pi[r] - rhs) <= price_tol(sv, self.pi[r]))
                 cost[r] = np.where(ok & ~member[r], rhs, cost[r])
                 member[r] |= ok
@@ -158,7 +165,7 @@ class ReserveSetter:
     def _energy_basis(self, k: int, r: int, k2: int, pi_known: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
         """(condition, rhs) pairs: lambda_eff of k2 equals the provider's margin on energy."""
         storage = r >= self.n_gen
-        base = self.head_binding[r] & pi_known & self.pwr_slack[r]
+        base = self.head_binding[r] & pi_known & self.pwr_slack[r] & self.online_free[r]
         if storage:
             base &= self.psi_all[r] <= price_tol(self.sv, self.psi_all[r])
         pairs = [(base & self.generating[r], self.pi[r] - self.k_out[r])]
@@ -184,6 +191,13 @@ class ReserveSetter:
         return [(base & ~self.head_binding[r], held), (bound & self.generating[r], held + self.pi[r] - self.k_out[r]),
                 (bound & self.charging[r], held + self.pi[r] - self.k_in[r])]
 
+    def _online_basis(self, r: int, pi_known: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+        """(condition, rhs) of ONLINE: the provider runs above its merit order to hold the award (formulation 7.3.13)."""
+        if self.d.h[r] == 0:                                    # no row, or m = 1: no award to hold
+            return []
+        cond = self.generating[r] & self.online_binding[r] & ~self.head_binding[r] & pi_known
+        return [(cond, (self.k_out[r] - self.pi[r]) / self.d.h[r])]
+
     def _candidates(self, k: int, a: int, explained_energy: np.ndarray, open_terms: np.ndarray) -> list[tuple]:
         """(class, basis, setter id, condition with a passing check, setter cost) of one requirement price, in order."""
         d, sv = self.d, self.sv
@@ -204,9 +218,10 @@ class ReserveSetter:
             if r >= self.n_gen:
                 options += [(STORAGE_ENERGY, "", ids[r], free_ramp & c, rhs)
                             for c, rhs in self._storage_basis(r, k2, explained_energy[z])]
+            options += [(ONLINE, "", ids[r], free_ramp & c, rhs) for c, rhs in self._online_basis(r, explained_energy[z])]
             found += [(cls, basis, name, common & c & (np.abs(price - rhs - eps) <= price_tol(sv, price)), rhs + eps - others)
                       for cls, basis, name, c, rhs in options]
-        order = {(OPP_COST, "energy"): 0, (OPP_COST, "product"): 1, (STORAGE_ENERGY, ""): 2}
+        order = {(OPP_COST, "energy"): 0, (OPP_COST, "product"): 1, (STORAGE_ENERGY, ""): 2, (ONLINE, ""): 3}
         return sorted(found, key=lambda f: order[(f[0], f[1])])
 
     def _round(self, explained_energy: np.ndarray) -> bool:

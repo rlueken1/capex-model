@@ -1,5 +1,5 @@
 # G9-8: Gate 9 reserve runs (docs/gates/gate-9.md sections 6, 7). Runner and job list: scripts/g9/res_run.py (`matrix`).
-# Judged runs are spin only (gate-9.md amendment 2, DECISIONS 157): off, S1 (later S1 + online_proxy); no S3 in `all` or `c912`.
+# Judged runs are spin only (gate-9.md amendment 2, DECISIONS 157): off, S1 (S1 + online_proxy: part `proxy`); no S3 in `all` or `c912`.
 # Every `off` job is the same `_res` case with `reserves.enabled: off`, so it is pooled like its S1 twin (amendment 2 (e)).
 #   smoke : G9-8b timing of F-0.10 amendment 2 on rts_gmlc_res and rts_gmlc_x_lcstor_1z_res, both over their full year: reserves
 #           off; S1 as built (no pooling, no tie-break cost, ramp rows); each measure alone; all three (the defaults). Every job
@@ -14,23 +14,24 @@
 #           X(16, 4) + FY(16), X0 apart; O8 on the lcstor cases; penalties x0.5 / x2), C9-4 (x_my, x_my_prm).
 #           and the `_x` alternate year (written in the job). G9-10: an S1 expansion or multi-year job first solves its
 #           reserves-off twin and starts from that basis (--warm-from); the judged off run stays its own job.
-#           Not here, no case or code yet: S1 + online_proxy; VRE-eligible sensitivity.
+#           Not here: S1 + online_proxy (part `proxy`); no case yet: VRE-eligible sensitivity.
 #   c912  : only the C9-1 and C9-2 jobs of `all` (8 fixed-fleet runs; no X0 needed).
 #   c94   : only the C9-4 jobs of `all` (5 multi-year runs).
 #   s3    : the C9-1 and C9-2 runs of the three-product set S3: a tested option, required by no criterion.
+#   proxy : G9-13, the C9-1 and C9-2 runs with S1 + `reserves.online_proxy` (set S1p, 4 runs); off and S1 come from a `c912` or `all` run.
 #   pools : scripts/g9/pool_identity.py on the RTS and reserve cases: Z with pooling on against off (prints the table).
 #   f7r2  : G9-11, `f7r2 <run_id>`: Q20i (+-1 MW of the peaker in FY) on the 9 base runs, taken from the artifacts of that finished
 #           `all` run, and on the 8 shoulder settings of the `_x` alternate year, off and S1/O2 (X and FY solved here; X0 from the run).
 #   f7r2-judge : scripts/g9/f7r2.py judge over the listed runs (the f7r2 run and the `all` run); same job as `judge`.
 #   judge : scripts/g9/res_judge.py on C9-1 to C9-4 and Q21 (G9-9, G9-10) over the listed runs; a job found in several runs is taken from the largest run id.
 # Trigger: a push to gate-9 that touches reports/gate9-data/reserves/trigger.txt (workflow_dispatch works once this file is on
-# `main`). trigger.txt line 1: `smoke` | `blocks` | `warm` | `all` | `c912` | `s3` | `pools` | `f7r2 <run_id>` | `judge <run_id>[,<run_id>...]` | `f7r2-judge <run_id>,<run_id>`. Nothing is committed from Actions.
+# `main`). trigger.txt line 1: `smoke` | `blocks` | `warm` | `all` | `c912` | `c94` | `s3` | `proxy` | `pools` | `f7r2 <run_id>` | `judge <run_id>[,<run_id>...]` | `f7r2-judge <run_id>,<run_id>`. Nothing is committed from Actions.
 name: gate9-reserves
 
 on:
   workflow_dispatch:
     inputs:
-      part: { description: "smoke | blocks | warm | all | c912 | s3 | pools | f7r2 | judge | f7r2-judge", default: "smoke" }
+      part: { description: "smoke | blocks | warm | all | c912 | c94 | s3 | proxy | pools | f7r2 | judge | f7r2-judge", default: "smoke" }
       judge_runs: { description: "judge, f7r2, f7r2-judge: comma-separated run ids with g9-res-* artifacts", default: "" }
   push:
     branches: [gate-9]
@@ -70,7 +71,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then part="$IN_PART"; runs="$IN_RUNS"; fi
           matrix='[]'
           case "$part" in
-            smoke|blocks|warm|all|c912|c94|s3) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
+            smoke|blocks|warm|all|c912|c94|s3|proxy) runs="$GITHUB_RUN_ID"; matrix="$(python scripts/g9/res_run.py matrix "$part")" ;;
             pools) runs="$GITHUB_RUN_ID" ;;
             f7r2) matrix="$(python scripts/g9/res_run.py matrix f7r2)" ;;
             judge|f7r2-judge) ;;

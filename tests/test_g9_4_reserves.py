@@ -692,7 +692,6 @@ FAULTS = {
     "selector_with_off_products": ("T9a", _sw(reserves__enabled="off", reserves__products=["spin"]), r"reserves\.products"),
     "selector_with_off_curve": ("T9a", _sw(reserves__enabled="off", reserves__curve="toy"), r"reserves\.curve"),
     "proxy_with_off": ("T9a", _sw(reserves__enabled="off", reserves__online_proxy="on"), r"reserves\.online_proxy"),
-    "proxy_not_built": ("T9a", _sw(reserves__online_proxy="on"), r"reserves\.online_proxy"),     # G9-13 removes this row
     "reserves_ordc_key": ("T9a", _sw(reserves__ordc="hard"), r"reserves\.ordc"),
 }
 

@@ -176,7 +176,8 @@ def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray,
     mc_b = np.broadcast_to(gen.mc[None], inisl_g.shape)
     violators = (inisl_g & room[None] & (mc_b < pi_z - tpi_z)).any(axis=1)
     rent_units = inisl_g & (at_cap & (eco.rho > tol_pi[gen.zone]))[None]
-    lo_units = at_cap if res is None else at_cap & (g > tq)
+    lo_units = at_cap if res is None else at_cap & (g > tq) & ~res.online_binding[:res.n_gen]
+    pins = interior if res is None else interior & res.sets_energy[:res.n_gen]
     lo = np.where(inisl_g & lo_units[None], mc_b, -np.inf).max(axis=1, initial=-np.inf)
     hi = np.minimum(case.voll, np.where(inisl_g & room[None], mc_b, np.inf).min(axis=1, initial=np.inf))
     invest = (x > tq[:, 0, 0]) & (x < gen.xmax - tq[:, 0, 0])
@@ -194,7 +195,7 @@ def _classes(sv: Solved, eco: Economics, isl: np.ndarray, tol_pi: np.ndarray,
         invest = np.concatenate([invest, sb.invest])
     base = [
         voll, black,
-        _gen_class("MARGINAL_UNIT", interior, near_mc, inisl_g),
+        _gen_class("MARGINAL_UNIT", pins, near_mc, inisl_g),
         _storage_class("STORAGE_DIS", (dis > tq_s) & pwr_slack, pc_dis, inisl_s),
         _storage_class("STORAGE_CH", (ch > tq_s) & pwr_slack, pc_ch, inisl_s),
         tie]
@@ -225,16 +226,22 @@ def _reserve_interval(res: ReserveSetter, at_cap_on: np.ndarray, at_cap: np.ndar
                       mc: np.ndarray, hi: np.ndarray, lam_lo: np.ndarray, lam_hi: np.ndarray
                       ) -> tuple[np.ndarray, np.ndarray]:
     """Reserve terms of the CAPACITY_RENT interval: a freed MW goes to reserve (lo), a unit at cap with a priced award
-    can give it up (hi)."""
+    can give it up (hi). A unit with `res_online` binding (never in `at_cap_on`) gives MC - h lambda, lambda the smallest
+    upper end over its awards (lo; formulation 7.3.13)."""
     d, n = res.d, res.n_gen
     up, down = np.zeros(at_cap.shape), np.full(at_cap.shape, np.inf)
+    tied, h = np.full(at_cap.shape, np.inf), d.h[:n, None, None]
     for r, k in zip(*np.nonzero(d.eligible[:n])):
         z, eps = d.zone[r], d.eps[r, k]                       # net of the award's tie-break cost (7.3.16 B.5)
         free = ~res.tight[r][d.tau >= d.tau[k]].any(axis=0)
         up[r] = np.maximum(up[r], np.where(free, lam_lo[k, z] - eps, 0.0))
         held = res.awarded[r, k] & res.priced[r, k]
         down[r] = np.minimum(down[r], np.where(held, lam_hi[k, z] - eps, np.inf))
+        tied[r] = np.minimum(tied[r], np.where(res.awarded[r, k], np.maximum(lam_hi[k, z] - eps, 0.0), np.inf))
     lo = np.where(inisl_g & at_cap_on[None], mc + up[None], -np.inf).max(axis=1, initial=-np.inf)
+    online = res.online_binding[:n] & res.generating[:n]
+    fall = np.multiply(h, tied, out=np.zeros(at_cap.shape), where=h > 0)
+    lo = np.maximum(lo, np.where(inisl_g & online[None], mc - fall[None], -np.inf).max(axis=1, initial=-np.inf))
     return lo, np.minimum(hi, np.where(inisl_g & at_cap[None], mc + down[None], np.inf).min(axis=1, initial=np.inf))
 
 
