@@ -188,7 +188,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
   RTS multi-year: gas sets the price in 97–98 % of hours without the reserve margin (unserved 0.1 %); with it combined cycle 80–95 %, no unserved hours; `UNEXPLAINED` 0 everywhere.
 - [x] G13-1 Data lead, Actions: seven sources downloaded and pinned (EIA-860, EIA-923, EIA-930 sub-region, Henry Hub daily, N3045VA3, NRC status, LBNL solar 5.1 GB); `reports/gate13-data/sources.md`. `after: G13-0`
   For G13-4: the EIA-930 Dominion series has 49 empty hours (C13-3 allows 24 filled). `eia.gov` is reachable from the workspace; the old request header was refused (fixed).
-- [ ] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1`
+- [~] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1` (claimed 2026-12-28T02:42Z)
 - [ ] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2`
 - [ ] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2`
 - [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
