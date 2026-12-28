@@ -1,7 +1,7 @@
 # PLAN
 
 STATUS: IN_PROGRESS
-CURRENT GATE: 10 (zonal transmission; first on the Gate 14 error table, both reviewers; the scrum may change the order until the criteria are frozen) — criteria not yet drafted (item G10-0); branch `gate-10` (from `gate-14`). **The live PLAN.md is on `gate-10`.**
+CURRENT GATE: 10 (priced imports for the one-zone backcast; data only, no model feature) — criteria frozen 2026-12-28 (`docs/gates/gate-10.md`, DECISIONS 176; the scrum may still reorder the gates after it); branch `gate-10` (from `gate-14`). **The live PLAN.md is on `gate-10`.**
 GATE 14: closed by rule (DECISIONS 168, 175) 2026-12-28: all four criteria pass, no blocking finding open, CI green on `c40968c`; review `reports/gate-14-review.md`; merged into `main` 2026-12-28 (scheduled run)
 GATE 13: approved by owner 2026-12-28 as "pass with one documented failure" (DECISIONS 174, yes to both: C13-3 49 filled load hours; C13-5 not judged, moved to C14-1); merged into `main` 2026-12-28 (owner live, DECISIONS 171)
 GATE 9: approved by owner 2026-12-27 as "pass with one documented failure" (DECISIONS 170, yes to all 3: Q21 fails on the alternate year at X(16, 4)); merged into `main` 2026-12-27 on owner instruction (live session)
@@ -218,13 +218,24 @@ Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and loa
   Reviewers: Gate 10 first on structure (16 % of load imported, 4.92 $/MWh congestion), 11 then 12a, 12 last; gas price level settled first. `after: G14-4`
 
 ## Gate 10 work items — branch `gate-10` (from `gate-14`, 2026-12-28, DECISIONS 175)
-- [~] G10-0 Formulation lead [Fable] with the data lead, checked by the PM: draft and freeze `docs/gates/gate-10.md` (at most 5 criteria, each tied to a client question or a Gate 14 scoreboard number; DECISIONS 168). Question first (gate-14-review §2, §4): which Gate 14 error an import/transmission treatment must reduce, the smallest form that does it (hourly priced imports before a zonal network), and the gas-level data-only run (EIA N3045VA3) as the first item so the before/after score is not confounded. If the scrum orders another gate first, draft that gate instead on its own branch from `gate-10`. `after: none` (claimed 2026-12-28T18:42Z)
+- [x] G10-0 Formulation lead [Fable] with the data lead, checked by the PM: `docs/gates/gate-10.md` frozen 2026-12-28 (4 criteria: C10-1 two gas levels, C10-2 boundary case with F = 0 = island, C10-3 who runs against EIA-923, C10-4 price guard). `after: none`
+  The rest of PJM is a second zone at the actual hourly Western Hub price behind one link (limit = cited PJM transfer limit, never fitted); input tables only. Routes: `reports/gate10-data/routes.md`.
+Scope and criteria: `docs/gates/gate-10.md` (frozen). Hub prices and hourly prices of boundary runs are never committed. No change in `src/capex/`.
+- [ ] G10-1 Data lead: gas level `V` (N3045VA3 month ratio) as a step in `scripts/g14/make_sens.py` (`fuel_prices.csv`, `fuel_prices_daily.csv`, meta row); run the island at `V` by hand and score it (C10-1). `after: none`
+- [ ] G10-2 Data lead, Actions: read the Dominion transfer limit (CETL) from PJM's planning parameters with page or cell (existing `gate13-inspect` job) and fix F; committed boundary rows (link, zone, load, resource, provenance; no price table), sizes, fill rule; `reports/gate10-data/boundary.md` (C10-2). `after: none`
+- [ ] G10-3a Builder: `scripts/g10/make_boundary.py` (hub prices read in the job), zone filter in the scoring scripts, F = 0 identity by hand with synthetic prices (C10-2). `after: G10-2`
+- [ ] G10-3b Builder: runs `B-R`, `B-V`, hub predictor, nine-month M6.2, F/2 and 2F at gas `R`, `reports/gate-10-error-table.md` by one command; by hand once before any workflow change (C10-3, C10-4). `after: G10-1, G10-3a`
+- [ ] G10-4 Verifier: judge `scripts/g10/judge.py` from gate-10.md (own recomputation, ≤ 40 tests; tests may start once G10-2 is ticked), Actions run through the existing judge workflow, verdicts C10-1…C10-4, `reports/gate-10-evidence.md`. `after: G10-3b`
+- [ ] G10-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review; closes by rule if all four pass; complexity-ledger row. `after: G10-4`
 
 ## Needs owner
+- **Taken as recommended, owner may overrule (DECISIONS 173, 176; sent 2026-12-28):** Gate 10 is a data-only gate (priced boundary at the Western Hub price); losses, hurdles, interfaces and link expansion go to Gate 20.
 - **Only the owner can do this (asked 2026-12-28, yes given, DECISIONS 172):** add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. It no longer holds the Gate 13 review (scrum 2026-12-28); Gate 14 closed without it (route B); it is needed for August and the full-year re-score.
 - Section 11 of the Market Monitor report (Tables 11-6, 11-8, for C13-5) is read with the key item.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
+- G10-0 (2026-12-28), gate-table row 10 cut: `tx.losses`, `tx.hurdle`, `tx.interfaces`, `tx.expansion` (link builds) not built; no Gate 14 error or client question before Gate 20 needs them. Restore in Gate 20 (PJM zonal) or the first study that asks build against transmit.
+- G10-0 (2026-12-28): hourly net imports imposed as quantities (EPA hourly data + nuclear status + modelled rest; covers 56 % at most). Restore if Gates 11 / 12a must be judged on one-zone prices before Gate 15. Daily spot gas index: no keyless source.
 - Gate 14 reviewer findings M14-1..M14-10, K14-1..K14-10 (`reports/gate-14-review.md` §4: gas series, hourly priced imports, Bath County, hydro double count, seasonal outages, upper tail, summer, Mount Storm, client-questions wording): no Gate 14 verdict moves. Restore in the gates listed there (G14-5, 2026-12-28).
 - G14-5 (2026-12-28): Gate 14 baseline rows not appended to `reports/scoreboard/history.csv`. Restore with the full-year re-score (PJM key) or Gate 15's regression rule.
 - G14-4 (2026-12-28): M6.3 in runs (d), (e) keeps the removed solar plants in the EIA-923 total (builder −18.87 / +2.50 TWh, judge −21.33 / +0.05; reported row, the table prints the baseline only); `sens_c_outages.csv` `case_mw` still counts the non-fossil units of three classes; outage rates not re-read from the page by the judge. No verdict moves. Restore in the Gate 15 case rebuild.
@@ -259,6 +270,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
+
+**2026-12-28 (scheduled, 18:41 UTC) G10-0 done: Gate 10 criteria frozen.** Claimable side by side: **G10-1** (gas level `V`, in the repo) and **G10-2** (transfer limit from PJM's documents in Actions; boundary rows). For the scrum: behind a price boundary Gates 11 / 12a show in generation, not price (gate-10.md §1).
 
 **2026-12-28 (scheduled, 16:41 UTC) G14-5 done: Gate 14 closed by rule, merged into `main`; `gate-10` opened.** Next claimable: **G10-0** (criteria for Gate 10, frozen without owner approval; the scrum may reorder Gates 10, 11, 12a, 12 first).
 
