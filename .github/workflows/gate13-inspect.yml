@@ -1,16 +1,10 @@
-# Gate 13, G13-4 (docs/gates/gate-13.md section 3): the cloud workspace cannot reach nrc.gov or data.openei.org.
-# This job downloads the pinned LBNL solar zip and prints the zone-total hourly solar profile of 2023 and each plant's monthly energy to the log (the NRC rows were
-# printed by run 52213504299). Read-only: nothing is committed or uploaded.
+# Read-only inspection job for hosts the cloud workspace cannot reach. Nothing is committed or uploaded.
+# Gate 14, G14-1 (docs/gates/gate-14.md C14-1, C14-4): prints the published reference numbers (Market Monitor tables, RGGI auction prices,
+# GDP deflator) to the log, a few rows per table. Gate 13's LBNL solar steps (G13-4, runs 52213504299 and later) are in the history of this file.
 name: gate13-inspect
 
 on:
   workflow_dispatch:
-  push:
-    branches: [gate-13]
-    paths:
-      - .github/workflows/gate13-inspect.yml
-      - scripts/g13/actions_inspect.py
-      - scripts/g13/actions_solar.py
 
 permissions:
   contents: read
@@ -22,16 +16,14 @@ concurrency:
 jobs:
   inspect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
-      - name: Download (pinned hashes must match)
+      - name: Reference numbers of gate-14.md (printed to the log)
         run: |
-          python scripts/fetch_source.py lbnl_solar --out-dir download/lbnl_solar
-          ls -la download/lbnl_solar
-      - name: Zone solar profile 2023 (printed to the log)
-        run: python scripts/g13/actions_solar.py "download/lbnl_solar/Plant-Level_Hourly_Generation_Estimates.zip" cases/raw/pjm_dom_2023/fleet.csv
+          sudo apt-get install -y -q poppler-utils > /dev/null
+          python scripts/g14/actions_refs.py "$RUNNER_TEMP/refs"
