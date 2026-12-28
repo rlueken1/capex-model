@@ -186,7 +186,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 - G13-0a carried 2026-12-28 (no Gate 13 criterion needs it; see "Carried to a later gate").
 - [x] G13-0b Verifier, Actions (DECISIONS 145 (14), review K9-12): `gate8-setters.yml` run 52189318862 read 2026-12-28 → `reports/gate9-data/setters_run52189318862.md`. `after: none`
   RTS multi-year: gas sets the price in 97–98 % of hours without the reserve margin (unserved 0.1 %); with it combined cycle 80–95 %, no unserved hours; `UNEXPLAINED` 0 everywhere.
-- [ ] G13-1 Data lead, Actions: fix and enable the EIA-860/923 manifests (`/archive/` URLs), add EIA-930 sub-region, Henry Hub daily, N3045VA3, LBNL solar, NRC status; download once, record the pins (gate-13.md §3). `after: G13-0`
+- [~] G13-1 Data lead, Actions: fix and enable the EIA-860/923 manifests (`/archive/` URLs), add EIA-930 sub-region, Henry Hub daily, N3045VA3, LBNL solar, NRC status; download once, record the pins (gate-13.md §3). `after: G13-0` (claimed 2026-12-28T01:16Z)
 - [ ] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1`
 - [ ] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2`
 - [ ] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2`
