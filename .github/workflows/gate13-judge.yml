@@ -85,3 +85,19 @@ jobs:
           W="$RUNNER_TEMP/g14"
           python scripts/g14/judge_c4.py --work "$W" --rows "$W/rows" --table reports/gate-14-error-table.md --case cases/pjm_dom_2023 --raw cases/raw/pjm_dom_2023 \
             --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --out-md "$GITHUB_STEP_SUMMARY"
+      # Gate 10, G10-4 (docs/gates/gate-10.md "Rules for judging"): hub prices stay in the runner's temp folder; logs hold aggregates only.
+      - name: Gate 10 runs (island and boundary at two gas levels, F = 0, F/2, 2F, hub predictor) and error table
+        run: |
+          W="$RUNNER_TEMP/g10"
+          python scripts/g10/run_all.py --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --work "$W" --out "$W/out" --table "$W/error_table.md" --keep IR IV BR BV ZR ZV HR DR
+          cat "$W/out/runs.json" "$W/error_table.md"
+          diff <(sed 1,2d "$W/error_table.md") <(sed 1,2d reports/gate-10-error-table.md) && echo "error table equals the committed one" || echo "error table differs from the committed one (lines above)"
+      - name: Judge C10-1 to C10-4 (fails the job unless all four pass)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          W="$RUNNER_TEMP/g10"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch --depth=1 origin 0776e03609df2906053e35a594225bf95da4a4d0
+          git diff --stat 0776e03609df2906053e35a594225bf95da4a4d0 -- src/capex > "$W/src_diff.txt"
+          python scripts/g10/judge.py --work "$W" --rows "$W/rows" --case cases/pjm_dom_2023 --raw cases/raw/pjm_dom_2023 \
+            --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --src-diff "$W/src_diff.txt" --out-md "$GITHUB_STEP_SUMMARY"
