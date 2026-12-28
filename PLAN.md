@@ -229,7 +229,8 @@ Scope and criteria: `docs/gates/gate-10.md` (frozen). Hub prices and hourly pric
   At F: health pass, `UNEXPLAINED` 0, net import 17.3 TWh; the link is at its import limit in 4,255 hours. `reports/gate10-data/boundary.md` §4.
 - [x] G10-3b Builder: `scripts/g10/run_all.py` (8 runs + hub predictor, `reports/gate-10-error-table.md`, rows in `reports/scoreboard/g10/`), by hand once, 11 min. Builder's reading: **C10-3 pass** (CC error +31.4 → +5.0 pp at `R`, +33.3 → +16.0 at `V`, bar 16.7; flips at F/2); **C10-4 fail** (M1.1 5.75 / 4.88 against bar 3.77: the link is at its limit in more than half of the hours). `after: G10-1, G10-3a`
   **C10-2 at gas `V`: 11 generation rows of F = 0 differ from the island (≤ 0.14 pp)**: the remainder days 30–31 December go to another block when the hub price is a feature; same LP, same dispatch per block. No defect to fix in `scripts/`; for the judge and the review.
-- [~] G10-4 Verifier: judge `scripts/g10/judge.py` from gate-10.md (own recomputation, ≤ 40 tests; tests may start once G10-2 is ticked), Actions run through the existing judge workflow, verdicts C10-1…C10-4, `reports/gate-10-evidence.md`. `after: G10-3b` (claimed 2026-12-28T21:19Z)
+- [x] G10-4 Verifier (Opus, builder's code not read): `scripts/g10/judge.py` + 36 tests; Actions run 52389949837: **C10-1 PASS, C10-2 FAIL** (F = 0 at gas `V`: 11 of 179 rows off by ≤ 0.14 pp, remainder-day weight), **C10-3 PASS** (margin 0.65 pp at `V`; flips at F/2), **C10-4 FAIL** (5.76 / 4.88 against 3.77 $/MWh). `after: G10-3b`
+  No defect found and no second attempt allowed to change F: both go to the review as documented failures. `reports/gate-10-evidence.md`.
 - [ ] G10-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review; closes by rule if all four pass; complexity-ledger row. `after: G10-4`
 
 ## Needs owner
@@ -274,6 +275,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
+
+**2026-12-28 (scheduled, 20:41 UTC) G10-4 done: C10-1 and C10-3 pass, C10-2 and C10-4 fail in Actions.** Next claimable: **G10-5** (gate review, PM Fable + two reviewers). It cannot close by rule: it ends in AWAITING_OWNER_REVIEW with at most 3 yes/no questions (accept C10-4 and C10-2 as documented failures; what the next gate should be, given that the link binds half the year).
 
 **2026-12-28 (scheduled, 20:41 UTC) G10-3b done: all runs and the error table by one command.** Next claimable: **G10-4** (verifier: `scripts/g10/judge.py` from gate-10.md, ≤ 40 tests, one step in `gate13-judge`, dispatch on `gate-10`). Expect C10-4 to fail and C10-2 to fail at gas `V` on the remainder-day weight; neither is fixed by changing F, the fill rule or the size of `pjm_rest` (frozen), so the review (G10-5) will most likely end in AWAITING_OWNER_REVIEW.
 
