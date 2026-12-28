@@ -69,7 +69,7 @@ jobs:
       - name: Gate 14 six runs, rows, error table; baseline a second time; self-score
         run: |
           W="$RUNNER_TEMP/g14"
-          python scripts/g14/run_all.py --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --work "$W" --out "$W/rows" --table "$W/error_table.md" --keep baseline
+          python scripts/g14/run_all.py --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --work "$W" --out "$W/rows" --table "$W/error_table.md" --keep baseline a b c d e
           python scripts/g14/score.py --run "$W/run_baseline" --case cases/pjm_dom_2023 --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --label baseline --out "$W/rows" --self-test > /dev/null
           python scripts/g14/run_all.py --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --work "$W/second" --out "$W/rows2" --table "$W/unused.md" --only baseline
           cat "$W/rows/runs.json" "$W/error_table.md"
@@ -80,3 +80,8 @@ jobs:
           python scripts/g14/judge.py --rows "$W/rows" --rows2 "$W/rows2" --run "$W/run_baseline" --case cases/pjm_dom_2023 --raw cases/raw/pjm_dom_2023 \
             --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --mask "$W/rows/scored_hours.csv" --out-md "$W/judge14.md"
           head -c 900000 "$W/judge14.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Judge C14-4 (six runs, their inputs, the committed error table; fails the job unless it passes)
+        run: |
+          W="$RUNNER_TEMP/g14"
+          python scripts/g14/judge_c4.py --work "$W" --rows "$W/rows" --table reports/gate-14-error-table.md --case cases/pjm_dom_2023 --raw cases/raw/pjm_dom_2023 \
+            --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --out-md "$GITHUB_STEP_SUMMARY"

@@ -9,9 +9,9 @@ Dominion zone, 2023, fixed fleet, model as it stands, full year in 3-day blocks.
 | baseline | case as Gate 13 left it | pass | 0 | 9.31 | +2.27 / -3.39 / +7.52 | -81% | -94% | +28.9 / -0.8 / -12.0 | 6.3 | 0 |
 | a | imports: load minus derived monthly net import | pass | 0 | 8.00 | -2.40 / -8.42 / +3.18 | -89% | -98% | +9.7 / -7.5 / -15.1 | 4.9 | 0 |
 | b | CO2: RGGI cost on Virginia fossil units >= 25 MW | pass | 0 | 11.37 | +8.24 / +2.62 / +13.44 | -79% | -94% | +27.2 / -2.9 / -8.2 | 5.8 | 0 |
-| c | outages: fossil and hydro capacity derated by 2023 class factors | pass | 0 | 11.80 | +8.57 / +3.07 / +13.67 | -77% | -90% | +20.8 / +12.1 / -5.7 | 6.2 | 0 |
+| c | outages: fossil and hydro capacity derated by 2023 class factors | pass | 0 | 11.48 | +8.02 / +2.48 / +13.15 | -77% | -91% | +20.4 / +11.0 / -6.8 | 6.1 | 0 |
 | d | distribution solar (1,520 MW) removed | pass | 0 | 9.34 | +3.00 / -2.42 / +8.03 | -82% | -95% | +30.8 / +1.3 / -11.7 | 6.6 | 0 |
-| e | a + b + c + d | pass | 0 | 10.90 | +6.37 / +0.83 / +11.50 | -83% | -96% | +6.0 / -3.2 / -11.4 | 3.6 | 0 |
+| e | a + b + c + d | pass | 0 | 10.66 | +6.03 / +0.48 / +11.16 | -83% | -96% | +5.2 / -3.7 / -11.8 | 3.6 | 0 |
 
 M1.1 error = mean absolute error over the 18 counted month-blocks (on-peak, off-peak). Bias = model minus actual. (c) and (d) rank no gate; they make (e) clean.
 
@@ -21,8 +21,8 @@ M1.1 error = mean absolute error over the 18 counted month-blocks (on-peak, off-
 |---|---|---|---|---|
 | 10 transmission (imports) | **+1.32** (baseline 9.31 → run a 8.00) | +1.3 (mean abs M6.2 6.3 → 4.9) | reduction against the baseline | actual zone − Western Hub +2.75 $/MWh; actual congestion component +4.92 $/MWh (what one zone cannot see) |
 | 12 policy (CO2 price) | **-2.06** (→ run b 11.37) | +0.5 (→ 5.8) | reduction against the baseline | bias all hours +2.27 → +8.24 $/MWh |
-| 11 unit commitment | **10.90** residual in run (e), upper bound | gas CT + steam capacity factor error -3.2 | residual, shared with 12a | daily spread bias -83% (r -0.67); storage arbitrage -96% |
-| 12a must-run | **10.90** residual in run (e), upper bound | coal -11.4, combined cycle +6.0 | residual, shared with 11 | off-peak bias +11.50 $/MWh; hours with a model price ≤ 0.01 $/MWh: 0 |
+| 11 unit commitment | **10.66** residual in run (e), upper bound | gas CT + steam capacity factor error -3.7 | residual, shared with 12a | daily spread bias -83% (r -0.66); storage arbitrage -96% |
+| 12a must-run | **10.66** residual in run (e), upper bound | coal -11.8, combined cycle +5.2 | residual, shared with 11 | off-peak bias +11.16 $/MWh; hours with a model price ≤ 0.01 $/MWh: 0 |
 
 A positive reduction means the input change brings the model closer to the actual prices. The bases differ: Gates 10 and 12 show a measured change, Gates 11 and 12a the same remaining error, which neither can claim alone.
 
@@ -42,12 +42,12 @@ A positive reduction means the input change brings the model closer to the actua
 
 | Fuel | Baseline | Run (e) |
 |---|---|---|
-| coal | 1.17 / 4.28 | 1.34 / 4.28 |
-| gas | 72.24 / 49.98 | 53.42 / 49.98 |
+| coal | 1.17 / 4.28 | 1.23 / 4.28 |
+| gas | 72.24 / 49.98 | 52.68 / 49.98 |
 | nuclear | 29.00 / 29.66 | 29.00 / 29.66 |
 | hydro | 0.60 / 0.60 | 0.47 / 0.60 |
 | wind | 1.43 / 1.43 | 1.43 / 1.43 |
 | solar | 8.10 / 8.13 | 5.66 / 5.67 |
-| other | 4.04 / 4.27 | 3.79 / 4.27 |
+| other | 4.04 / 4.27 | 4.63 / 4.27 |
 
 EIA-923 in-zone net generation minus load (M6.3, reported): -18.87 TWh.

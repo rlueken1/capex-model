@@ -22,6 +22,7 @@ BASE, G14 = ROOT / "cases/pjm_dom_2023", ROOT / "cases/raw/pjm_dom_2023/g14"
 RUNS = {"a": "a", "b": "b", "c": "c", "d": "d", "e": "abcd"}
 TODAY = "2026-12-28"
 DERATED = ("coal", "combined_cycle", "ct_gas", "ct_oil", "ct_other", "diesel", "steam_gas", "steam_other", "hydro")   # C14-4 (c): fossil and hydro
+FOSSIL = ("coal", "gas", "distillate")   # as in sens_b_co2.csv; landfill gas, waste and wood units are not derated (G14-4 finding)
 
 
 def cell(rid: str, column: str, source: str, vintage: str, basis: str, confidence: str) -> dict:
@@ -82,7 +83,7 @@ def build(run: str, out: Path) -> Path:
                      "(cases/raw/pjm_dom_2023/g14/sens_b_co2.csv, in 2023 dollars); Gate 14 run (b)", "medium") for r in res.loc[hit, "resource_id"]]
     if "c" in steps:
         rate = pd.read_csv(G14 / "sens_c_outages.csv").set_index("tech")["derate_frac"]
-        hit = res["tech"].isin(DERATED)
+        hit = res["tech"].isin(DERATED) & (res["fuel"].isin(FOSSIL) | (res["tech"] == "hydro"))
         res.loc[hit, "k0_mw"] = (res.loc[hit, "k0_mw"] * (1.0 - res.loc[hit, "tech"].map(rate))).round(4)
         new += [cell(r, "k0_mw", "imm", "SOM 2023", "EIA-860 capacity times (1 - EFOF - EPOF - EMOF) of the unit's class, 2023, PJM-wide "
                      "(cases/raw/pjm_dom_2023/g14/sens_c_outages.csv); Gate 14 run (c)", "medium") for r in res.loc[hit, "resource_id"]]
