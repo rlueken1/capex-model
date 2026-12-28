@@ -952,3 +952,5 @@ Algorithm: questioned gate-table row 14 and the key dependence of every price me
 Algorithm: questioned whether the review must wait for the key and whether the 69 kV rule is a clean pass; deleted/carried 26 reviewer findings to Gate 14, the extra N3045VA3 gas run; skipped steps none.
 2026-12-28 (scheduled 12:41 UTC) P36 data lead, branch `prep`: the three keyless EIA files of gate-14.md pinned by sha256 (not committed), coverage by month recorded (`reports/drafts/gate14-sources.md`); PDFs left to G14-1. No tests. Owner: nothing new.
 Algorithm: questioned whether pinning needs a workflow; deleted/carried the PDF downloads; skipped steps none.
+2026-12-28 (owner live) Gate 13 approved, "Yes" to both review questions (DECISIONS 174): `gate-13` merged into `main`, `gate-14` opened, Gate 14 items G14-1…G14-5 entered. CI green on the last code head `2ba7afb`; paper-only heads still running at the merge. Next: G14-1.
+Algorithm: questioned nothing new (owner answers recorded); deleted/carried nothing; skipped steps none.
