@@ -1,0 +1,160 @@
+{
+ "fossil_mw_2023_units": 17869.7,
+ "fossil_observed_share_2023_units": 0.9483,
+ "fossil_observed_share_year_end": 0.9923,
+ "heat_rate_by_class": {
+  "coal": {
+   "units": 9,
+   "mw": 3539.5,
+   "observed_mw": 3539.5,
+   "median_observed": 11.018,
+   "peer_median": 10.977,
+   "peer_n": 195
+  },
+  "combined_cycle": {
+   "units": 46,
+   "mw": 9053.4,
+   "observed_mw": 9053.4,
+   "median_observed": 7.486,
+   "peer_median": 7.359,
+   "peer_n": 496
+  },
+  "ct_gas": {
+   "units": 32,
+   "mw": 3896.9,
+   "observed_mw": 3858.9,
+   "median_observed": 12.177,
+   "peer_median": 11.605,
+   "peer_n": 625
+  },
+  "ct_oil": {
+   "units": 23,
+   "mw": 271.4,
+   "observed_mw": 232.5,
+   "median_observed": 16.876,
+   "peer_median": 15.252,
+   "peer_n": 82
+  },
+  "ct_other": {
+   "units": 5,
+   "mw": 12.7,
+   "observed_mw": 12.7,
+   "median_observed": 17.574,
+   "peer_median": 15.72,
+   "peer_n": 28
+  },
+  "diesel": {
+   "units": 426,
+   "mw": 231.5,
+   "observed_mw": 184.1,
+   "median_observed": 10.925,
+   "peer_median": 11.0,
+   "peer_n": 1061
+  },
+  "nuclear": {
+   "units": 4,
+   "mw": 3568.0,
+   "observed_mw": 3568.0,
+   "median_observed": 10.452,
+   "peer_median": 10.452,
+   "peer_n": 54
+  },
+  "steam_gas": {
+   "units": 8,
+   "mw": 864.3,
+   "observed_mw": 65.5,
+   "median_observed": 10.606,
+   "peer_median": 11.68,
+   "peer_n": 156
+  },
+  "steam_other": {
+   "units": 23,
+   "mw": 808.0,
+   "observed_mw": 450.6,
+   "median_observed": 16.459,
+   "peer_median": 14.963,
+   "peer_n": 136
+  }
+ },
+ "backtest": {
+  "plant_groups": 69,
+  "median_abs_err": 0.0805,
+  "median_abs_err_fossil": 0.0763,
+  "mw_weighted_mean_abs_err": 0.0595,
+  "by_class": {
+   "coal": {
+    "n": 4,
+    "median_abs_err": 0.0729
+   },
+   "combined_cycle": {
+    "n": 12,
+    "median_abs_err": 0.0665
+   },
+   "ct_gas": {
+    "n": 7,
+    "median_abs_err": 0.0656
+   },
+   "ct_oil": {
+    "n": 8,
+    "median_abs_err": 0.065
+   },
+   "ct_other": {
+    "n": 2,
+    "median_abs_err": 0.4371
+   },
+   "diesel": {
+    "n": 26,
+    "median_abs_err": 0.0845
+   },
+   "nuclear": {
+    "n": 2,
+    "median_abs_err": 0.0
+   },
+   "steam_gas": {
+    "n": 2,
+    "median_abs_err": 0.0576
+   },
+   "steam_other": {
+    "n": 6,
+    "median_abs_err": 0.1061
+   }
+  }
+ },
+ "blank_cells": {
+  "heat_rate_mmbtu_mwh": 0,
+  "vom_usd_mwh": 0,
+  "fom_usd_mw_yr": 0,
+  "e0_mwh": 0,
+  "eta_c_frac": 0
+ },
+ "gas": {
+  "days": 365,
+  "annual_mean": 3.2616,
+  "receipts_weighted_cost": 3.6979,
+  "ratio_minus_1": -0.118,
+  "annual_mean_weighted_by_monthly_receipts": 3.1993,
+  "ratio_minus_1_weighted": -0.1348,
+  "receipt_plants_with_cost": 15,
+  "receipts_mmbtu_with_cost": 251467396,
+  "heat_content_mmbtu_mcf": 1.043,
+  "henry_hub_mean": 2.5324,
+  "min": 1.971,
+  "max": 5.879
+ },
+ "coal_usd_mmbtu": 4.2173,
+ "distillate_usd_mmbtu": 19.7291,
+ "fuels_used": [
+  "coal",
+  "distillate",
+  "gas",
+  "lfg",
+  "msw",
+  "nuclear",
+  "wood"
+ ],
+ "resources": {
+  "TH": 576,
+  "VRE": 236,
+  "ST": 10
+ }
+}

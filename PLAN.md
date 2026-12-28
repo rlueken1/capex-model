@@ -190,7 +190,8 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
   For G13-4: the EIA-930 Dominion series has 49 empty hours (C13-3 allows 24 filled). `eia.gov` is reachable from the workspace; the old request header was refused (fixed).
 - [x] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1` Done 2026-12-28: `cases/raw/pjm_dom_2023/` (zone map 473 plants, 0 unassigned; fleet 822 generators, 30,021 MW at year end), `reports/gate13-data/fleet.md`.
   **Table 12-1 not transcribed** (Market Monitor site not readable from a scheduled session; Needs owner): G13-6 judges C13-1 once the Dominion row is in.
-- [~] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2` (claimed 2026-12-28T02:52Z)
+- [x] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2` Done 2026-12-28: `cases/pjm_dom_2023/` resources and fuel prices, `reports/gate13-data/units.md`. Heat rate observed for 99 % of fossil MW, back-test 8.1 %, 0 blank cells.
+  **Gas misses C13-4 on the first attempt: annual mean 3.26 against receipts 3.70 $/MMBtu (−11.8 %, band ±10 %).** G13-4 assembles the case files (hourly fuel prices, `case.yaml`, in-year entry and retirement).
 - [ ] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2`
 - [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
 - [ ] G13-6 Verifier, Actions: judging script and tests for C13-1…C13-4 from gate-13.md (≤ 40 tests), full-year fixed-fleet run of the case, `reports/gate-13-evidence.md`. `after: G13-3, G13-4`
@@ -224,6 +225,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-28 (scheduled) G13-3 done.** Next claimable: G13-4 (hourly series and case assembly; solar and nuclear files need an Actions job). For the review (G13-7): C13-4 gas −11.8 % — documented failure, or a second attempt scaled to the in-zone receipts cost (recommended: second attempt, it uses only EIA-923 data already in the case).
 
 **2026-12-28 (scheduled, 02:41 UTC) G13-2 done except Table 12-1 (Needs owner).** Fleet and zone map of the Dominion zone are in `cases/raw/pjm_dom_2023/`. Next claimable: G13-3 (unit characteristics, fuel prices) and G13-4 (hourly series), side by side.
 
