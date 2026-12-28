@@ -195,7 +195,8 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 - [x] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2` Done 2026-12-28: the case is complete and loads; `reports/gate13-data/hourly.md`. Solar worst month −0.45 %, wind and hydro 0.0 %, peak +0.3 % against PJM's report.
   **Load: 49 filled hours against 24 allowed (EIA-930 is empty on the two clock-change days), and no second source for 2023 energy without the PJM key.**
 - [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
-- [~] G13-6 Verifier, Actions: judging script and tests for C13-1…C13-4 from gate-13.md (≤ 40 tests), full-year fixed-fleet run of the case, `reports/gate-13-evidence.md`. `after: G13-3, G13-4` (claimed 2026-12-28T04:42Z)
+- [x] G13-6 Verifier, Actions: judge `scripts/g13/judge.py` (40 tests), full-year run, `reports/gate-13-evidence.md`. `after: G13-3, G13-4` Done 2026-12-28, Actions run 52228447857: **C13-1 pass on the second attempt (units at 69 kV and above; total −0.7 %, solar −7.8 %), C13-2 pass (health pass, `UNEXPLAINED` 0), C13-4 pass; C13-3 fails on load (49 filled hours; energy not judged)** until G13-5 reads PJM metered load.
+  For G13-7: accept or reject the 69 kV comparison rule and the 0.025 MW availability floor (evidence, "What the review must accept"). The run prints `PJM_DATAMINER_KEY set: false`: G13-5 still waits for the owner.
 - [ ] G13-7 PM + markets and consulting reviewers: gate review; closes the gate by rule if all five criteria pass.
 
 ## Needs owner
@@ -203,6 +204,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 - 2026-12-28 (G13-0, blocks G13-5 only): **owner said yes (DECISIONS 172) but cannot reach the site yet**: add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. G13-5 waits for the secret.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
+- Gate 13 judge findings (G13-6, 2026-12-28; `reports/gate-13-evidence.md`): 1,520 MW of distribution-connected solar may be both in the fleet and netted from metered load; 30–31 December are represented by 24–26 December; 10 new solar plants without EIA-923 generation; weak back-test classes. Restore in Gate 14 (scoreboard settings).
 - F7-R-2 battery ±1 MW test (power and energy) for lifting storage value/MW (gate-9.md §7, third bullet): not run; the restriction stays. Restore when the scarcity restriction lifts (G9-11, 2026-12-27).
 - G9-16 trace findings A-1..A-7, B-2..B-12 (audit labels, tolerances, wording, test gaps; `reports/gate-9-spec-trace.md`): no judged result moves. Restore with the gate that next touches reserves or storage rents (G9-16, 2026-12-27).
 - G9-16 B-1: no price-setter class for an hour set by `res_online` units at a reserve `KINK` (health fails; 0 h on the RTS fixed-fleet proxy runs). Restore before `online_proxy` is used in an expansion run, or drop with the proxy at Gate 11.
@@ -226,6 +228,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-28 (scheduled, 05:30 UTC) G13-6 done: C13-1, C13-2, C13-4 pass; C13-3 fails on load until PJM metered load is in.** Nothing else is claimable: G13-5 waits for the owner's `PJM_DATAMINER_KEY` secret (the judge run prints whether it is set; re-dispatch `gate13-judge` to check), G13-7 (review) needs G13-5.
 
 **2026-12-28 (owner live) owner answers recorded (DECISIONS 172).** Table 12-1 is in; gas rescaled to in-zone receipts (+3.0 %). Next claimable: G13-6 (judge; one second attempt is open for C13-1: EIA counts 1,199 MW more solar than the Market Monitor, mostly small plants on distribution systems). G13-5 waits for the PJM key. Still open for the review: C13-3 load (49 filled hours, no energy second source).
 
