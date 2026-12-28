@@ -33,8 +33,8 @@ def main(f1: Path, f2: Path) -> None:
     m = grid.merge(d[["date", "Hour Number", "Demand (MW)"]].rename(columns={"Hour Number": "h", "Demand (MW)": "mw"}), on=["date", "h"], how="left")
     assert len(m) == 8760
     raw_rows, raw_empty = len(d), int(d["Demand (MW)"].isna().sum())
-    v = m.mw.to_numpy(dtype=float).reshape(365, 24)
-    filled = np.isnan(v)
+    v = m.mw.to_numpy(dtype=float).copy().reshape(365, 24)
+    filled = np.isnan(v).copy()
     for di in np.where(filled.all(axis=1))[0]:          # whole day missing: mean of the same weekday one week before and after
         v[di] = (v[di - 7] + v[di + 7]) / 2.0
     flat = v.reshape(-1)

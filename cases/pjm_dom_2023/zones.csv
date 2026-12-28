@@ -1,0 +1,2 @@
+zone_id,name,rto,source_id,vintage,retrieved,method,confidence,basis,est_level
+dom,"Dominion zone (PJM), one-zone slice 2023",PJM,eia860,2023,2026-12-28,derived,medium,zone = plants mapped in cases/raw/pjm_dom_2023/zone_map.csv,2

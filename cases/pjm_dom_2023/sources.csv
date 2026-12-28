@@ -2,5 +2,9 @@ source_id,description
 eia860,"EIA Form 860, 2023 final: generators, capacity, dates, storage energy"
 eia923,"EIA Form 923, 2023 final revision: generation and fuel use (heat rates), fuel receipts and costs"
 gas_basis_fallback,"Estimated daily gas price: Henry Hub daily spot (EIA RNGWHHD) scaled to EIA N3045VA3, gas delivered to Virginia power plants (DECISIONS 27)"
+eia930,"EIA Form 930 hourly demand by balancing-authority sub-region (PJM / DOM), 2023 six-month files"
+nrc_status,"NRC daily power reactor status reports 2023 (% power per unit, one reading a day)"
+lbnl_solar,"LBNL plant-level hourly solar generation estimates 2012-2023 by EIA plant id (OpenEI submission 6200), CC-BY"
+bea_gdpdef,BEA GDP implicit price deflator (data/common/deflator.csv)
 eia_sl_costs,"EIA / Sargent & Lundy, Capital Cost and Performance Characteristics for Utility-Scale Electric Power Generating Technologies, January 2024, Table 1-2 (fixed and variable O&M, 2023 $)"
 pjm_dom_2023_assumed,"Assumed inputs of pjm_dom_2023 with no usable public value: nuclear, wood, waste and biogas fuel prices, Bath County energy and efficiency, battery efficiency (scripts/g13/make_units.py)"

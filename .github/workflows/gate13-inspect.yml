@@ -1,5 +1,5 @@
 # Gate 13, G13-4 (docs/gates/gate-13.md section 3): the cloud workspace cannot reach nrc.gov or data.openei.org.
-# This job downloads the pinned LBNL solar zip and prints the layout of a few plant files to the log (the NRC rows were
+# This job downloads the pinned LBNL solar zip and prints the zone-total hourly solar profile of 2023 and each plant's monthly energy to the log (the NRC rows were
 # printed by run 52213504299). Read-only: nothing is committed or uploaded.
 name: gate13-inspect
 
@@ -10,6 +10,7 @@ on:
     paths:
       - .github/workflows/gate13-inspect.yml
       - scripts/g13/actions_inspect.py
+      - scripts/g13/actions_solar.py
 
 permissions:
   contents: read
@@ -32,5 +33,5 @@ jobs:
         run: |
           python scripts/fetch_source.py lbnl_solar --out-dir download/lbnl_solar
           ls -la download/lbnl_solar
-      - name: Inspect
-        run: python scripts/g13/actions_inspect.py "download/lbnl_solar/Plant-Level_Hourly_Generation_Estimates.zip" $(python -c "import csv;print(*sorted({r['plant_id'] for r in csv.DictReader(open('cases/raw/pjm_dom_2023/fleet.csv')) if r['class']=='solar'},key=int)[:3])")
+      - name: Zone solar profile 2023 (printed to the log)
+        run: python scripts/g13/actions_solar.py "download/lbnl_solar/Plant-Level_Hourly_Generation_Estimates.zip" cases/raw/pjm_dom_2023/fleet.csv

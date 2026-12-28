@@ -1,0 +1,17 @@
+{
+ "load": {
+  "hours": 8760,
+  "raw_rows": 8760,
+  "raw_empty": 49,
+  "filled": 49,
+  "allowed_filled": 24,
+  "energy_twh": 116.251,
+  "peak_mw": 22050.0,
+  "peak_at": "2023-07-28 hour 17",
+  "min_mw": 9395.0
+ },
+ "periods": {
+  "full_blocks": 121,
+  "remainder_days": 2
+ }
+}
