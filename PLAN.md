@@ -221,7 +221,8 @@ Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and loa
 - [x] G10-0 Formulation lead [Fable] with the data lead, checked by the PM: `docs/gates/gate-10.md` frozen 2026-12-28 (4 criteria: C10-1 two gas levels, C10-2 boundary case with F = 0 = island, C10-3 who runs against EIA-923, C10-4 price guard). `after: none`
   The rest of PJM is a second zone at the actual hourly Western Hub price behind one link (limit = cited PJM transfer limit, never fitted); input tables only. Routes: `reports/gate10-data/routes.md`.
 Scope and criteria: `docs/gates/gate-10.md` (frozen). Hub prices and hourly prices of boundary runs are never committed. No change in `src/capex/`.
-- [~] G10-1 Data lead: gas level `V` (N3045VA3 month ratio) as a step in `scripts/g14/make_sens.py` (`fuel_prices.csv`, `fuel_prices_daily.csv`, meta row); run the island at `V` by hand and score it (C10-1). `after: none` (claimed 2026-12-28T19:01Z)
+- [x] G10-1 Data lead: gas level `V` as `scripts/g10/gas_v.py` (any copy of the case; mean 3.2618 against 3.2616 $/MMBtu); island at `V` run and scored by hand: health pass, `UNEXPLAINED` 0, 158 rows; `I-R` equals the Gate 14 baseline (C10-1 by hand). `after: none`
+  M1.1 error 9.31 → 8.88 $/MWh, with the mean error removed 8.39 → 9.13; combined-cycle error +28.9 → +30.3 pp. `reports/gate10-data/gas.md`.
 - [ ] G10-2 Data lead, Actions: read the Dominion transfer limit (CETL) from PJM's planning parameters with page or cell (existing `gate13-inspect` job) and fix F; committed boundary rows (link, zone, load, resource, provenance; no price table), sizes, fill rule; `reports/gate10-data/boundary.md` (C10-2). `after: none`
 - [ ] G10-3a Builder: `scripts/g10/make_boundary.py` (hub prices read in the job), zone filter in the scoring scripts, F = 0 identity by hand with synthetic prices (C10-2). `after: G10-2`
 - [ ] G10-3b Builder: runs `B-R`, `B-V`, hub predictor, nine-month M6.2, F/2 and 2F at gas `R`, `reports/gate-10-error-table.md` by one command; by hand once before any workflow change (C10-3, C10-4). `after: G10-1, G10-3a`
@@ -270,6 +271,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
+
+**2026-12-28 (scheduled, 18:41 UTC) G10-1 done: gas level `V` built and scored on the island.** Next claimable: **G10-2** (transfer limit in Actions, boundary rows), then G10-3a. G10-3b applies `gas_v.py` to the boundary case for `B-V`.
 
 **2026-12-28 (scheduled, 18:41 UTC) G10-0 done: Gate 10 criteria frozen.** Claimable side by side: **G10-1** (gas level `V`, in the repo) and **G10-2** (transfer limit from PJM's documents in Actions; boundary rows). For the scrum: behind a price boundary Gates 11 / 12a show in generation, not price (gate-10.md §1).
 
