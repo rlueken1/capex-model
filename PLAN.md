@@ -195,7 +195,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 - [x] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2` Done 2026-12-28: the case is complete and loads; `reports/gate13-data/hourly.md`. Solar worst month −0.45 %, wind and hydro 0.0 %, peak +0.3 % against PJM's report.
   **Load: 49 filled hours against 24 allowed (EIA-930 is empty on the two clock-change days), and no second source for 2023 energy without the PJM key.**
 - [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
-- [ ] G13-6 Verifier, Actions: judging script and tests for C13-1…C13-4 from gate-13.md (≤ 40 tests), full-year fixed-fleet run of the case, `reports/gate-13-evidence.md`. `after: G13-3, G13-4`
+- [~] G13-6 Verifier, Actions: judging script and tests for C13-1…C13-4 from gate-13.md (≤ 40 tests), full-year fixed-fleet run of the case, `reports/gate-13-evidence.md`. `after: G13-3, G13-4` (claimed 2026-12-28T04:42Z)
 - [ ] G13-7 PM + markets and consulting reviewers: gate review; closes the gate by rule if all five criteria pass.
 
 ## Needs owner
