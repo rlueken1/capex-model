@@ -108,9 +108,21 @@ def c14_1(f: pd.DataFrame, info: dict) -> list[str]:
     return lines
 
 
-def model_generation(run: Path, res: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Weighted MWh per case resource (pool output split by member share) and the run's energy balance terms (MWh)."""
-    w = pd.read_csv(run / "zone_hourly.csv", usecols=["period", "t", "demand_mw", "unserved_mw", "weight_hours"])
+def net_import_mwh(run: Path, case: Path, weights: pd.DataFrame) -> float:
+    """Weighted net flow into LOCATION over the case's links (0 for a one-zone case)."""
+    if not (case / "links.csv").exists():
+        return 0.0
+    links = pd.read_csv(case / "links.csv").set_index("link_id")
+    sign = (links["zone_to"] == LOCATION).astype(float) - (links["zone_from"] == LOCATION).astype(float)
+    fl = pd.read_csv(run / "flows.csv", usecols=["link", "period", "t", "flow_mw"]).merge(weights, on=["period", "t"])
+    return float((fl["flow_mw"] * fl["link"].map(sign) * fl["weight_hours"]).sum())
+
+
+def model_generation(run: Path, res: pd.DataFrame, case: Path) -> tuple[pd.DataFrame, dict]:
+    """Weighted MWh per case resource of zone LOCATION (pool output split by member share) and the zone's energy balance terms (MWh).
+    `res` must hold every resource of the run's case with its zone (Gate 10 zone filter: a boundary zone's resources are left out)."""
+    w = pd.read_csv(run / "zone_hourly.csv", usecols=["zone", "period", "t", "demand_mw", "unserved_mw", "weight_hours"])
+    w = w[w["zone"] == LOCATION].drop(columns="zone")
     d = pd.read_csv(run / "dispatch.csv", usecols=["resource", "period", "t", "g_mw", "charge_mw", "discharge_mw"]).merge(w[["period", "t", "weight_hours"]], on=["period", "t"])
     d[["g_mw", "charge_mw", "discharge_mw"]] = d[["g_mw", "charge_mw", "discharge_mw"]].fillna(0.0).mul(d["weight_hours"], axis=0)
     pool = d.groupby("resource")[["g_mw", "charge_mw", "discharge_mw"]].sum()
@@ -121,8 +133,11 @@ def model_generation(run: Path, res: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     gen = m.merge(res, on="resource_id", how="left")
     if gen["tech"].isna().any():
         raise SystemExit("run resource not in the case")
+    gen = gen[gen["zone"] == LOCATION]
+    pool = pool[pool.index.isin(gen["pool_id"])]
     balance = {"generation": float(pool["g_mw"].sum()), "storage_loss": float(pool["charge_mw"].sum() - pool["discharge_mw"].sum()),
-               "load": float((w["demand_mw"] * w["weight_hours"]).sum()), "unserved": float((w["unserved_mw"] * w["weight_hours"]).sum())}
+               "load": float((w["demand_mw"] * w["weight_hours"]).sum()), "unserved": float((w["unserved_mw"] * w["weight_hours"]).sum()),
+               "net_import": net_import_mwh(run, case, w[["period", "t", "weight_hours"]])}
     return gen, balance
 
 
@@ -138,7 +153,8 @@ def potential_mwh(res: pd.DataFrame) -> pd.Series:
 
 def generation_tables(run: Path, case: Path, raw: Path, eia923: Path, exclude_solar: set) -> tuple[pd.DataFrame, pd.DataFrame, dict, list]:
     res = pd.read_csv(case / "resources.csv")
-    gen, balance = model_generation(run, res)
+    gen, balance = model_generation(run, res, case)
+    res = res[res["zone"] == LOCATION]
     zm = pd.read_csv(raw / "zone_map.csv")
     p1 = J.load_eia923(eia923)["page1"]
     p1 = p1[J.num(p1["Plant Id"]).isin(set(zm[zm.decision == "in"].plant_id))].copy()
@@ -168,7 +184,7 @@ def generation_tables(run: Path, case: Path, raw: Path, eia923: Path, exclude_so
 
 def price_setters(run: Path) -> pd.DataFrame:
     s = pd.read_csv(run / "price_setter_summary.csv")
-    return s.groupby(["tech", "class"])["share_weighted_hours"].sum().round(4).reset_index()
+    return s[s["zone"] == LOCATION].groupby(["tech", "class"])["share_weighted_hours"].sum().round(4).reset_index()
 
 
 def main() -> None:
@@ -202,9 +218,9 @@ def main() -> None:
     table.loc[table["metric_id"].str.startswith("M6"), "lmp_components"] = None
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / f"{a.label}{'_self' if a.self_test else ''}.csv", index=False, lineterminator="\n")
-    residual = bal["generation"] - bal["storage_loss"] + bal["unserved"] - bal["load"]
+    residual = bal["generation"] - bal["storage_loss"] + bal["unserved"] + bal["net_import"] - bal["load"]
     print(f"  C14-3 | energy balance: generation {bal['generation'] / 1e6:.3f} - storage losses {bal['storage_loss'] / 1e6:.3f} + unserved {bal['unserved'] / 1e6:.4f} "
-          f"- load {bal['load'] / 1e6:.3f} TWh = {residual:.1f} MWh ({residual / bal['load']:+.5%} of load)")
+          f"+ net import {bal['net_import'] / 1e6:.3f} - load {bal['load'] / 1e6:.3f} TWh = {residual:.1f} MWh ({residual / bal['load']:+.5%} of load)")
     print(f"  C14-3 | solar plants of the case without EIA-923 solar generation, left out of both sides: {len(no_923)}: {no_923}")
     if exclude:
         print(f"  C14-3 | distribution solar plants left out of both sides: {len(exclude)}")

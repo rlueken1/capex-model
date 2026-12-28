@@ -30,3 +30,13 @@ with the fill rule of gate-10.md §2 for the 1,176 hours without a value (same h
 ## 3. Check of the rows with synthetic prices (scratch; not the builder's script, no actual price used)
 The rows load and solve by blocks with `scripts/g13/run_case.py`: health pass and `UNEXPLAINED` 0 at F = 0 and F = 5,164; at F = 0 the `dom` price equals the island's in all hours (difference 0.0);
 flow stays within ±5,164 MW. Tech name `market` is accepted by the loader.
+
+## 4. G10-3a (builder, 2026-12-28): `scripts/g10/make_boundary.py`, zone filter, F = 0 identity by hand
+`python scripts/g10/make_boundary.py <case> <out> --actual <folder with the EIA hubs file> [--limit-factor 0|0.5|1|2]` writes the boundary case (prints counts and means only).
+The EIA file answered from the workspace today (pinned hash `2a79138281c8` matches), so the check was done with the actual prices, kept in scratch and not committed.
+- Hours: 7,536 model hours with a hub price, **1,224 filled** = the 1,176 without a value + the two clock-change days (48 h; the file numbers their hours 1–23 and 1–25, not by local hour, so they are left out whole as in `score.py`); 0 below 0.
+- Fill rule as read: Mon–Fri / Sat–Sun classes; August takes the mean of the July and September cell means (same hour, same class).
+- `scripts/g14/score.py` scores zone `dom` only (resources, load, price-setters; net import added to the energy balance). `--case` must be the case the run was made from.
+- By hand, gas `R`: island re-scored = the committed Gate 14 baseline, 158 rows, largest difference 0.0; **F = 0: all 158 rows equal the island, largest difference 0.0**; at F health pass, `UNEXPLAINED` 0,
+  `pjm_rest` price = hub × deflator within 6e-14 $/MWh, flow within ±5,164 MW, energy balance closes with a net import of 17.30 TWh (derived actual 18.9).
+- For G10-3b and the review: the link is at its import limit in 4,255 model hours and at its export limit in 849, so the zone price is not the hub price in more than half of the hours (C10-4 is not passed by construction).
