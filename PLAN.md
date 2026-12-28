@@ -188,7 +188,8 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
   RTS multi-year: gas sets the price in 97–98 % of hours without the reserve margin (unserved 0.1 %); with it combined cycle 80–95 %, no unserved hours; `UNEXPLAINED` 0 everywhere.
 - [x] G13-1 Data lead, Actions: seven sources downloaded and pinned (EIA-860, EIA-923, EIA-930 sub-region, Henry Hub daily, N3045VA3, NRC status, LBNL solar 5.1 GB); `reports/gate13-data/sources.md`. `after: G13-0`
   For G13-4: the EIA-930 Dominion series has 49 empty hours (C13-3 allows 24 filled). `eia.gov` is reachable from the workspace; the old request header was refused (fixed).
-- [~] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1` (claimed 2026-12-28T02:42Z)
+- [x] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1` Done 2026-12-28: `cases/raw/pjm_dom_2023/` (zone map 473 plants, 0 unassigned; fleet 822 generators, 30,021 MW at year end), `reports/gate13-data/fleet.md`.
+  **Table 12-1 not transcribed** (Market Monitor site not readable from a scheduled session; Needs owner): G13-6 judges C13-1 once the Dominion row is in.
 - [ ] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2`
 - [ ] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2`
 - [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
@@ -196,6 +197,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 - [ ] G13-7 PM + markets and consulting reviewers: gate review; closes the gate by rule if all five criteria pass.
 
 ## Needs owner
+- 2026-12-28 (G13-2, blocks the C13-1 verdict in G13-6, and the C13-5 reference figures): sessions cannot read `monitoringanalytics.com` (the fetch needs your approval; the shell may not fetch it). Paste the Dominion row of State of the Market 2023 Table 12-1 (with the page number) into a live session, or approve the fetch there? Recommendation: yes, one live session reads Tables 12-1, 11-6 and 11-8.
 - 2026-12-28 (G13-0, blocks G13-5 only): add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and confirm internal use with PJM? Recommendation: yes; no paid membership (gate-13.md §5).
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
@@ -222,6 +224,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-28 (scheduled, 02:41 UTC) G13-2 done except Table 12-1 (Needs owner).** Fleet and zone map of the Dominion zone are in `cases/raw/pjm_dom_2023/`. Next claimable: G13-3 (unit characteristics, fuel prices) and G13-4 (hourly series), side by side.
 
 **2026-12-28 (scheduled, 00:41 UTC) G13-0 done: Gate 13 criteria frozen.** Same session: G13-0b read, G13-0a carried, **G13-1 done (all sources downloaded and pinned).** Next claimable: G13-2 (zone map and fleet; EIA files can be read in the workspace), then G13-3 and G13-4 side by side. Owner: PJM Data Miner key for G13-5.
 
