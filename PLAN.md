@@ -192,7 +192,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
   **Table 12-1 not transcribed** (Market Monitor site not readable from a scheduled session; Needs owner): G13-6 judges C13-1 once the Dominion row is in.
 - [x] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2` Done 2026-12-28: `cases/pjm_dom_2023/` resources and fuel prices, `reports/gate13-data/units.md`. Heat rate observed for 99 % of fossil MW, back-test 8.1 %, 0 blank cells.
   **Gas misses C13-4 on the first attempt: annual mean 3.26 against receipts 3.70 $/MMBtu (−11.8 %, band ±10 %).** G13-4 assembles the case files (hourly fuel prices, `case.yaml`, in-year entry and retirement).
-- [ ] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2`
+- [~] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2` (claimed 2026-12-28T02:59Z)
 - [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
 - [ ] G13-6 Verifier, Actions: judging script and tests for C13-1…C13-4 from gate-13.md (≤ 40 tests), full-year fixed-fleet run of the case, `reports/gate-13-evidence.md`. `after: G13-3, G13-4`
 - [ ] G13-7 PM + markets and consulting reviewers: gate review; closes the gate by rule if all five criteria pass.
