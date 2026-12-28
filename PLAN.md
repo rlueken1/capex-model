@@ -194,16 +194,21 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
   Gas, second attempt (owner, DECISIONS 172; scaled to in-zone receipts): annual mean 3.81 against 3.70 $/MMBtu, +3.0 % (first attempt −11.8 %). G13-4 assembles the case files (hourly fuel prices, `case.yaml`, in-year entry and retirement).
 - [x] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2` Done 2026-12-28: the case is complete and loads; `reports/gate13-data/hourly.md`. Solar worst month −0.45 %, wind and hydro 0.0 %, peak +0.3 % against PJM's report.
   **Load: 49 filled hours against 24 allowed (EIA-930 is empty on the two clock-change days), and no second source for 2023 energy without the PJM key.**
-- [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
+- G13-5 carried into the review as "not judged" 2026-12-28 (scrum; see "Carried to a later gate"): it waits only for the owner's `PJM_DATAMINER_KEY` secret and no longer holds G13-7.
 - [x] G13-6 Verifier, Actions: judge `scripts/g13/judge.py` (40 tests), full-year run, `reports/gate-13-evidence.md`. `after: G13-3, G13-4` Done 2026-12-28, Actions run 52228447857: **C13-1 pass on the second attempt (units at 69 kV and above; total −0.7 %, solar −7.8 %), C13-2 pass (health pass, `UNEXPLAINED` 0), C13-4 pass; C13-3 fails on load (49 filled hours; energy not judged)** until G13-5 reads PJM metered load.
   For G13-7: accept or reject the 69 kV comparison rule and the 0.025 MW availability floor (evidence, "What the review must accept"). The run prints `PJM_DATAMINER_KEY set: false`: G13-5 still waits for the owner.
-- [ ] G13-7 PM + markets and consulting reviewers: gate review; closes the gate by rule if all five criteria pass.
+- [ ] G14-0 Formulation lead [Fable] + data lead [Opus subagent], branch `gate-13`: draft and freeze `docs/gates/gate-14.md` (scoreboard v0, Dominion 2023, fixed fleet, model as it stands; DECISIONS 168). `after: none`
+  At most 5 criteria, each a backcast number of `docs/benchmarks.md` (M1–M8) or a client question; ends in the error table that orders Gates 10, 11, 12, 12a. Question gate-table row 14 first (outages, imports/exports, DR, extreme events: keep only what the baseline error table needs). Say what is scored with the PJM key and what without (published Market Monitor averages); take in the Gate 13 carries; data routes; items with `after:` tags.
+- [ ] G13-7 PM [Fable] + markets and consulting reviewers [Opus], branch `gate-13`: gate review → `reports/gate-13-review.md`. `after: G13-6` (claimable now; G13-5 is carried)
+  Check the key once (last `gate13-judge` log). Set: run the G13-5 pull and judge C13-5 and the C13-3 second source first. Not set: C13-1, C13-2, C13-4 pass; C13-3 = fail after one attempt (49 filled hours; the second attempt needs the key); C13-5 = not judged → `STATUS: AWAITING_OWNER_REVIEW`, at most 3 yes/no questions. PM recommendation: (1) close Gate 13 with C13-5 and the C13-3 load second source moved to Gate 14 as its first criterion (yes); (2) C13-3 filled hours: accept 49 (two clock-change days absent from EIA-930), those hours left out of hourly scoring (yes). The 69 kV rule and the 0.025 MW floor are decided by the PM on the reviewers' recommendation.
 
 ## Needs owner
-- Answered 2026-12-28 (owner live, DECISIONS 172): Table 12-1 read and transcribed in the live session; Section 11 (Tables 11-6, 11-8 for C13-5) could not be read and waits for G13-5.
-- 2026-12-28 (G13-0, blocks G13-5 only): **owner said yes (DECISIONS 172) but cannot reach the site yet**: add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. G13-5 waits for the secret.
+- **Only the owner can do this (asked 2026-12-28, yes given, DECISIONS 172):** add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. It no longer holds the Gate 13 review (scrum 2026-12-28); it holds the hourly price scoring of Gate 14.
+- Section 11 of the Market Monitor report (Tables 11-6, 11-8, for C13-5) is read with the key item.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
+- G13-5 PJM Data Miner pull inside an Actions job (never committed or uploaded), the C13-5 check, metered load as the second source of C13-3 (data lead, Actions): waits only for the owner's secret. Restore as the first item of the current gate the moment a `gate13-judge` log prints `PJM_DATAMINER_KEY set: true` (scrum 2026-12-28).
+- Deleted (scrum 2026-12-28): idle sessions re-dispatching `gate13-judge` every two hours to read the key flag (three runs, 06:42–10:42 UTC). The review session reads it once. Restore: never; the owner's "key is in" message or the next scrum triggers the check.
 - Gate 13 judge findings (G13-6, 2026-12-28; `reports/gate-13-evidence.md`): 1,520 MW of distribution-connected solar may be both in the fleet and netted from metered load; 30–31 December are represented by 24–26 December; 10 new solar plants without EIA-923 generation; weak back-test classes. Restore in Gate 14 (scoreboard settings).
 - F7-R-2 battery ±1 MW test (power and energy) for lifting storage value/MW (gate-9.md §7, third bullet): not run; the restriction stays. Restore when the scarcity restriction lifts (G9-11, 2026-12-27).
 - G9-16 trace findings A-1..A-7, B-2..B-12 (audit labels, tolerances, wording, test gaps; `reports/gate-9-spec-trace.md`): no judged result moves. Restore with the gate that next touches reserves or storage rents (G9-16, 2026-12-27).
@@ -226,8 +231,11 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   `reports/drafts/g7-c72-judge.md` (numbers only from the log; no gate-branch edits except this tick). Condition of gate-7 review item (4).
 - [x] P34 dropped 2026-12-24 (owner q15, DECISIONS 122): superseded by `docs/gates/gate-8.md`.
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
+- [ ] P36 Data lead [Opus], branch `prep`, Actions where the workspace cannot reach a site: download and pin the keyless sources that `docs/gates/gate-14.md` "data routes" names (nothing it does not name); `reports/drafts/gate14-sources.md`. Needs G14-0 done.
 
 ## Next
+
+**2026-12-28 (scrum, 11:46 UTC) Gate 13 goes to its review now; nothing waits for the key.** Claimable, in this order: **G14-0** (Gate 14 criteria, frozen without owner approval), then **G13-7** (review; with the key still missing it ends in AWAITING_OWNER_REVIEW with at most 3 questions). While the owner's answer is out: prep P36. Report: `reports/scrum-2026-12-28.md`.
 
 **2026-12-28 (scheduled, 05:10 UTC) G13-6 done: C13-1, C13-2, C13-4 pass; C13-3 fails on load until PJM metered load is in.** Nothing else is claimable: G13-5 waits for the owner's `PJM_DATAMINER_KEY` secret (the judge run prints whether it is set; re-dispatch `gate13-judge` to check), G13-7 (review) needs G13-5.
 
