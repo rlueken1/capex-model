@@ -234,7 +234,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   `reports/drafts/g7-c72-judge.md` (numbers only from the log; no gate-branch edits except this tick). Condition of gate-7 review item (4).
 - [x] P34 dropped 2026-12-24 (owner q15, DECISIONS 122): superseded by `docs/gates/gate-8.md`.
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
-- [ ] P36 Data lead [Opus], branch `prep`, Actions where the workspace cannot reach a site: download and pin the keyless sources that `docs/gates/gate-14.md` "data routes" names (nothing it does not name); `reports/drafts/gate14-sources.md`. Needs G14-0 done.
+- [~] P36 Data lead [Opus], branch `prep`, Actions where the workspace cannot reach a site: download and pin the keyless sources that `docs/gates/gate-14.md` "data routes" names (nothing it does not name); `reports/drafts/gate14-sources.md`. Needs G14-0 done. (claimed 2026-12-28T13:01Z)
 
 ## Next
 
