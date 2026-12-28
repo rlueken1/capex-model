@@ -102,9 +102,10 @@ def price_rows(rows: Rows, location: str, frame: pd.DataFrame, route: str, year:
     rows.add(location, "M1.5.r", float(np.corrcoef(spread["model"], spread["actual"])[0, 1]), "r", n_obs=len(spread), notes=note("Pearson r of the monthly values"))
     wide = c.pivot(index="month", columns="block", values=["model", "actual"])
     gap = pd.DataFrame({side: wide[side]["onpeak"] - wide[side]["offpeak"] for side in ("model", "actual")})
+    hours = c.groupby("month")["n"].sum()
     for month, r in gap.iterrows():
         for side in ("model", "actual"):
-            rows.add(location, f"M3.1.{side}", r[side], "usd_mwh", period=f"{year}-{month:02d}", notes=note("on-peak minus off-peak mean"))
+            rows.add(location, f"M3.1.{side}", r[side], "usd_mwh", period=f"{year}-{month:02d}", n_obs=int(hours[month]), notes=note("on-peak minus off-peak mean"))
     rows.add(location, "M3.1", (gap["model"] - gap["actual"]).abs().mean() / gap["actual"].mean(), "rel", n_obs=len(gap),
              notes=note("MAE over counted months / mean actual spread"))
     revenue = {side: sum(arbitrage(g[side].to_numpy(float)) for _, g in days.groupby("day")) / (STORAGE_MW * 1000.0) for side in ("model", "actual")}

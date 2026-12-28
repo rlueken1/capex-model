@@ -136,7 +136,7 @@ Columns: `run_id`, `fingerprint`, `formulation_version`, `git_commit`, `gate`, `
 Reference runs (forward note A, Gate 5b): when a metric is scored against another model run rather than an external source (X(n) vs X0, C(n) vs R0), `ref_source_id` is that reference run's `run_id` and `ref_vintage` its fingerprint; `gate` is the gate that wrote the row (`5b` for the X-family rows, written as `status=baseline`); `capex.scoreboard.run(..., gate="5b")` sets both, a caller that passes no `gate` leaves `gate` and `ref_*` empty. Rules: rows are never overwritten; `status=baseline` rows have empty targets until the enforcing gate; the scoreboard is computed by one function (`capex.scoreboard`), reads only audit outputs and `ref_*` tables, and is fingerprint-tagged so a score is reproducible.
 
 ### 8.1 Gate 14 rows: scored against actual hourly prices and EIA-923 (G14-2, 2026-12-28; definitions of gate-14.md C14-2, C14-3 written out before any result, DECISIONS 21)
-Written by `capex.scoreboard.actual` (rows through `Rows`, `status = baseline`, `gate = 14`, `ts_mode = full_blocks`); `notes` starts with the route (`route B`) and `n_obs` is filled.
+Written by `capex.scoreboard.actual` (rows through `Rows`, `status = baseline`, `gate = 14`, `ts_mode = full_blocks`); `notes` of every price row starts with the route (`route B`) and its `n_obs` is filled (M6 rows carry neither).
 `location = dom`. Prices in real 2024 $ (actual nominal $ divided by the case deflator 2023/2024). Model price = the audit's midpoint price of the hour.
 **Hours.** The model hour (period, t) is local day `source_start_date + (t−1) div 24`, hour ending `(t−1) mod 24 + 1`; the actual file is joined on (local date, hour ending). The two clock-change
 days (12 March, 5 November) are left out whole. **Scored hours** = hours with an actual Dominion price, minus the 49 filled load hours (12 March, 5 November, 4 November hour ending 1), minus
@@ -151,14 +151,14 @@ days (12 March, 5 November) are left out whole. **Scored hours** = hours with an
 | `M1.4.share_above_100`, `M1.4.share_at_or_below_0` | all / annual | model share of scored hours (reported) |
 | `M1.5.model`, `M1.5.actual` | all / `2023-MM` | mean over the complete days of a counted month of the daily max − min, $/MWh; `n_obs` = days |
 | `M1.5`, `M1.5.r` | all / annual | (Σ months m − Σ months a) / Σ months a; Pearson r of the monthly values |
-| `M3.1.model`, `M3.1.actual` | all / `2023-MM` | on-peak mean minus off-peak mean of a counted month |
+| `M3.1.model`, `M3.1.actual` | all / `2023-MM` | on-peak mean minus off-peak mean of a counted month; `n_obs` = scored hours of the month |
 | `M3.1` | all / annual | mean over counted months of abs(m − a) / mean over counted months of a |
 | `M8.1.model`, `M8.1.actual` | all / annual | storage arbitrage, $/kW over the complete scored days (`n_obs` = days): each day alone, max Σ price·(discharge − charge), 0 ≤ charge, discharge ≤ 100 MW at the grid, state of charge s_t = s_(t−1) + √0.85·charge − discharge/√0.85, 0 ≤ s ≤ 400 MWh, s = 0 at start and end; Σ days / 100,000 kW |
 | `M8.1` | all / annual | (model − actual) / actual |
 | `M1.6.actual`, `M1.2.actual_congestion` | all / annual | mean actual Dominion − Western Hub price and mean actual congestion component over the scored hours (reported) |
 | `M6.1.model`, `M6.1.actual`, `M6.1`, `M6.1.twh` | fuel / annual | full year, block weights: TWh by fuel (coal, gas, nuclear, hydro, wind, solar, other); share error m − a in percentage points; relative TWh error |
 | `M6.2.model`, `M6.2.actual`, `M6.2` | class / annual | capacity factor (gas_cc, gas_ct_steam, coal, nuclear, hydro, wind, solar) and its error in percentage points; denominator both sides = Σ case `k0_mw` × hours of 2023 in the months from in-service to retirement |
-| `M6.3` | all / annual | EIA-923 in-zone net generation minus load, TWh (derived net imports with the sign reversed; reported) |
+| `M6.3` | all / annual | EIA-923 in-zone net generation (all plants, pumped storage at its negative net) minus load, TWh (derived net imports with the sign reversed; reported) |
 **M6 mapping.** Model: generation of thermal and VRE units (storage excluded) × block weight; fuel = `fuel` of thermal units (distillate, lfg, msw, wood → other), `tech` of VRE units; classes by `tech`
 (gas_cc = combined_cycle with fuel gas; gas_ct_steam = ct_gas and steam_gas). EIA-923 page 1, in-zone plants, pumped storage (prime mover PS) excluded: fuel by Reported Fuel Type Code (coal codes, NG, NUC, WAT, WND,
 SUN, else other); gas_cc = NG with prime mover CT, CA, CS or CC; gas_ct_steam = NG with GT or ST; coal = coal codes. Solar plants of the case with no EIA-923 solar generation are left out of both sides and listed.
