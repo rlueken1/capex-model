@@ -1,7 +1,8 @@
 # PLAN
 
 STATUS: IN_PROGRESS
-CURRENT GATE: 14 (scoreboard v0, Dominion 2023, fixed fleet, model as it stands) — criteria frozen 2026-12-28 (`docs/gates/gate-14.md`, DECISIONS 168); branch `gate-14` (from `gate-13`)
+CURRENT GATE: 10 (zonal transmission; first on the Gate 14 error table, both reviewers; the scrum may change the order until the criteria are frozen) — criteria not yet drafted (item G10-0); branch `gate-10` (from `gate-14`). **The live PLAN.md is on `gate-10`.**
+GATE 14: closed by rule (DECISIONS 168, 175) 2026-12-28: all four criteria pass, no blocking finding open, CI green on `c40968c`; review `reports/gate-14-review.md`; merged into `main` 2026-12-28 (scheduled run)
 GATE 13: approved by owner 2026-12-28 as "pass with one documented failure" (DECISIONS 174, yes to both: C13-3 49 filled load hours; C13-5 not judged, moved to C14-1); merged into `main` 2026-12-28 (owner live, DECISIONS 171)
 GATE 9: approved by owner 2026-12-27 as "pass with one documented failure" (DECISIONS 170, yes to all 3: Q21 fails on the alternate year at X(16, 4)); merged into `main` 2026-12-27 on owner instruction (live session)
 GATE 8: approved by owner 2026-12-25 as "pass with findings" (DECISIONS 145, yes to all 14); merged into `main` 2026-12-25 on owner instruction (live session)
@@ -213,13 +214,19 @@ Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and loa
   One builder fix on the way (`n_obs` on M3.1 rows). `reports/gate-14-evidence.md`. `after: G14-2`
 - [x] G14-4 Verifier: `scripts/g14/judge_c4.py` (own recomputation of all six runs, their input changes and every table number; 32 tests), Actions run 52342781753: **C14-4 PASS** (attempt 2).
   Attempt 1 failed: runs (c), (e) also derated 320 landfill-gas, waste and wood units; fixed in session (DECISIONS 90), run (e) residual 10.90 → 10.66 $/MWh. `reports/gate-14-evidence.md`. `after: G14-2, G14-3`
-- [~] G14-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review → `reports/gate-14-review.md`; closes by rule if all four pass. The next scrum proposes the order of Gates 10, 11, 12, 12a from the table. `after: G14-4` (claimed 2026-12-28T17:08:58Z)
+- [x] G14-5 PM [Fable] + markets and consulting reviewers [Opus]: `reports/gate-14-review.md`: four criteria pass; one blocking finding (the Gate 10 and 12 numbers are price-level effects) taken into the table and withdrawn; **closed by rule**, merged into `main`, `gate-10` opened.
+  Reviewers: Gate 10 first on structure (16 % of load imported, 4.92 $/MWh congestion), 11 then 12a, 12 last; gas price level settled first. `after: G14-4`
+
+## Gate 10 work items — branch `gate-10` (from `gate-14`, 2026-12-28, DECISIONS 175)
+- [ ] G10-0 Formulation lead [Fable] with the data lead, checked by the PM: draft and freeze `docs/gates/gate-10.md` (at most 5 criteria, each tied to a client question or a Gate 14 scoreboard number; DECISIONS 168). Question first (gate-14-review §2, §4): which Gate 14 error an import/transmission treatment must reduce, the smallest form that does it (hourly priced imports before a zonal network), and the gas-level data-only run (EIA N3045VA3) as the first item so the before/after score is not confounded. If the scrum orders another gate first, draft that gate instead on its own branch from `gate-10`. `after: none`
 
 ## Needs owner
-- **Only the owner can do this (asked 2026-12-28, yes given, DECISIONS 172):** add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. It no longer holds the Gate 13 review (scrum 2026-12-28); it holds the hourly price scoring of Gate 14.
+- **Only the owner can do this (asked 2026-12-28, yes given, DECISIONS 172):** add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. It no longer holds the Gate 13 review (scrum 2026-12-28); Gate 14 closed without it (route B); it is needed for August and the full-year re-score.
 - Section 11 of the Market Monitor report (Tables 11-6, 11-8, for C13-5) is read with the key item.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
+- Gate 14 reviewer findings M14-1..M14-10, K14-1..K14-10 (`reports/gate-14-review.md` §4: gas series, hourly priced imports, Bath County, hydro double count, seasonal outages, upper tail, summer, Mount Storm, client-questions wording): no Gate 14 verdict moves. Restore in the gates listed there (G14-5, 2026-12-28).
+- G14-5 (2026-12-28): Gate 14 baseline rows not appended to `reports/scoreboard/history.csv`. Restore with the full-year re-score (PJM key) or Gate 15's regression rule.
 - G14-4 (2026-12-28): M6.3 in runs (d), (e) keeps the removed solar plants in the EIA-923 total (builder −18.87 / +2.50 TWh, judge −21.33 / +0.05; reported row, the table prints the baseline only); `sens_c_outages.csv` `case_mw` still counts the non-fossil units of three classes; outage rates not re-read from the page by the judge. No verdict moves. Restore in the Gate 15 case rebuild.
 - G14-2 (2026-12-28): route A actuals reader (PJM Data Miner `da_hrl_lmps`, `hrl_load_metered`) not built: it cannot be run without the key and route B closes the gate. Restore as Gate 15's first item, or at once when a job log prints `PJM_DATAMINER_KEY set: true` (`scripts/g14/score.py` `read_route_b` is the shape to copy). Rows are not appended to `reports/scoreboard/history.csv` until the judged Actions run.
 - G14-1 (2026-12-28): Yorktown 3 can run January–May in the case though EIA-923 shows zero 2023 generation; combustion-turbine variable cost, flat within-month hydro, the `load_meta.csv` label of the 49 filled hours, Bath County's 24,000 MWh and 79 % not sourced; EPA fuel CO2 factors recalled. No Gate 14 verdict moves. Restore in the Gate 15 case rebuild (`reports/gate14-data/inputs.md` §4).
@@ -252,6 +259,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
+
+**2026-12-28 (scheduled, 16:41 UTC) G14-5 done: Gate 14 closed by rule, merged into `main`; `gate-10` opened.** Next claimable: **G10-0** (criteria for Gate 10, frozen without owner approval; the scrum may reorder Gates 10, 11, 12a, 12 first).
 
 **2026-12-28 (scheduled, 16:41 UTC) G14-4 done: C14-4 passes in Actions (second attempt).** All four criteria pass. Next claimable: **G14-5** (gate review; closes by rule if no reviewer blocks and CI is green).
 
