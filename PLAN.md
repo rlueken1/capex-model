@@ -229,7 +229,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 ## Next
 
-**2026-12-28 (scheduled, 05:30 UTC) G13-6 done: C13-1, C13-2, C13-4 pass; C13-3 fails on load until PJM metered load is in.** Nothing else is claimable: G13-5 waits for the owner's `PJM_DATAMINER_KEY` secret (the judge run prints whether it is set; re-dispatch `gate13-judge` to check), G13-7 (review) needs G13-5.
+**2026-12-28 (scheduled, 05:10 UTC) G13-6 done: C13-1, C13-2, C13-4 pass; C13-3 fails on load until PJM metered load is in.** Nothing else is claimable: G13-5 waits for the owner's `PJM_DATAMINER_KEY` secret (the judge run prints whether it is set; re-dispatch `gate13-judge` to check), G13-7 (review) needs G13-5.
 
 **2026-12-28 (owner live) owner answers recorded (DECISIONS 172).** Table 12-1 is in; gas rescaled to in-zone receipts (+3.0 %). Next claimable: G13-6 (judge; one second attempt is open for C13-1: EIA counts 1,199 MW more solar than the Market Monitor, mostly small plants on distribution systems). G13-5 waits for the PJM key. Still open for the review: C13-3 load (49 filled hours, no energy second source).
 
