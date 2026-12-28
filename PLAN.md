@@ -1,7 +1,8 @@
 # PLAN
 
-STATUS: IN_PROGRESS
+STATUS: AWAITING_OWNER_REVIEW
 CURRENT GATE: 10 (priced imports for the one-zone backcast; data only, no model feature) — criteria frozen 2026-12-28 (`docs/gates/gate-10.md`, DECISIONS 176; the scrum may still reorder the gates after it); branch `gate-10` (from `gate-14`). **The live PLAN.md is on `gate-10`.**
+GATE 10: review done 2026-12-28 (`reports/gate-10-review.md`, DECISIONS 177): C10-1, C10-3 pass; C10-2 (one check), C10-4 fail as documented failures; no blocking finding; CI green on `ec7f16c`. **Awaiting the owner: 3 yes/no questions.**
 GATE 14: closed by rule (DECISIONS 168, 175) 2026-12-28: all four criteria pass, no blocking finding open, CI green on `c40968c`; review `reports/gate-14-review.md`; merged into `main` 2026-12-28 (scheduled run)
 GATE 13: approved by owner 2026-12-28 as "pass with one documented failure" (DECISIONS 174, yes to both: C13-3 49 filled load hours; C13-5 not judged, moved to C14-1); merged into `main` 2026-12-28 (owner live, DECISIONS 171)
 GATE 9: approved by owner 2026-12-27 as "pass with one documented failure" (DECISIONS 170, yes to all 3: Q21 fails on the alternate year at X(16, 4)); merged into `main` 2026-12-27 on owner instruction (live session)
@@ -231,14 +232,17 @@ Scope and criteria: `docs/gates/gate-10.md` (frozen). Hub prices and hourly pric
   **C10-2 at gas `V`: 11 generation rows of F = 0 differ from the island (≤ 0.14 pp)**: the remainder days 30–31 December go to another block when the hub price is a feature; same LP, same dispatch per block. No defect to fix in `scripts/`; for the judge and the review.
 - [x] G10-4 Verifier (Opus, builder's code not read): `scripts/g10/judge.py` + 36 tests; Actions run 52389949837: **C10-1 PASS, C10-2 FAIL** (F = 0 at gas `V`: 11 of 179 rows off by ≤ 0.14 pp, remainder-day weight), **C10-3 PASS** (margin 0.65 pp at `V`; flips at F/2), **C10-4 FAIL** (5.76 / 4.88 against 3.77 $/MWh). `after: G10-3b`
   No defect found and no second attempt allowed to change F: both go to the review as documented failures. `reports/gate-10-evidence.md`.
-- [~] G10-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review; closes by rule if all four pass; complexity-ledger row. `after: G10-4` (claimed 2026-12-28T22:42Z)
+- [x] G10-5 PM (Fable) + markets and consulting reviewers (Opus): `reports/gate-10-review.md`; both agree with all four verdicts, blocking none; **not closed: C10-2 and C10-4 are documented failures, 3 questions to the owner**. `after: G10-4`
+  PM rulings: gas series stays `R` with `V` beside; boundary kept default off (ledger row); all findings carried.
 
 ## Needs owner
+- **Gate 10 review, waits for the owner (sent 2026-12-28; `reports/gate-10-review.md` §3; recommendation yes to all):** (1) accept C10-4 (link at its limit half the year; M1.1 5.76 / 4.88 against 3.77 $/MWh) as a documented failure and close Gate 10? (2) accept the one failed check of C10-2 (remainder-day weight, 11 rows ≤ 0.14 pp) as a documented failure? (3) next gate 15 (PJM single node) before 11 and 12a?
 - **Taken as recommended, owner may overrule (DECISIONS 173, 176; sent 2026-12-28):** Gate 10 is a data-only gate (priced boundary at the Western Hub price); losses, hurdles, interfaces and link expansion go to Gate 20.
 - **Only the owner can do this (asked 2026-12-28, yes given, DECISIONS 172):** add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. It no longer holds the Gate 13 review (scrum 2026-12-28); Gate 14 closed without it (route B); it is needed for August and the full-year re-score.
 - Section 11 of the Market Monitor report (Tables 11-6, 11-8, for C13-5) is read with the key item.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
+- Gate 10 reviewer findings M10-1..M10-6, K10-1..K10-6 (`reports/gate-10-review.md` §5: monthly imports, hourly limit instead of the emergency limit, neighbouring-zone prices, spot-like gas shape, remainder-day carrier block, seasonal outages, coal under-run, storage throughput; `docs/client-questions.md` gate numbers): no Gate 10 verdict moves. Restore in the gates listed there (G10-5, 2026-12-28).
 - G10-0 (2026-12-28), gate-table row 10 cut: `tx.losses`, `tx.hurdle`, `tx.interfaces`, `tx.expansion` (link builds) not built; no Gate 14 error or client question before Gate 20 needs them. Restore in Gate 20 (PJM zonal) or the first study that asks build against transmit.
 - G10-0 (2026-12-28): hourly net imports imposed as quantities (EPA hourly data + nuclear status + modelled rest; covers 56 % at most). Restore if Gates 11 / 12a must be judged on one-zone prices before Gate 15. Daily spot gas index: no keyless source.
 - Gate 14 reviewer findings M14-1..M14-10, K14-1..K14-10 (`reports/gate-14-review.md` §4: gas series, hourly priced imports, Bath County, hydro double count, seasonal outages, upper tail, summer, Mount Storm, client-questions wording): no Gate 14 verdict moves. Restore in the gates listed there (G14-5, 2026-12-28).
@@ -275,6 +279,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
+
+**2026-12-28 (scheduled, 22:41 UTC) G10-5 done: Gate 10 review written, STATUS AWAITING_OWNER_REVIEW.** No gate work until the owner answers the three questions (`reports/gate-10-review.md` §3). On "yes" in a live session: record the answers in DECISIONS.md, merge `gate-10` into `main`, open `gate-15` (or `gate-11` if he says no to question 3) and draft its criteria (DECISIONS 171). Prep list: no open item, so scheduled runs skip.
 
 **2026-12-28 (scheduled, 20:41 UTC) G10-4 done: C10-1 and C10-3 pass, C10-2 and C10-4 fail in Actions.** Next claimable: **G10-5** (gate review, PM Fable + two reviewers). It cannot close by rule: it ends in AWAITING_OWNER_REVIEW with at most 3 yes/no questions (accept C10-4 and C10-2 as documented failures; what the next gate should be, given that the link binds half the year).
 
