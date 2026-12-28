@@ -1,0 +1,44 @@
+[
+ {
+  "label": "baseline",
+  "case_id": "pjm_dom_2023",
+  "fingerprint": "dd7705ee20fa055be26e8eb4c3fe98a11b03c5fe2e76ed1b053bd396dcb1d638",
+  "health": "pass",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "a",
+  "case_id": "pjm_dom_2023_g14a",
+  "fingerprint": "f728f65cd7c98e46387a72ad752ef8eb102a6aa6dfc46374cfbe61ec8773236d",
+  "health": "pass",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "b",
+  "case_id": "pjm_dom_2023_g14b",
+  "fingerprint": "686e40934aab44c406d75ccc828da1a6fef4a476f776be633229dbf223d360d7",
+  "health": "pass",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "c",
+  "case_id": "pjm_dom_2023_g14c",
+  "fingerprint": "7f25a5abd1087638f34d814cb8b5188ed6ddeb6860294d1ff9b64d231125a09e",
+  "health": "pass",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "d",
+  "case_id": "pjm_dom_2023_g14d",
+  "fingerprint": "fd71e336554d93183e982443884f534f60cddd03f202e5f2f755a714bab355c9",
+  "health": "pass",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "e",
+  "case_id": "pjm_dom_2023_g14e",
+  "fingerprint": "e337628cc89dee637d5179d7cbc256c23aebd730ce7b9e3ba6543bed91f7d26e",
+  "health": "pass",
+  "unexplained_hours": 0
+ }
+]

@@ -207,7 +207,8 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and load, C14-2 price rows, C14-3 generation rows, C14-4 error table by candidate gate). Every error is a baseline; no model feature. Gate 13 reviewer findings to take in: `reports/gate-13-review.md` §4.
 - [x] G14-1 Data lead: reference numbers checked against the PDF pages in Actions run 52319272348 (all as frozen; Table 3-54 is on p. 197); deflator 97.503 (was a recalled 97.64); inputs (a)–(d) in `cases/raw/pjm_dom_2023/g14/`, 0 blank provenance cells; net import 18.9 TWh (16.3 % of load); CO2 adder 6.1 $/MWh at a combined cycle.
   Report `reports/gate14-data/inputs.md` (one yes/no for the review: hydro derate in run (c)). `after: none`
-- [~] G14-2 Builder: `scripts/g14/score.py` (actuals reader routes A and B, mask, local-hour join, rows of C14-2 and C14-3 through `capex.scoreboard`), `scripts/g14/make_sens.py` (five sensitivity cases), error table generated; first by hand, then in Actions through `gate13-judge.yml` if it can take a script argument. `after: G14-1` (claimed 2026-12-28T14:55Z)
+- [x] G14-2 Builder: `capex.scoreboard.actual` (rows of benchmarks §8.1), `scripts/g14/score.py` (route B reader, mask, local-hour join), `make_sens.py`, `run_all.py` (six runs + `reports/gate-14-error-table.md`); done by hand: six runs health pass, UNEXPLAINED 0, 158 rows each in `reports/scoreboard/g14/`.
+  Baseline M1.1 error 9.31 $/MWh; imports −1.32, CO2 +2.06 (worse), residual in run (e) 10.90. Route A reader carried; the Actions run is G14-3's (one command: `run_all.py`). `after: G14-1`
 - [ ] G14-3 Verifier: judge `scripts/g14/judge.py` from gate-14.md (own recomputation, ≤ 40 tests; tests may start beside G14-2), Actions run, C14-1…C14-3 verdicts, `reports/gate-14-evidence.md`. `after: G14-2`
 - [ ] G14-4 Verifier: judges the six runs and the builder's error table (C14-4). `after: G14-2, G14-3`
 - [ ] G14-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review → `reports/gate-14-review.md`; closes by rule if all four pass. The next scrum proposes the order of Gates 10, 11, 12, 12a from the table. `after: G14-4`
@@ -217,6 +218,7 @@ Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and loa
 - Section 11 of the Market Monitor report (Tables 11-6, 11-8, for C13-5) is read with the key item.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
+- G14-2 (2026-12-28): route A actuals reader (PJM Data Miner `da_hrl_lmps`, `hrl_load_metered`) not built: it cannot be run without the key and route B closes the gate. Restore as Gate 15's first item, or at once when a job log prints `PJM_DATAMINER_KEY set: true` (`scripts/g14/score.py` `read_route_b` is the shape to copy). Rows are not appended to `reports/scoreboard/history.csv` until the judged Actions run.
 - G14-1 (2026-12-28): Yorktown 3 can run January–May in the case though EIA-923 shows zero 2023 generation; combustion-turbine variable cost, flat within-month hydro, the `load_meta.csv` label of the 49 filled hours, Bath County's 24,000 MWh and 79 % not sourced; EPA fuel CO2 factors recalled. No Gate 14 verdict moves. Restore in the Gate 15 case rebuild (`reports/gate14-data/inputs.md` §4).
 - Gate 13 reviewer findings M13-1..M13-11, K13-1..K13-15 (`reports/gate-13-review.md` §4: gas level 3.81 against 3.26 $/MMBtu, Bath County and the daily spread, 2,103 MW below 69 kV, Roanoke Rapids hydro, CT variable cost, Yorktown 3, load provenance flag, wording): no Gate 13 verdict moves. Restore in Gate 14 items G14-1 and the error-table text (G13-7, 2026-12-28).
 - G13-5 PJM Data Miner pull inside an Actions job (never committed or uploaded), the C13-5 check, metered load as the second source of C13-3 (data lead, Actions): waits only for the owner's secret. Restore as the first item of the current gate the moment a `gate13-judge` log prints `PJM_DATAMINER_KEY set: true` (scrum 2026-12-28).
@@ -247,6 +249,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
+
+**2026-12-28 (scheduled, 14:41 UTC) G14-2 done.** Next claimable: **G14-3** (verifier: judge from gate-14.md and benchmarks §8.1, own recomputation; Actions run of `scripts/g14/run_all.py` — `gate13-judge.yml` takes no script argument, so the judge item adds the two steps there: download the three EIA files inside the job, run, judge).
 
 **2026-12-28 (scheduled, 14:41 UTC) G14-1 done.** Next claimable: **G14-2** (builder: `scripts/g14/score.py`, `make_sens.py`, error table; inputs in `cases/raw/pjm_dom_2023/g14/`). G14-3's tests may start beside it.
 
