@@ -227,7 +227,7 @@ Scope and criteria: `docs/gates/gate-10.md` (frozen). Hub prices and hourly pric
   Boundary rows in `cases/raw/pjm_dom_2023/g10/` (load 11,000 MW, market resource 22,000 MW; no price table); checked with synthetic prices: health pass, F = 0 equals the island. `reports/gate10-data/boundary.md`.
 - [x] G10-3a Builder: `scripts/g10/make_boundary.py` (hub prices read in the job; 1,224 filled hours), `score.py` scores zone `dom` only; by hand with the actual prices: F = 0 gives all 158 island rows, difference 0.0 (C10-2). `after: G10-2`
   At F: health pass, `UNEXPLAINED` 0, net import 17.3 TWh; the link is at its import limit in 4,255 hours. `reports/gate10-data/boundary.md` §4.
-- [ ] G10-3b Builder: runs `B-R`, `B-V`, hub predictor, nine-month M6.2, F/2 and 2F at gas `R`, `reports/gate-10-error-table.md` by one command; by hand once before any workflow change (C10-3, C10-4). `after: G10-1, G10-3a`
+- [~] G10-3b Builder: runs `B-R`, `B-V`, hub predictor, nine-month M6.2, F/2 and 2F at gas `R`, `reports/gate-10-error-table.md` by one command; by hand once before any workflow change (C10-3, C10-4). `after: G10-1, G10-3a` (claimed 2026-12-28T20:49Z)
 - [ ] G10-4 Verifier: judge `scripts/g10/judge.py` from gate-10.md (own recomputation, ≤ 40 tests; tests may start once G10-2 is ticked), Actions run through the existing judge workflow, verdicts C10-1…C10-4, `reports/gate-10-evidence.md`. `after: G10-3b`
 - [ ] G10-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review; closes by rule if all four pass; complexity-ledger row. `after: G10-4`
 
