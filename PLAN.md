@@ -181,7 +181,7 @@ Tags (DECISIONS 168): `after: <ids>` = prerequisites; no tag = needs every earli
 
 ## Gate 13 work items — branch `gate-13` (from `gate-9`, 2026-12-27, DECISIONS 170)
 Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; daily hub gas; fleet with provenance and the estimation hierarchy). At most 5 criteria, each tied to a client question or a backcast number (DECISIONS 168).
-- [ ] G13-0 Formulation lead [Fable] + data lead: draft `docs/gates/gate-13.md` (≤ 5 criteria with pass/fail numbers; work items G13-1…), PM checks, frozen without owner approval. `after: none`
+- [~] G13-0 Formulation lead [Fable] + data lead: draft `docs/gates/gate-13.md` (≤ 5 criteria with pass/fail numbers; work items G13-1…), PM checks, frozen without owner approval. `after: none` (claimed 2026-12-28T00:42Z)
 - [ ] G13-0a Formulation lead (rule) + builder + verifier subagent (DECISIONS 90, 170 (3)): `my.ts` default `per_year` for new multi-year cases; existing cases pinned to `shared` explicitly so stored baselines hold; spec line first. `after: none`
 - [ ] G13-0b Verifier, Actions (DECISIONS 145 (14), review K9-12): dispatch `gate8-setters.yml` with `judge_run=51685381910` and record the price-setter shares by technology — **dispatched 2026-12-27 (run 52189318862), read the run** (artifacts expire 2027-01-23). `after: none`
 
