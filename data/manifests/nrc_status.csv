@@ -1,2 +1,2 @@
 source_id,vintage,file,url,sha256,bytes,auth_env,enabled,note
-nrc_status,2023,2023PowerStatus.txt,https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports/2023/2023PowerStatus.txt,unpinned,,,true,G13-1: NRC daily power reactor status 2023 (% power per unit); first fetch with pin_mode=record then pin; public domain
+nrc_status,2023,2023PowerStatus.txt,https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports/2023/2023PowerStatus.txt,3843bd8d6f00baf0a671f75299cbd4d3c2f17ccc191f551feeb10436eb7f8443,1296511,,true,G13-1: NRC daily power reactor status 2023 (% power per unit); pinned from Actions run 52198590336 (2026-12-28); public domain

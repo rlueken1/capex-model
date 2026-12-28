@@ -186,7 +186,8 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 - G13-0a carried 2026-12-28 (no Gate 13 criterion needs it; see "Carried to a later gate").
 - [x] G13-0b Verifier, Actions (DECISIONS 145 (14), review K9-12): `gate8-setters.yml` run 52189318862 read 2026-12-28 → `reports/gate9-data/setters_run52189318862.md`. `after: none`
   RTS multi-year: gas sets the price in 97–98 % of hours without the reserve margin (unserved 0.1 %); with it combined cycle 80–95 %, no unserved hours; `UNEXPLAINED` 0 everywhere.
-- [~] G13-1 Data lead, Actions: fix and enable the EIA-860/923 manifests (`/archive/` URLs), add EIA-930 sub-region, Henry Hub daily, N3045VA3, LBNL solar, NRC status; download once, record the pins (gate-13.md §3). `after: G13-0` (claimed 2026-12-28T01:16Z)
+- [x] G13-1 Data lead, Actions: seven sources downloaded and pinned (EIA-860, EIA-923, EIA-930 sub-region, Henry Hub daily, N3045VA3, NRC status, LBNL solar 5.1 GB); `reports/gate13-data/sources.md`. `after: G13-0`
+  For G13-4: the EIA-930 Dominion series has 49 empty hours (C13-3 allows 24 filled). `eia.gov` is reachable from the workspace; the old request header was refused (fixed).
 - [ ] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1`
 - [ ] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2`
 - [ ] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2`
@@ -222,7 +223,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 ## Next
 
-**2026-12-28 (scheduled, 00:41 UTC) G13-0 done: Gate 13 criteria frozen.** Next claimable: G13-1 (downloads), G13-0a (`my.ts` default), G13-0b (read the price-setter share run). Owner: PJM Data Miner key for G13-5.
+**2026-12-28 (scheduled, 00:41 UTC) G13-0 done: Gate 13 criteria frozen.** Same session: G13-0b read, G13-0a carried, **G13-1 done (all sources downloaded and pinned).** Next claimable: G13-2 (zone map and fleet; EIA files can be read in the workspace), then G13-3 and G13-4 side by side. Owner: PJM Data Miner key for G13-5.
 
 **2026-12-27 Gate 9 approved (owner live, DECISIONS 170, "Yes to all" = yes to the 3 questions of gate-9-review.md §3):** `gate-9` merged into `main`; branch `gate-13` opened from `gate-9`. **Next claimable: G13-0** (Gate 13 criteria), G13-0a (`my.ts` default), G13-0b (read the price-setter share run).
 
