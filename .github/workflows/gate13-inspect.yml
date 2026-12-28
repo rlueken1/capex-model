@@ -1,6 +1,6 @@
 # Gate 13, G13-4 (docs/gates/gate-13.md section 3): the cloud workspace cannot reach nrc.gov or data.openei.org.
-# This job downloads the two pinned sources, prints the NRC rows of North Anna and Surry and the layout of the
-# LBNL solar zip to the log. Read-only: nothing is committed or uploaded.
+# This job downloads the pinned LBNL solar zip and prints the layout of a few plant files to the log (the NRC rows were
+# printed by run 52213504299). Read-only: nothing is committed or uploaded.
 name: gate13-inspect
 
 on:
@@ -30,8 +30,7 @@ jobs:
         with: { python-version: "3.12" }
       - name: Download (pinned hashes must match)
         run: |
-          python scripts/fetch_source.py nrc_status --out-dir download/nrc_status
           python scripts/fetch_source.py lbnl_solar --out-dir download/lbnl_solar
-          ls -la download/nrc_status download/lbnl_solar
+          ls -la download/lbnl_solar
       - name: Inspect
-        run: python scripts/g13/actions_inspect.py download/nrc_status/2023PowerStatus.txt "download/lbnl_solar/Plant-Level_Hourly_Generation_Estimates.zip"
+        run: python scripts/g13/actions_inspect.py "download/lbnl_solar/Plant-Level_Hourly_Generation_Estimates.zip" $(python -c "import csv;print(*sorted({r['plant_id'] for r in csv.DictReader(open('cases/raw/pjm_dom_2023/fleet.csv')) if r['class']=='solar'},key=int)[:3])")
