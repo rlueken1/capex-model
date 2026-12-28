@@ -1,0 +1,73 @@
+[
+ {
+  "label": "IR",
+  "case_id": "pjm_dom_2023",
+  "fingerprint": "27e2691ad0864062b25366e5b149b847add14cfd65f94617d563df33d689cc9c",
+  "health": "pass",
+  "remainder_carrier": "2023-12-24",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "hub",
+  "case_id": "actual Western Hub price as the zone price",
+  "fingerprint": null,
+  "health": null,
+  "unexplained_hours": null
+ },
+ {
+  "label": "IV",
+  "case_id": "pjm_dom_2023_gasv",
+  "fingerprint": "bcb64003cc7c455d0a4334c5594f898bd188aad72e86ea389a14c094c8df3727",
+  "health": "pass",
+  "remainder_carrier": "2023-11-24",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "BR",
+  "case_id": "pjm_dom_2023_b1",
+  "fingerprint": "ddc1db7ef8d08e4849f668835438839efdb7bcde349c9925dec3007280a7d4b7",
+  "health": "pass",
+  "remainder_carrier": "2023-12-24",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "BV",
+  "case_id": "pjm_dom_2023_gasv_b1",
+  "fingerprint": "2cb551088bf6921b6058f283626252793c07565d07e662059f3f0755ac79172b",
+  "health": "pass",
+  "remainder_carrier": "2023-12-24",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "ZR",
+  "case_id": "pjm_dom_2023_b0",
+  "fingerprint": "b2abe3d3dac07c9e90d7697b1d108b212c78868d643724c93b849158bd440bd0",
+  "health": "pass",
+  "remainder_carrier": "2023-12-24",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "ZV",
+  "case_id": "pjm_dom_2023_gasv_b0",
+  "fingerprint": "5f67295a742de304373913e9f6e3886aad11298890bbeaaadf25234b06b9087e",
+  "health": "pass",
+  "remainder_carrier": "2023-12-24",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "HR",
+  "case_id": "pjm_dom_2023_b0.5",
+  "fingerprint": "acd8784b82004c0591c129ecff7ceb37326bf2baceb4ebc7dc179bf3d18d7a60",
+  "health": "pass",
+  "remainder_carrier": "2023-12-24",
+  "unexplained_hours": 0
+ },
+ {
+  "label": "DR",
+  "case_id": "pjm_dom_2023_b2",
+  "fingerprint": "d1c4d0e938b87f35e79ef3b50c5d8c107031b4f0922e6e37d109438ecf25ae31",
+  "health": "pass",
+  "remainder_carrier": "2023-12-24",
+  "unexplained_hours": 0
+ }
+]

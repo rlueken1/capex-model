@@ -12,4 +12,4 @@ Day-weighted 2023 mean of `V`: **3.2618 $/MMBtu nominal against 3.2616 (+0.01 %;
 - `I-R` reproduces all 158 committed Gate 14 baseline rows with difference 0.
 - Cheaper gas moves the price level down by about 12 % of the mean and changes little else: the daily spread (−81 % → −82 %), storage arbitrage (−94 %) and who runs are the island's, not the gas level's.
   With the mean error removed the M1.1 error is worse at `V` (9.13 against 8.39): on an island the gas level cannot be chosen from the price fit.
-- Rows: `reports/scoreboard/g10/I-R.csv`, `I-V.csv` (metric rows only). Actual prices were read in the scratch folder and not committed.
+- Rows: `reports/scoreboard/g10/IR.csv`, `IV.csv` (metric rows only; written by `scripts/g10/run_all.py` since G10-3b). Actual prices were read in the scratch folder and not committed.

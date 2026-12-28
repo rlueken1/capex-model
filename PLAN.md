@@ -227,7 +227,8 @@ Scope and criteria: `docs/gates/gate-10.md` (frozen). Hub prices and hourly pric
   Boundary rows in `cases/raw/pjm_dom_2023/g10/` (load 11,000 MW, market resource 22,000 MW; no price table); checked with synthetic prices: health pass, F = 0 equals the island. `reports/gate10-data/boundary.md`.
 - [x] G10-3a Builder: `scripts/g10/make_boundary.py` (hub prices read in the job; 1,224 filled hours), `score.py` scores zone `dom` only; by hand with the actual prices: F = 0 gives all 158 island rows, difference 0.0 (C10-2). `after: G10-2`
   At F: health pass, `UNEXPLAINED` 0, net import 17.3 TWh; the link is at its import limit in 4,255 hours. `reports/gate10-data/boundary.md` §4.
-- [~] G10-3b Builder: runs `B-R`, `B-V`, hub predictor, nine-month M6.2, F/2 and 2F at gas `R`, `reports/gate-10-error-table.md` by one command; by hand once before any workflow change (C10-3, C10-4). `after: G10-1, G10-3a` (claimed 2026-12-28T20:49Z)
+- [x] G10-3b Builder: `scripts/g10/run_all.py` (8 runs + hub predictor, `reports/gate-10-error-table.md`, rows in `reports/scoreboard/g10/`), by hand once, 11 min. Builder's reading: **C10-3 pass** (CC error +31.4 → +5.0 pp at `R`, +33.3 → +16.0 at `V`, bar 16.7; flips at F/2); **C10-4 fail** (M1.1 5.75 / 4.88 against bar 3.77: the link is at its limit in more than half of the hours). `after: G10-1, G10-3a`
+  **C10-2 at gas `V`: 11 generation rows of F = 0 differ from the island (≤ 0.14 pp)**: the remainder days 30–31 December go to another block when the hub price is a feature; same LP, same dispatch per block. No defect to fix in `scripts/`; for the judge and the review.
 - [ ] G10-4 Verifier: judge `scripts/g10/judge.py` from gate-10.md (own recomputation, ≤ 40 tests; tests may start once G10-2 is ticked), Actions run through the existing judge workflow, verdicts C10-1…C10-4, `reports/gate-10-evidence.md`. `after: G10-3b`
 - [ ] G10-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review; closes by rule if all four pass; complexity-ledger row. `after: G10-4`
 
@@ -273,6 +274,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
+
+**2026-12-28 (scheduled, 20:41 UTC) G10-3b done: all runs and the error table by one command.** Next claimable: **G10-4** (verifier: `scripts/g10/judge.py` from gate-10.md, ≤ 40 tests, one step in `gate13-judge`, dispatch on `gate-10`). Expect C10-4 to fail and C10-2 to fail at gas `V` on the remainder-day weight; neither is fixed by changing F, the fill rule or the size of `pjm_rest` (frozen), so the review (G10-5) will most likely end in AWAITING_OWNER_REVIEW.
 
 **2026-12-28 (scheduled, 20:41 UTC) G10-3a done: boundary builder and zone filter; F = 0 equals the island exactly.** Next claimable: **G10-3b** (runs `B-R`, `B-V`, hub predictor, nine-month M6.2, F/2 and 2F, error table by one command).
 

@@ -11,6 +11,7 @@ Usage: python scripts/g14/score.py --run <run dir> --case cases/pjm_dom_2023 --a
 from __future__ import annotations
 
 import argparse
+import calendar
 import hashlib
 import sys
 from pathlib import Path
@@ -38,6 +39,7 @@ MODEL_FUEL = {"coal": "coal", "gas": "gas", "nuclear": "nuclear"}
 MODEL_CLASS = {"combined_cycle": "gas_cc", "ct_gas": "gas_ct_steam", "steam_gas": "gas_ct_steam", "coal": "coal", "nuclear": "nuclear",
                "hydro": "hydro", "wind": "wind", "solar": "solar"}
 EIA_FUEL = {"NG": "gas", "NUC": "nuclear", "WAT": "hydro", "WND": "wind", "SUN": "solar"}
+NINE = (1, 2, 3, 4, 5, 6, 10, 11, 12)               # gate-10.md section 2: the counted months of Gate 14
 
 
 def read_route_b(folder: Path) -> tuple[pd.DataFrame, dict]:
@@ -108,21 +110,36 @@ def c14_1(f: pd.DataFrame, info: dict) -> list[str]:
     return lines
 
 
-def net_import_mwh(run: Path, case: Path, weights: pd.DataFrame) -> float:
-    """Weighted net flow into LOCATION over the case's links (0 for a one-zone case)."""
+def link_flows(run: Path, case: Path) -> pd.DataFrame | None:
+    """Per model hour: net flow into LOCATION (`import_mw`), its limit hit in either direction, `weight_hours`, calendar `month`. None for a one-zone case."""
     if not (case / "links.csv").exists():
-        return 0.0
+        return None
     links = pd.read_csv(case / "links.csv").set_index("link_id")
     sign = (links["zone_to"] == LOCATION).astype(float) - (links["zone_from"] == LOCATION).astype(float)
-    fl = pd.read_csv(run / "flows.csv", usecols=["link", "period", "t", "flow_mw"]).merge(weights, on=["period", "t"])
-    return float((fl["flow_mw"] * fl["link"].map(sign) * fl["weight_hours"]).sum())
+    w = pd.read_csv(run / "zone_hourly.csv", usecols=["zone", "period", "t", "weight_hours"])
+    fl = pd.read_csv(run / "flows.csv", usecols=["link", "period", "t", "flow_mw"]).merge(w[w["zone"] == LOCATION], on=["period", "t"])
+    fl["import_mw"] = fl["flow_mw"] * fl["link"].map(sign)
+    cap_in = fl["link"].map(links["ntc_fwd_mw"].where(sign > 0, links["ntc_rev_mw"]))
+    cap_out = fl["link"].map(links["ntc_rev_mw"].where(sign > 0, links["ntc_fwd_mw"]))
+    fl["at_import_limit"], fl["at_export_limit"] = fl["import_mw"] >= cap_in - 1e-3, fl["import_mw"] <= -cap_out + 1e-3
+    fl["month"] = model_month(fl, case)
+    return fl
 
 
-def model_generation(run: Path, res: pd.DataFrame, case: Path) -> tuple[pd.DataFrame, dict]:
+def model_month(hours: pd.DataFrame, case: Path) -> pd.Series:
+    """Calendar month of each model hour (`period`, `t`): the block's start date plus whole days (30-31 December ride on the block that carries them)."""
+    start = hours["period"].map(pd.to_datetime(pd.read_csv(case / "periods.csv").set_index("period_id")["source_start_date"]))
+    return (start + pd.to_timedelta((hours["t"] - 1) // 24, unit="D")).dt.month
+
+
+def model_generation(run: Path, res: pd.DataFrame, case: Path, months: tuple | None = None) -> tuple[pd.DataFrame, dict]:
     """Weighted MWh per case resource of zone LOCATION (pool output split by member share) and the zone's energy balance terms (MWh).
-    `res` must hold every resource of the run's case with its zone (Gate 10 zone filter: a boundary zone's resources are left out)."""
+    `res` must hold every resource of the run's case with its zone (Gate 10 zone filter: a boundary zone's resources are left out).
+    `months`: only model hours of these calendar months."""
     w = pd.read_csv(run / "zone_hourly.csv", usecols=["zone", "period", "t", "demand_mw", "unserved_mw", "weight_hours"])
     w = w[w["zone"] == LOCATION].drop(columns="zone")
+    if months is not None:
+        w = w[model_month(w, case).isin(months)]
     d = pd.read_csv(run / "dispatch.csv", usecols=["resource", "period", "t", "g_mw", "charge_mw", "discharge_mw"]).merge(w[["period", "t", "weight_hours"]], on=["period", "t"])
     d[["g_mw", "charge_mw", "discharge_mw"]] = d[["g_mw", "charge_mw", "discharge_mw"]].fillna(0.0).mul(d["weight_hours"], axis=0)
     pool = d.groupby("resource")[["g_mw", "charge_mw", "discharge_mw"]].sum()
@@ -137,23 +154,28 @@ def model_generation(run: Path, res: pd.DataFrame, case: Path) -> tuple[pd.DataF
     pool = pool[pool.index.isin(gen["pool_id"])]
     balance = {"generation": float(pool["g_mw"].sum()), "storage_loss": float(pool["charge_mw"].sum() - pool["discharge_mw"].sum()),
                "load": float((w["demand_mw"] * w["weight_hours"]).sum()), "unserved": float((w["unserved_mw"] * w["weight_hours"]).sum()),
-               "net_import": net_import_mwh(run, case, w[["period", "t", "weight_hours"]])}
+               "net_import": 0.0}
+    flows = link_flows(run, case)
+    if flows is not None:
+        flows = flows.merge(w[["period", "t"]], on=["period", "t"])
+        balance["net_import"] = float((flows["import_mw"] * flows["weight_hours"]).sum())
     return gen, balance
 
 
-def potential_mwh(res: pd.DataFrame) -> pd.Series:
-    """k0_mw x hours of 2023 in the months from in-service to retirement (both inclusive)."""
+def potential_mwh(res: pd.DataFrame, months: tuple | None = None) -> pd.Series:
+    """k0_mw x hours of 2023 in the months from in-service to retirement (both inclusive); `months`: only these calendar months."""
     month = pd.period_range("2023-01", "2023-12", freq="M")
-    hours = np.array([p.days_in_month * 24 for p in month], float)
+    hours = np.array([p.days_in_month * 24 if months is None or p.month in months else 0 for p in month], float)
     first = pd.PeriodIndex(res["x_in_service"].fillna("1900-01"), freq="M")
     last = pd.PeriodIndex(res["x_retired"].fillna("2100-01"), freq="M")
     on = (first.to_numpy()[:, None] <= month.to_numpy()[None, :]) & (last.to_numpy()[:, None] >= month.to_numpy()[None, :])
     return pd.Series(res["k0_mw"].to_numpy(float) * (on * hours).sum(axis=1), index=res.index)
 
 
-def generation_tables(run: Path, case: Path, raw: Path, eia923: Path, exclude_solar: set) -> tuple[pd.DataFrame, pd.DataFrame, dict, list]:
+def generation_tables(run: Path, case: Path, raw: Path, eia923: Path, exclude_solar: set, months: tuple | None = None) -> tuple[pd.DataFrame, pd.DataFrame, dict, list]:
+    """`months`: model hours, EIA-923 monthly net generation and potential of these calendar months only (gate-10.md C10-3)."""
     res = pd.read_csv(case / "resources.csv")
-    gen, balance = model_generation(run, res, case)
+    gen, balance = model_generation(run, res, case, months)
     res = res[res["zone"] == LOCATION]
     zm = pd.read_csv(raw / "zone_map.csv")
     p1 = J.load_eia923(eia923)["page1"]
@@ -166,7 +188,9 @@ def generation_tables(run: Path, case: Path, raw: Path, eia923: Path, exclude_so
     p1["fuel"] = np.where(code.isin(J.COAL), "coal", code.map(EIA_FUEL).fillna("other"))
     p1["cls"] = np.select([(code == "NG") & pm.isin(J.CC_PM), (code == "NG") & pm.isin(["GT", "ST"]), code.isin(J.COAL)],
                           ["gas_cc", "gas_ct_steam", "coal"], default=p1["fuel"].where(p1["fuel"].isin(["nuclear", "hydro", "wind", "solar"])))
-    sun = p1[p1["fuel"] == "solar"].groupby("plant")["mwh"].sum()
+    sun = p1[p1["fuel"] == "solar"].groupby("plant")["mwh"].sum()                                      # full year: the same plants in every month set
+    if months is not None:
+        p1["mwh"] = sum(J.num(p1[f"Netgen {calendar.month_name[m]}"]).fillna(0.0) for m in months)
     case_solar = set(res.loc[res.tech == "solar", "x_eia_plant_id"].astype(int))
     no_923 = sorted(p for p in case_solar if sun.get(p, 0.0) == 0.0)
     drop = set(no_923) | exclude_solar
@@ -177,7 +201,7 @@ def generation_tables(run: Path, case: Path, raw: Path, eia923: Path, exclude_so
     fuel = pd.DataFrame({"model": gen.groupby(m_fuel)["mwh"].sum(), "actual": p1.groupby("fuel")["mwh"].sum()}) / 1e6
     gas_or_not = lambda t: t["tech"].map(MODEL_CLASS).where(~t["tech"].isin(["combined_cycle", "ct_gas", "steam_gas"]) | (t["fuel"] == "gas"))  # noqa: E731
     cf = pd.DataFrame({"model": gen.groupby(gas_or_not(gen))["mwh"].sum(), "actual": p1.groupby("cls")["mwh"].sum(),
-                       "potential": potential_mwh(units).groupby(gas_or_not(units)).sum()}) / 1e6
+                       "potential": potential_mwh(units, months).groupby(gas_or_not(units)).sum()}) / 1e6
     balance["reference_total"] = ref_total
     return fuel, cf, balance, no_923
 
@@ -185,6 +209,31 @@ def generation_tables(run: Path, case: Path, raw: Path, eia923: Path, exclude_so
 def price_setters(run: Path) -> pd.DataFrame:
     s = pd.read_csv(run / "price_setter_summary.csv")
     return s[s["zone"] == LOCATION].groupby(["tech", "class"])["share_weighted_hours"].sum().round(4).reset_index()
+
+
+def g10_rows(rows: Rows, f: pd.DataFrame, run: Path, case: Path, cf9: pd.DataFrame, route: str) -> None:
+    """Extra rows of gate-10.md: nine-month M6.2 by class (C10-3), zone minus hub by month (C10-4, reported), model net import and hours at the link limit."""
+    for name, r in cf9.reindex(A.CLASSES).iterrows():
+        note = "EIA-923 2023; nine counted months (January-June, October-December), gate-10.md C10-3"
+        rows.add(LOCATION, "M6.2.nine.model", r["model"] / r["potential"], "share", block=name, notes=f"{note}; capacity factor")
+        rows.add(LOCATION, "M6.2.nine.actual", r["actual"] / r["potential"], "share", block=name, notes=f"{note}; capacity factor on the case capacity")
+        rows.add(LOCATION, "M6.2.nine", 100.0 * (r["model"] - r["actual"]) / r["potential"], "pp", block=name, notes=f"{note}; capacity factor error")
+    s = A.with_calendar(f)
+    s = s[s["scored"] & s["counted"] & s["hub"].notna()]
+    for month, g in s.groupby("month"):
+        for side in ("model", "actual"):
+            rows.add(LOCATION, f"M1.6.{side}", (g[side] - g["hub"]).mean(), "usd_mwh", period=f"2023-{month:02d}", n_obs=len(g),
+                     notes=f"{route}; mean zone price minus Western Hub over scored hours, reported")
+    rows.add(LOCATION, "M1.6.model", (s["model"] - s["hub"]).mean(), "usd_mwh", n_obs=len(s), notes=f"{route}; mean zone price minus Western Hub, scored hours of counted months, reported")
+    flows = link_flows(run, case)
+    if flows is not None:
+        twh = (flows["import_mw"] * flows["weight_hours"]).groupby(flows["month"]).sum() / 1e6
+        for month, v in twh.items():
+            rows.add(LOCATION, "G10.net_import", v, "twh", period=f"2023-{month:02d}", notes="model net import of the zone, block weights, reported")
+        rows.add(LOCATION, "G10.net_import", twh.sum(), "twh", notes="model net import of the zone, full year, block weights, reported")
+        for side in ("import", "export"):
+            rows.add(LOCATION, "G10.hours_at_limit", (flows[f"at_{side}_limit"] * flows["weight_hours"]).sum(), "hours", block=side,
+                     notes="weighted hours of the year with the link at its limit, reported")
 
 
 def main() -> None:
@@ -195,6 +244,8 @@ def main() -> None:
     ap.add_argument("--exclude-solar", default=None)
     ap.add_argument("--mask-out", default=None)
     ap.add_argument("--self-test", action="store_true", help="score the actual series against itself (every error row must be 0, r = 1)")
+    ap.add_argument("--g10", action="store_true", help="add the Gate 10 rows (nine-month M6.2, zone minus hub by month, net import, hours at the link limit)")
+    ap.add_argument("--hub-predictor", action="store_true", help="score the actual Western Hub price as the zone price (gate-10.md section 2); price rows only")
     a = ap.parse_args()
     run, case, out = Path(a.run), Path(a.case), Path(a.out)
     actual, info = read_route_b(Path(a.actual))
@@ -205,6 +256,9 @@ def main() -> None:
         print("  C14-1 |", line)
     if a.self_test:
         f["model"] = f["actual"].where(f["actual"].notna(), f["model"])
+    if a.hub_predictor:
+        f["model"] = f["hub"]
+        f["scored"] &= f["hub"].notna()
     route = "route B" + ("" if pinned else " (file hashes differ from the pins)")
     meta = run_meta(run) | gate_meta("14", None) | {"ref_source_id": "eia_wm_da_zones", "ref_vintage": FILES["zones"][1][:12], "split": "dev"}
     rows = Rows(meta, 2023)
@@ -214,7 +268,11 @@ def main() -> None:
     A.generation_rows(rows, LOCATION, fuel, cf, bal["load"] / 1e6, bal["reference_total"] / 1e6, "EIA-923 2023")
     low = f["scored"] & (f["model"] <= 0.01)
     rows.add(LOCATION, "M1.4.hours_le_0.01", int(low.sum()), "hours", n_obs=int(f["scored"].sum()), notes=f"{route}; scored hours with a model price <= 0.01 $/MWh, reported")
+    if a.g10:
+        g10_rows(rows, f, run, case, generation_tables(run, case, Path(a.raw), Path(a.eia923), exclude, NINE)[1], route)
     table = pd.DataFrame(rows.rows, columns=COLUMNS)
+    if a.hub_predictor:
+        table = table[table["metric_id"].str.match(r"M1\.|M3\.|M8\.")]
     table.loc[table["metric_id"].str.startswith("M6"), "lmp_components"] = None
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / f"{a.label}{'_self' if a.self_test else ''}.csv", index=False, lineterminator="\n")
