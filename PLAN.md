@@ -205,7 +205,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 
 ## Gate 14 work items — branch `gate-14` (from `gate-13`, 2026-12-28, DECISIONS 174)
 Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and load, C14-2 price rows, C14-3 generation rows, C14-4 error table by candidate gate). Every error is a baseline; no model feature. Gate 13 reviewer findings to take in: `reports/gate-13-review.md` §4.
-- [ ] G14-1 Data lead, branch `gate-14`: uses P36's pins (`reports/drafts/gate14-sources.md` on `prep`); verify the deflator; transcribe the reference numbers with pages; sensitivity inputs (a)–(d) with provenance; data checks of review §4 item 5. `after: none`
+- [~] G14-1 Data lead, branch `gate-14`: uses P36's pins (`reports/drafts/gate14-sources.md` on `prep`); verify the deflator; transcribe the reference numbers with pages; sensitivity inputs (a)–(d) with provenance; data checks of review §4 item 5. `after: none` (claimed 2026-12-28T14:42Z)
 - [ ] G14-2 Builder: `scripts/g14/score.py` (actuals reader routes A and B, mask, local-hour join, rows of C14-2 and C14-3 through `capex.scoreboard`), `scripts/g14/make_sens.py` (five sensitivity cases), error table generated; first by hand, then in Actions through `gate13-judge.yml` if it can take a script argument. `after: G14-1`
 - [ ] G14-3 Verifier: judge `scripts/g14/judge.py` from gate-14.md (own recomputation, ≤ 40 tests; tests may start beside G14-2), Actions run, C14-1…C14-3 verdicts, `reports/gate-14-evidence.md`. `after: G14-2`
 - [ ] G14-4 Verifier: judges the six runs and the builder's error table (C14-4). `after: G14-2, G14-3`
