@@ -10,6 +10,7 @@ Availability rows (omitted rows = 1):
   solar   each plant: zone hourly shape of the month x the plant's EIA-923 monthly energy / capacity in service
   wind, hydro   each plant: EIA-923 monthly energy / (capacity in service x hours), flat within the month
   nuclear each unit: NRC daily % power
+  an hour in which a unit could give less than 0.025 MW is set to 0 (conditioning; G13-6)
   any generating unit that entered or left service during 2023 (not storage): 0 before the in-service month and after the retirement month
 Usage: python scripts/g13/make_availability.py <EIA-923 schedules workbook>
 """
@@ -30,6 +31,7 @@ OUT = ROOT / "cases/pjm_dom_2023"
 RETRIEVED = "2026-12-27"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 PM = {"solar": ["PV"], "wind": ["WT", "WS"], "hydro": ["HY"]}
+FLOOR_MW = 0.025      # MW; see the note where the table is written
 NUCLEAR = {"North Anna 1": "p6168_1", "North Anna 2": "p6168_2", "Surry 1": "p3806_1", "Surry 2": "p3806_2"}
 
 
@@ -140,6 +142,15 @@ def main(x923: Path) -> None:
 
     pid = np.array([f"p{min(k // 72, 121) + 1:03d}" for k in idx])
     t = np.where(idx < 121 * 72, idx % 72, idx - 121 * 72) + 1
+    # G13-6 (C13-2, health pass): an hour in which a unit could give less than FLOOR_MW is set to 0. Dawn and dusk hours of small
+    # solar plants put right-hand sides of 0.001 MW next to the 22,050 MW peak (conditioning.rhs_ratio 2.2e7, warn above 1e6).
+    k0 = res.set_index("resource_id").k0_mw
+    floored_mwh = 0.0
+    for k, v in series.items():
+        low = (v > 0) & (v * k0[k] < FLOOR_MW)
+        floored_mwh += float((v[low] * k0[k]).sum())
+        v[low] = 0.0
+    rep["floor_mw"], rep["floored_mwh"] = FLOOR_MW, round(floored_mwh, 1)
     frames = [pd.DataFrame({"resource_id": k, "period_id": pid, "t": t, "availability_frac": np.round(v, 5)}) for k, v in series.items()]
     av = pd.concat(frames, ignore_index=True)
     av.to_csv(OUT / "availability.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})

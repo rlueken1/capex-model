@@ -1,0 +1,60 @@
+# Gate 13, G13-6 (docs/gates/gate-13.md "Rules for judging"): the verifier's judge of C13-1 … C13-4, run in Actions, verdict in
+# the job log. Downloads the pinned EIA-860, EIA-923 and EIA-930 files, runs `cases/pjm_dom_2023` over the full year with the
+# model as it stands (fixed fleet; solved block by block, about a minute) and judges. Read-only: nothing is committed or uploaded.
+name: gate13-judge
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gate-13]
+    paths:
+      - .github/workflows/gate13-judge.yml
+      - scripts/g13/judge.py
+      - scripts/g13/run_case.py
+      - cases/pjm_dom_2023/**
+      - cases/raw/pjm_dom_2023/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate13-judge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Is the PJM key there (G13-5 waits for it; prints true or false only)
+        env:
+          HAS_KEY: ${{ secrets.PJM_DATAMINER_KEY != '' }}
+        run: 'echo "PJM_DATAMINER_KEY set: $HAS_KEY"'
+      - name: Install
+        run: |
+          python -m pip install -r requirements-ci.txt
+          python -m pip install -e . --no-deps
+          python -m pip install openpyxl
+      - name: Download (pinned hashes must match)
+        run: |
+          python scripts/fetch_source.py eia860 --out-dir download/eia860
+          python scripts/fetch_source.py eia923 --vintage 2023 --out-dir download/eia923
+          python scripts/fetch_source.py eia930 --out-dir download/eia930
+      - name: Full-year fixed-fleet run
+        run: |
+          python scripts/g13/run_case.py cases/pjm_dom_2023 "$RUNNER_TEMP/run_dom"
+          cat "$RUNNER_TEMP/run_dom/health_report.md"
+      - name: Judge C13-1 to C13-4
+        shell: bash
+        run: |
+          python scripts/g13/judge.py --case cases/pjm_dom_2023 --raw cases/raw/pjm_dom_2023 \
+            --eia860 download/eia860 --eia923 download/eia923 --eia930 download/eia930 \
+            --run-out "$RUNNER_TEMP/run_dom" --out-md "$RUNNER_TEMP/judge.md"
+      - name: Summary
+        if: always()
+        run: head -c 900000 "$RUNNER_TEMP/judge.md" >> "$GITHUB_STEP_SUMMARY"

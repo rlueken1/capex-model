@@ -18,6 +18,7 @@ import pandas as pd
 RETRIEVED = "2026-12-27"
 STATES = ["VA", "NC", "WV"]
 VEPCO = "Virginia Electric & Power Co"
+TRANSMISSION_KV = 69.0     # no in-zone plant reports a voltage between 37 and 69 kV
 
 # Transmission-owner rules for plants whose owner field is not Dominion's (hand-reviewed, gate-13.md section 3).
 TO_OUT = {
@@ -97,6 +98,7 @@ def main(src: Path, out: Path) -> None:
     p["Plant Code"] = p["Plant Code"].astype(int)
     p["TO"] = p["Transmission or Distribution System Owner"].fillna("").str.replace("&amp;", "&")
     p["BA"] = p["Balancing Authority Code"].fillna("")
+    volt = pd.to_numeric(p.set_index("Plant Code")["Grid Voltage (kV)"], errors="coerce")
     frames = []
     for sh in ("Operable", "Retired and Canceled"):
         g = pd.read_excel(src / "3_1_Generator_Y2023.xlsx", sheet_name=sh, header=1)
@@ -172,16 +174,22 @@ def main(src: Path, out: Path) -> None:
         "retired": [ym(y, m) for y, m in zip(f["Retirement Year"], f["Retirement Month"])],
         "planned_retirement": [ym(y, m) for y, m in zip(f["Planned Retirement Year"], f["Planned Retirement Month"])],
         "operable_2023_12_31": op_ye.astype(int),
+        # C13-1 second attempt (G13-6): the Market Monitor's table lists units interconnected through PJM; EIA-860 lists every
+        # plant of 1 MW and more, also those on distribution systems. Compared: plants connected at 69 kV and above, every class.
+        "grid_voltage_kv": f["Plant Code"].map(volt),
     }).sort_values(["plant_id", "generator_id"])
+    fl["transmission_connected"] = (fl["grid_voltage_kv"] >= TRANSMISSION_KV).astype(int)
     for c, v in (("source_id", "eia860"), ("vintage", "2023"), ("retrieved", RETRIEVED), ("method", "observed"),
                  ("basis", "EIA-860 2023 Schedule 3 generator file, sheets Operable and Retired and Canceled; class and compare_mw derived by scripts/g13/make_fleet.py"),
                  ("confidence", "high")):
         fl[c] = v
 
-    ye = fl[fl.operable_2023_12_31 == 1]
+    ye = fl[fl.operable_2023_12_31 == 1].assign(compare_mw_transmission=lambda d: d.compare_mw * d.transmission_connected)
     s = ye.groupby("class").agg(units=("generator_id", "size"), nameplate_mw=("nameplate_mw", "sum"),
-                                summer_mw=("summer_mw", "sum"), compare_mw=("compare_mw", "sum")).round(1).reset_index()
-    tot = pd.DataFrame([["total", len(ye), round(ye.nameplate_mw.sum(), 1), round(ye.summer_mw.sum(), 1), round(ye.compare_mw.sum(), 1)]], columns=s.columns)
+                                summer_mw=("summer_mw", "sum"), compare_mw=("compare_mw", "sum"),
+                                compare_mw_transmission=("compare_mw_transmission", "sum")).round(1).reset_index()
+    tot = pd.DataFrame([["total", len(ye), round(ye.nameplate_mw.sum(), 1), round(ye.summer_mw.sum(), 1), round(ye.compare_mw.sum(), 1),
+                         round(ye.compare_mw_transmission.sum(), 1)]], columns=s.columns)
     s = pd.concat([s, tot], ignore_index=True)
 
     out.mkdir(parents=True, exist_ok=True)

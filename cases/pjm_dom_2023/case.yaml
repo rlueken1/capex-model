@@ -35,7 +35,7 @@ tables:
     sha256: 4a2d5548b98645304de7dd062255114f17fb156a39e50f0632e89c1418901ee9
   availability:
     file: availability.csv.gz
-    sha256: c25083676a42102f8989e0e40cd95967b9b303a2414de0955e05d03bdd051c28
+    sha256: 864bd35155c0d9d1b1913493c772a72bae5d2ba082455f13d411d918eaa6781a
   availability_meta:
     file: availability_meta.csv
     sha256: 4bbe90d8de6bd2a8dbff6a19ca5754d00e8cddeeb0035e0938773fa33c1b7c6b

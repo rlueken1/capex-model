@@ -1,0 +1,2 @@
+quantity,value,source_id,vintage,retrieved,method,page,confidence,basis
+peak_mw,21993,pjm_load_forecast,2024-01,2026-12-27,observed,,low,"PJM Load Forecast Report, January 2024, Table B-1 (summer peak): metered 2023 summer peak of the Dominion zone; read through an automated text extract in G13-4, cell and page number not checked against the PDF (pjm.com is not reachable from a session). The report gives no 2023 zone energy: the energy row waits for PJM metered hourly load (G13-5)"

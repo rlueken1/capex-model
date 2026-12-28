@@ -11,3 +11,8 @@ Built by `python scripts/g13/make_fleet.py <extracted eia8602023.zip>` from EIA-
 - `fleet_summary.csv` — MW operable on 31 Dec 2023 by class: the model side of the C13-1 comparison.
 
 Not here yet: the Market Monitor's Table 12-1 (State of the Market 2023), the other side of C13-1. See PLAN.md "Needs owner".
+
+Added by G13-6 (2026-12-28):
+- `fleet.csv` columns `grid_voltage_kv` (EIA-860 plant file, "Grid Voltage (kV)") and `transmission_connected` (1 at 69 kV and above); `fleet_summary.csv`
+  column `compare_mw_transmission`. Second attempt of C13-1: the Market Monitor's table is compared with the transmission-connected units of every class.
+- `load_second_source.csv` — second source of the C13-3 load check (`energy_twh`, `peak_mw`), one row per quantity that has one.

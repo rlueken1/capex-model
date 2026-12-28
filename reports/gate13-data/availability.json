@@ -133,5 +133,7 @@
    "days_at_zero": 51
   }
  },
- "units_with_in_year_dates": 3
+ "units_with_in_year_dates": 3,
+ "floor_mw": 0.025,
+ "floored_mwh": 797.0
 }
