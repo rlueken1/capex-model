@@ -1,0 +1,2 @@
+source_id,vintage,file,url,sha256,bytes,auth_env,enabled,note
+lbnl_solar,2012-2023,Plant-Level_Hourly_Generation_Estimates.zip,https://data.openei.org/files/6200/Plant-Level%20Hourly%20Generation%20Estimates.zip,unpinned,,,true,"G13-1: LBNL plant-level hourly solar generation estimates by EIA plant id (OpenEI submission 6200); CC-BY, cite LBNL; modelled values scaled to EIA-923 monthly; first fetch with pin_mode=record then pin; size unknown: check before relying on the artifact"

@@ -1,0 +1,2 @@
+source_id,vintage,file,url,sha256,bytes,auth_env,enabled,note
+gas_hh,daily,RNGWHHDd.xls,https://www.eia.gov/dnav/ng/hist_xls/RNGWHHDd.xls,unpinned,,,true,G13-1: Henry Hub daily spot ($/MMBtu); live file that grows every week so it cannot be pinned: dispatch with pin_mode=record; the hash of the copy used is in provenance.json (2026-12-28 copy: d11e19f2e12dab461e6409833fc511fbff02c77ec3f3b0a66b933d679c027bcc)

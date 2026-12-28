@@ -1,2 +1,2 @@
 source_id,vintage,file,url,sha256,bytes,auth_env,enabled,note
-eia860,2023,eia8602023.zip,https://www.eia.gov/electricity/data/eia860/xls/eia8602023.zip,unpinned,,,false,DRAFT (P4): disabled until Gate 11/16; URL pattern to verify; first dispatch with pin_mode=record yields the sha256 to commit here
+eia860,2023,eia8602023.zip,https://www.eia.gov/electricity/data/eia860/archive/xls/eia8602023.zip,1447e23e608bea1523961542a90eb93ea86715067a37f211282541461049b46f,21237983,,true,"G13-1: EIA-860 2023 final (files dated 2024-09-20); pinned from a direct download 2026-12-28; public domain, cite EIA"
