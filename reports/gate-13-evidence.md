@@ -14,7 +14,7 @@ log of workflow `gate13-judge` (Actions run 52228447857). Run: `scripts/g13/run_
 **What the review must accept or reject**
 1. **C13-1 attempt 2 changes which units are compared.** The frozen text says "units operable on 31 Dec 2023"; the voltage rule is the data lead's reading of what the Market
    Monitor lists (units interconnected through PJM; EIA lists every plant of 1 MW and more, also on distribution systems). No in-zone plant reports a voltage between 37 and
-   69 kV, and steam gas (55.0 MW) and wind then equal the table to the MW; but solar depends on the limit: +24.8 % at 34 kV, −7.8 % at 69 kV, −10.1 % at 100 kV. The case keeps all 822 units.
+   69 kV, and steam gas (55.0 MW) then equals the table to the MW (wind equals it, 587 MW, only with the 12 MW offshore pilot at 34.5 kV; 575 MW under the rule — corrected at the review); but solar depends on the limit: +24.8 % at 34 kV, −7.8 % at 69 kV, −10.1 % at 100 kV. The case keeps all 822 units.
 2. **C13-3 load fails until PJM metered load is read (G13-5, needs the owner's key).** EIA-930 has no Dominion value on 12 March, 5 November and one hour of 4 November.
 3. **Health pass needed one data change:** an hour in which a unit could give less than 0.025 MW is set to 0 in `availability.csv.gz` (797 MWh a year, 0.01 % of solar). Before it the
    run's only warning was `conditioning.rhs_ratio` (2.2e7 against 1e6: dawn hours of small solar plants beside the 22 GW peak).
