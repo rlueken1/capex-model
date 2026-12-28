@@ -110,6 +110,10 @@ Dashboard writes: on a version conflict, re-read and retry once.
 - **Blocking questions go out at once** (owner, DECISIONS 87): when a session adds a "Needs owner" question that blocks the
   next gate item, send it to the owner with PushNotification in the same session (one line: the question and your
   recommendation), not only on the dashboard. Non-blocking questions wait for the scrum or gate review.
+- **Owner questions take the recommended answer** (owner, 2026-12-28, DECISIONS 173): a session that raises a "Needs owner" question writes its
+  recommendation, acts on it at once and carries on; the question is listed under "Needs owner" as "taken as recommended, owner may overrule" and
+  sent as above so he can. Not covered, these still wait for him: anything only he can do (accounts, keys, secrets, GitHub settings, a page a
+  session may not open), buying anything, any other hard rule on this list, and the gate review's questions (never close a gate with a failing criterion without the owner).
 - **Gate rigor:** follow `docs/gates/README.md`: evidence file, health checks including the
   marginal price-setter report, scoreboard no-regression, complexity value review
   (ablation switch per feature, `reports/complexity-ledger.md`), and a review that closes the gate or ends in
