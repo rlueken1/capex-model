@@ -24,7 +24,7 @@ concurrency:
 jobs:
   judge:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
         with:
@@ -58,3 +58,30 @@ jobs:
       - name: Summary
         if: always()
         run: head -c 900000 "$RUNNER_TEMP/judge.md" >> "$GITHUB_STEP_SUMMARY"
+      # Gate 14, G14-3 (docs/gates/gate-14.md "Rules for judging"): route B actuals are read inside the job, never committed or uploaded; logs hold aggregates only.
+      - name: Gate 14 actual prices and load (route B, EIA copy; stays in the runner's temp folder)
+        run: |
+          mkdir -p "$RUNNER_TEMP/eia_wm"
+          for f in pjm_lmp_da_hr_zones_2023 pjm_lmp_da_hr_hubs_2023 pjm_load_act_hr_2023; do
+            curl -sS --fail -m 300 -A "capex-model data-download (research; github.com/rlueken1/capex-model)" \
+              -o "$RUNNER_TEMP/eia_wm/$f.csv" "https://www.eia.gov/electricity/wholesalemarkets/csv/$f.csv"
+          done
+      - name: Gate 14 six runs, rows, error table; baseline a second time; self-score
+        run: |
+          W="$RUNNER_TEMP/g14"
+          python scripts/g14/run_all.py --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --work "$W" --out "$W/rows" --table "$W/error_table.md" --keep baseline a b c d e
+          python scripts/g14/score.py --run "$W/run_baseline" --case cases/pjm_dom_2023 --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --label baseline --out "$W/rows" --self-test > /dev/null
+          python scripts/g14/run_all.py --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --work "$W/second" --out "$W/rows2" --table "$W/unused.md" --only baseline
+          cat "$W/rows/runs.json" "$W/error_table.md"
+          diff <(sed 1,2d "$W/error_table.md") <(sed 1,2d reports/gate-14-error-table.md) && echo "error table equals the committed one" || echo "error table differs from the committed one (lines above)"
+      - name: Judge C14-1 to C14-3
+        run: |
+          W="$RUNNER_TEMP/g14"
+          python scripts/g14/judge.py --rows "$W/rows" --rows2 "$W/rows2" --run "$W/run_baseline" --case cases/pjm_dom_2023 --raw cases/raw/pjm_dom_2023 \
+            --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --mask "$W/rows/scored_hours.csv" --out-md "$W/judge14.md"
+          head -c 900000 "$W/judge14.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Judge C14-4 (six runs, their inputs, the committed error table; fails the job unless it passes)
+        run: |
+          W="$RUNNER_TEMP/g14"
+          python scripts/g14/judge_c4.py --work "$W" --rows "$W/rows" --table reports/gate-14-error-table.md --case cases/pjm_dom_2023 --raw cases/raw/pjm_dom_2023 \
+            --actual "$RUNNER_TEMP/eia_wm" --eia923 download/eia923 --out-md "$GITHUB_STEP_SUMMARY"

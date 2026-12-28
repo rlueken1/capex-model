@@ -25,7 +25,8 @@ Never do a later step on something an earlier step would remove.**
 - The scrum report has an "Algorithm" section and counts, per gate, items done against items carried or deleted.
 
 ## Start of every session (in this order, read nothing else first; then apply THE ALGORITHM above to the item you pick)
-0. Find the newest gate branch (`git ls-remote --heads origin 'gate-*'`). If one exists,
+0. Find the newest gate branch (`git ls-remote --heads origin 'gate-*'`; newest = the branch the `CURRENT GATE` line of PLAN.md on `main` names — gate numbers no
+   longer run in order after Gate 14). If one exists,
    fetch it (`git fetch --depth=1 origin gate-N && git checkout gate-N`) and read the
    files below from there — the live PLAN.md lives on the newest gate branch, not on `main`.
    New gate branches (e.g. `gate-1`) are created from the previous gate branch.

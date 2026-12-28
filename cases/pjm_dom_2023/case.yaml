@@ -53,4 +53,4 @@ tables:
     sha256: 585f64a37aad18ecb26fae51bcaf800b68586b37b25cc7bef805a6c22daa2711
   deflator:
     file: deflator.csv
-    sha256: 3c0e9ff718013f68ac6f9267197c490faaffaf9f622968fe4a56390626a5ff4e
+    sha256: a6f794e36af1868b916a31ee8cc4faabddb1e05b8e4f8384dc9bb4f1404d5ac7
