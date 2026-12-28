@@ -918,3 +918,6 @@ g7_8_judge Q3 matcher defect. DECISIONS 114. No local tests changed (scripts/wor
 - 2026-12-27 23:37 UTC (owner live, same session) Gate 9 approved, "yes to all" (DECISIONS 170): PLAN → Gate 13, `gate-9` merged into `main` (plain merge), branch `gate-13` opened, `gate8-setters.yml` dispatched. No code. Owner: nothing open.
   Algorithm: questioned doing the `my.ts` default change inside the merge (no: own item G13-0a with spec and tests); deleted/carried nothing new; skipped steps none.
 
+- 2026-12-28 00:41–01:05 UTC (scheduled) G13-0 on `gate-13` done: `docs/gates/gate-13.md` frozen (Dominion zone 2023, five criteria with numbers; items G13-1…G13-7). Data lead (Opus) checked the public sources: all keyless except the hourly day-ahead LMP.
+  No code, no tests. **Owner: add the free PJM Data Miner key as secret `PJM_DATAMINER_KEY` and confirm internal use with PJM (recommended yes); blocks G13-5 only.** The repo is public, so PJM data is never committed or uploaded.
+  Algorithm: questioned every part of gate row 13 against what Gate 14's fixed-fleet baseline needs; deleted/carried licensed daily hub gas (fallback is the method), PJM reserve/ORDC data, CEMS unit heat rates, other years, ATB candidates; skipped steps none.
