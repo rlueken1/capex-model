@@ -23,7 +23,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
-      - name: Reference numbers of gate-14.md (printed to the log)
+      # Gate 10, G10-2 (docs/gates/gate-10.md section 2): the Dominion transfer limit from PJM's planning parameters. The Gate 14 step
+      # (scripts/g14/actions_refs.py, run 52319272348) is in the history of this file.
+      - name: Dominion transfer limit of gate-10.md (printed to the log)
         run: |
           sudo apt-get install -y -q poppler-utils > /dev/null
-          python scripts/g14/actions_refs.py "$RUNNER_TEMP/refs"
+          python -m pip install -q openpyxl
+          python scripts/g10/actions_cetl.py "$RUNNER_TEMP/cetl"
