@@ -231,7 +231,7 @@ Scope and criteria: `docs/gates/gate-10.md` (frozen). Hub prices and hourly pric
   **C10-2 at gas `V`: 11 generation rows of F = 0 differ from the island (≤ 0.14 pp)**: the remainder days 30–31 December go to another block when the hub price is a feature; same LP, same dispatch per block. No defect to fix in `scripts/`; for the judge and the review.
 - [x] G10-4 Verifier (Opus, builder's code not read): `scripts/g10/judge.py` + 36 tests; Actions run 52389949837: **C10-1 PASS, C10-2 FAIL** (F = 0 at gas `V`: 11 of 179 rows off by ≤ 0.14 pp, remainder-day weight), **C10-3 PASS** (margin 0.65 pp at `V`; flips at F/2), **C10-4 FAIL** (5.76 / 4.88 against 3.77 $/MWh). `after: G10-3b`
   No defect found and no second attempt allowed to change F: both go to the review as documented failures. `reports/gate-10-evidence.md`.
-- [ ] G10-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review; closes by rule if all four pass; complexity-ledger row. `after: G10-4`
+- [~] G10-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review; closes by rule if all four pass; complexity-ledger row. `after: G10-4` (claimed 2026-12-28T22:42Z)
 
 ## Needs owner
 - **Taken as recommended, owner may overrule (DECISIONS 173, 176; sent 2026-12-28):** Gate 10 is a data-only gate (priced boundary at the Western Hub price); losses, hurdles, interfaces and link expansion go to Gate 20.
