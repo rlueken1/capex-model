@@ -1,0 +1,137 @@
+{
+ "solar": {
+  "plants": 193,
+  "plants_in_eia923": 185,
+  "resources": 199,
+  "level3_mw": 289.0,
+  "eia923_gwh_by_month": [
+   371.3,
+   454.1,
+   716.8,
+   794.5,
+   865.7,
+   854.8,
+   930.4,
+   853.2,
+   686.7,
+   685.7,
+   511.1,
+   404.6
+  ],
+  "case_gwh_by_month_all_plants": [
+   371.1,
+   454.0,
+   715.9,
+   792.2,
+   866.1,
+   852.7,
+   929.8,
+   852.2,
+   685.9,
+   683.3,
+   509.9,
+   426.8
+  ],
+  "max_abs_month_dev_mapped_plants": 0.00453,
+  "clipped_mwh": 13770.4
+ },
+ "wind": {
+  "plants": 4,
+  "plants_in_eia923": 4,
+  "resources": 5,
+  "level3_mw": 0.0,
+  "eia923_gwh_by_month": [
+   163.7,
+   165.3,
+   166.7,
+   125.0,
+   109.5,
+   87.6,
+   76.4,
+   83.2,
+   67.8,
+   105.8,
+   134.8,
+   148.0
+  ],
+  "case_gwh_by_month_all_plants": [
+   163.7,
+   165.3,
+   166.7,
+   125.0,
+   109.5,
+   87.6,
+   76.4,
+   83.2,
+   67.8,
+   105.8,
+   134.8,
+   148.0
+  ],
+  "max_abs_month_dev_mapped_plants": 0.0,
+  "clipped_mwh": 0.0
+ },
+ "hydro": {
+  "plants": 9,
+  "plants_in_eia923": 8,
+  "resources": 32,
+  "level3_mw": 2.0,
+  "eia923_gwh_by_month": [
+   91.5,
+   68.4,
+   43.5,
+   56.5,
+   69.7,
+   54.3,
+   52.8,
+   31.5,
+   27.2,
+   25.0,
+   19.2,
+   60.9
+  ],
+  "case_gwh_by_month_all_plants": [
+   91.8,
+   68.6,
+   43.6,
+   56.6,
+   69.9,
+   54.5,
+   53.0,
+   31.6,
+   27.2,
+   25.0,
+   19.2,
+   61.1
+  ],
+  "max_abs_month_dev_mapped_plants": 0.0,
+  "clipped_mwh": 0.0
+ },
+ "nuclear": {
+  "North Anna 1": {
+   "days": 365,
+   "missing_days": 0,
+   "mean_availability": 0.9923,
+   "days_at_zero": 2
+  },
+  "North Anna 2": {
+   "days": 365,
+   "missing_days": 0,
+   "mean_availability": 0.8752,
+   "days_at_zero": 40
+  },
+  "Surry 1": {
+   "days": 365,
+   "missing_days": 0,
+   "mean_availability": 0.9999,
+   "days_at_zero": 0
+  },
+  "Surry 2": {
+   "days": 365,
+   "missing_days": 0,
+   "mean_availability": 0.8437,
+   "days_at_zero": 51
+  }
+ },
+ "units_with_in_year_dates": 3
+}

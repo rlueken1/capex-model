@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from make_fleet import comparison_class  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-RETRIEVED = "2026-12-28"
+RETRIEVED = "2026-12-27"
 HR_LO, HR_HI = 6.0, 20.0
 FOSSIL = ["combined_cycle", "ct_gas", "ct_oil", "ct_other", "diesel", "coal", "steam_gas", "steam_oil"]
 THERMAL = FOSSIL + ["steam_other", "nuclear"]

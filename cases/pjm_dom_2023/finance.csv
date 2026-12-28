@@ -1,2 +1,2 @@
 finance_class,mode,wacc_real_frac,source_id,vintage,retrieved,method,confidence,basis
-dom_unused,simple_crf,0.07,pjm_dom_2023_assumed,G13-4,2026-12-28,assumed,low,"placeholder required by the loader; fixed-fleet case, never used"
+dom_unused,simple_crf,0.07,pjm_dom_2023_assumed,G13-4,2026-12-27,assumed,low,"placeholder required by the loader; fixed-fleet case, never used"

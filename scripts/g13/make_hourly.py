@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-RETRIEVED = "2026-12-28"
+RETRIEVED = "2026-12-27"
 
 
 def main(f1: Path, f2: Path) -> None:

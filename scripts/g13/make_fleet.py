@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-RETRIEVED = "2026-12-28"
+RETRIEVED = "2026-12-27"
 STATES = ["VA", "NC", "WV"]
 VEPCO = "Virginia Electric & Power Co"
 
