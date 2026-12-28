@@ -1,0 +1,56 @@
+case_id: pjm_dom_2023
+description: 'PJM Dominion zone, 2023, fixed fleet, one zone, no imports: 121 three-day
+  blocks + a 2-day remainder (Gate 13 data slice)'
+schema_version: S-0.1
+formulation_version: F-0.10
+base_dollar_year: 2024
+model_year: 2023
+dt_h: 1.0
+voll_usd_mwh: 10000
+voll_dollar_year: 2024
+finance_default: dom_unused
+seed: 0
+solver:
+  name: highs
+switches: {}
+audit_profile: standard
+tables:
+  periods:
+    file: periods.csv
+    sha256: d7d29c32ba97dd5a445aee84a5b254a80249afdc7694b109e1723610a4ad58bf
+  zones:
+    file: zones.csv
+    sha256: 9dae0fcdda77ed0163b390fa423e9f93ee5779a1a2ea66cf89c40f3730a49752
+  load:
+    file: load.csv
+    sha256: c83969b54ca64bb769629ed28c0243d117a635171a98c56d6b8853acc0b18e7b
+  load_meta:
+    file: load_meta.csv
+    sha256: eb0eb45680bda866f97bfefbebe16d60e3bd1617f6c39c68784769afc4420ffb
+  resources:
+    file: resources.csv
+    sha256: d0296bc706d4e5ab7f6419050a1cf8779568993d00cafff996c65093f9a0bcf9
+  finance:
+    file: finance.csv
+    sha256: 4a2d5548b98645304de7dd062255114f17fb156a39e50f0632e89c1418901ee9
+  availability:
+    file: availability.csv.gz
+    sha256: 864bd35155c0d9d1b1913493c772a72bae5d2ba082455f13d411d918eaa6781a
+  availability_meta:
+    file: availability_meta.csv
+    sha256: 4bbe90d8de6bd2a8dbff6a19ca5754d00e8cddeeb0035e0938773fa33c1b7c6b
+  fuel_map:
+    file: fuel_map.csv
+    sha256: 219c163074268ee253ab176e8a68fdf85b9f3c05ef94f5d2255ca7875d3b2e6b
+  fuel_prices:
+    file: fuel_prices.csv
+    sha256: 73eaff38b32507f4f26a9d81934c52285f51125eaf1aea45946c3870c933773b
+  fuel_prices_meta:
+    file: fuel_prices_meta.csv
+    sha256: afefa102f76e8dfd1b527395d6ec01009b27d4f9e5c177b48f389d15c8401316
+  sources:
+    file: sources.csv
+    sha256: 585f64a37aad18ecb26fae51bcaf800b68586b37b25cc7bef805a6c22daa2711
+  deflator:
+    file: deflator.csv
+    sha256: 3c0e9ff718013f68ac6f9267197c490faaffaf9f622968fe4a56390626a5ff4e

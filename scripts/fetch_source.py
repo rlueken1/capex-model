@@ -29,6 +29,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+# eia.gov answers 403 to the old agent string "capex-model-data-download" (G13-1, 2026-12-28); this form is accepted.
+USER_AGENT = "capex-model data-download (research; github.com/rlueken1/capex-model)"
 COLUMNS = ["source_id", "vintage", "file", "url", "sha256", "bytes", "auth_env", "enabled", "note"]
 
 
@@ -107,7 +109,7 @@ def fetch(args: argparse.Namespace) -> int:
             real, shown = urls[r["file"]]
             dest = out / r["file"]
             print(f"GET {shown} -> {dest.name}")
-            req = urllib.request.Request(real, headers={"User-Agent": "capex-model-data-download"})
+            req = urllib.request.Request(real, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=args.timeout) as resp, dest.open("wb") as fh:
                 shutil.copyfileobj(resp, fh)
             digest, size = sha256_file(dest)

@@ -1,0 +1,2 @@
+source_id,vintage,file,url,sha256,bytes,auth_env,enabled,note
+gas_basis_fallback,N3045VA3-monthly,N3045VA3m.xls,https://www.eia.gov/dnav/ng/hist_xls/N3045VA3m.xls,unpinned,,,true,"G13-1: Virginia price of natural gas delivered to electric power consumers, monthly ($/Mcf); live file: pin_mode=record (2026-12-28 copy: abd5b20f00318d7098acb76c511e405fd2b8ac0ffa9d9a5c378c8cafc022be3e)"

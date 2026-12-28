@@ -1,0 +1,2 @@
+zone,net_of_btm,year,source_id,vintage,retrieved,method,confidence,basis
+dom,True,2023,eia930,2023-subregion,2026-12-27,observed,medium,"EIA-930 hourly demand, balancing authority PJM, sub-region DOM, 2023 (six-month files); hour ending, local prevailing time; 49 of 8,760 hours carry no value in the file (12 March and 5 November, the clock-change days, and one hour on 4 November) and are filled: whole days with the mean of the same weekday one week before and after, the single hour by interpolation. Demand as metered by PJM: net of generation behind the meter"

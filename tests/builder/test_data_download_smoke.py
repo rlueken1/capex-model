@@ -143,7 +143,7 @@ def test_committed_pjm5_manifest_matches_vendored_bytes() -> None:
         assert int(r["bytes"]) == (VENDORED / name).stat().st_size
 
 
-@pytest.mark.parametrize("source_id", ["eia860", "eia923", "atb"])
+@pytest.mark.parametrize("source_id", ["atb"])   # eia860, eia923 enabled and pinned at Gate 13 (G13-1)
 def test_other_manifests_declared_but_disabled(source_id: str) -> None:
     with (ROOT / "data" / "manifests" / f"{source_id}.csv").open(newline="") as fh:
         assert {r["enabled"] for r in csv.DictReader(fh)} == {"false"}

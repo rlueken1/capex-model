@@ -75,6 +75,10 @@ Actions run or the owner before reliance. Terms below are my reading of the publ
 | `queue_lbnl` | LBNL "Queued Up" interconnection queue data and completion rates | LBNL, `emp.lbl.gov/queues` | Historical completion/withdrawal rates → annual build caps by tech | 10 | **A** (xlsx) | Public report data, cite | Annual |
 | `weather_re` | Wind/solar hourly profiles: NREL WIND Toolkit / NSRDB / Solar Power Data for Integration Studies, or Renewables.ninja; RTS-GMLC profiles for toys | NREL; Renewables.ninja (verify) | VRE capacity-factor series for zones/candidate sites (non-RTS cases) | 5, 11 | **A** via AWS/OEDI (verify access) | NREL data open (verify); Renewables.ninja CC BY-NC (verify; non-commercial limit matters for a consulting firm) | Static / annual |
 | `ferc714` | FERC Form 714 hourly planning-area load (via PUDL) | FERC | Cross-check PJM zonal load | 11 | **P** | Public domain | Annual |
+| `nrc_status` | NRC daily power reactor status reports (% power per unit, one reading a day) | U.S. NRC, `nrc.gov` (annual text file `2023PowerStatus.txt`) | Nuclear availability by day for the PJM backcast years (North Anna, Surry) | 13 | **A** (`data/manifests/nrc_status.csv`) | Public domain | Daily; annual file |
+| `lbnl_solar` | Plant-level hourly solar generation estimates 2012–2023, by EIA plant id | LBNL (OpenEI submission 6200, `data.openei.org`) | Hourly solar profile per existing plant (modelled, scaled to EIA-923 monthly energy; `method=estimated`) | 13 | **A** (`data/manifests/lbnl_solar.csv`) | CC-BY (cite LBNL) | Per release |
+| `eia_sl_costs` | Capital Cost and Performance Characteristics for Utility-Scale Electric Power Generating Technologies (Sargent & Lundy for EIA, January 2024), Table 1-2 | U.S. EIA, `eia.gov/analysis/studies/powerplants/capitalcost/` | Level-4 fixed and variable O&M defaults for the PJM fleet (2023 $; new-unit values) | 13 | read 2026-12-28 through an automated text extract (cells not checked against the PDF) | Public domain | Per AEO cycle |
+| `pjm_dom_2023_assumed` | Assumed inputs of `pjm_dom_2023` with no usable public value: nuclear, wood, waste and biogas fuel prices, Bath County energy and efficiency, battery efficiency | Project (`scripts/g13/make_units.py`); recalled values, verify | Gate 13 case | 13 | none | Project-internal | Static |
 
 ## Data acquisition plan
 1. This cloud workspace cannot reach the sites above. **All downloads run in GitHub Actions** (`.github/workflows/data-*.yml`,
@@ -88,6 +92,7 @@ Actions run or the owner before reliance. Terms below are my reading of the publ
 4. Sources marked **M** (PJM RPM/ELCC reports, IMM, NERC, RPS tables) are downloaded by the owner and uploaded to the
    repository `data/manual/<source_id>/` (non-restricted) or an Actions artifact (restricted); transcribed tables carry page refs in `basis`.
 5. If a download is impossible, record it under "Needs owner" in PLAN.md and continue with the toy/test-system data.
+5a. **Gate 13 manifests (G13-1, 2026-12-28):** `eia860`, `eia923` (vintage `2023`), `eia930` (vintage `2023-subregion`) are pinned and enabled; `gas_hh` and `gas_basis_fallback` (series N3045VA3) are live files fetched with `pin_mode=record`; `nrc_status` and `lbnl_solar` await their first recorded fetch. `eia.gov` is reachable from the cloud workspace (2026-12-28); `nrc.gov`, `data.openei.org` and `monitoringanalytics.com` are not. Market Monitor PDFs are not downloaded by a workflow (copyright; the repo and its artifacts are public): numbers are transcribed with page references.
 6. Gate order: G1 needs none (hand-written cases + `bea_gdpdef`); G3 `pjm5`; G4 `rts_gmlc`; G6 `genx_examples`; G10 policy/queue;
    G11 the PJM single-zone slice (EIA/PUDL/CEMS/NEEDS/PJM/gas); G16 full pipeline, versioned.
 
