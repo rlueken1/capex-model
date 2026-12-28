@@ -23,13 +23,13 @@ PDFS = [
     ("som2023_sec11", MM + "2023-som-pjm-sec11.pdf",
      [(r"Table 11-6\b", r"\b(DOM|Dominion)\b", 8), (r"Table 11-8\b", r"(Western|Dominion)", 8)]),
     ("som2023_sec5", MM + "2023-som-pjm-sec5.pdf",
-     [(r"Table 5-33\b", r"$^", 30), (r"Table 5-34\b", r"$^", 30)]),
+     [(r"Table 5-33\b", r"^\s*(2023\b|EFOF|Coal|Hydro)", 3), (r"Table 5-34\b", r"^\s*(Coal|Combined|Combustion|Diesel|Hydro|Nuclear|Other|Total|2007)\b", 1)]),
     ("som2023q3_sec3", MM + "2023q3-som-pjm-sec3.pdf",
      [(r"Table 3-54\b", r"\b(DOM|Dominion)\b", 8), (r"Table 3-34\b", r"Western", 8)]),
-    ("rggi_a59", RGGI + "59/PR031023_Auction59.pdf", [(r"(?i)clearing price", r"(?i)(clearing price|auction \d+)", 2)]),
-    ("rggi_a60", RGGI + "60/PR060923_Auction60.pdf", [(r"(?i)clearing price", r"(?i)(clearing price|auction \d+)", 2)]),
-    ("rggi_a61", RGGI + "61/PR090823_Auction61.pdf", [(r"(?i)clearing price", r"(?i)(clearing price|auction \d+)", 2)]),
-    ("rggi_a62", RGGI + "62/PR120823_Auction62.pdf", [(r"(?i)clearing price", r"(?i)(clearing price|auction \d+)", 2)]),
+    ("rggi_a59", RGGI + "59/PR031023_Auction59.pdf", [(r"[Cc]learing [Pp]rice", r"([Cc]learing [Pp]rice|Auction \d+)", 2)]),
+    ("rggi_a60", RGGI + "60/PR060923_Auction60.pdf", [(r"[Cc]learing [Pp]rice", r"([Cc]learing [Pp]rice|Auction \d+)", 2)]),
+    ("rggi_a61", RGGI + "61/PR090823_Auction61.pdf", [(r"[Cc]learing [Pp]rice", r"([Cc]learing [Pp]rice|Auction \d+)", 2)]),
+    ("rggi_a62", RGGI + "62/PR120823_Auction62.pdf", [(r"[Cc]learing [Pp]rice", r"([Cc]learing [Pp]rice|Auction \d+)", 2)]),
 ]
 # (name, url, line regex)
 TEXTS = [
@@ -73,13 +73,14 @@ def main(tmp: Path) -> None:
                 if not idx:
                     continue
                 hits += 1
-                print(f"--- /{cap}/ on pdf page {i}; footer: {' | '.join(s.strip()[:90] for s in lines[-2:])}")
+                nxt = [ln.strip() for ln in (pages[i].splitlines() if i < len(pages) else []) if ln.strip()][-1:]
+                print(f"--- /{cap}/ on pdf page {i}; footer: {' | '.join(s.strip()[-90:] for s in lines[-2:])}; next page footer: {nxt[0][-90:] if nxt else ''}")
                 shown = set()
                 for k in idx:
                     shown.update(range(k, min(len(lines), k + after + 1)))
                 shown.update(k for k, ln in enumerate(lines) if re.search(row, ln) and idx[0] <= k)
                 for k in sorted(shown)[:80]:
-                    print("   |", lines[k][:230])
+                    print("   |", re.sub(r" {3,}", "   ", lines[k])[:420])
             if not hits:
                 print(f"--- /{cap}/ NOT FOUND")
     for name, url, rx in TEXTS:
