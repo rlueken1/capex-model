@@ -209,7 +209,8 @@ Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and loa
   Report `reports/gate14-data/inputs.md` (one yes/no for the review: hydro derate in run (c)). `after: none`
 - [x] G14-2 Builder: `capex.scoreboard.actual` (rows of benchmarks §8.1), `scripts/g14/score.py` (route B reader, mask, local-hour join), `make_sens.py`, `run_all.py` (six runs + `reports/gate-14-error-table.md`); done by hand: six runs health pass, UNEXPLAINED 0, 158 rows each in `reports/scoreboard/g14/`.
   Baseline M1.1 error 9.31 $/MWh; imports −1.32, CO2 +2.06 (worse), residual in run (e) 10.90. Route A reader carried; the Actions run is G14-3's (one command: `run_all.py`). `after: G14-1`
-- [~] G14-3 Verifier: judge `scripts/g14/judge.py` from gate-14.md (own recomputation, ≤ 40 tests; tests may start beside G14-2), Actions run, C14-1…C14-3 verdicts, `reports/gate-14-evidence.md`. `after: G14-2` (claimed 2026-12-28T15:12Z)
+- [x] G14-3 Verifier: judge `scripts/g14/judge.py` (own recomputation, 39 tests), Actions run 52324797228: **C14-1 PASS** (Jan–Sep mean −2.2 % of ±3 %), **C14-2 PASS** (0 of 107 rows missing, 0 disagree, second run identical), **C14-3 PASS**.
+  One builder fix on the way (`n_obs` on M3.1 rows). `reports/gate-14-evidence.md`. `after: G14-2`
 - [ ] G14-4 Verifier: judges the six runs and the builder's error table (C14-4). `after: G14-2, G14-3`
 - [ ] G14-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review → `reports/gate-14-review.md`; closes by rule if all four pass. The next scrum proposes the order of Gates 10, 11, 12, 12a from the table. `after: G14-4`
 
@@ -249,6 +250,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
+
+**2026-12-28 (scheduled, 14:41 UTC) G14-3 done: C14-1, C14-2, C14-3 pass in Actions.** Next claimable: **G14-4** (verifier judges the six runs and the error table, C14-4; the same Actions job already runs them — `gate13-judge`, dispatch on `gate-14`), then **G14-5** (gate review; closes by rule if C14-4 passes).
 
 **2026-12-28 (scheduled, 14:41 UTC) G14-2 done.** Next claimable: **G14-3** (verifier: judge from gate-14.md and benchmarks §8.1, own recomputation; Actions run of `scripts/g14/run_all.py` — `gate13-judge.yml` takes no script argument, so the judge item adds the two steps there: download the three EIA files inside the job, run, judge).
 
