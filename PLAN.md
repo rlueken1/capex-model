@@ -229,7 +229,7 @@ Scope and criteria: `docs/gates/gate-10.md` (frozen). Hub prices and hourly pric
   At F: health pass, `UNEXPLAINED` 0, net import 17.3 TWh; the link is at its import limit in 4,255 hours. `reports/gate10-data/boundary.md` §4.
 - [x] G10-3b Builder: `scripts/g10/run_all.py` (8 runs + hub predictor, `reports/gate-10-error-table.md`, rows in `reports/scoreboard/g10/`), by hand once, 11 min. Builder's reading: **C10-3 pass** (CC error +31.4 → +5.0 pp at `R`, +33.3 → +16.0 at `V`, bar 16.7; flips at F/2); **C10-4 fail** (M1.1 5.75 / 4.88 against bar 3.77: the link is at its limit in more than half of the hours). `after: G10-1, G10-3a`
   **C10-2 at gas `V`: 11 generation rows of F = 0 differ from the island (≤ 0.14 pp)**: the remainder days 30–31 December go to another block when the hub price is a feature; same LP, same dispatch per block. No defect to fix in `scripts/`; for the judge and the review.
-- [ ] G10-4 Verifier: judge `scripts/g10/judge.py` from gate-10.md (own recomputation, ≤ 40 tests; tests may start once G10-2 is ticked), Actions run through the existing judge workflow, verdicts C10-1…C10-4, `reports/gate-10-evidence.md`. `after: G10-3b`
+- [~] G10-4 Verifier: judge `scripts/g10/judge.py` from gate-10.md (own recomputation, ≤ 40 tests; tests may start once G10-2 is ticked), Actions run through the existing judge workflow, verdicts C10-1…C10-4, `reports/gate-10-evidence.md`. `after: G10-3b` (claimed 2026-12-28T21:19Z)
 - [ ] G10-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review; closes by rule if all four pass; complexity-ledger row. `after: G10-4`
 
 ## Needs owner
