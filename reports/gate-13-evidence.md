@@ -2,7 +2,7 @@
 
 Judge: `scripts/g13/judge.py` (verifier, written from gate-13.md without reading the builder's scripts; 40 tests in `tests/test_g13_6_judge.py`).
 It re-derives from the pinned EIA-860, EIA-923 and EIA-930 files; full tables: `reports/gate13-data/judge_local.md` (session run) and the
-log of workflow `gate13-judge` (Actions run: see PLAN.md, item G13-6). Run: `scripts/g13/run_case.py` (the case's 121 blocks are independent, solved block by block).
+log of workflow `gate13-judge` (Actions run 52228447857). Run: `scripts/g13/run_case.py` (the case's 121 blocks are independent, solved block by block).
 
 | criterion | verdict | numbers |
 |---|---|---|
