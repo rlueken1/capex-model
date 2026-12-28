@@ -51,6 +51,13 @@ def value(t: pd.DataFrame, metric: str, block: str = "all") -> float:
     return float(t[(t.metric_id == metric) & (t.block == block) & (t.period == "annual")]["value"].iloc[0])
 
 
+def level_free(x: pd.DataFrame) -> float:
+    """M1.1 error over the counted month-blocks with the run's mean error taken out (gate-14 review K14 blocking finding: level against shape)."""
+    c = x[x.metric_id.isin(["M1.1.model", "M1.1.actual"]) & x.notes.str.contains("; counted", regex=False)]
+    err = c.pivot(index=["block", "period"], columns="metric_id", values="value").eval("`M1.1.model` - `M1.1.actual`")
+    return float((err - err.mean()).abs().mean())
+
+
 def table(out: Path, dest: Path) -> None:
     runs = {r["label"]: r for r in json.loads((out / "runs.json").read_text())}
     t = {k: pd.read_csv(out / f"{k}.csv") for k in LABELS}
@@ -93,6 +100,10 @@ def table(out: Path, dest: Path) -> None:
           f"- **Summer.** No August and little of July and September: {n:,} of 8,760 hours. The full-year re-score needs the PJM key.",
           "- **Gas price level.** The case's gas is average delivered cost (3.81 $/MMBtu); EIA's Virginia power series is 3.26. About 4 $/MWh at a combined cycle, as large as the CO2 effect "
           "(gate-13 review K13-1, M13-11). The baseline's annual mean close to the published one is a coincidence of offsetting errors, never an accuracy claim.",
+          f"- **Level against shape.** The Gate 10 and Gate 12 $/MWh numbers are mainly price-level effects. With each run's mean error over the counted month-blocks removed, the M1.1 error is "
+          f"{level_free(b):.2f} (baseline), {level_free(t['a']):.2f} (a), {level_free(t['b']):.2f} (b): imports then gain nothing and CO2 gains a little. Neither sign is robust to the gas price level; "
+          "the CO2 result is no evidence against modelling CO2. Run (a)'s capacity-factor gain is partly by construction (it imposes the observed in-zone energy). The run (e) residual contains the "
+          "gas-level error too and must not be compared with the Gate 10 number (gate-14 review, M14-1, M14-2, M14-5).",
           "- **Bath County.** 3,015 MW of pumped storage serve the zone alone with perfect foresight; part of the daily-spread and arbitrage error is this and the missing imports, not unit commitment (M13-5).",
           "- **Run (a)** fixes total in-zone energy by construction: its M6.1 TWh total is not evidence. The net import is derived (load minus EIA-923 generation), flat within the month.",
           "- **Run (c)** spreads planned outages flat over the year (too much in peak months) and derates hydro whose energy is already observed (question for the review). "
