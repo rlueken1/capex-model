@@ -189,9 +189,9 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 - [x] G13-1 Data lead, Actions: seven sources downloaded and pinned (EIA-860, EIA-923, EIA-930 sub-region, Henry Hub daily, N3045VA3, NRC status, LBNL solar 5.1 GB); `reports/gate13-data/sources.md`. `after: G13-0`
   For G13-4: the EIA-930 Dominion series has 49 empty hours (C13-3 allows 24 filled). `eia.gov` is reachable from the workspace; the old request header was refused (fixed).
 - [x] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1` Done 2026-12-28: `cases/raw/pjm_dom_2023/` (zone map 473 plants, 0 unassigned; fleet 822 generators, 30,021 MW at year end), `reports/gate13-data/fleet.md`.
-  **Table 12-1 not transcribed** (Market Monitor site not readable from a scheduled session; Needs owner): G13-6 judges C13-1 once the Dominion row is in.
+  Table 12-1 transcribed 2026-12-28 (owner live; page 672). **First attempt of C13-1: total +6.7 % (band ±5 %) and solar +29.3 % (band ±10 %) miss; combined cycle −0.9 %, gas CT +1.6 %, coal +2.4 %, nuclear −0.4 % pass.**
 - [x] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2` Done 2026-12-28: `cases/pjm_dom_2023/` resources and fuel prices, `reports/gate13-data/units.md`. Heat rate observed for 99 % of fossil MW, back-test 8.1 %, 0 blank cells.
-  **Gas misses C13-4 on the first attempt: annual mean 3.26 against receipts 3.70 $/MMBtu (−11.8 %, band ±10 %).** G13-4 assembles the case files (hourly fuel prices, `case.yaml`, in-year entry and retirement).
+  Gas, second attempt (owner, DECISIONS 172; scaled to in-zone receipts): annual mean 3.81 against 3.70 $/MMBtu, +3.0 % (first attempt −11.8 %). G13-4 assembles the case files (hourly fuel prices, `case.yaml`, in-year entry and retirement).
 - [x] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2` Done 2026-12-28: the case is complete and loads; `reports/gate13-data/hourly.md`. Solar worst month −0.45 %, wind and hydro 0.0 %, peak +0.3 % against PJM's report.
   **Load: 49 filled hours against 24 allowed (EIA-930 is empty on the two clock-change days), and no second source for 2023 energy without the PJM key.**
 - [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
@@ -199,8 +199,8 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 - [ ] G13-7 PM + markets and consulting reviewers: gate review; closes the gate by rule if all five criteria pass.
 
 ## Needs owner
-- 2026-12-28 (G13-2, blocks the C13-1 verdict in G13-6, and the C13-5 reference figures): sessions cannot read `monitoringanalytics.com` (the fetch needs your approval; the shell may not fetch it). Paste the Dominion row of State of the Market 2023 Table 12-1 (with the page number) into a live session, or approve the fetch there? Recommendation: yes, one live session reads Tables 12-1, 11-6 and 11-8.
-- 2026-12-28 (G13-0, blocks G13-5 only): add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and confirm internal use with PJM? Recommendation: yes; no paid membership (gate-13.md §5).
+- Answered 2026-12-28 (owner live, DECISIONS 172): Table 12-1 read and transcribed in the live session; Section 11 (Tables 11-6, 11-8 for C13-5) could not be read and waits for G13-5.
+- 2026-12-28 (G13-0, blocks G13-5 only): **owner said yes (DECISIONS 172) but cannot reach the site yet**: add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. G13-5 waits for the secret.
 
 ## Carried to a later gate (DECISIONS 166–168; one line each, restorable)
 - F7-R-2 battery ±1 MW test (power and energy) for lifting storage value/MW (gate-9.md §7, third bullet): not run; the restriction stays. Restore when the scarcity restriction lifts (G9-11, 2026-12-27).
@@ -226,6 +226,8 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
 
 ## Next
+
+**2026-12-28 (owner live) owner answers recorded (DECISIONS 172).** Table 12-1 is in; gas rescaled to in-zone receipts (+3.0 %). Next claimable: G13-6 (judge; one second attempt is open for C13-1: EIA counts 1,199 MW more solar than the Market Monitor, mostly small plants on distribution systems). G13-5 waits for the PJM key. Still open for the review: C13-3 load (49 filled hours, no energy second source).
 
 **2026-12-28 (scheduled) G13-4 done: `cases/pjm_dom_2023` is complete and loads.** Next claimable: G13-6 (verifier: judging script, full-year run in Actions, evidence). G13-5 waits for the PJM key. Open for the review: C13-1 (Table 12-1, Needs owner), C13-3 load (49 filled hours; energy second source), C13-4 gas (−11.8 %).
 

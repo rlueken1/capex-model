@@ -189,16 +189,22 @@ def main(d860: Path, x923: Path, hh_xls: Path, va_xls: Path) -> None:
     va = va[(va.date >= "2023-01-01") & (va.date < "2024-01-01")]
     va_mmbtu = pd.Series(va.p.values / heat_content, index=va.date.dt.month.values)
     assert len(va_mmbtu) == 12
-    scale = va_mmbtu / hhd.groupby(hhd.index.month).mean()
+    # Owner ruling 2026-12-28 (DECISIONS 172): each month is scaled to the receipts-weighted gas cost of the in-zone plants that
+    # publish cost (EIA-923 page 5), not to the Virginia state series N3045VA3, which ran 11.8 % below those receipts in 2023.
+    gc = gasr[gasr.cost.notna()]
+    rec_m = (gc.cost * gc.mmbtu).groupby(gc.MONTH).sum() / gc.mmbtu.groupby(gc.MONTH).sum()
+    assert len(rec_m) == 12
+    scale = rec_m / hhd.groupby(hhd.index.month).mean()
     gas = hhd * scale.reindex(hhd.index.month).values
     gas_mean = float(gas.mean())
     gas_mean_w = float((gas.groupby(gas.index.month).mean() * month_w).sum() / month_w.sum())
 
     hubs = {
-        "dom_gas": (gas.round(4).values, "gas_basis_fallback", "HH daily + N3045VA3 2023", "estimated", "medium", 3,
-                    f"Henry Hub daily spot (EIA RNGWHHD; {traded} trading days, other days = last trading day) scaled so each month's mean equals "
-                    f"EIA N3045VA3 (gas delivered to Virginia power plants, $/Mcf) / {heat_content:.4f} MMBtu/Mcf (heat content of the in-zone "
-                    "EIA-923 gas receipts); DECISIONS 27. The method cannot see daily regional spikes (cold snaps): within a month the shape is Henry Hub's"),
+        "dom_gas": (gas.round(4).values, "gas_basis_fallback", "HH daily + EIA-923 2023 receipts", "estimated", "medium", 3,
+                    f"Henry Hub daily spot (EIA RNGWHHD; {traded} trading days, other days = last trading day) scaled so each month's mean equals the "
+                    f"receipts-weighted delivered gas cost of the {gas_rec_plants} in-zone plants that publish cost in EIA-923 2023 page 5 "
+                    "(owner ruling, DECISIONS 172; second attempt of C13-4: the first, scaled to EIA N3045VA3, was 11.8 % below the receipts). "
+                    "The method cannot see daily regional spikes (cold snaps): within a month the shape is Henry Hub's"),
         "dom_coal": (np.full(365, round(coal, 4)), "eia923", "2023", "derived", "medium", 2,
                      f"EIA-923 2023 page 5 fuel receipts, in-zone plants that publish cost ({coal_plants} plants, {coal_mmbtu/1e6:.1f} million MMBtu): "
                      "receipts-weighted delivered cost, year total, constant over the year"),
@@ -223,7 +229,7 @@ def main(d860: Path, x923: Path, hh_xls: Path, va_xls: Path) -> None:
 
     src = [("eia860", "EIA Form 860, 2023 final: generators, capacity, dates, storage energy"),
            ("eia923", "EIA Form 923, 2023 final revision: generation and fuel use (heat rates), fuel receipts and costs"),
-           ("gas_basis_fallback", "Estimated daily gas price: Henry Hub daily spot (EIA RNGWHHD) scaled to EIA N3045VA3, gas delivered to Virginia power plants (DECISIONS 27)"),
+           ("gas_basis_fallback", "Estimated daily gas price: Henry Hub daily spot (EIA RNGWHHD) scaled month by month to the EIA-923 receipts cost of the in-zone plants (DECISIONS 27, 172)"),
            ("eia930", "EIA Form 930 hourly demand by balancing-authority sub-region (PJM / DOM), 2023 six-month files"),
            ("nrc_status", "NRC daily power reactor status reports 2023 (% power per unit, one reading a day)"),
            ("lbnl_solar", "LBNL plant-level hourly solar generation estimates 2012-2023 by EIA plant id (OpenEI submission 6200), CC-BY"),
@@ -250,7 +256,8 @@ def main(d860: Path, x923: Path, hh_xls: Path, va_xls: Path) -> None:
                 "ratio_minus_1": round(gas_mean / gas_rec - 1, 4), "annual_mean_weighted_by_monthly_receipts": round(gas_mean_w, 4),
                 "ratio_minus_1_weighted": round(gas_mean_w / gas_rec - 1, 4), "receipt_plants_with_cost": gas_rec_plants,
                 "receipts_mmbtu_with_cost": round(gas_rec_mmbtu), "heat_content_mmbtu_mcf": round(heat_content, 4),
-                "henry_hub_mean": round(float(hhd.mean()), 4), "min": round(float(gas.min()), 3), "max": round(float(gas.max()), 3)},
+                "henry_hub_mean": round(float(hhd.mean()), 4), "first_attempt_n3045va3_annual_mean": round(float((va_mmbtu.reindex(hhd.index.month).values).mean()), 4),
+                "monthly_receipts_cost": [round(float(v), 3) for v in rec_m], "monthly_n3045va3": [round(float(v), 3) for v in va_mmbtu], "min": round(float(gas.min()), 3), "max": round(float(gas.max()), 3)},
         "coal_usd_mmbtu": round(coal, 4), "distillate_usd_mmbtu": round(dfo, 4), "fuels_used": sorted(used),
         "resources": {t: int(n) for t, n in res.type.value_counts().items()},
     }

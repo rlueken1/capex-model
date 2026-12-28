@@ -23,7 +23,19 @@ No missing in-service date or capacity.
 | oil CT, other CT, diesel, steam gas, steam other, battery | 452 | 1,453 |
 | **total** | **783** | **30,021** |
 
-**Not done: the Market Monitor's Table 12-1.** `monitoringanalytics.com` cannot be read from a scheduled session (the page fetch needs an approval nobody was
-there to give; the workspace shell is not allowed to fetch it either). C13-1 has no verdict until the Dominion row of that table is transcribed.
-Things the comparison should watch: EIA counts every plant of 1 MW and more, including solar on distribution systems (the Market Monitor may count less solar);
-whether pumped storage and units out of service are in the Market Monitor's total.
+**Market Monitor Table 12-1 (read 2026-12-28 in the owner's live session; State of the Market 2023, Section 12, printed page 672, row DOM; `market_monitor_table_12_1.csv`).**
+The table's footnote says summer installed capacity; the report's prose says nameplate for wind and solar. First attempt, builder's numbers:
+
+| | case MW | Table 12-1 MW | difference | band | |
+|---|---|---|---|---|---|
+| total | 30,021 | 28,127.5 | +6.7 % | ±5 % | **miss** |
+| combined cycle | 9,053 | 9,138.0 | −0.9 % | ±10 % | pass |
+| gas CT | 3,897 | 3,835.3 | +1.6 % | ±10 % | pass |
+| coal | 2,534 | 2,473.2 | +2.4 % | ±10 % | pass |
+| nuclear | 3,568 | 3,581.3 | −0.4 % | ±10 % | pass |
+| solar | 5,288 | 4,089.2 | +29.3 % | ±10 % | **miss** |
+
+- Coal confirms **Virginia City Hybrid is out** of the zone (with it coal would be about +27 %).
+- Solar explains the total: EIA has 1,199 MW more solar than the Market Monitor; without solar the total is +2.9 %. EIA counts every plant of 1 MW and more, including
+  plants on distribution systems (1,955 MW of the solar is in North Carolina; 1,503 MW is in plants of 20 MW or less). A second attempt is open for G13-6: decide which EIA solar plants the Market Monitor counts.
+- Wind 587.0 equals the table exactly; pumped storage 3,015 against 3,003; hydro 626 against 586.
