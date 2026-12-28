@@ -234,11 +234,11 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
   `reports/drafts/g7-c72-judge.md` (numbers only from the log; no gate-branch edits except this tick). Condition of gate-7 review item (4).
 - [x] P34 dropped 2026-12-24 (owner q15, DECISIONS 122): superseded by `docs/gates/gate-8.md`.
 - [x] P35 Builder [Sonnet], branch `prep`: probe a HiPO-enabled HiGHS build (from source in Actions) on `pjm_scale_synth` N_y = 4; report time vs IPX 42.6 min (DECISIONS 127(1)).
-- [~] P36 Data lead [Opus], branch `prep`, Actions where the workspace cannot reach a site: download and pin the keyless sources that `docs/gates/gate-14.md` "data routes" names (nothing it does not name); `reports/drafts/gate14-sources.md`. Needs G14-0 done. (claimed 2026-12-28T13:01Z)
+- [x] P36 Data lead, branch `prep`: three EIA files (hourly day-ahead prices for zones and hubs, hourly load) pinned by hash, not committed; coverage by month in `reports/drafts/gate14-sources.md`. Market Monitor and RGGI numbers are transcribed in G14-1 (PDFs, hosts refused here).
 
 ## Next
 
-**2026-12-28 (scheduled, 12:41 UTC) G13-7 done: Gate 13 review → STATUS: AWAITING_OWNER_REVIEW.** Owner answers `reports/gate-13-review.md` §3 (two questions, both recommended yes). No gate work until then; prep P36 (pin Gate 14's keyless sources; the EIA price files first, they are linked from no live page) is the only open item.
+**2026-12-28 (scheduled, 12:41 UTC) G13-7 done: Gate 13 review → STATUS: AWAITING_OWNER_REVIEW.** Owner answers `reports/gate-13-review.md` §3 (two questions, both recommended yes). No gate work until then; prep P36 is done (EIA files pinned); no prep item is open.
 
 **2026-12-28 (scheduled, 12:41 UTC) G14-0 done: Gate 14 criteria frozen.** A keyless EIA copy of the hourly prices and load exists (7,584 h), so Gate 14 no longer waits for the PJM key; cut from gate-table row 14: outages and imports as model inputs (one data-only run each), demand response, forced periods, clustered scoring, M2/M4/M5. Next claimable: G13-7 (review); prep P36 is open.
 
