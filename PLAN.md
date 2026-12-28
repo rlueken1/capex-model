@@ -207,7 +207,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
 Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and load, C14-2 price rows, C14-3 generation rows, C14-4 error table by candidate gate). Every error is a baseline; no model feature. Gate 13 reviewer findings to take in: `reports/gate-13-review.md` §4.
 - [x] G14-1 Data lead: reference numbers checked against the PDF pages in Actions run 52319272348 (all as frozen; Table 3-54 is on p. 197); deflator 97.503 (was a recalled 97.64); inputs (a)–(d) in `cases/raw/pjm_dom_2023/g14/`, 0 blank provenance cells; net import 18.9 TWh (16.3 % of load); CO2 adder 6.1 $/MWh at a combined cycle.
   Report `reports/gate14-data/inputs.md` (one yes/no for the review: hydro derate in run (c)). `after: none`
-- [ ] G14-2 Builder: `scripts/g14/score.py` (actuals reader routes A and B, mask, local-hour join, rows of C14-2 and C14-3 through `capex.scoreboard`), `scripts/g14/make_sens.py` (five sensitivity cases), error table generated; first by hand, then in Actions through `gate13-judge.yml` if it can take a script argument. `after: G14-1`
+- [~] G14-2 Builder: `scripts/g14/score.py` (actuals reader routes A and B, mask, local-hour join, rows of C14-2 and C14-3 through `capex.scoreboard`), `scripts/g14/make_sens.py` (five sensitivity cases), error table generated; first by hand, then in Actions through `gate13-judge.yml` if it can take a script argument. `after: G14-1` (claimed 2026-12-28T14:55Z)
 - [ ] G14-3 Verifier: judge `scripts/g14/judge.py` from gate-14.md (own recomputation, ≤ 40 tests; tests may start beside G14-2), Actions run, C14-1…C14-3 verdicts, `reports/gate-14-evidence.md`. `after: G14-2`
 - [ ] G14-4 Verifier: judges the six runs and the builder's error table (C14-4). `after: G14-2, G14-3`
 - [ ] G14-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review → `reports/gate-14-review.md`; closes by rule if all four pass. The next scrum proposes the order of Gates 10, 11, 12, 12a from the table. `after: G14-4`
@@ -248,7 +248,7 @@ no changes to `src/capex/`, no gate branch edits except ticking these boxes and 
 
 ## Next
 
-**2026-12-28 (scheduled, 14:41 UTC) G14-1 done.** Next claimable: **G14-2** (builder: `scripts/g14/score.py`, `make_sens.py`, error table; inputs in `cases/raw/pjm_dom_2023/g14/`, EIA-923 folder needed for nothing new). G14-3's tests may start beside it.
+**2026-12-28 (scheduled, 14:41 UTC) G14-1 done.** Next claimable: **G14-2** (builder: `scripts/g14/score.py`, `make_sens.py`, error table; inputs in `cases/raw/pjm_dom_2023/g14/`). G14-3's tests may start beside it.
 
 **2026-12-28 Gate 13 approved (owner live, DECISIONS 174, "Yes" = yes to both questions of gate-13-review.md §3):** `gate-13` merged into `main`; branch `gate-14` opened from `gate-13`. **Next claimable: G14-1** (data lead: reference numbers, sensitivity inputs). The PJM key is needed only for August and a full-year re-score.
 
