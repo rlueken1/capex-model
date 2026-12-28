@@ -1,0 +1,4 @@
+source_id,description
+pjm_rpm_params,"PJM RPM base residual auction planning parameters, delivery years 2023/2024, 2024/2025, 2025/2026 (pjm.com, markets-ops/rpm/rpm-auction-info): CETO and CETL of the DOM area; read in Actions, documents not stored"
+eia_wholesale_markets,"EIA wholesale electricity market data, PJM hourly day-ahead LMP by hub 2023 (eia.gov/electricity/wholesalemarkets/csv/pjm_lmp_da_hr_hubs_2023.csv; EIA collected from PJM); read inside the job, never committed"
+gate10_boundary_assumed,"Construction values of the Gate 10 price boundary (zone pjm_rest: constant load, market resource size); carry no information"

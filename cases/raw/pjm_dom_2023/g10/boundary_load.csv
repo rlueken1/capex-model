@@ -1,0 +1,2 @@
+zone,demand_mw,net_of_btm,year,source_id,vintage,retrieved,method,confidence,basis
+pjm_rest,11000.0,True,2023,gate10_boundary_assumed,2026-12-28,2026-12-28,assumed,low,"constant load of the boundary zone, every hour: at least 2F so that exports of dom up to 2F displace the market resource (gate-10.md section 2; sizes checked by the PM against the conditioning check); carries no information"

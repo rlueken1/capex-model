@@ -1,0 +1,2 @@
+zone_id,name,rto,source_id,vintage,retrieved,method,confidence,basis,est_level
+pjm_rest,Rest of PJM as a price boundary (Gate 10): constant load and one market resource at the Western Hub day-ahead price,PJM,gate10_boundary_assumed,2026-12-28,2026-12-28,assumed,low,construction of gate-10.md section 2; not a physical zone,
