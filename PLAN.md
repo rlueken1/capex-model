@@ -213,7 +213,7 @@ Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and loa
   One builder fix on the way (`n_obs` on M3.1 rows). `reports/gate-14-evidence.md`. `after: G14-2`
 - [x] G14-4 Verifier: `scripts/g14/judge_c4.py` (own recomputation of all six runs, their input changes and every table number; 32 tests), Actions run 52342781753: **C14-4 PASS** (attempt 2).
   Attempt 1 failed: runs (c), (e) also derated 320 landfill-gas, waste and wood units; fixed in session (DECISIONS 90), run (e) residual 10.90 → 10.66 $/MWh. `reports/gate-14-evidence.md`. `after: G14-2, G14-3`
-- [ ] G14-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review → `reports/gate-14-review.md`; closes by rule if all four pass. The next scrum proposes the order of Gates 10, 11, 12, 12a from the table. `after: G14-4`
+- [~] G14-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review → `reports/gate-14-review.md`; closes by rule if all four pass. The next scrum proposes the order of Gates 10, 11, 12, 12a from the table. `after: G14-4` (claimed 2026-12-28T17:08:58Z)
 
 ## Needs owner
 - **Only the owner can do this (asked 2026-12-28, yes given, DECISIONS 172):** add the repository secret `PJM_DATAMINER_KEY` (free PJM account) and send PJM the internal-use confirmation. It no longer holds the Gate 13 review (scrum 2026-12-28); it holds the hourly price scoring of Gate 14.
