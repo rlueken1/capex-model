@@ -190,7 +190,7 @@ Scope: PLAN gate table row 13 (PJM one-zone data slice, e.g. Dominion 2023; dail
   For G13-4: the EIA-930 Dominion series has 49 empty hours (C13-3 allows 24 filled). `eia.gov` is reachable from the workspace; the old request header was refused (fixed).
 - [x] G13-2 Data lead: zone map and fleet tables of `cases/pjm_dom_2023` (C13-1); Market Monitor Table 12-1 transcribed with page numbers. `after: G13-1` Done 2026-12-28: `cases/raw/pjm_dom_2023/` (zone map 473 plants, 0 unassigned; fleet 822 generators, 30,021 MW at year end), `reports/gate13-data/fleet.md`.
   **Table 12-1 not transcribed** (Market Monitor site not readable from a scheduled session; Needs owner): G13-6 judges C13-1 once the Dominion row is in.
-- [ ] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2`
+- [~] G13-3 Data lead: unit characteristics by the estimation hierarchy with back-test; fuel prices (C13-2 data part, C13-4). `after: G13-2` (claimed 2026-12-28T02:52Z)
 - [ ] G13-4 Data lead: hourly load, solar, wind, hydro, nuclear availability (C13-3). `after: G13-2`
 - [ ] G13-5 Data lead, Actions: PJM Data Miner pull inside the job (never committed or uploaded) and the C13-5 check; metered load as the second source of C13-3. `after: G13-1` **and the owner's `PJM_DATAMINER_KEY` secret (Needs owner).**
 - [ ] G13-6 Verifier, Actions: judging script and tests for C13-1…C13-4 from gate-13.md (≤ 40 tests), full-year fixed-fleet run of the case, `reports/gate-13-evidence.md`. `after: G13-3, G13-4`
