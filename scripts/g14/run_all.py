@@ -2,8 +2,8 @@
 """Gate 14, G14-2 (builder): the six runs of gate-14.md C14-4 (baseline, a-e), each scored by score.py, and the error table.
 
 Usage: python scripts/g14/run_all.py --actual <EIA market files> --eia923 <EIA-923 folder> --work <temp dir> [--out reports/scoreboard/g14]
-       [--table reports/gate-14-error-table.md] [--only baseline a ...]
-Run folders are deleted after scoring (about 400 MB each). `runs.json` in --out records health, UNEXPLAINED hours and the fingerprint.
+       [--table reports/gate-14-error-table.md] [--only baseline a ...] [--keep baseline ...]
+Run folders are deleted after scoring (about 400 MB each) unless named in --keep (the judge reads the baseline run). `runs.json` in --out records health, UNEXPLAINED hours and the fingerprint.
 """
 from __future__ import annotations
 
@@ -42,7 +42,8 @@ def one(label: str, a: argparse.Namespace) -> dict:
     flags = pd.read_csv(run / "price_setter.csv", usecols=["primary_class", "all_classes"])
     rec = {"label": label, "case_id": meta["case_id"], "fingerprint": meta["fingerprint"], "health": meta["health"],
            "unexplained_hours": int(flags["all_classes"].fillna("").str.contains("UNEXPLAINED").sum() + (flags["primary_class"] == "UNEXPLAINED").sum())}
-    shutil.rmtree(run)
+    if label not in a.keep:
+        shutil.rmtree(run)
     return rec
 
 
@@ -114,6 +115,7 @@ def main() -> None:
     ap.add_argument("--out", default=str(ROOT / "reports/scoreboard/g14"))
     ap.add_argument("--table", default=str(ROOT / "reports/gate-14-error-table.md"))
     ap.add_argument("--only", nargs="*", default=LABELS)
+    ap.add_argument("--keep", nargs="*", default=[])
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

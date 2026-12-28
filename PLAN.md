@@ -209,7 +209,7 @@ Scope and criteria: `docs/gates/gate-14.md` (frozen; C14-1 actual prices and loa
   Report `reports/gate14-data/inputs.md` (one yes/no for the review: hydro derate in run (c)). `after: none`
 - [x] G14-2 Builder: `capex.scoreboard.actual` (rows of benchmarks §8.1), `scripts/g14/score.py` (route B reader, mask, local-hour join), `make_sens.py`, `run_all.py` (six runs + `reports/gate-14-error-table.md`); done by hand: six runs health pass, UNEXPLAINED 0, 158 rows each in `reports/scoreboard/g14/`.
   Baseline M1.1 error 9.31 $/MWh; imports −1.32, CO2 +2.06 (worse), residual in run (e) 10.90. Route A reader carried; the Actions run is G14-3's (one command: `run_all.py`). `after: G14-1`
-- [ ] G14-3 Verifier: judge `scripts/g14/judge.py` from gate-14.md (own recomputation, ≤ 40 tests; tests may start beside G14-2), Actions run, C14-1…C14-3 verdicts, `reports/gate-14-evidence.md`. `after: G14-2`
+- [~] G14-3 Verifier: judge `scripts/g14/judge.py` from gate-14.md (own recomputation, ≤ 40 tests; tests may start beside G14-2), Actions run, C14-1…C14-3 verdicts, `reports/gate-14-evidence.md`. `after: G14-2` (claimed 2026-12-28T15:12Z)
 - [ ] G14-4 Verifier: judges the six runs and the builder's error table (C14-4). `after: G14-2, G14-3`
 - [ ] G14-5 PM [Fable] + markets and consulting reviewers [Opus]: gate review → `reports/gate-14-review.md`; closes by rule if all four pass. The next scrum proposes the order of Gates 10, 11, 12, 12a from the table. `after: G14-4`
 
